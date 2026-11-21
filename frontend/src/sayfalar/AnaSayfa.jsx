@@ -61,12 +61,7 @@ export default function AnaSayfa() {
         </Link>
       </div>
 
-      <div className="kart bilgi-kutusu">
-        <strong>Oy verebileceğiniz pusulalar</strong> burada listelenecek. Cüzdanınızı bağladığınızda, seçmen listelerinde
-        kayıtlı olduğunuz seçimler otomatik olarak bulunur (Aşama 6).
-      </div>
-
-      <div className="bolum bosluk-ust">
+      <div className="bolum">
         <div className="filtreler" role="group" aria-label="Aşamaya göre filtrele">
           {FILTRELER.map((f) => (
             <button

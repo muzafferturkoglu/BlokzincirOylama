@@ -1,0 +1,86 @@
+// CÜZDAN BAĞLAMI
+// -----------------------------------------------------------------------------
+// Bağlı cüzdanın adresini ve ağını tüm sayfalarla paylaşır.
+// Kullanıcı MetaMask'te hesap veya ağ değiştirirse sayfalar otomatik güncellenir.
+//
+// Kullanım (herhangi bir sayfada):
+//   const { adres, cuzdanVar, agDogru, bagla, agiDegistir } = useCuzdan();
+// -----------------------------------------------------------------------------
+
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { cuzdanKurulu, demoAginaGec } from "./cuzdan.js";
+import { baglan } from "./zincir.js";
+import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+
+const Baglam = createContext(null);
+
+export function CuzdanSaglayici({ children }) {
+  const [adres, setAdres] = useState(null);
+  const [chainId, setChainId] = useState(null);
+  const [hedefChainId, setHedefChainId] = useState(null);
+  const [bekleniyor, setBekleniyor] = useState(false);
+  const [hata, setHata] = useState(null);
+  const cuzdanVar = cuzdanKurulu();
+
+  // Demo ağının kimliğini öğren
+  useEffect(() => {
+    baglan()
+      .then(({ dagitim }) => setHedefChainId(dagitim.chainId))
+      .catch(() => {});
+  }, []);
+
+  // Sayfa açılınca: daha önce izin verilmişse cüzdanı sessizce tanı + değişiklikleri dinle
+  useEffect(() => {
+    if (!cuzdanVar) return;
+    const eth = window.ethereum;
+    const hesapDegisti = (hesaplar) => setAdres(hesaplar[0] ?? null);
+    const agDegisti = (id) => setChainId(Number(id));
+
+    eth.request({ method: "eth_accounts" }).then(hesapDegisti).catch(() => {});
+    eth.request({ method: "eth_chainId" }).then(agDegisti).catch(() => {});
+    eth.on?.("accountsChanged", hesapDegisti);
+    eth.on?.("chainChanged", agDegisti);
+    return () => {
+      eth.removeListener?.("accountsChanged", hesapDegisti);
+      eth.removeListener?.("chainChanged", agDegisti);
+    };
+  }, [cuzdanVar]);
+
+  const agiDegistir = useCallback(async () => {
+    setHata(null);
+    try {
+      await demoAginaGec();
+    } catch (e) {
+      setHata(hataMesaji(e));
+    }
+  }, []);
+
+  const bagla = useCallback(async () => {
+    setHata(null);
+    setBekleniyor(true);
+    try {
+      const hesaplar = await window.ethereum.request({ method: "eth_requestAccounts" });
+      setAdres(hesaplar[0] ?? null);
+      await demoAginaGec(); // bağlanınca doğrudan demo ağına geç
+    } catch (e) {
+      setHata(hataMesaji(e));
+    }
+    setBekleniyor(false);
+  }, []);
+
+  const deger = {
+    cuzdanVar,
+    adres,
+    chainId,
+    agDogru: hedefChainId !== null && chainId === hedefChainId,
+    bekleniyor,
+    hata,
+    bagla,
+    agiDegistir,
+  };
+  return <Baglam.Provider value={deger}>{children}</Baglam.Provider>;
+}
+
+export function useCuzdan() {
+  return useContext(Baglam);
+}

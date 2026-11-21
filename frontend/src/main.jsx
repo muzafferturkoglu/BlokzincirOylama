@@ -4,13 +4,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import Uygulama from "./Uygulama.jsx";
+import { CuzdanSaglayici } from "./veri/CuzdanBaglami.jsx";
 import "./stiller.css";
 
 createRoot(document.getElementById("kok")).render(
   <StrictMode>
     {/* BrowserRouter: adres çubuğundaki yola göre hangi sayfanın gösterileceğini yönetir */}
     <BrowserRouter>
-      <Uygulama />
+      {/* CuzdanSaglayici: bağlı cüzdanı tüm sayfalarla paylaşır */}
+      <CuzdanSaglayici>
+        <Uygulama />
+      </CuzdanSaglayici>
     </BrowserRouter>
   </StrictMode>,
 );

@@ -1,0 +1,70 @@
+// Blokzincir ve cüzdan hatalarını anlaşılır Türkçe mesajlara çevirir.
+// Sözleşme bir kuralı çiğneyen işlemi reddettiğinde hatanın ADINI döndürür
+// (ör. "ZatenOyKullanildi"); burada her adın kullanıcıya gösterilecek karşılığı var.
+
+const SOZLESME_HATALARI = {
+  // Seçim
+  AdBosOlamaz: "Ad boş bırakılamaz.",
+  BaslangicGelecekteOlmali: "Başlangıç zamanı gelecekte olmalı.",
+  BitisBaslangictanSonraOlmali: "Bitiş zamanı başlangıçtan sonra olmalı.",
+  SecimBulunamadi: "Böyle bir seçim yok.",
+  YalnizcaYonetici: "Bu işlemi yalnızca seçimin yöneticisi yapabilir.",
+  SecimBasladi: "Oylama başladı; seçim ayarları artık kilitli ve değiştirilemez.",
+  SecimIptalEdilmis: "Bu seçim iptal edilmiş.",
+  // Bölge
+  BolgeBulunamadi: "Böyle bir bölge yok.",
+  BolgeBaskaSecimde: "Bu bölge başka bir seçime ait.",
+  YalnizcaBolgeYetkilisi: "Bu bölgede yalnızca seçimin yöneticisi veya bölgenin görevlisi işlem yapabilir.",
+  // Seçmen listesi
+  GecersizMerkleKoku: "Seçmen listesinin parmak izi geçersiz.",
+  SecmenSayisiSifirOlamaz: "Seçmen listesi boş olamaz.",
+  ListeBaslatilmadi: "Önce seçmen listesi başlatılmalı.",
+  FazlaSecmenYayinlandi: "Beyan edilen seçmen sayısından fazla adres yayınlanamaz.",
+  // Pusula
+  BaslikBosOlamaz: "Pusula başlığı boş bırakılamaz.",
+  GecersizSecenekSayisi: "Pusulada 2 ile 50 arasında seçenek olmalı.",
+  SecenekBosOlamaz: "Boş seçenek olamaz.",
+  AyniSecenekIkiKez: "Aynı seçenek iki kez yazılamaz.",
+  PusulaBulunamadi: "Böyle bir pusula yok.",
+  // Oy
+  OylamaHenuzBaslamadi: "Oylama henüz başlamadı.",
+  OylamaBitti: "Oylama süresi doldu; artık oy verilemez.",
+  GecersizSecenek: "Geçersiz seçenek.",
+  PusulaBuBolgedeGecersiz: "Bu pusula sizin bölgenizde geçerli değil.",
+  ListeTamamlanmamis: "Bu bölgenin seçmen listesi tamamen yayınlanmadığı için oy kullanılamıyor.",
+  ListedeYok: "Bu cüzdan, bölgenin seçmen listesinde değil.",
+  ZatenOyKullanildi: "Bu pusulada zaten oy kullandınız. Her pusulada yalnızca bir kez oy verilebilir.",
+};
+
+/**
+ * Bir hatayı kullanıcıya gösterilecek Türkçe metne çevirir.
+ * @param {any} hata  ethers veya cüzdandan gelen hata
+ * @param {import("ethers").Interface} [arayuz]  sözleşmenin arayüzü (hata adını çözmek için)
+ */
+export function hataMesaji(hata, arayuz) {
+  // Kullanıcı cüzdanda "Reddet"e bastı
+  if (hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001)
+    return "İşlemi cüzdanınızda reddettiniz. Hiçbir şey kaydedilmedi.";
+
+  // Sözleşme kuralı: hatanın adını bul
+  const ad = hata?.revert?.name;
+  if (ad && SOZLESME_HATALARI[ad]) return SOZLESME_HATALARI[ad];
+  const veri = hata?.data ?? hata?.info?.error?.data?.data ?? hata?.info?.error?.data ?? hata?.error?.data;
+  if (arayuz && typeof veri === "string" && veri.startsWith("0x")) {
+    try {
+      const cozulen = arayuz.parseError(veri);
+      if (cozulen && SOZLESME_HATALARI[cozulen.name]) return SOZLESME_HATALARI[cozulen.name];
+    } catch {
+      /* çözülemedi, aşağıdaki genel mesajlara geç */
+    }
+  }
+
+  const metin = `${hata?.shortMessage ?? ""} ${hata?.message ?? ""}`.toLowerCase();
+  if (metin.includes("nonce"))
+    return "Cüzdanınız demo ağının yeniden başlatıldığını fark etmedi. MetaMask'te Ayarlar → Gelişmiş → \"Etkinlik sekmesi verilerini temizle\" seçeneğini kullanıp tekrar deneyin.";
+  if (metin.includes("insufficient funds")) return "Cüzdanınızda işlem ücretini ödeyecek kadar ETH yok.";
+  if (metin.includes("failed to fetch") || metin.includes("could not coalesce"))
+    return "Demo blokzincirine ulaşılamadı. \"npm run demo:dugum\" komutunun çalıştığından emin olun.";
+
+  return `İşlem başarısız oldu: ${hata?.shortMessage ?? hata?.message ?? "bilinmeyen hata"}`;
+}

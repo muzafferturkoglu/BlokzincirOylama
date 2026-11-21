@@ -157,6 +157,25 @@ h2 {
   color: var(--vurgu);
 }
 
+.cuzdan-rozeti {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+.cuzdan-noktasi {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--basari);
+}
+
 /* ---- Alt bilgi ---- */
 
 .alt-bilgi {
