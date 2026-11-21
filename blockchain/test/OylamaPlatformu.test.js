@@ -98,4 +98,97 @@ describe("OylamaPlatformu", function () {
         .to.be.revertedWithCustomError(platform, "BitisBaslangictanSonraOlmali");
     });
   });
+
+  // Ayşe'nin yönettiği, yarın başlayan bir seçim hazırlar.
+  async function secimliKurulum() {
+    const temel = await kurulum();
+    const baslangic = temel.simdi + GUN;
+    const bitis = baslangic + 8 * SAAT;
+    await temel.platform.connect(temel.ayse).secimOlustur("Haziran Genel Kurulu", baslangic, bitis);
+    return { ...temel, baslangic, bitis, secimId: 1 };
+  }
+
+  describe("Seçim saatlerini güncelleme", function () {
+    it("yönetici başlamadan önce saatleri değiştirebilmeli", async function () {
+      const { platform, ayse, simdi, secimId } = await secimliKurulum();
+      const yeniBaslangic = simdi + 3 * GUN;
+      const yeniBitis = yeniBaslangic + 10 * SAAT;
+
+      await expect(platform.connect(ayse).secimSaatleriniGuncelle(secimId, yeniBaslangic, yeniBitis))
+        .to.emit(platform, "SecimSaatleriGuncellendi")
+        .withArgs(secimId, yeniBaslangic, yeniBitis);
+
+      const secim = await platform.secimler(secimId);
+      expect(secim.baslangic).to.equal(BigInt(yeniBaslangic));
+      expect(secim.bitis).to.equal(BigInt(yeniBitis));
+    });
+
+    it("yönetici olmayan kişinin değiştirmesini reddetmeli", async function () {
+      const { platform, mehmet, simdi, secimId } = await secimliKurulum();
+      await expect(
+        platform.connect(mehmet).secimSaatleriniGuncelle(secimId, simdi + 3 * GUN, simdi + 4 * GUN),
+      ).to.be.revertedWithCustomError(platform, "YalnizcaYonetici");
+    });
+
+    it("KİLİT: seçim başladıktan sonra saat değişikliğini reddetmeli", async function () {
+      const { platform, ayse, baslangic, secimId } = await secimliKurulum();
+      // Blokzincirin saatini seçimin başlangıç anına ileri sar
+      await time.increaseTo(baslangic);
+
+      await expect(
+        platform.connect(ayse).secimSaatleriniGuncelle(secimId, baslangic + GUN, baslangic + 2 * GUN),
+      ).to.be.revertedWithCustomError(platform, "SecimBasladi");
+    });
+
+    it("yeni saatler de kurallara uymalı (bitiş başlangıçtan sonra)", async function () {
+      const { platform, ayse, simdi, secimId } = await secimliKurulum();
+      await expect(
+        platform.connect(ayse).secimSaatleriniGuncelle(secimId, simdi + 3 * GUN, simdi + 2 * GUN),
+      ).to.be.revertedWithCustomError(platform, "BitisBaslangictanSonraOlmali");
+    });
+
+    it("olmayan bir seçimi güncellemeyi reddetmeli", async function () {
+      const { platform, ayse, simdi } = await secimliKurulum();
+      await expect(
+        platform.connect(ayse).secimSaatleriniGuncelle(99, simdi + 3 * GUN, simdi + 4 * GUN),
+      ).to.be.revertedWithCustomError(platform, "SecimBulunamadi");
+    });
+  });
+
+  describe("Seçimi iptal etme", function () {
+    it("yönetici başlamadan önce seçimi iptal edebilmeli", async function () {
+      const { platform, ayse, secimId } = await secimliKurulum();
+
+      await expect(platform.connect(ayse).secimiIptalEt(secimId))
+        .to.emit(platform, "SecimIptalEdildi")
+        .withArgs(secimId);
+
+      expect((await platform.secimler(secimId)).iptal).to.equal(true);
+    });
+
+    it("yönetici olmayan kişinin iptal etmesini reddetmeli", async function () {
+      const { platform, mehmet, secimId } = await secimliKurulum();
+      await expect(platform.connect(mehmet).secimiIptalEt(secimId))
+        .to.be.revertedWithCustomError(platform, "YalnizcaYonetici");
+    });
+
+    it("KİLİT: başlamış seçimi kimse durduramamalı (yönetici bile)", async function () {
+      const { platform, ayse, baslangic, secimId } = await secimliKurulum();
+      await time.increaseTo(baslangic);
+
+      await expect(platform.connect(ayse).secimiIptalEt(secimId))
+        .to.be.revertedWithCustomError(platform, "SecimBasladi");
+    });
+
+    it("iptal edilmiş seçim tekrar iptal edilemez ve saatleri değiştirilemez", async function () {
+      const { platform, ayse, simdi, secimId } = await secimliKurulum();
+      await platform.connect(ayse).secimiIptalEt(secimId);
+
+      await expect(platform.connect(ayse).secimiIptalEt(secimId))
+        .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
+      await expect(
+        platform.connect(ayse).secimSaatleriniGuncelle(secimId, simdi + 3 * GUN, simdi + 4 * GUN),
+      ).to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
+    });
+  });
 });
