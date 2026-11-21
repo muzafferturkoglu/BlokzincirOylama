@@ -1,0 +1,274 @@
+/* ==========================================================================
+   AçıkSandık – genel tasarım kuralları
+   Renkler değişken (--isim) olarak tanımlıdır; koyu tema otomatik uygulanır.
+   ========================================================================== */
+
+:root {
+  --zemin: #f6f7f9;
+  --yuzey: #ffffff;
+  --yuzey-2: #eef1f5;
+  --cizgi: #dde2ea;
+  --metin: #18202b;
+  --metin-soluk: #5a6676;
+  --vurgu: #1f5fbf;
+  --vurgu-acik: #e6eefb;
+  --basari: #1f9d55;
+  --basari-acik: #e5f5ec;
+  --uyari: #b7791f;
+  --uyari-acik: #fdf3e1;
+  --hata: #c53030;
+  --hata-acik: #fdeaea;
+
+  --kose: 10px;
+  --golge: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --yazi: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #0f141a;
+    --yuzey: #161d26;
+    --yuzey-2: #1d2631;
+    --cizgi: #2a3441;
+    --metin: #e7ecf2;
+    --metin-soluk: #9aa7b6;
+    --vurgu: #5b9cf5;
+    --vurgu-acik: #1a2a40;
+    --basari: #3cc47c;
+    --basari-acik: #15301f;
+    --uyari: #e0a84a;
+    --uyari-acik: #33281a;
+    --hata: #f07070;
+    --hata-acik: #3a1c1c;
+    --golge: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--metin);
+  font-family: var(--yazi);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--vurgu);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+/* ---- Yerleşim ---- */
+
+.sayfa-cercevesi {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.kapsayici {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.icerik {
+  flex: 1;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+/* ---- Üst menü ---- */
+
+.ust-menu {
+  background: var(--yuzey);
+  border-bottom: 1px solid var(--cizgi);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.ust-menu-ic {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--metin);
+  text-decoration: none;
+}
+
+.logo-simge {
+  width: 28px;
+  height: 28px;
+}
+
+.menu-baglantilari {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.menu-baglantilari a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--metin-soluk);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.menu-baglantilari a:hover {
+  background: var(--yuzey-2);
+  color: var(--metin);
+}
+
+.menu-baglantilari a.active {
+  background: var(--vurgu-acik);
+  color: var(--vurgu);
+}
+
+/* ---- Alt bilgi ---- */
+
+.alt-bilgi {
+  border-top: 1px solid var(--cizgi);
+  padding: 20px 0;
+  color: var(--metin-soluk);
+  font-size: 0.875rem;
+}
+
+/* ---- Düğmeler ---- */
+
+.dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--vurgu);
+  color: #fff;
+}
+
+.dugme:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.dugme:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dugme-ikincil {
+  background: var(--yuzey);
+  color: var(--metin);
+  border-color: var(--cizgi);
+}
+
+/* ---- Kartlar ---- */
+
+.kart {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  box-shadow: var(--golge);
+  padding: 20px;
+}
+
+.kart + .kart {
+  margin-top: 16px;
+}
+
+/* ---- Sayfa başlığı ---- */
+
+.sayfa-basligi {
+  margin-bottom: 24px;
+}
+
+.sayfa-basligi p {
+  color: var(--metin-soluk);
+  margin: 0;
+}
+
+/* ---- Bilgi kutusu ---- */
+
+.bilgi-kutusu {
+  border-radius: var(--kose);
+  padding: 12px 16px;
+  background: var(--vurgu-acik);
+  color: var(--metin);
+  border-left: 4px solid var(--vurgu);
+}
+
+.bilgi-kutusu.uyari {
+  background: var(--uyari-acik);
+  border-left-color: var(--uyari);
+}
+
+/* ---- Yapım aşamasındaki sayfa ---- */
+
+.yapim-listesi {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.yapim-listesi li + li {
+  margin-top: 4px;
+}
+
+/* ---- Telefon ---- */
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .ust-menu-ic {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .menu-baglantilari {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .ust-menu-ic > .dugme {
+    margin-left: auto;
+  }
+}
