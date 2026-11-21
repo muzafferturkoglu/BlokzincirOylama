@@ -112,7 +112,7 @@ Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy 
 |---|---|---|
 | 0. Hazırlık | Node.js, VS Code, Git · klasör · plan dosyası · hoca özeti | ✅ |
 | 1. Sözleşme – temel | Seçim, pusula, saat/kilit kuralları, oy verme + testleri | ✅ (40 test) |
-| 2. Sözleşme – kapsayıcılık | Bölgeler, roller, Merkle, liste notları + testleri | ⏳ |
+| 2. Sözleşme – kapsayıcılık | Bölgeler, roller, Merkle, liste notları + testleri | ✅ (77 test) |
 | 3. Güvenlik ve ölçüm | Saldırı testleri, tehdit modeli, maliyet analizi, kapsama | ⏳ |
 | 4. Demo verisi | Apartman + mini ülke seçimi, saati ileri sar | ⏳ |
 | 5. Arayüz iskeleti | Sayfaların görünümü | ⏳ |

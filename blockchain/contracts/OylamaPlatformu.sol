@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+// OpenZeppelin: güvenliği denetlenmiş, yaygın kullanılan hazır sözleşme kütüphanesi.
+// MerkleProof: "bu adres, parmak izi şu olan listenin içinde mi?" sorusunu matematiksel olarak doğrular.
+import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
+
 /// @title Oylama Platformu
 /// @notice Blokzincir tabanlı, genel amaçlı, şeffaf ve denetlenebilir oylama platformu.
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
 ///      Bu sürümde: seçim oluşturma/güncelleme/iptal, bölgeler, pusulalar
 ///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
-///      bölge görevlileri, seçmen listesinin kaydı (parmak izi + not olarak adresler).
-///      Oy verirken liste kontrolü sonraki adımda bağlanacak.
+///      bölge görevlileri, seçmen listesi (parmak izi + not olarak adresler)
+///      ve oy verirken Merkle kanıtıyla liste kontrolü.
 contract OylamaPlatformu {
     // =====================================================================
     //  SÜRÜM
@@ -240,6 +244,8 @@ contract OylamaPlatformu {
     error OylamaBitti();                    // Oylama süresi doldu
     error GecersizSecenek();                // Pusulada bu sırada seçenek yok
     error PusulaBuBolgedeGecersiz();        // Bu pusula bu bölgede geçerli değil
+    error ListeTamamlanmamis();             // Bölgenin seçmen listesi tam yayınlanmamış; oy kullanılamaz
+    error ListedeYok();                     // Seçmen bu bölgenin listesinde değil (kanıt geçersiz)
     error ZatenOyKullanildi();              // Bu adres bu pusulada zaten oy kullandı (TEK OY)
 
     // =====================================================================
@@ -433,13 +439,19 @@ contract OylamaPlatformu {
     //  OY VERME
     // =====================================================================
 
-    /// @notice Bir pusulada, belirtilen bölgeden oy kullanır.
-    /// @dev NOT: Seçmen listesi (Merkle) sonraki adımlarda eklenecek. O zamana kadar
-    ///      her adres oy verebilir ve bölgesini kendisi seçer (GEÇİCİ DURUM).
+    /// @notice Bir pusulada, kayıtlı olduğu bölgeden oy kullanır.
+    /// @dev Seçmen, bölgenin listesinde olduğunu bir Merkle KANITI ile gösterir.
+    ///      Kanıt, zincirdeki liste notlarından web sitesinde otomatik üretilir.
     /// @param pusulaId   Oy verilecek pusula
-    /// @param bolgeId    Seçmenin bölgesi
+    /// @param bolgeId    Seçmenin kayıtlı olduğu bölge
     /// @param secenekNo  Seçilen seçeneğin sırası (0'dan başlar)
-    function oyVer(uint256 pusulaId, uint256 bolgeId, uint256 secenekNo) external {
+    /// @param kanit      Seçmenin bölge listesinde olduğunu gösteren Merkle kanıtı
+    function oyVer(
+        uint256 pusulaId,
+        uint256 bolgeId,
+        uint256 secenekNo,
+        bytes32[] calldata kanit
+    ) external {
         Pusula storage pusula = pusulalar[pusulaId];
         if (pusula.secimId == 0) revert PusulaBulunamadi();
         uint256 secimId = pusula.secimId;
@@ -454,6 +466,12 @@ contract OylamaPlatformu {
         // --- Bölge kontrolleri ---
         _bolgeBuSecimdeMi(bolgeId, secimId);
         if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
+
+        // --- Seçmen listesi kontrolleri ---
+        // Kural: Listesi herkese açık ve TAM yayınlanmamış bölgede oy kullanılamaz.
+        if (!listeTamamMi(bolgeId)) revert ListeTamamlanmamis();
+        // Kural: Yalnızca bölge listesindeki seçmen oy verebilir.
+        if (!_listedeMi(bolgeler[bolgeId].merkleKoku, msg.sender, kanit)) revert ListedeYok();
 
         // --- Seçenek ve tek oy kontrolleri ---
         if (secenekNo >= pusula.secenekler.length) revert GecersizSecenek();
@@ -490,7 +508,7 @@ contract OylamaPlatformu {
     }
 
     /// @notice Bölgenin seçmen listesi TAMAMEN yayınlandı mı?
-    /// @dev Kural: Listesi tam yayınlanmamış bölgede oy kullanılamaz (sonraki adımda bağlanacak).
+    /// @dev Kural: Listesi tam yayınlanmamış bölgede oy kullanılamaz.
     function listeTamamMi(uint256 bolgeId) public view returns (bool) {
         Bolge storage bolge = bolgeler[bolgeId];
         return bolge.secmenSayisi > 0 && bolge.yayinlananSayisi == bolge.secmenSayisi;
@@ -569,6 +587,19 @@ contract OylamaPlatformu {
         uint256 bolgeninSecimi = bolgeler[bolgeId].secimId;
         if (bolgeninSecimi == 0) revert BolgeBulunamadi();
         if (bolgeninSecimi != secimId) revert BolgeBaskaSecimde();
+    }
+
+    /// Adresin, parmak izi verilen listede olup olmadığını Merkle kanıtıyla doğrular.
+    /// Yaprak (leaf) biçimi, OpenZeppelin "StandardMerkleTree" kütüphanesiyle birebir aynıdır:
+    ///   yaprak = keccak256( keccak256( abi.encode(adres) ) )
+    /// (Çift özet, bilinen bir saldırı türüne — "ikinci ön-görüntü" — karşı korumadır.)
+    function _listedeMi(
+        bytes32 merkleKoku,
+        address adres,
+        bytes32[] calldata kanit
+    ) private pure returns (bool) {
+        bytes32 yaprak = keccak256(bytes.concat(keccak256(abi.encode(adres))));
+        return MerkleProof.verifyCalldata(kanit, merkleKoku, yaprak);
     }
 
     /// Pusula bu bölgede geçerli mi? Bölge listesi boşsa tüm bölgelerde geçerlidir.
