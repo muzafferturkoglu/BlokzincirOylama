@@ -71,6 +71,17 @@ describe("OylamaPlatformu", function () {
     expect(await platform.SURUM()).to.equal("0.1.0");
   });
 
+  // Ölçeklenebilirlik analizindeki karşılaştırma sözleşmesinin doğru çalıştığını doğrular
+  // (platformun parçası değildir; yalnızca ölçüm için).
+  it("ölçüm için kullanılan klasik liste sözleşmesi adresleri kaydedebilmeli", async function () {
+    const [a, b, c] = await ethers.getSigners();
+    const klasik = await ethers.deployContract("KlasikListe");
+    await klasik.secmenleriEkle(1, [a.address, b.address]);
+    expect(await klasik.kayitli(1, a.address)).to.equal(true);
+    expect(await klasik.kayitli(1, b.address)).to.equal(true);
+    expect(await klasik.kayitli(1, c.address)).to.equal(false);
+  });
+
   // ---------------------------------------------------------------------
   //  SEÇİM
   // ---------------------------------------------------------------------
