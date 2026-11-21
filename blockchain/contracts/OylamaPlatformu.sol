@@ -4,7 +4,8 @@ pragma solidity 0.8.28;
 /// @title Oylama Platformu
 /// @notice Blokzincir tabanlı, genel amaçlı, şeffaf ve denetlenebilir oylama platformu.
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
-///      Bu sürümde: seçim oluşturma, başlamadan önce saat güncelleme ve iptal.
+///      Bu sürümde: seçim oluşturma, başlamadan önce saat güncelleme ve iptal,
+///      pusula ekleme ve güncelleme.
 ///      Diğer parçalar sonraki adımlarda eklenecek.
 contract OylamaPlatformu {
     // =====================================================================
@@ -28,6 +29,22 @@ contract OylamaPlatformu {
         bool iptal;         // Seçim başlamadan önce iptal edildiyse true
     }
 
+    /// Pusulanın türü. İkisi de aynı şekilde çalışır; tür yalnızca
+    /// web sitesinin pusulayı nasıl göstereceğini belirler.
+    enum PusulaTuru {
+        AdaySecimi,   // Örnek: Ali / Ayşe / Mehmet
+        Referandum    // Örnek: Evet / Hayır (+ isteğe bağlı Çekimser)
+    }
+
+    /// Bir seçimin içindeki tek bir oylama (gerçek hayattaki oy pusulası).
+    /// Örnek: "Cumhurbaşkanlığı", "Asansör yapılsın mı?"
+    struct Pusula {
+        uint256 secimId;        // Bu pusulanın ait olduğu seçim
+        string baslik;          // Pusulanın başlığı
+        PusulaTuru tur;         // Aday seçimi mi, referandum mu
+        string[] secenekler;    // Adaylar veya Evet/Hayır seçenekleri
+    }
+
     // =====================================================================
     //  DEPOLAMA (blokzincirde kalıcı olarak saklanan veriler)
     // =====================================================================
@@ -39,6 +56,22 @@ contract OylamaPlatformu {
     /// Seçim numarası → seçim bilgileri.
     /// "public" olduğu için herkes okuyabilir (cüzdana gerek yok).
     mapping(uint256 => Secim) public secimler;
+
+    /// Bir pusulada en az ve en fazla kaç seçenek olabileceği.
+    /// Üst sınır, çok büyük pusulaların sistemi tıkamasını önler.
+    uint256 public constant EN_AZ_SECENEK = 2;
+    uint256 public constant EN_FAZLA_SECENEK = 50;
+
+    /// Şimdiye kadar oluşturulan pusula sayısı (tüm seçimler genelinde).
+    /// Pusula numaraları da 1'den başlar.
+    uint256 public pusulaSayisi;
+
+    /// Pusula numarası → pusula bilgileri.
+    /// Seçenek listesini okumak için pusulaSecenekleri() işlevi kullanılır.
+    mapping(uint256 => Pusula) public pusulalar;
+
+    /// Seçim numarası → o seçimdeki pusulaların numaraları.
+    mapping(uint256 => uint256[]) private _secimPusulalari;
 
     // =====================================================================
     //  OLAYLAR (event) — zincire düşülen, herkesin görebileceği "kayıt notları"
@@ -58,6 +91,24 @@ contract OylamaPlatformu {
 
     /// Yönetici seçimi (başlamadan önce) iptal ettiğinde yayınlanır.
     event SecimIptalEdildi(uint256 indexed secimId);
+
+    /// Bir seçime yeni pusula eklendiğinde yayınlanır.
+    event PusulaEklendi(
+        uint256 indexed pusulaId,
+        uint256 indexed secimId,
+        string baslik,
+        PusulaTuru tur,
+        string[] secenekler
+    );
+
+    /// Bir pusulanın başlığı/türü/seçenekleri (başlamadan önce) değiştirildiğinde yayınlanır.
+    event PusulaGuncellendi(
+        uint256 indexed pusulaId,
+        uint256 indexed secimId,
+        string baslik,
+        PusulaTuru tur,
+        string[] secenekler
+    );
 
     // =====================================================================
     //  HATALAR — bir kural çiğnenince işlem bu hatalarla reddedilir
@@ -83,6 +134,21 @@ contract OylamaPlatformu {
 
     /// Seçim iptal edilmiş; üzerinde işlem yapılamaz.
     error SecimIptalEdilmis();
+
+    /// Pusula başlığı boş bırakılamaz.
+    error BaslikBosOlamaz();
+
+    /// Seçenek sayısı 2 ile 50 arasında olmalı.
+    error GecersizSecenekSayisi();
+
+    /// Seçeneklerden biri boş bırakılmış.
+    error SecenekBosOlamaz();
+
+    /// Aynı pusulada aynı isimli iki seçenek olamaz.
+    error AyniSecenekIkiKez();
+
+    /// Bu numarada bir pusula yok.
+    error PusulaBulunamadi();
 
     // =====================================================================
     //  İŞLEVLER
@@ -144,6 +210,67 @@ contract OylamaPlatformu {
         emit SecimIptalEdildi(secimId);
     }
 
+    /// @notice Seçime yeni bir pusula ekler.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
+    /// @param secimId     Pusulanın ekleneceği seçim
+    /// @param baslik      Pusula başlığı (ör. "Cumhurbaşkanlığı", "Asansör yapılsın mı?")
+    /// @param tur         AdaySecimi (0) veya Referandum (1)
+    /// @param secenekler  Adaylar veya Evet/Hayır seçenekleri (2 ile 50 arası)
+    /// @return pusulaId   Oluşturulan pusulanın numarası
+    function pusulaEkle(
+        uint256 secimId,
+        string calldata baslik,
+        PusulaTuru tur,
+        string[] calldata secenekler
+    ) external returns (uint256 pusulaId) {
+        _duzenlenebilirSecim(secimId);
+        _pusulaBilgileriniKontrolEt(baslik, secenekler);
+
+        pusulaSayisi += 1;
+        pusulaId = pusulaSayisi;
+
+        Pusula storage pusula = pusulalar[pusulaId];
+        pusula.secimId = secimId;
+        _pusulaBilgileriniYaz(pusula, baslik, tur, secenekler);
+
+        _secimPusulalari[secimId].push(pusulaId);
+
+        emit PusulaEklendi(pusulaId, secimId, baslik, tur, secenekler);
+    }
+
+    /// @notice Bir pusulanın başlığını, türünü ve seçeneklerini baştan yazar.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
+    ///      Eski seçenekler tamamen silinir, yerine yenileri yazılır.
+    function pusulayiGuncelle(
+        uint256 pusulaId,
+        string calldata baslik,
+        PusulaTuru tur,
+        string[] calldata secenekler
+    ) external {
+        Pusula storage pusula = pusulalar[pusulaId];
+        if (pusula.secimId == 0) revert PusulaBulunamadi();
+        _duzenlenebilirSecim(pusula.secimId);
+        _pusulaBilgileriniKontrolEt(baslik, secenekler);
+
+        _pusulaBilgileriniYaz(pusula, baslik, tur, secenekler);
+
+        emit PusulaGuncellendi(pusulaId, pusula.secimId, baslik, tur, secenekler);
+    }
+
+    // =====================================================================
+    //  OKUMA İŞLEVLERİ (ücretsiz, cüzdan gerekmez)
+    // =====================================================================
+
+    /// @notice Bir pusulanın seçeneklerini döndürür.
+    function pusulaSecenekleri(uint256 pusulaId) external view returns (string[] memory) {
+        return pusulalar[pusulaId].secenekler;
+    }
+
+    /// @notice Bir seçimdeki tüm pusulaların numaralarını döndürür.
+    function secimPusulalari(uint256 secimId) external view returns (uint256[] memory) {
+        return _secimPusulalari[secimId];
+    }
+
     // =====================================================================
     //  İÇ YARDIMCILAR (yalnızca sözleşmenin kendisi kullanır)
     // =====================================================================
@@ -163,5 +290,42 @@ contract OylamaPlatformu {
         if (msg.sender != secim.yonetici) revert YalnizcaYonetici();
         if (secim.iptal) revert SecimIptalEdilmis();
         if (block.timestamp >= secim.baslangic) revert SecimBasladi();
+    }
+
+    /// Pusula bilgilerinin kurallara uyduğunu kontrol eder:
+    /// başlık dolu, 2–50 seçenek, boş seçenek yok, aynı seçenek iki kez yok.
+    function _pusulaBilgileriniKontrolEt(
+        string calldata baslik,
+        string[] calldata secenekler
+    ) private pure {
+        if (bytes(baslik).length == 0) revert BaslikBosOlamaz();
+
+        uint256 adet = secenekler.length;
+        if (adet < EN_AZ_SECENEK || adet > EN_FAZLA_SECENEK) revert GecersizSecenekSayisi();
+
+        for (uint256 i = 0; i < adet; i++) {
+            if (bytes(secenekler[i]).length == 0) revert SecenekBosOlamaz();
+            // Bu seçeneği kendisinden sonraki her seçenekle karşılaştır.
+            // (En fazla 50 seçenek olduğu için döngü kısa kalır.)
+            bytes32 ozet = keccak256(bytes(secenekler[i]));
+            for (uint256 j = i + 1; j < adet; j++) {
+                if (ozet == keccak256(bytes(secenekler[j]))) revert AyniSecenekIkiKez();
+            }
+        }
+    }
+
+    /// Pusulanın başlığını, türünü ve seçeneklerini depoya yazar (eskileri silerek).
+    function _pusulaBilgileriniYaz(
+        Pusula storage pusula,
+        string calldata baslik,
+        PusulaTuru tur,
+        string[] calldata secenekler
+    ) private {
+        pusula.baslik = baslik;
+        pusula.tur = tur;
+        delete pusula.secenekler;
+        for (uint256 i = 0; i < secenekler.length; i++) {
+            pusula.secenekler.push(secenekler[i]);
+        }
     }
 }
