@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "derle": "hardhat build",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "kapsama": "hardhat test --coverage"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "4.2.2",
