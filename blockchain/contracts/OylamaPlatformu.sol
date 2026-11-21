@@ -4,9 +4,9 @@ pragma solidity 0.8.28;
 /// @title Oylama Platformu
 /// @notice Blokzincir tabanlı, genel amaçlı, şeffaf ve denetlenebilir oylama platformu.
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
-///      Bu sürümde: seçim oluşturma, başlamadan önce saat güncelleme ve iptal,
-///      pusula ekleme ve güncelleme, oy verme ve sonuçlar.
-///      Diğer parçalar sonraki adımlarda eklenecek.
+///      Bu sürümde: seçim oluşturma/güncelleme/iptal, bölgeler, pusulalar
+///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
+///      Görevliler ve seçmen listesi (Merkle) sonraki adımlarda eklenecek.
 contract OylamaPlatformu {
     // =====================================================================
     //  SÜRÜM
@@ -29,6 +29,14 @@ contract OylamaPlatformu {
         bool iptal;         // Seçim başlamadan önce iptal edildiyse true
     }
 
+    /// Bir seçimin içindeki bölge (seçim çevresi).
+    /// Örnek: "Ankara 1", "İzmir 1" — apartmanda tek bölge: "Apartman sakinleri"
+    /// Seçmen listeleri bölgelere bağlı olacak (sonraki adımlarda).
+    struct Bolge {
+        uint256 secimId;    // Bölgenin ait olduğu seçim
+        string ad;          // Bölgenin adı
+    }
+
     /// Pusulanın türü. İkisi de aynı şekilde çalışır; tür yalnızca
     /// web sitesinin pusulayı nasıl göstereceğini belirler.
     enum PusulaTuru {
@@ -37,51 +45,83 @@ contract OylamaPlatformu {
     }
 
     /// Bir seçimin içindeki tek bir oylama (gerçek hayattaki oy pusulası).
-    /// Örnek: "Cumhurbaşkanlığı", "Asansör yapılsın mı?"
+    /// Örnek: "Cumhurbaşkanlığı" (tüm bölgeler), "Milletvekili – Ankara 1" (yalnızca Ankara 1)
     struct Pusula {
         uint256 secimId;        // Bu pusulanın ait olduğu seçim
         string baslik;          // Pusulanın başlığı
         PusulaTuru tur;         // Aday seçimi mi, referandum mu
         string[] secenekler;    // Adaylar veya Evet/Hayır seçenekleri
+        uint256[] bolgeler;     // Geçerli olduğu bölgeler. BOŞ = seçimin TÜM bölgeleri
     }
 
     // =====================================================================
-    //  DEPOLAMA (blokzincirde kalıcı olarak saklanan veriler)
+    //  SABİTLER
     // =====================================================================
-
-    /// Şimdiye kadar oluşturulan seçim sayısı.
-    /// Seçim numaraları 1'den başlar: ilk seçim 1, ikincisi 2, ...
-    uint256 public secimSayisi;
-
-    /// Seçim numarası → seçim bilgileri.
-    /// "public" olduğu için herkes okuyabilir (cüzdana gerek yok).
-    mapping(uint256 => Secim) public secimler;
 
     /// Bir pusulada en az ve en fazla kaç seçenek olabileceği.
     /// Üst sınır, çok büyük pusulaların sistemi tıkamasını önler.
     uint256 public constant EN_AZ_SECENEK = 2;
     uint256 public constant EN_FAZLA_SECENEK = 50;
 
-    /// Şimdiye kadar oluşturulan pusula sayısı (tüm seçimler genelinde).
-    /// Pusula numaraları da 1'den başlar.
+    // =====================================================================
+    //  DEPOLAMA (blokzincirde kalıcı olarak saklanan veriler)
+    //  "public" olanları herkes okuyabilir (cüzdana gerek yok).
+    // =====================================================================
+
+    // ---- Seçimler ----
+
+    /// Şimdiye kadar oluşturulan seçim sayısı. Numaralar 1'den başlar.
+    uint256 public secimSayisi;
+
+    /// Seçim numarası → seçim bilgileri.
+    mapping(uint256 => Secim) public secimler;
+
+    // ---- Bölgeler ----
+
+    /// Şimdiye kadar oluşturulan bölge sayısı (tüm seçimler genelinde). 1'den başlar.
+    uint256 public bolgeSayisi;
+
+    /// Bölge numarası → bölge bilgileri.
+    mapping(uint256 => Bolge) public bolgeler;
+
+    /// Seçim numarası → o seçimdeki bölgelerin numaraları.
+    mapping(uint256 => uint256[]) private _secimBolgeleri;
+
+    // ---- Pusulalar ----
+
+    /// Şimdiye kadar oluşturulan pusula sayısı (tüm seçimler genelinde). 1'den başlar.
     uint256 public pusulaSayisi;
 
     /// Pusula numarası → pusula bilgileri.
-    /// Seçenek listesini okumak için pusulaSecenekleri() işlevi kullanılır.
+    /// Seçenekler için pusulaSecenekleri(), bölgeler için pusulaBolgeleri() kullanılır.
     mapping(uint256 => Pusula) public pusulalar;
 
     /// Seçim numarası → o seçimdeki pusulaların numaraları.
     mapping(uint256 => uint256[]) private _secimPusulalari;
 
-    /// Pusula numarası → adres → bu adres bu pusulada oy kullandı mı?
-    /// (TEK OY KURALI bu kayıtla uygulanır.)
+    /// Pusula → bölge → pusula bu bölgede geçerli mi?
+    /// (Yalnızca bölge listesi BOŞ OLMAYAN pusulalar için kullanılır.)
+    /// Oy verirken uzun döngüye girmeden hızlıca kontrol etmek için tutulur.
+    mapping(uint256 => mapping(uint256 => bool)) private _pusulaBolgedeGecerli;
+
+    // ---- Oylar ----
+
+    /// Pusula → adres → bu adres bu pusulada oy kullandı mı?
+    /// (TEK OY KURALI bu kayıtla uygulanır. Bölgeden bağımsızdır:
+    ///  bir adres bir pusulada, hangi bölgeden olursa olsun, yalnızca bir kez oy verir.)
     mapping(uint256 => mapping(address => bool)) public oyKullandi;
 
-    /// Pusula numarası → seçenek sırası → aldığı oy sayısı.
-    mapping(uint256 => mapping(uint256 => uint256)) private _oySayilari;
+    /// Pusula → seçenek → toplam oy (tüm bölgeler).
+    mapping(uint256 => mapping(uint256 => uint256)) private _toplamSecenekOyu;
 
-    /// Pusula numarası → toplam kullanılan oy (katılım).
+    /// Pusula → bölge → seçenek → o bölgedeki oy.
+    mapping(uint256 => mapping(uint256 => mapping(uint256 => uint256))) private _bolgeSecenekOyu;
+
+    /// Pusula → toplam kullanılan oy (katılım, tüm bölgeler).
     mapping(uint256 => uint256) public toplamOy;
+
+    /// Pusula → bölge → o bölgede kullanılan oy (bölge katılımı).
+    mapping(uint256 => mapping(uint256 => uint256)) public bolgeToplamOy;
 
     // =====================================================================
     //  OLAYLAR (event) — zincire düşülen, herkesin görebileceği "kayıt notları"
@@ -102,13 +142,27 @@ contract OylamaPlatformu {
     /// Yönetici seçimi (başlamadan önce) iptal ettiğinde yayınlanır.
     event SecimIptalEdildi(uint256 indexed secimId);
 
+    /// Bir seçime yeni bölge eklendiğinde yayınlanır.
+    event BolgeEklendi(uint256 indexed bolgeId, uint256 indexed secimId, string ad);
+
     /// Bir seçime yeni pusula eklendiğinde yayınlanır.
     event PusulaEklendi(
         uint256 indexed pusulaId,
         uint256 indexed secimId,
         string baslik,
         PusulaTuru tur,
-        string[] secenekler
+        string[] secenekler,
+        uint256[] bolgeler
+    );
+
+    /// Bir pusula (başlamadan önce) değiştirildiğinde yayınlanır.
+    event PusulaGuncellendi(
+        uint256 indexed pusulaId,
+        uint256 indexed secimId,
+        string baslik,
+        PusulaTuru tur,
+        string[] secenekler,
+        uint256[] bolgeler
     );
 
     /// Bir oy kullanıldığında yayınlanır.
@@ -118,72 +172,43 @@ contract OylamaPlatformu {
         uint256 indexed pusulaId,
         uint256 indexed secimId,
         address indexed secmen,
+        uint256 bolgeId,
         uint256 secenekNo
-    );
-
-    /// Bir pusulanın başlığı/türü/seçenekleri (başlamadan önce) değiştirildiğinde yayınlanır.
-    event PusulaGuncellendi(
-        uint256 indexed pusulaId,
-        uint256 indexed secimId,
-        string baslik,
-        PusulaTuru tur,
-        string[] secenekler
     );
 
     // =====================================================================
     //  HATALAR — bir kural çiğnenince işlem bu hatalarla reddedilir
     // =====================================================================
 
-    /// Seçim adı boş bırakılamaz.
-    error AdBosOlamaz();
+    // ---- Seçim ----
+    error AdBosOlamaz();                    // Ad boş bırakılamaz
+    error BaslangicGelecekteOlmali();       // Başlangıç gelecekte olmalı
+    error BitisBaslangictanSonraOlmali();   // Bitiş başlangıçtan sonra olmalı
+    error SecimBulunamadi();                // Bu numarada seçim yok
+    error YalnizcaYonetici();               // Yalnızca seçimin yöneticisi yapabilir
+    error SecimBasladi();                   // Seçim başladı; değişiklik yapılamaz (KİLİT)
+    error SecimIptalEdilmis();              // Seçim iptal edilmiş
 
-    /// Başlangıç zamanı gelecekte olmalı (geçmişte başlayan seçim kurulamaz).
-    error BaslangicGelecekteOlmali();
+    // ---- Bölge ----
+    error BolgeBulunamadi();                // Bu numarada bölge yok
+    error BolgeBaskaSecimde();              // Bu bölge başka bir seçime ait
 
-    /// Bitiş zamanı başlangıçtan sonra olmalı.
-    error BitisBaslangictanSonraOlmali();
+    // ---- Pusula ----
+    error BaslikBosOlamaz();                // Pusula başlığı boş olamaz
+    error GecersizSecenekSayisi();          // Seçenek sayısı 2–50 arasında olmalı
+    error SecenekBosOlamaz();               // Boş seçenek olamaz
+    error AyniSecenekIkiKez();              // Aynı isimli iki seçenek olamaz
+    error PusulaBulunamadi();               // Bu numarada pusula yok
 
-    /// Bu numarada bir seçim yok.
-    error SecimBulunamadi();
-
-    /// Bu işlemi yalnızca seçimin yöneticisi yapabilir.
-    error YalnizcaYonetici();
-
-    /// Seçim başladı; artık değişiklik yapılamaz (KİLİT KURALI).
-    error SecimBasladi();
-
-    /// Seçim iptal edilmiş; üzerinde işlem yapılamaz.
-    error SecimIptalEdilmis();
-
-    /// Pusula başlığı boş bırakılamaz.
-    error BaslikBosOlamaz();
-
-    /// Seçenek sayısı 2 ile 50 arasında olmalı.
-    error GecersizSecenekSayisi();
-
-    /// Seçeneklerden biri boş bırakılmış.
-    error SecenekBosOlamaz();
-
-    /// Aynı pusulada aynı isimli iki seçenek olamaz.
-    error AyniSecenekIkiKez();
-
-    /// Bu numarada bir pusula yok.
-    error PusulaBulunamadi();
-
-    /// Oylama henüz başlamadı.
-    error OylamaHenuzBaslamadi();
-
-    /// Oylama süresi doldu.
-    error OylamaBitti();
-
-    /// Pusulada bu sırada bir seçenek yok.
-    error GecersizSecenek();
-
-    /// Bu adres bu pusulada zaten oy kullandı (TEK OY KURALI).
-    error ZatenOyKullanildi();
+    // ---- Oy ----
+    error OylamaHenuzBaslamadi();           // Oylama henüz başlamadı
+    error OylamaBitti();                    // Oylama süresi doldu
+    error GecersizSecenek();                // Pusulada bu sırada seçenek yok
+    error PusulaBuBolgedeGecersiz();        // Bu pusula bu bölgede geçerli değil
+    error ZatenOyKullanildi();              // Bu adres bu pusulada zaten oy kullandı (TEK OY)
 
     // =====================================================================
-    //  İŞLEVLER
+    //  SEÇİM İŞLEVLERİ
     // =====================================================================
 
     /// @notice Yeni bir seçim oluşturur. Bu işlemi yapan kişi seçimin yöneticisi olur.
@@ -215,8 +240,7 @@ contract OylamaPlatformu {
     }
 
     /// @notice Seçimin başlangıç ve bitiş saatlerini değiştirir.
-    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
-    ///      Seçim başladıktan sonra saatleri kimse değiştiremez.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce.
     function secimSaatleriniGuncelle(
         uint256 secimId,
         uint64 yeniBaslangic,
@@ -232,28 +256,51 @@ contract OylamaPlatformu {
     }
 
     /// @notice Seçimi iptal eder. İptal geri alınamaz.
-    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
-    ///      Başlamış bir seçimi kimse durduramaz.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce. Başlamış seçimi kimse durduramaz.
     function secimiIptalEt(uint256 secimId) external {
         Secim storage secim = _duzenlenebilirSecim(secimId);
-
         secim.iptal = true;
-
         emit SecimIptalEdildi(secimId);
     }
 
+    // =====================================================================
+    //  BÖLGE İŞLEVLERİ
+    // =====================================================================
+
+    /// @notice Seçime yeni bir bölge (seçim çevresi) ekler.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce.
+    /// @return bolgeId Oluşturulan bölgenin numarası
+    function bolgeEkle(uint256 secimId, string calldata ad) external returns (uint256 bolgeId) {
+        _duzenlenebilirSecim(secimId);
+        if (bytes(ad).length == 0) revert AdBosOlamaz();
+
+        bolgeSayisi += 1;
+        bolgeId = bolgeSayisi;
+
+        bolgeler[bolgeId] = Bolge({secimId: secimId, ad: ad});
+        _secimBolgeleri[secimId].push(bolgeId);
+
+        emit BolgeEklendi(bolgeId, secimId, ad);
+    }
+
+    // =====================================================================
+    //  PUSULA İŞLEVLERİ
+    // =====================================================================
+
     /// @notice Seçime yeni bir pusula ekler.
-    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
-    /// @param secimId     Pusulanın ekleneceği seçim
-    /// @param baslik      Pusula başlığı (ör. "Cumhurbaşkanlığı", "Asansör yapılsın mı?")
-    /// @param tur         AdaySecimi (0) veya Referandum (1)
-    /// @param secenekler  Adaylar veya Evet/Hayır seçenekleri (2 ile 50 arası)
-    /// @return pusulaId   Oluşturulan pusulanın numarası
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce.
+    /// @param secimId          Pusulanın ekleneceği seçim
+    /// @param baslik           Pusula başlığı
+    /// @param tur              AdaySecimi (0) veya Referandum (1)
+    /// @param secenekler       Adaylar veya Evet/Hayır seçenekleri (2 ile 50 arası)
+    /// @param gecerliBolgeler  Pusulanın geçerli olduğu bölgeler. BOŞ liste = TÜM bölgeler.
+    /// @return pusulaId        Oluşturulan pusulanın numarası
     function pusulaEkle(
         uint256 secimId,
         string calldata baslik,
         PusulaTuru tur,
-        string[] calldata secenekler
+        string[] calldata secenekler,
+        uint256[] calldata gecerliBolgeler
     ) external returns (uint256 pusulaId) {
         _duzenlenebilirSecim(secimId);
         _pusulaBilgileriniKontrolEt(baslik, secenekler);
@@ -263,84 +310,117 @@ contract OylamaPlatformu {
 
         Pusula storage pusula = pusulalar[pusulaId];
         pusula.secimId = secimId;
-        _pusulaBilgileriniYaz(pusula, baslik, tur, secenekler);
+        _pusulaBilgileriniYaz(pusulaId, pusula, baslik, tur, secenekler, gecerliBolgeler);
 
         _secimPusulalari[secimId].push(pusulaId);
 
-        emit PusulaEklendi(pusulaId, secimId, baslik, tur, secenekler);
+        emit PusulaEklendi(pusulaId, secimId, baslik, tur, secenekler, gecerliBolgeler);
     }
 
-    /// @notice Bir pusulanın başlığını, türünü ve seçeneklerini baştan yazar.
-    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce yapabilir.
-    ///      Eski seçenekler tamamen silinir, yerine yenileri yazılır.
+    /// @notice Bir pusulanın başlığını, türünü, seçeneklerini ve bölgelerini baştan yazar.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce.
     function pusulayiGuncelle(
         uint256 pusulaId,
         string calldata baslik,
         PusulaTuru tur,
-        string[] calldata secenekler
+        string[] calldata secenekler,
+        uint256[] calldata gecerliBolgeler
     ) external {
         Pusula storage pusula = pusulalar[pusulaId];
         if (pusula.secimId == 0) revert PusulaBulunamadi();
         _duzenlenebilirSecim(pusula.secimId);
         _pusulaBilgileriniKontrolEt(baslik, secenekler);
 
-        _pusulaBilgileriniYaz(pusula, baslik, tur, secenekler);
+        _pusulaBilgileriniYaz(pusulaId, pusula, baslik, tur, secenekler, gecerliBolgeler);
 
-        emit PusulaGuncellendi(pusulaId, pusula.secimId, baslik, tur, secenekler);
+        emit PusulaGuncellendi(pusulaId, pusula.secimId, baslik, tur, secenekler, gecerliBolgeler);
     }
 
-    /// @notice Bir pusulada oy kullanır.
-    /// @dev Kurallar: oylama saatleri içinde, seçim iptal edilmemiş, geçerli seçenek,
-    ///      ve bu adres bu pusulada daha önce oy kullanmamış olmalı.
-    ///      NOT: Seçmen listesi (Merkle) ve bölgeler Aşama 2'de eklenecek;
-    ///      o zamana kadar her adres oy verebilir.
+    // =====================================================================
+    //  OY VERME
+    // =====================================================================
+
+    /// @notice Bir pusulada, belirtilen bölgeden oy kullanır.
+    /// @dev NOT: Seçmen listesi (Merkle) sonraki adımlarda eklenecek. O zamana kadar
+    ///      her adres oy verebilir ve bölgesini kendisi seçer (GEÇİCİ DURUM).
     /// @param pusulaId   Oy verilecek pusula
-    /// @param secenekNo  Seçilen seçeneğin sırası (0'dan başlar: ilk seçenek 0)
-    function oyVer(uint256 pusulaId, uint256 secenekNo) external {
+    /// @param bolgeId    Seçmenin bölgesi
+    /// @param secenekNo  Seçilen seçeneğin sırası (0'dan başlar)
+    function oyVer(uint256 pusulaId, uint256 bolgeId, uint256 secenekNo) external {
         Pusula storage pusula = pusulalar[pusulaId];
         if (pusula.secimId == 0) revert PusulaBulunamadi();
+        uint256 secimId = pusula.secimId;
 
-        Secim storage secim = secimler[pusula.secimId];
+        // --- Seçim ve zaman kontrolleri ---
+        Secim storage secim = secimler[secimId];
         if (secim.iptal) revert SecimIptalEdilmis();
         // Oylama penceresi: başlangıç dahil, bitiş hariç → [başlangıç, bitiş)
         if (block.timestamp < secim.baslangic) revert OylamaHenuzBaslamadi();
         if (block.timestamp >= secim.bitis) revert OylamaBitti();
 
+        // --- Bölge kontrolleri ---
+        _bolgeBuSecimdeMi(bolgeId, secimId);
+        if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
+
+        // --- Seçenek ve tek oy kontrolleri ---
         if (secenekNo >= pusula.secenekler.length) revert GecersizSecenek();
         if (oyKullandi[pusulaId][msg.sender]) revert ZatenOyKullanildi();
 
-        // Önce "oy kullandı" diye işaretle, sonra say.
+        // --- Oyu kaydet: önce "kullandı" işareti, sonra sayım ---
         oyKullandi[pusulaId][msg.sender] = true;
-        _oySayilari[pusulaId][secenekNo] += 1;
+        _toplamSecenekOyu[pusulaId][secenekNo] += 1;
+        _bolgeSecenekOyu[pusulaId][bolgeId][secenekNo] += 1;
         toplamOy[pusulaId] += 1;
+        bolgeToplamOy[pusulaId][bolgeId] += 1;
 
-        emit OyVerildi(pusulaId, pusula.secimId, msg.sender, secenekNo);
+        emit OyVerildi(pusulaId, secimId, msg.sender, bolgeId, secenekNo);
     }
 
     // =====================================================================
     //  OKUMA İŞLEVLERİ (ücretsiz, cüzdan gerekmez)
+    //  Not: Blokzincirdeki veri herkese açık; web sitesi sonuçları
+    //  yalnızca seçim bitince gösterecek.
     // =====================================================================
 
-    /// @notice Bir pusuladaki her seçeneğin aldığı oy sayısını döndürür.
-    /// @dev Sıra, pusulaSecenekleri() ile aynıdır.
-    ///      Not: Blokzincirdeki veri herkese açık olduğu için bu işlev her an
-    ///      çağrılabilir; web sitesi sonuçları yalnızca seçim bitince gösterecek.
-    function oySonuclari(uint256 pusulaId) external view returns (uint256[] memory sonuclar) {
-        uint256 adet = pusulalar[pusulaId].secenekler.length;
-        sonuclar = new uint256[](adet);
-        for (uint256 i = 0; i < adet; i++) {
-            sonuclar[i] = _oySayilari[pusulaId][i];
-        }
+    /// @notice Bir seçimdeki tüm bölgelerin numaraları.
+    function secimBolgeleri(uint256 secimId) external view returns (uint256[] memory) {
+        return _secimBolgeleri[secimId];
     }
 
-    /// @notice Bir pusulanın seçeneklerini döndürür.
+    /// @notice Bir seçimdeki tüm pusulaların numaraları.
+    function secimPusulalari(uint256 secimId) external view returns (uint256[] memory) {
+        return _secimPusulalari[secimId];
+    }
+
+    /// @notice Bir pusulanın seçenekleri.
     function pusulaSecenekleri(uint256 pusulaId) external view returns (string[] memory) {
         return pusulalar[pusulaId].secenekler;
     }
 
-    /// @notice Bir seçimdeki tüm pusulaların numaralarını döndürür.
-    function secimPusulalari(uint256 secimId) external view returns (uint256[] memory) {
-        return _secimPusulalari[secimId];
+    /// @notice Bir pusulanın geçerli olduğu bölgeler. Boş liste = tüm bölgeler.
+    function pusulaBolgeleri(uint256 pusulaId) external view returns (uint256[] memory) {
+        return pusulalar[pusulaId].bolgeler;
+    }
+
+    /// @notice Bir pusulada her seçeneğin TOPLAM oyu (tüm bölgeler).
+    function oySonuclari(uint256 pusulaId) external view returns (uint256[] memory sonuclar) {
+        uint256 adet = pusulalar[pusulaId].secenekler.length;
+        sonuclar = new uint256[](adet);
+        for (uint256 i = 0; i < adet; i++) {
+            sonuclar[i] = _toplamSecenekOyu[pusulaId][i];
+        }
+    }
+
+    /// @notice Bir pusulada, TEK BİR BÖLGEDE her seçeneğin aldığı oy.
+    function bolgeOySonuclari(
+        uint256 pusulaId,
+        uint256 bolgeId
+    ) external view returns (uint256[] memory sonuclar) {
+        uint256 adet = pusulalar[pusulaId].secenekler.length;
+        sonuclar = new uint256[](adet);
+        for (uint256 i = 0; i < adet; i++) {
+            sonuclar[i] = _bolgeSecenekOyu[pusulaId][bolgeId][i];
+        }
     }
 
     // =====================================================================
@@ -362,6 +442,18 @@ contract OylamaPlatformu {
         if (msg.sender != secim.yonetici) revert YalnizcaYonetici();
         if (secim.iptal) revert SecimIptalEdilmis();
         if (block.timestamp >= secim.baslangic) revert SecimBasladi();
+    }
+
+    /// Bölgenin var olduğunu ve verilen seçime ait olduğunu doğrular.
+    function _bolgeBuSecimdeMi(uint256 bolgeId, uint256 secimId) private view {
+        uint256 bolgeninSecimi = bolgeler[bolgeId].secimId;
+        if (bolgeninSecimi == 0) revert BolgeBulunamadi();
+        if (bolgeninSecimi != secimId) revert BolgeBaskaSecimde();
+    }
+
+    /// Pusula bu bölgede geçerli mi? Bölge listesi boşsa tüm bölgelerde geçerlidir.
+    function _pusulaBolgedeGecerliMi(uint256 pusulaId, uint256 bolgeId) private view returns (bool) {
+        return pusulalar[pusulaId].bolgeler.length == 0 || _pusulaBolgedeGecerli[pusulaId][bolgeId];
     }
 
     /// Pusula bilgilerinin kurallara uyduğunu kontrol eder:
@@ -386,18 +478,38 @@ contract OylamaPlatformu {
         }
     }
 
-    /// Pusulanın başlığını, türünü ve seçeneklerini depoya yazar (eskileri silerek).
+    /// Pusulanın başlığını, türünü, seçeneklerini ve bölgelerini depoya yazar (eskileri silerek).
+    /// Bölgelerin bu seçime ait olduğu da burada kontrol edilir.
     function _pusulaBilgileriniYaz(
+        uint256 pusulaId,
         Pusula storage pusula,
         string calldata baslik,
         PusulaTuru tur,
-        string[] calldata secenekler
+        string[] calldata secenekler,
+        uint256[] calldata gecerliBolgeler
     ) private {
         pusula.baslik = baslik;
         pusula.tur = tur;
+
+        // Seçenekleri baştan yaz
         delete pusula.secenekler;
         for (uint256 i = 0; i < secenekler.length; i++) {
             pusula.secenekler.push(secenekler[i]);
+        }
+
+        // Eski bölge işaretlerini temizle
+        uint256[] storage eskiBolgeler = pusula.bolgeler;
+        for (uint256 i = 0; i < eskiBolgeler.length; i++) {
+            _pusulaBolgedeGecerli[pusulaId][eskiBolgeler[i]] = false;
+        }
+        delete pusula.bolgeler;
+
+        // Yeni bölgeleri kontrol edip yaz
+        for (uint256 i = 0; i < gecerliBolgeler.length; i++) {
+            uint256 bolgeId = gecerliBolgeler[i];
+            _bolgeBuSecimdeMi(bolgeId, pusula.secimId);
+            pusula.bolgeler.push(bolgeId);
+            _pusulaBolgedeGecerli[pusulaId][bolgeId] = true;
         }
     }
 }
