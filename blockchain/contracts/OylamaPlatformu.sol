@@ -6,7 +6,7 @@ pragma solidity 0.8.28;
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
 ///      Bu sürümde: seçim oluşturma/güncelleme/iptal, bölgeler, pusulalar
 ///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
-///      Görevliler ve seçmen listesi (Merkle) sonraki adımlarda eklenecek.
+///      bölge görevlileri. Seçmen listesi (Merkle) sonraki adımda eklenecek.
 contract OylamaPlatformu {
     // =====================================================================
     //  SÜRÜM
@@ -35,6 +35,9 @@ contract OylamaPlatformu {
     struct Bolge {
         uint256 secimId;    // Bölgenin ait olduğu seçim
         string ad;          // Bölgenin adı
+        address gorevli;    // Bölge görevlisi (İSTEĞE BAĞLI). Atanmadıysa boş adres (0x000…).
+                            // Görevli yalnızca kendi bölgesinin seçmen listesini yükleyebilir.
+                            // Yönetici, görevli atasa da atamasa da her bölgede yetkilidir.
     }
 
     /// Pusulanın türü. İkisi de aynı şekilde çalışır; tür yalnızca
@@ -144,6 +147,10 @@ contract OylamaPlatformu {
 
     /// Bir seçime yeni bölge eklendiğinde yayınlanır.
     event BolgeEklendi(uint256 indexed bolgeId, uint256 indexed secimId, string ad);
+
+    /// Bir bölgeye görevli atandığında (veya görevli kaldırıldığında) yayınlanır.
+    /// Görevli kaldırılırsa "gorevli" boş adres (0x000…) olur.
+    event GorevliAtandi(uint256 indexed bolgeId, uint256 indexed secimId, address indexed gorevli);
 
     /// Bir seçime yeni pusula eklendiğinde yayınlanır.
     event PusulaEklendi(
@@ -277,10 +284,24 @@ contract OylamaPlatformu {
         bolgeSayisi += 1;
         bolgeId = bolgeSayisi;
 
-        bolgeler[bolgeId] = Bolge({secimId: secimId, ad: ad});
+        bolgeler[bolgeId] = Bolge({secimId: secimId, ad: ad, gorevli: address(0)});
         _secimBolgeleri[secimId].push(bolgeId);
 
         emit BolgeEklendi(bolgeId, secimId, ad);
+    }
+
+    /// @notice Bir bölgeye görevli atar, görevliyi değiştirir veya kaldırır.
+    /// @dev Yalnızca yönetici, yalnızca seçim BAŞLAMADAN önce.
+    ///      Görevliyi kaldırmak için boş adres (0x000…) gönderilir.
+    ///      Apartman gibi küçük seçimlerde görevli atamaya gerek yoktur.
+    function bolgeGorevlisiAta(uint256 bolgeId, address gorevli) external {
+        uint256 secimId = bolgeler[bolgeId].secimId;
+        if (secimId == 0) revert BolgeBulunamadi();
+        _duzenlenebilirSecim(secimId);
+
+        bolgeler[bolgeId].gorevli = gorevli;
+
+        emit GorevliAtandi(bolgeId, secimId, gorevli);
     }
 
     // =====================================================================
@@ -385,6 +406,15 @@ contract OylamaPlatformu {
     /// @notice Bir seçimdeki tüm bölgelerin numaraları.
     function secimBolgeleri(uint256 secimId) external view returns (uint256[] memory) {
         return _secimBolgeleri[secimId];
+    }
+
+    /// @notice Bu adres bu bölgede yetkili mi? (seçimin yöneticisi VEYA bölgenin görevlisi)
+    /// @dev Web sitesi "Görevli paneli"ni kime göstereceğine buna bakarak karar verir.
+    function bolgeYetkilisiMi(uint256 bolgeId, address adres) public view returns (bool) {
+        Bolge storage bolge = bolgeler[bolgeId];
+        if (bolge.secimId == 0) return false;
+        if (adres == secimler[bolge.secimId].yonetici) return true;
+        return bolge.gorevli != address(0) && adres == bolge.gorevli;
     }
 
     /// @notice Bir seçimdeki tüm pusulaların numaraları.

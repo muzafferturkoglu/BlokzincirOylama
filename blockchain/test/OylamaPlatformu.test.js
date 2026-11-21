@@ -274,6 +274,96 @@ describe("OylamaPlatformu", function () {
   });
 
   // ---------------------------------------------------------------------
+  //  BÖLGE GÖREVLİLERİ
+  // ---------------------------------------------------------------------
+
+  describe("Bölge görevlileri", function () {
+    // ulkeSecimiKurulum + iki görevli hesabı (Ankara görevlisi, İzmir görevlisi)
+    async function gorevliKurulum() {
+      const temel = await ulkeSecimiKurulum();
+      const imzalayanlar = await ethers.getSigners();
+      return { ...temel, ankaraGorevlisi: imzalayanlar[10], izmirGorevlisi: imzalayanlar[11], yabanci: imzalayanlar[12] };
+    }
+
+    it("yönetici bölgeye görevli atayabilmeli", async function () {
+      const { platform, ayse, secimId, ankaraGorevlisi, ANKARA } = await gorevliKurulum();
+
+      await expect(platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address))
+        .to.emit(platform, "GorevliAtandi")
+        .withArgs(ANKARA, secimId, ankaraGorevlisi.address);
+
+      expect((await platform.bolgeler(ANKARA)).gorevli).to.equal(ankaraGorevlisi.address);
+    });
+
+    it("görevli yalnızca KENDİ bölgesinde yetkili olmalı", async function () {
+      const { platform, ayse, ankaraGorevlisi, izmirGorevlisi, ANKARA, IZMIR } = await gorevliKurulum();
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address);
+      await platform.connect(ayse).bolgeGorevlisiAta(IZMIR, izmirGorevlisi.address);
+
+      expect(await platform.bolgeYetkilisiMi(ANKARA, ankaraGorevlisi.address)).to.equal(true);
+      expect(await platform.bolgeYetkilisiMi(IZMIR, ankaraGorevlisi.address)).to.equal(false); // başka bölge
+      expect(await platform.bolgeYetkilisiMi(IZMIR, izmirGorevlisi.address)).to.equal(true);
+    });
+
+    it("yönetici, görevli atansa da atanmasa da her bölgede yetkili olmalı", async function () {
+      const { platform, ayse, ankaraGorevlisi, ANKARA, IZMIR } = await gorevliKurulum();
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address);
+
+      expect(await platform.bolgeYetkilisiMi(ANKARA, ayse.address)).to.equal(true); // görevli var
+      expect(await platform.bolgeYetkilisiMi(IZMIR, ayse.address)).to.equal(true); // görevli yok
+    });
+
+    it("ilgisiz kişiler hiçbir bölgede yetkili olmamalı", async function () {
+      const { platform, yabanci, ANKARA, IZMIR } = await gorevliKurulum();
+      expect(await platform.bolgeYetkilisiMi(ANKARA, yabanci.address)).to.equal(false);
+      expect(await platform.bolgeYetkilisiMi(IZMIR, yabanci.address)).to.equal(false);
+      expect(await platform.bolgeYetkilisiMi(99, yabanci.address)).to.equal(false); // olmayan bölge
+    });
+
+    it("görevli değiştirilebilmeli; eski görevlinin yetkisi kalkmalı", async function () {
+      const { platform, ayse, ankaraGorevlisi, izmirGorevlisi, ANKARA } = await gorevliKurulum();
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address);
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, izmirGorevlisi.address);
+
+      expect(await platform.bolgeYetkilisiMi(ANKARA, ankaraGorevlisi.address)).to.equal(false);
+      expect(await platform.bolgeYetkilisiMi(ANKARA, izmirGorevlisi.address)).to.equal(true);
+    });
+
+    it("görevli kaldırılabilmeli (boş adres)", async function () {
+      const { platform, ayse, ankaraGorevlisi, ANKARA } = await gorevliKurulum();
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address);
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ethers.ZeroAddress);
+
+      expect(await platform.bolgeYetkilisiMi(ANKARA, ankaraGorevlisi.address)).to.equal(false);
+      expect(await platform.bolgeYetkilisiMi(ANKARA, ethers.ZeroAddress)).to.equal(false);
+    });
+
+    it("yönetici olmayan kişi görevli atayamamalı (görevlinin kendisi bile)", async function () {
+      const { platform, ayse, ankaraGorevlisi, yabanci, ANKARA, IZMIR } = await gorevliKurulum();
+      await platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address);
+
+      await expect(platform.connect(yabanci).bolgeGorevlisiAta(ANKARA, yabanci.address))
+        .to.be.revertedWithCustomError(platform, "YalnizcaYonetici");
+      // Ankara görevlisi kendini İzmir'e de atamaya çalışıyor
+      await expect(platform.connect(ankaraGorevlisi).bolgeGorevlisiAta(IZMIR, ankaraGorevlisi.address))
+        .to.be.revertedWithCustomError(platform, "YalnizcaYonetici");
+    });
+
+    it("KİLİT: seçim başladıktan sonra görevli değiştirilemez", async function () {
+      const { platform, ayse, ankaraGorevlisi, baslangic, ANKARA } = await gorevliKurulum();
+      await time.increaseTo(baslangic);
+      await expect(platform.connect(ayse).bolgeGorevlisiAta(ANKARA, ankaraGorevlisi.address))
+        .to.be.revertedWithCustomError(platform, "SecimBasladi");
+    });
+
+    it("olmayan bölgeye görevli atanamaz", async function () {
+      const { platform, ayse, ankaraGorevlisi } = await gorevliKurulum();
+      await expect(platform.connect(ayse).bolgeGorevlisiAta(99, ankaraGorevlisi.address))
+        .to.be.revertedWithCustomError(platform, "BolgeBulunamadi");
+    });
+  });
+
+  // ---------------------------------------------------------------------
   //  PUSULALAR
   // ---------------------------------------------------------------------
 
