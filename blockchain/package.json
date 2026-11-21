@@ -9,7 +9,13 @@
     "test": "hardhat test",
     "kapsama": "hardhat test --coverage",
     "maliyet": "hardhat run scripts/maliyet-olcumu.js",
-    "olcek": "hardhat run scripts/olceklenebilirlik.js"
+    "olcek": "hardhat run scripts/olceklenebilirlik.js",
+    "demo:dugum": "hardhat node --network demo",
+    "demo:kur": "hardhat run --network localhost scripts/demo/kur.js",
+    "demo:baslat": "hardhat run --network localhost scripts/demo/baslat.js",
+    "demo:ornek-oylar": "hardhat run --network localhost scripts/demo/ornek-oylar.js",
+    "demo:bitir": "hardhat run --network localhost scripts/demo/bitir.js",
+    "demo:durum": "hardhat run --network localhost scripts/demo/durum.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "4.2.2",

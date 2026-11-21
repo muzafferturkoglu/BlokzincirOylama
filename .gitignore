@@ -9,6 +9,9 @@ coverage.json
 typechain-types/
 ignition/deployments/chain-31337/
 
+# Demo kurulum çıktısı (her kurulumda yeniden üretilir)
+demo-cikti/
+
 # Arayüz derleme çıktısı
 dist/
 

@@ -114,7 +114,7 @@ Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy 
 | 1. Sözleşme – temel | Seçim, pusula, saat/kilit kuralları, oy verme + testleri | ✅ (40 test) |
 | 2. Sözleşme – kapsayıcılık | Bölgeler, roller, Merkle, liste notları + testleri | ✅ (77 test) |
 | 3. Güvenlik ve ölçüm | Saldırı testleri, tehdit modeli, maliyet analizi, kapsama | ✅ (bkz. docs/rapor) |
-| 4. Demo verisi | Apartman + mini ülke seçimi, saati ileri sar | ⏳ |
+| 4. Demo verisi | Apartman + mini ülke seçimi, saati ileri sar | ✅ (bkz. docs/DEMO.md) |
 | 5. Arayüz iskeleti | Sayfaların görünümü | ⏳ |
 | 6. Bağlantı | **MetaMask kurulumu** + site ↔ sözleşme | ⏳ |
 | 7. Özgünlük katmanı | CSV, görevli paneli, doğrulama, şeffaflık paneli, grafikler | ⏳ |

@@ -20,6 +20,25 @@ export default {
     hardhatNetworkHelpers,
   ],
 
+  networks: {
+    // DEMO AĞI: bilgisayarda sürekli çalışan deneme blokzinciri (npm run demo:dugum).
+    // - auto: işlem gelince hemen blok üretir (oy verince beklemezsin)
+    // - interval: işlem olmasa bile 3 saniyede bir boş blok üretir, böylece
+    //   blokzincirin saati DONMAZ ve site doğru aşamayı (hazırlık/oylama/bitti) gösterir.
+    demo: {
+      type: "edr-simulated",
+      chainType: "l1",
+      chainId: 31337,
+      mining: { auto: true, interval: 3000 },
+    },
+    // Çalışan demo ağına bağlanmak için (kurulum ve saat betikleri bunu kullanır)
+    localhost: {
+      type: "http",
+      chainType: "l1",
+      url: "http://127.0.0.1:8545",
+    },
+  },
+
   solidity: {
     // Solidity derleyici sürümü (proje boyunca sabit kalacak)
     version: "0.8.28",

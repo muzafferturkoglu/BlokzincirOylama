@@ -1,0 +1,70 @@
+// ÖRNEK OYLAR
+// -----------------------------------------------------------------------------
+// Oylama sürerken, seçmenlerin çoğu adına örnek oylar verir. Böylece sunumda
+// sonuç ve grafik sayfaları dolu görünür.
+//
+// Her bölgenin SON seçmeni bilerek oy vermeden bırakılır: sunumda o seçmenle
+// web sitesinden canlı oy verilecek.
+//
+// Seçmenin kanıtı, listenin zincirdeki NOTLARDAN yeniden kurulmasıyla üretilir
+// (web sitesinin yapacağı işin aynısı).
+//
+// Kullanım (oylama başladıktan sonra):  npm run demo:ornek-oylar
+// -----------------------------------------------------------------------------
+
+import { network } from "hardhat";
+import { platformaBaglan, listeyiZincirdenOku, kanit } from "./ortak.js";
+
+const { ethers, networkHelpers } = await network.getOrCreate();
+const { time } = networkHelpers;
+const { platform, dagitim } = await platformaBaglan(ethers);
+
+const simdi = await time.latest();
+if (simdi < dagitim.oylamaBaslangici) {
+  console.log("Oylama henüz başlamadı. Önce:  npm run demo:baslat");
+  process.exit(1);
+}
+if (simdi >= dagitim.oylamaBitisi) {
+  console.log("Oylama bitmiş; artık oy verilemez.");
+  process.exit(1);
+}
+
+const hesaplar = await ethers.getSigners();
+const hesabiBul = (adres) => hesaplar.find((h) => h.address.toLowerCase() === adres.toLowerCase());
+
+// Seçmenin seçimini belirleyen basit, tekrarlanabilir kural:
+// seçmen sırası ve pusula numarasına göre seçenek seçilir (gerçekçi bir dağılım için).
+const tercih = (secmenSirasi, pusulaId, secenekSayisi) => (secmenSirasi * 2 + pusulaId) % secenekSayisi;
+
+async function bolgedeOyVer(secimId, bolgeId, secmenAdresleri) {
+  const { agac, tutarli } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);
+  if (!tutarli) throw new Error(`Bölge ${bolgeId}: zincirdeki liste parmak iziyle uyuşmuyor!`);
+
+  const pusulalar = (await platform.secimPusulalari(secimId)).map(Number);
+  let verilen = 0;
+  // Son seçmen canlı demo için bırakılır
+  for (let s = 0; s < secmenAdresleri.length - 1; s++) {
+    const secmen = hesabiBul(secmenAdresleri[s]);
+    const k = kanit(agac, secmen.address);
+    for (const pusulaId of pusulalar) {
+      const pusulaBolgeleri = (await platform.pusulaBolgeleri(pusulaId)).map(Number);
+      if (pusulaBolgeleri.length > 0 && !pusulaBolgeleri.includes(bolgeId)) continue; // bu bölgede geçerli değil
+      if (await platform.oyKullandi(pusulaId, secmen.address)) continue; // zaten oy vermiş
+      const secenekSayisi = (await platform.pusulaSecenekleri(pusulaId)).length;
+      await (await platform.connect(secmen).oyVer(pusulaId, bolgeId, tercih(s, pusulaId, secenekSayisi), k)).wait();
+      verilen++;
+    }
+  }
+  return verilen;
+}
+
+const { apartman, ulke } = dagitim.secimler;
+const r = dagitim.roller;
+let toplam = 0;
+toplam += await bolgedeOyVer(apartman.secimId, apartman.bolgeId, r.apartmanSakinleri);
+toplam += await bolgedeOyVer(ulke.secimId, ulke.bolgeler["Ankara 1"], r.ankaraSecmenleri);
+toplam += await bolgedeOyVer(ulke.secimId, ulke.bolgeler["İzmir 1"], r.izmirSecmenleri);
+toplam += await bolgedeOyVer(ulke.secimId, ulke.bolgeler["İstanbul 1"], r.istanbulSecmenleri);
+
+console.log(`✅ ${toplam} örnek oy verildi.`);
+console.log("Her bölgenin son seçmeni (#9, #13, #16, #19) canlı demo için oy vermeden bırakıldı.");

@@ -93,6 +93,18 @@ Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun 
 | K-05 | **Cüzdan anahtarının çalınması** | Kullanıcının kendi cihaz güvenliği | Donanım cüzdanı, sosyal kurtarma |
 | K-06 | **İşlem ücreti:** Seçmenin oy için ücret ödemesi gerekir | Ücreti sistemin ödemesi araya bir sunucu gerektirir | Aracı (relayer) ile ücretsiz oy |
 
+## 7. Geliştirme araçlarının güvenlik bildirimleri
+
+`blockchain` klasöründe `npm audit` çalıştırıldığında (21.11.2026) 14 bildirim (7 orta, 7 yüksek) görülür. Değerlendirme:
+
+| Konu | Durum |
+|---|---|
+| Yayına çıkan sözleşmenin kütüphanesi (`@openzeppelin/contracts`) | **0 bildirim** (`npm audit --omit=dev`) |
+| Bildirimlerin kaynağı | Yalnızca geliştirme araçları: Hardhat ve eklentileri (`zod`), test aracı Mocha (`glob`, `minimatch`), Merkle kütüphanesinin alt bağımlılığı (`uuid`) |
+| Bildirim türleri | Aşırı büyük girdiyle bellek tüketme, dosya arama aracında yavaşlatma, projede kullanılmayan bir `uuid` işlevinde sınır kontrolü |
+| Risk | Bu araçlar yalnızca geliştiricinin bilgisayarında, projenin kendi dosyalarıyla çalışır; dışarıdan girdi almaz. Sözleşmenin güvenliğini etkilemez. |
+| Önerilen "düzeltme" | npm'in önerisi araçları eski ana sürümlere düşürmektir (ör. Hardhat 3 → 2); bu projeyi bozacağı için uygulanmamıştır. Araçların yeni sürümleri çıktığında güncellenebilir. |
+
 ## Değerlendirme
 
 - Sözleşmenin **kendisinin** engellediği 24 tehdidin 21'i otomatik testlerle kanıtlanmıştır; kalan 3'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş) tasarım ve dil özellikleri gereği uygulanamaz.
