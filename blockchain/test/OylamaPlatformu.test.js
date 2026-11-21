@@ -316,4 +316,105 @@ describe("OylamaPlatformu", function () {
         .to.be.revertedWithCustomError(platform, "AyniSecenekIkiKez");
     });
   });
+
+  describe("Oy verme", function () {
+    // Ayşe'nin seçimine iki pusula ekler:
+    //   1 numara: "Yönetici Seçimi"      → Ali (0), Veli (1), Zeynep (2)
+    //   2 numara: "Asansör yapılsın mı?" → Evet (0), Hayır (1)
+    async function pusulaliKurulum() {
+      const temel = await secimliKurulum();
+      const { platform, ayse, secimId } = temel;
+      await platform.connect(ayse).pusulaEkle(secimId, "Yönetici Seçimi", 0, ["Ali", "Veli", "Zeynep"]);
+      await platform.connect(ayse).pusulaEkle(secimId, "Asansör yapılsın mı?", 1, ["Evet", "Hayır"]);
+      const secmenler = (await ethers.getSigners()).slice(2, 7); // 5 seçmen
+      return { ...temel, secmenler };
+    }
+
+    it("oylama saatleri içinde oy verilebilmeli ve sayılmalı", async function () {
+      const { platform, mehmet, baslangic, secimId } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+
+      await expect(platform.connect(mehmet).oyVer(1, 2)) // Zeynep'e oy
+        .to.emit(platform, "OyVerildi")
+        .withArgs(1n, secimId, mehmet.address, 2n);
+
+      expect(await platform.oyKullandi(1, mehmet.address)).to.equal(true);
+      expect(await platform.toplamOy(1)).to.equal(1n);
+      expect(await platform.oySonuclari(1)).to.deep.equal([0n, 0n, 1n]);
+    });
+
+    it("birden çok seçmenin oyları doğru sayılmalı", async function () {
+      const { platform, secmenler, baslangic } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+
+      // Ali: 3 oy, Veli: 1 oy, Zeynep: 1 oy
+      const tercihler = [0, 0, 1, 0, 2];
+      for (let i = 0; i < secmenler.length; i++) {
+        await platform.connect(secmenler[i]).oyVer(1, tercihler[i]);
+      }
+
+      expect(await platform.oySonuclari(1)).to.deep.equal([3n, 1n, 1n]);
+      expect(await platform.toplamOy(1)).to.equal(5n);
+    });
+
+    it("aynı seçmen farklı pusulalara ayrı ayrı oy verebilmeli", async function () {
+      const { platform, mehmet, baslangic } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+
+      await platform.connect(mehmet).oyVer(1, 0); // Yönetici: Ali
+      await platform.connect(mehmet).oyVer(2, 0); // Asansör: Evet
+
+      expect(await platform.oySonuclari(1)).to.deep.equal([1n, 0n, 0n]);
+      expect(await platform.oySonuclari(2)).to.deep.equal([1n, 0n]);
+    });
+
+    // ---- Saldırı / kural ihlali denemeleri ----
+
+    it("TEK OY: aynı pusulaya ikinci oyu reddetmeli", async function () {
+      const { platform, mehmet, baslangic } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+      await platform.connect(mehmet).oyVer(1, 0);
+
+      // Fikrini değiştirip başka adaya oy vermeye çalışıyor
+      await expect(platform.connect(mehmet).oyVer(1, 1))
+        .to.be.revertedWithCustomError(platform, "ZatenOyKullanildi");
+      // Sonuçlar değişmemiş olmalı
+      expect(await platform.oySonuclari(1)).to.deep.equal([1n, 0n, 0n]);
+    });
+
+    it("oylama başlamadan oy verilememeli", async function () {
+      const { platform, mehmet } = await pusulaliKurulum();
+      await expect(platform.connect(mehmet).oyVer(1, 0))
+        .to.be.revertedWithCustomError(platform, "OylamaHenuzBaslamadi");
+    });
+
+    it("oylama bittikten sonra oy verilememeli", async function () {
+      const { platform, mehmet, bitis } = await pusulaliKurulum();
+      await time.increaseTo(bitis);
+      await expect(platform.connect(mehmet).oyVer(1, 0))
+        .to.be.revertedWithCustomError(platform, "OylamaBitti");
+    });
+
+    it("var olmayan seçeneğe oy verilememeli", async function () {
+      const { platform, mehmet, baslangic } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+      await expect(platform.connect(mehmet).oyVer(1, 3)) // sadece 0, 1, 2 var
+        .to.be.revertedWithCustomError(platform, "GecersizSecenek");
+    });
+
+    it("var olmayan pusulaya oy verilememeli", async function () {
+      const { platform, mehmet, baslangic } = await pusulaliKurulum();
+      await time.increaseTo(baslangic);
+      await expect(platform.connect(mehmet).oyVer(99, 0))
+        .to.be.revertedWithCustomError(platform, "PusulaBulunamadi");
+    });
+
+    it("iptal edilmiş seçimde, saati gelse bile oy verilememeli", async function () {
+      const { platform, ayse, mehmet, baslangic, secimId } = await pusulaliKurulum();
+      await platform.connect(ayse).secimiIptalEt(secimId);
+      await time.increaseTo(baslangic);
+      await expect(platform.connect(mehmet).oyVer(1, 0))
+        .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
+    });
+  });
 });

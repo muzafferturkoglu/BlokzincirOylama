@@ -5,7 +5,7 @@ pragma solidity 0.8.28;
 /// @notice Blokzincir tabanlı, genel amaçlı, şeffaf ve denetlenebilir oylama platformu.
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
 ///      Bu sürümde: seçim oluşturma, başlamadan önce saat güncelleme ve iptal,
-///      pusula ekleme ve güncelleme.
+///      pusula ekleme ve güncelleme, oy verme ve sonuçlar.
 ///      Diğer parçalar sonraki adımlarda eklenecek.
 contract OylamaPlatformu {
     // =====================================================================
@@ -73,6 +73,16 @@ contract OylamaPlatformu {
     /// Seçim numarası → o seçimdeki pusulaların numaraları.
     mapping(uint256 => uint256[]) private _secimPusulalari;
 
+    /// Pusula numarası → adres → bu adres bu pusulada oy kullandı mı?
+    /// (TEK OY KURALI bu kayıtla uygulanır.)
+    mapping(uint256 => mapping(address => bool)) public oyKullandi;
+
+    /// Pusula numarası → seçenek sırası → aldığı oy sayısı.
+    mapping(uint256 => mapping(uint256 => uint256)) private _oySayilari;
+
+    /// Pusula numarası → toplam kullanılan oy (katılım).
+    mapping(uint256 => uint256) public toplamOy;
+
     // =====================================================================
     //  OLAYLAR (event) — zincire düşülen, herkesin görebileceği "kayıt notları"
     // =====================================================================
@@ -99,6 +109,16 @@ contract OylamaPlatformu {
         string baslik,
         PusulaTuru tur,
         string[] secenekler
+    );
+
+    /// Bir oy kullanıldığında yayınlanır.
+    /// Seçmen bu notun bulunduğu işlemin kodunu (tx hash) "oy makbuzu" olarak saklar
+    /// ve "Oyumu doğrula" sayfasında oyunun sayıldığını kontrol eder.
+    event OyVerildi(
+        uint256 indexed pusulaId,
+        uint256 indexed secimId,
+        address indexed secmen,
+        uint256 secenekNo
     );
 
     /// Bir pusulanın başlığı/türü/seçenekleri (başlamadan önce) değiştirildiğinde yayınlanır.
@@ -149,6 +169,18 @@ contract OylamaPlatformu {
 
     /// Bu numarada bir pusula yok.
     error PusulaBulunamadi();
+
+    /// Oylama henüz başlamadı.
+    error OylamaHenuzBaslamadi();
+
+    /// Oylama süresi doldu.
+    error OylamaBitti();
+
+    /// Pusulada bu sırada bir seçenek yok.
+    error GecersizSecenek();
+
+    /// Bu adres bu pusulada zaten oy kullandı (TEK OY KURALI).
+    error ZatenOyKullanildi();
 
     // =====================================================================
     //  İŞLEVLER
@@ -257,9 +289,49 @@ contract OylamaPlatformu {
         emit PusulaGuncellendi(pusulaId, pusula.secimId, baslik, tur, secenekler);
     }
 
+    /// @notice Bir pusulada oy kullanır.
+    /// @dev Kurallar: oylama saatleri içinde, seçim iptal edilmemiş, geçerli seçenek,
+    ///      ve bu adres bu pusulada daha önce oy kullanmamış olmalı.
+    ///      NOT: Seçmen listesi (Merkle) ve bölgeler Aşama 2'de eklenecek;
+    ///      o zamana kadar her adres oy verebilir.
+    /// @param pusulaId   Oy verilecek pusula
+    /// @param secenekNo  Seçilen seçeneğin sırası (0'dan başlar: ilk seçenek 0)
+    function oyVer(uint256 pusulaId, uint256 secenekNo) external {
+        Pusula storage pusula = pusulalar[pusulaId];
+        if (pusula.secimId == 0) revert PusulaBulunamadi();
+
+        Secim storage secim = secimler[pusula.secimId];
+        if (secim.iptal) revert SecimIptalEdilmis();
+        // Oylama penceresi: başlangıç dahil, bitiş hariç → [başlangıç, bitiş)
+        if (block.timestamp < secim.baslangic) revert OylamaHenuzBaslamadi();
+        if (block.timestamp >= secim.bitis) revert OylamaBitti();
+
+        if (secenekNo >= pusula.secenekler.length) revert GecersizSecenek();
+        if (oyKullandi[pusulaId][msg.sender]) revert ZatenOyKullanildi();
+
+        // Önce "oy kullandı" diye işaretle, sonra say.
+        oyKullandi[pusulaId][msg.sender] = true;
+        _oySayilari[pusulaId][secenekNo] += 1;
+        toplamOy[pusulaId] += 1;
+
+        emit OyVerildi(pusulaId, pusula.secimId, msg.sender, secenekNo);
+    }
+
     // =====================================================================
     //  OKUMA İŞLEVLERİ (ücretsiz, cüzdan gerekmez)
     // =====================================================================
+
+    /// @notice Bir pusuladaki her seçeneğin aldığı oy sayısını döndürür.
+    /// @dev Sıra, pusulaSecenekleri() ile aynıdır.
+    ///      Not: Blokzincirdeki veri herkese açık olduğu için bu işlev her an
+    ///      çağrılabilir; web sitesi sonuçları yalnızca seçim bitince gösterecek.
+    function oySonuclari(uint256 pusulaId) external view returns (uint256[] memory sonuclar) {
+        uint256 adet = pusulalar[pusulaId].secenekler.length;
+        sonuclar = new uint256[](adet);
+        for (uint256 i = 0; i < adet; i++) {
+            sonuclar[i] = _oySayilari[pusulaId][i];
+        }
+    }
 
     /// @notice Bir pusulanın seçeneklerini döndürür.
     function pusulaSecenekleri(uint256 pusulaId) external view returns (string[] memory) {
