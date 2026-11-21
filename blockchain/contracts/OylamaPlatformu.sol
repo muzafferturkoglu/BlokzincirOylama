@@ -6,7 +6,8 @@ pragma solidity 0.8.28;
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
 ///      Bu sürümde: seçim oluşturma/güncelleme/iptal, bölgeler, pusulalar
 ///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
-///      bölge görevlileri. Seçmen listesi (Merkle) sonraki adımda eklenecek.
+///      bölge görevlileri, seçmen listesinin kaydı (parmak izi + not olarak adresler).
+///      Oy verirken liste kontrolü sonraki adımda bağlanacak.
 contract OylamaPlatformu {
     // =====================================================================
     //  SÜRÜM
@@ -38,6 +39,12 @@ contract OylamaPlatformu {
         address gorevli;    // Bölge görevlisi (İSTEĞE BAĞLI). Atanmadıysa boş adres (0x000…).
                             // Görevli yalnızca kendi bölgesinin seçmen listesini yükleyebilir.
                             // Yönetici, görevli atasa da atamasa da her bölgede yetkilidir.
+
+        // ---- Seçmen listesi ----
+        bytes32 merkleKoku;         // Listenin "parmak izi" (Merkle kökü). Oy verirken kontrol edilir.
+        uint256 secmenSayisi;       // Listedeki seçmen sayısı (yetkilinin beyanı)
+        uint256 yayinlananSayisi;   // Zincire not olarak yazılmış adres sayısı
+        uint256 listeSurumu;        // Liste her baştan yüklendiğinde 1 artar (0 = hiç yüklenmedi)
     }
 
     /// Pusulanın türü. İkisi de aynı şekilde çalışır; tür yalnızca
@@ -152,6 +159,20 @@ contract OylamaPlatformu {
     /// Görevli kaldırılırsa "gorevli" boş adres (0x000…) olur.
     event GorevliAtandi(uint256 indexed bolgeId, uint256 indexed secimId, address indexed gorevli);
 
+    /// Bir bölgenin seçmen listesi (baştan) yüklenmeye başlandığında yayınlanır.
+    /// Önceki liste (varsa) geçersiz olur; yeni sürümün notları geçerlidir.
+    event SecmenListesiBaslatildi(
+        uint256 indexed bolgeId,
+        uint256 indexed secimId,
+        uint256 listeSurumu,
+        bytes32 merkleKoku,
+        uint256 secmenSayisi
+    );
+
+    /// Seçmen adresleri zincire not olarak yazıldığında yayınlanır (parça parça olabilir).
+    /// Gözlemciler bu notlardan listeyi yeniden kurup parmak iziyle karşılaştırabilir.
+    event SecmenlerYayinlandi(uint256 indexed bolgeId, uint256 indexed listeSurumu, address[] adresler);
+
     /// Bir seçime yeni pusula eklendiğinde yayınlanır.
     event PusulaEklendi(
         uint256 indexed pusulaId,
@@ -199,6 +220,13 @@ contract OylamaPlatformu {
     // ---- Bölge ----
     error BolgeBulunamadi();                // Bu numarada bölge yok
     error BolgeBaskaSecimde();              // Bu bölge başka bir seçime ait
+    error YalnizcaBolgeYetkilisi();         // Yalnızca yönetici veya bölgenin görevlisi yapabilir
+
+    // ---- Seçmen listesi ----
+    error GecersizMerkleKoku();             // Parmak izi boş olamaz
+    error SecmenSayisiSifirOlamaz();        // Listede en az bir seçmen olmalı
+    error ListeBaslatilmadi();              // Önce liste başlatılmalı (parmak izi + sayı)
+    error FazlaSecmenYayinlandi();          // Beyan edilen sayıdan fazla adres yayınlanamaz
 
     // ---- Pusula ----
     error BaslikBosOlamaz();                // Pusula başlığı boş olamaz
@@ -284,7 +312,10 @@ contract OylamaPlatformu {
         bolgeSayisi += 1;
         bolgeId = bolgeSayisi;
 
-        bolgeler[bolgeId] = Bolge({secimId: secimId, ad: ad, gorevli: address(0)});
+        // Diğer alanlar (görevli, seçmen listesi) boş başlar.
+        Bolge storage bolge = bolgeler[bolgeId];
+        bolge.secimId = secimId;
+        bolge.ad = ad;
         _secimBolgeleri[secimId].push(bolgeId);
 
         emit BolgeEklendi(bolgeId, secimId, ad);
@@ -302,6 +333,47 @@ contract OylamaPlatformu {
         bolgeler[bolgeId].gorevli = gorevli;
 
         emit GorevliAtandi(bolgeId, secimId, gorevli);
+    }
+
+    // =====================================================================
+    //  SEÇMEN LİSTESİ
+    //  Akış: 1) secmenListesiBaslat (parmak izi + sayı)
+    //        2) secmenleriYayinla (adresler, gerekirse birkaç parça hâlinde)
+    //        3) Yayınlanan sayı = beyan edilen sayı olunca liste TAMAM olur.
+    //  Liste her zaman BÜTÜN hâlinde yüklenir: yeniden başlatılırsa eskisi geçersiz olur.
+    // =====================================================================
+
+    /// @notice Bir bölgenin seçmen listesini (baştan) yüklemeye başlar.
+    /// @dev Yalnızca yönetici veya bölgenin görevlisi, yalnızca seçim BAŞLAMADAN önce.
+    ///      Parmak izi (Merkle kökü) web sitesinde CSV'den hesaplanır.
+    /// @param bolgeId       Listenin ait olduğu bölge
+    /// @param merkleKoku    Listenin parmak izi
+    /// @param secmenSayisi  Listedeki seçmen sayısı
+    function secmenListesiBaslat(uint256 bolgeId, bytes32 merkleKoku, uint256 secmenSayisi) external {
+        Bolge storage bolge = _listesiDuzenlenebilirBolge(bolgeId);
+        if (merkleKoku == bytes32(0)) revert GecersizMerkleKoku();
+        if (secmenSayisi == 0) revert SecmenSayisiSifirOlamaz();
+
+        bolge.listeSurumu += 1;
+        bolge.merkleKoku = merkleKoku;
+        bolge.secmenSayisi = secmenSayisi;
+        bolge.yayinlananSayisi = 0;
+
+        emit SecmenListesiBaslatildi(bolgeId, bolge.secimId, bolge.listeSurumu, merkleKoku, secmenSayisi);
+    }
+
+    /// @notice Seçmen adreslerini zincire not olarak yazar. Büyük listeler parça parça gönderilir.
+    /// @dev Yalnızca yönetici veya bölgenin görevlisi, yalnızca seçim BAŞLAMADAN önce.
+    ///      Adresler depoya YAZILMAZ (pahalı); yalnızca not (event) olarak yayınlanır (ucuz).
+    ///      Sözleşme notları okuyamaz; o yüzden oy verirken parmak izi (Merkle) kullanılır.
+    function secmenleriYayinla(uint256 bolgeId, address[] calldata adresler) external {
+        Bolge storage bolge = _listesiDuzenlenebilirBolge(bolgeId);
+        if (bolge.listeSurumu == 0) revert ListeBaslatilmadi();
+        if (bolge.yayinlananSayisi + adresler.length > bolge.secmenSayisi) revert FazlaSecmenYayinlandi();
+
+        bolge.yayinlananSayisi += adresler.length;
+
+        emit SecmenlerYayinlandi(bolgeId, bolge.listeSurumu, adresler);
     }
 
     // =====================================================================
@@ -417,6 +489,13 @@ contract OylamaPlatformu {
         return bolge.gorevli != address(0) && adres == bolge.gorevli;
     }
 
+    /// @notice Bölgenin seçmen listesi TAMAMEN yayınlandı mı?
+    /// @dev Kural: Listesi tam yayınlanmamış bölgede oy kullanılamaz (sonraki adımda bağlanacak).
+    function listeTamamMi(uint256 bolgeId) public view returns (bool) {
+        Bolge storage bolge = bolgeler[bolgeId];
+        return bolge.secmenSayisi > 0 && bolge.yayinlananSayisi == bolge.secmenSayisi;
+    }
+
     /// @notice Bir seçimdeki tüm pusulaların numaraları.
     function secimPusulalari(uint256 secimId) external view returns (uint256[] memory) {
         return _secimPusulalari[secimId];
@@ -470,6 +549,17 @@ contract OylamaPlatformu {
         secim = secimler[secimId];
         if (secim.yonetici == address(0)) revert SecimBulunamadi();
         if (msg.sender != secim.yonetici) revert YalnizcaYonetici();
+        if (secim.iptal) revert SecimIptalEdilmis();
+        if (block.timestamp >= secim.baslangic) revert SecimBasladi();
+    }
+
+    /// Bölgenin seçmen listesinin şu an değiştirilebilir olduğunu doğrular ve bölgeyi döndürür.
+    /// Değiştirilebilir = bölge var + işlemi yapan bölge yetkilisi + seçim iptal edilmemiş + henüz başlamamış.
+    function _listesiDuzenlenebilirBolge(uint256 bolgeId) private view returns (Bolge storage bolge) {
+        bolge = bolgeler[bolgeId];
+        if (bolge.secimId == 0) revert BolgeBulunamadi();
+        if (!bolgeYetkilisiMi(bolgeId, msg.sender)) revert YalnizcaBolgeYetkilisi();
+        Secim storage secim = secimler[bolge.secimId];
         if (secim.iptal) revert SecimIptalEdilmis();
         if (block.timestamp >= secim.baslangic) revert SecimBasladi();
     }

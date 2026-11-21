@@ -364,6 +364,155 @@ describe("OylamaPlatformu", function () {
   });
 
   // ---------------------------------------------------------------------
+  //  SEÇMEN LİSTESİ (kayıt)
+  // ---------------------------------------------------------------------
+
+  describe("Seçmen listesi kaydı", function () {
+    // Bu adımda yalnızca listenin KAYDINI test ediyoruz. Parmak izinin gerçekten
+    // listeden hesaplanması ve oy verirken kontrolü bir sonraki adımda gelecek;
+    // şimdilik örnek bir parmak izi yeterli.
+    const ORNEK_KOK = ethers.id("ornek-liste-1");
+    const YENI_KOK = ethers.id("ornek-liste-2");
+
+    async function listeKurulum() {
+      const temel = await ulkeSecimiKurulum();
+      const imzalayanlar = await ethers.getSigners();
+      const ankaraGorevlisi = imzalayanlar[10];
+      const yabanci = imzalayanlar[12];
+      await temel.platform.connect(temel.ayse).bolgeGorevlisiAta(temel.ANKARA, ankaraGorevlisi.address);
+      // Ankara'nın 5 seçmeni
+      const adresler = imzalayanlar.slice(2, 7).map((s) => s.address);
+      return { ...temel, ankaraGorevlisi, yabanci, adresler };
+    }
+
+    it("görevli kendi bölgesinin listesini başlatabilmeli", async function () {
+      const { platform, ankaraGorevlisi, secimId, ANKARA } = await listeKurulum();
+
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+        .to.emit(platform, "SecmenListesiBaslatildi")
+        .withArgs(ANKARA, secimId, 1n, ORNEK_KOK, 5n);
+
+      const bolge = await platform.bolgeler(ANKARA);
+      expect(bolge.merkleKoku).to.equal(ORNEK_KOK);
+      expect(bolge.secmenSayisi).to.equal(5n);
+      expect(bolge.yayinlananSayisi).to.equal(0n);
+      expect(bolge.listeSurumu).to.equal(1n);
+    });
+
+    it("görevli atanmamış bölgede yönetici listeyi kendisi yükleyebilmeli", async function () {
+      const { platform, ayse, IZMIR } = await listeKurulum();
+      await platform.connect(ayse).secmenListesiBaslat(IZMIR, ORNEK_KOK, 3);
+      expect((await platform.bolgeler(IZMIR)).secmenSayisi).to.equal(3n);
+    });
+
+    it("liste parça parça yayınlanabilmeli; hepsi yayınlanınca TAMAM olmalı", async function () {
+      const { platform, ankaraGorevlisi, adresler, ANKARA } = await listeKurulum();
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+
+      // 1. parça: 3 adres
+      await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(0, 3)))
+        .to.emit(platform, "SecmenlerYayinlandi")
+        .withArgs(ANKARA, 1n, adresler.slice(0, 3));
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(false); // 3/5
+
+      // 2. parça: kalan 2 adres
+      await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(3));
+      expect((await platform.bolgeler(ANKARA)).yayinlananSayisi).to.equal(5n);
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(true); // 5/5
+    });
+
+    it("liste hiç yüklenmemiş bölge TAMAM sayılmamalı", async function () {
+      const { platform, IZMIR } = await listeKurulum();
+      expect(await platform.listeTamamMi(IZMIR)).to.equal(false);
+    });
+
+    it("liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır)", async function () {
+      const { platform, ankaraGorevlisi, adresler, ANKARA } = await listeKurulum();
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler);
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(true);
+
+      // Görevli hata fark edip listeyi 4 kişiyle yeniden yüklüyor
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, YENI_KOK, 4);
+
+      const bolge = await platform.bolgeler(ANKARA);
+      expect(bolge.listeSurumu).to.equal(2n);
+      expect(bolge.merkleKoku).to.equal(YENI_KOK);
+      expect(bolge.yayinlananSayisi).to.equal(0n);
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(false);
+    });
+
+    // ---- Kural ihlalleri ----
+
+    it("görevli BAŞKA bölgenin listesine dokunamamalı", async function () {
+      const { platform, ankaraGorevlisi, IZMIR } = await listeKurulum();
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(IZMIR, ORNEK_KOK, 5))
+        .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
+    });
+
+    it("ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı", async function () {
+      const { platform, ankaraGorevlisi, yabanci, ANKARA } = await listeKurulum();
+      await expect(platform.connect(yabanci).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+        .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
+
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      // Yabancı listeye kendi adresini sokmaya çalışıyor
+      await expect(platform.connect(yabanci).secmenleriYayinla(ANKARA, [yabanci.address]))
+        .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
+    });
+
+    it("boş parmak izini ve sıfır seçmen sayısını reddetmeli", async function () {
+      const { platform, ankaraGorevlisi, ANKARA } = await listeKurulum();
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ethers.ZeroHash, 5))
+        .to.be.revertedWithCustomError(platform, "GecersizMerkleKoku");
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 0))
+        .to.be.revertedWithCustomError(platform, "SecmenSayisiSifirOlamaz");
+    });
+
+    it("liste başlatılmadan adres yayınlanamamalı", async function () {
+      const { platform, ankaraGorevlisi, adresler, ANKARA } = await listeKurulum();
+      await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler))
+        .to.be.revertedWithCustomError(platform, "ListeBaslatilmadi");
+    });
+
+    it("beyan edilen sayıdan fazla adres yayınlanamamalı", async function () {
+      const { platform, ankaraGorevlisi, adresler, yabanci, ANKARA } = await listeKurulum();
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler);
+
+      await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, [yabanci.address]))
+        .to.be.revertedWithCustomError(platform, "FazlaSecmenYayinlandi");
+    });
+
+    it("KİLİT: seçim başladıktan sonra liste başlatılamaz ve adres yayınlanamaz", async function () {
+      const { platform, ankaraGorevlisi, adresler, baslangic, ANKARA } = await listeKurulum();
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(0, 3));
+      await time.increaseTo(baslangic);
+
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, YENI_KOK, 5))
+        .to.be.revertedWithCustomError(platform, "SecimBasladi");
+      await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(3)))
+        .to.be.revertedWithCustomError(platform, "SecimBasladi");
+      // Yarım kalan liste yarım kalır: bu bölgede oy kullanılamayacak (sonraki adım)
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(false);
+    });
+
+    it("iptal edilmiş seçimde liste yüklenemez", async function () {
+      const { platform, ayse, ankaraGorevlisi, secimId, ANKARA } = await listeKurulum();
+      await platform.connect(ayse).secimiIptalEt(secimId);
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+        .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
+    });
+
+    it("olmayan bölgeye liste yüklenemez", async function () {
+      const { platform, ayse } = await listeKurulum();
+      await expect(platform.connect(ayse).secmenListesiBaslat(99, ORNEK_KOK, 5))
+        .to.be.revertedWithCustomError(platform, "BolgeBulunamadi");
+    });
+  });
+
+  // ---------------------------------------------------------------------
   //  PUSULALAR
   // ---------------------------------------------------------------------
 
