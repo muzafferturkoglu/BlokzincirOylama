@@ -1,0 +1,21 @@
+# Bağımlılıklar
+node_modules/
+
+# Hardhat çıktıları
+artifacts/
+cache/
+coverage/
+coverage.json
+typechain-types/
+ignition/deployments/chain-31337/
+
+# Arayüz derleme çıktısı
+dist/
+
+# Gizli ayarlar (asla Git'e girmemeli)
+.env
+.env.*
+
+# Sistem / editör dosyaları
+.DS_Store
+Thumbs.db
