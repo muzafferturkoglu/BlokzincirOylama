@@ -239,15 +239,518 @@ h2 {
   border-left-color: var(--uyari);
 }
 
-/* ---- Yapım aşamasındaki sayfa ---- */
-
-.yapim-listesi {
-  margin: 8px 0 0;
-  padding-left: 20px;
+.bilgi-kutusu.hata {
+  background: var(--hata-acik);
+  border-left-color: var(--hata);
 }
 
-.yapim-listesi li + li {
-  margin-top: 4px;
+.bilgi-kutusu.basari {
+  background: var(--basari-acik);
+  border-left-color: var(--basari);
+}
+
+.bilgi-kutusu + .bilgi-kutusu,
+.bilgi-kutusu + .kart,
+.kart + .bilgi-kutusu {
+  margin-top: 16px;
+}
+
+/* ---- Genel yardımcılar ---- */
+
+.soluk {
+  color: var(--metin-soluk);
+}
+
+.kucuk {
+  font-size: 0.875rem;
+}
+
+.adres {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.875em;
+  background: var(--yuzey-2);
+  padding: 1px 6px;
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+.satir {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.bosluk-ust {
+  margin-top: 16px;
+}
+
+.bolum + .bolum {
+  margin-top: 32px;
+}
+
+.bolum-basligi {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.bolum-basligi h2 {
+  margin: 0;
+}
+
+/* ---- Örnek veri bandı ---- */
+
+.ornek-bandi {
+  background: var(--uyari-acik);
+  border: 1px dashed var(--uyari);
+  color: var(--metin);
+  border-radius: var(--kose);
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  margin-bottom: 20px;
+}
+
+/* ---- Aşama rozetleri ---- */
+
+.rozet {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rozet-hazirlik {
+  background: var(--uyari-acik);
+  color: var(--uyari);
+}
+
+.rozet-oylama {
+  background: var(--basari-acik);
+  color: var(--basari);
+}
+
+.rozet-bitti {
+  background: var(--vurgu-acik);
+  color: var(--vurgu);
+}
+
+.rozet-iptal {
+  background: var(--yuzey-2);
+  color: var(--metin-soluk);
+  text-decoration: line-through;
+}
+
+.rozet-durum-iyi {
+  background: var(--basari-acik);
+  color: var(--basari);
+}
+
+.rozet-durum-kotu {
+  background: var(--hata-acik);
+  color: var(--hata);
+}
+
+.rozet-notr {
+  background: var(--yuzey-2);
+  color: var(--metin-soluk);
+}
+
+/* ---- Seçim başlığı ve sekmeler ---- */
+
+.secim-basligi {
+  margin-bottom: 16px;
+}
+
+.secim-basligi-ust {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.secim-basligi p {
+  margin: 0;
+}
+
+.sekmeler {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--cizgi);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.sekmeler a {
+  padding: 10px 14px;
+  color: var(--metin-soluk);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+
+.sekmeler a:hover {
+  color: var(--metin);
+}
+
+.sekmeler a.active {
+  color: var(--vurgu);
+  border-bottom-color: var(--vurgu);
+}
+
+/* ---- Seçim kartları (ana sayfa) ---- */
+
+.secim-izgarasi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.secim-karti {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+
+.secim-karti + .secim-karti {
+  margin-top: 0;
+}
+
+.secim-karti:hover {
+  border-color: var(--vurgu);
+}
+
+.secim-karti h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.secim-karti-alt {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  color: var(--metin-soluk);
+  margin-top: auto;
+}
+
+/* ---- Filtre düğmeleri ---- */
+
+.filtreler {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filtre {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  color: var(--metin);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.filtre.secili {
+  background: var(--vurgu);
+  border-color: var(--vurgu);
+  color: #fff;
+}
+
+/* ---- Tablolar ---- */
+
+.tablo-kabi {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cizgi);
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--metin-soluk);
+  font-weight: 600;
+}
+
+td.sayi,
+th.sayi {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---- Çubuk grafik ---- */
+
+.cubuk-listesi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.cubuk-ust {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.cubuk-deger {
+  color: var(--metin-soluk);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cubuk-zemin,
+.ilerleme {
+  height: 10px;
+  background: var(--yuzey-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cubuk-dolu,
+.ilerleme-dolu {
+  height: 100%;
+  background: var(--metin-soluk);
+  border-radius: 999px;
+}
+
+.onde .cubuk-dolu {
+  background: var(--vurgu);
+}
+
+.onde .cubuk-ad {
+  font-weight: 700;
+}
+
+.ilerleme-dolu {
+  background: var(--basari);
+}
+
+/* ---- Pusula (oy verme) ---- */
+
+.pusula-secenekleri {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.secenek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--yuzey);
+}
+
+.secenek:hover {
+  border-color: var(--vurgu);
+}
+
+.secenek:has(input:checked) {
+  border-color: var(--vurgu);
+  background: var(--vurgu-acik);
+  font-weight: 600;
+}
+
+.secenek input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--vurgu);
+}
+
+/* ---- Formlar ---- */
+
+.alan {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.alan label,
+.alan .etiket {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.alan .aciklama {
+  font-size: 0.85rem;
+  color: var(--metin-soluk);
+}
+
+input[type="text"],
+input[type="datetime-local"],
+select,
+textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--yuzey);
+  color: var(--metin);
+  width: 100%;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--vurgu);
+  outline-offset: 1px;
+}
+
+.iki-sutun {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.alt-kart {
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--zemin);
+}
+
+.alt-kart + .alt-kart {
+  margin-top: 12px;
+}
+
+.alt-kart-baslik {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.onay-kutulari {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.onay-kutulari label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 400;
+}
+
+.hata-listesi {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--hata);
+  font-size: 0.9rem;
+}
+
+.dugme-kucuk {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.dugme-tehlike {
+  background: transparent;
+  color: var(--hata);
+  border-color: var(--hata);
+}
+
+/* ---- Zaman çizelgesi (kayıt notları) ---- */
+
+.zaman-cizelgesi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--cizgi);
+}
+
+.zaman-cizelgesi li {
+  position: relative;
+  padding: 0 0 16px 20px;
+}
+
+.zaman-cizelgesi li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--yuzey);
+  border: 2px solid var(--vurgu);
+}
+
+.zaman-cizelgesi .not-baslik {
+  font-weight: 600;
+}
+
+/* ---- Özet sayılar ---- */
+
+.ozet-sayilar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.ozet-sayi {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  padding: 14px 16px;
+}
+
+.ozet-sayi .deger {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ozet-sayi .etiket {
+  font-size: 0.85rem;
+  color: var(--metin-soluk);
 }
 
 /* ---- Telefon ---- */
@@ -270,5 +773,13 @@ h2 {
 
   .ust-menu-ic > .dugme {
     margin-left: auto;
+  }
+
+  .iki-sutun {
+    grid-template-columns: 1fr;
+  }
+
+  .kart {
+    padding: 16px;
   }
 }
