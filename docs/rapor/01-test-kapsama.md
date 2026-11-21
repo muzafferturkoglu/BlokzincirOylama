@@ -8,18 +8,18 @@
 |---|---|
 | Satır kapsama (line coverage) | **%100** |
 | İfade kapsama (statement coverage) | **%100** |
-| Toplam otomatik test | **77** |
+| Toplam otomatik test | **78** |
 | Bunlardan kural ihlali / saldırı testi (işlemin reddedildiğini kanıtlayan) | **52** |
 | Sözleşmedeki hata türü sayısı | 26 |
 | En az bir testte tetiklenen hata türü | **26 / 26** |
 
-Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. Ayrıca sözleşmenin tanımladığı 26 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
+Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. (Ölçeklenebilirlik analizinde karşılaştırma için kullanılan `olcum/KlasikListe.sol` sözleşmesi de %100 kapsanmaktadır; bu sözleşme platformun parçası değildir.) Ayrıca sözleşmenin tanımladığı 26 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
 
 ## Testlerin dağılımı
 
 | Test grubu | Test sayısı | Reddetme testi |
 |---|---|---|
-| Genel (yükleme, sürüm) | 1 | 0 |
+| Genel (yükleme, sürüm, ölçüm sözleşmesi) | 2 | 0 |
 | Seçim oluşturma | 7 | 4 |
 | Seçim saatlerini güncelleme | 5 | 4 |
 | Seçimi iptal etme | 4 | 3 |
@@ -28,7 +28,7 @@ Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. 
 | Seçmen listesi kaydı | 13 | 8 |
 | Pusulalar | 15 | 11 |
 | Oy verme | 17 | 14 |
-| **Toplam** | **77** | **52** |
+| **Toplam** | **78** | **52** |
 
 ## Test adlarındaki etiketler
 
