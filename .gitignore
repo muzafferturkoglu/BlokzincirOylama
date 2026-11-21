@@ -11,6 +11,7 @@ ignition/deployments/chain-31337/
 
 # Demo kurulum çıktısı (her kurulumda yeniden üretilir)
 demo-cikti/
+frontend/public/dagitim.json
 
 # Arayüz derleme çıktısı
 dist/

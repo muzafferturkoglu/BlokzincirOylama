@@ -1,5 +1,6 @@
 // ŞEFFAFLIK PANELİ: gözlemcilerin seçimi kendilerinin denetlediği sayfa.
 
+import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import { kayitNotlariGetir } from "../veri/kaynak.js";
@@ -83,6 +84,8 @@ function ListeDogrulama({ secim }) {
               <td>
                 {!b.listeTamam ? (
                   <span className="rozet rozet-durum-kotu">Liste yarım – oy kullanılamaz</span>
+                ) : b.listeTutarli === null ? (
+                  <span className="rozet rozet-notr">Kontrol edilemedi</span>
                 ) : b.listeTutarli ? (
                   <span className="rozet rozet-durum-iyi">✓ Tutarlı</span>
                 ) : (
@@ -108,7 +111,7 @@ function ListeDogrulama({ secim }) {
 function KayitNotlari({ secimId }) {
   const { veri: notlar } = useVeri(() => kayitNotlariGetir(secimId), [secimId]);
   if (!notlar) return null;
-  if (notlar.length === 0) return <p className="soluk">Bu seçim için örnek kayıt notu yok.</p>;
+  if (notlar.length === 0) return <p className="soluk">Bu seçim için kayıt notu yok.</p>;
   return (
     <div className="kart">
       <ol className="zaman-cizelgesi">
@@ -122,6 +125,12 @@ function KayitNotlari({ secimId }) {
                 <>
                   {" · "}
                   <Adres adres={n.kim} />
+                </>
+              )}
+              {n.tur === "Oy kullanıldı" && n.islemKodu && (
+                <>
+                  {" · "}
+                  <Link to={`/dogrula?kod=${n.islemKodu}`}>makbuzu doğrula</Link>
                 </>
               )}
             </div>

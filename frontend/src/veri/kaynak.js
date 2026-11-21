@@ -1,16 +1,32 @@
 // VERİ KAYNAĞI
 // -----------------------------------------------------------------------------
 // Sayfalar veriyi YALNIZCA bu dosyadaki işlevlerle alır.
-// Aşama 5: örnek veri döndürür.
-// Aşama 6: aynı işlevler blokzincirden okuyacak; sayfalarda değişiklik gerekmeyecek.
-// İşlevler bilerek "async": blokzincirden okumak zaman alır, sayfalar buna hazır olsun.
+// Aşama 6'dan itibaren tüm veri doğrudan blokzincirden okunur.
+// (Aşama 5'teki örnek verinin biçimi korunmuştur; sayfalar değişmedi.)
 // -----------------------------------------------------------------------------
 
-import { ornekSecimler, ornekSecmen, ornekKayitNotlari, ornekOyMakbuzu } from "./ornekVeri.js";
+import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
+import { baglan } from "./zincir.js";
 
-/** Şu anki zaman (saniye). Aşama 6'da blokzincirin saati kullanılacak. */
+const TUR_ADLARI = ["aday", "referandum"]; // sözleşmedeki PusulaTuru sırası
+const n = (deger) => Number(deger); // BigInt → sayı
+
+// ---------------------------------------------------------------------------
+// ZAMAN: blokzincirin saati
+// ---------------------------------------------------------------------------
+// Aşama hesapları bilgisayarın değil BLOKZİNCİRİN saatine göre yapılır (sözleşme de
+// öyle karar verir). Demo ağında saat ileri sarılabildiği için ikisi farklı olabilir.
+// Son okunan bloğun saati ile bilgisayar saati arasındaki fark saklanır.
+let zincirSaatFarki = 0;
+
+async function zincirSaatiniGuncelle(saglayici) {
+  const blok = await saglayici.getBlock("latest");
+  zincirSaatFarki = blok.timestamp - Date.now() / 1000;
+}
+
+/** Blokzincirin şu anki saati (saniye). */
 export function simdikiZaman() {
-  return Math.floor(Date.now() / 1000);
+  return Math.floor(Date.now() / 1000 + zincirSaatFarki);
 }
 
 /** Bir seçimin aşamasını hesaplar: "iptal" | "hazirlik" | "oylama" | "bitti". */
@@ -21,46 +37,276 @@ export function asamaHesapla(secim, simdi = simdikiZaman()) {
   return "bitti";
 }
 
-/** Seçimi sayfaların ihtiyaç duyduğu hesaplanmış alanlarla zenginleştirir. */
-function zenginlestir(secim) {
-  const bolgeler = secim.bolgeler.map((b) => ({
-    ...b,
-    listeTamam: b.secmenSayisi > 0 && b.yayinlananSayisi === b.secmenSayisi,
-  }));
+// ---------------------------------------------------------------------------
+// SEÇMEN LİSTESİ: zincirdeki notlardan yeniden kurma
+// ---------------------------------------------------------------------------
+
+function agacKur(adresler) {
+  return StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]);
+}
+
+/**
+ * Bir bölgenin GÜNCEL seçmen listesini zincirdeki "SecmenlerYayinlandi" notlarından
+ * yeniden kurar ve parmak izini kendisi hesaplar.
+ * tutarli = hesaplanan parmak izi ve adres sayısı, görevlinin kaydettiğiyle aynı mı?
+ */
+export async function bolgeListesiniOku(bolgeId) {
+  const { sozlesme, dagitim } = await baglan();
+  const bolge = await sozlesme.bolgeler(bolgeId);
+  if (n(bolge.listeSurumu) === 0) return { adresler: [], agac: null, tutarli: false };
+
+  const notlar = await sozlesme.queryFilter(
+    sozlesme.filters.SecmenlerYayinlandi(bolgeId, bolge.listeSurumu),
+    dagitim.yuklemeBlogu,
+  );
+  const adresler = notlar.flatMap((not) => [...not.args.adresler]);
+  if (adresler.length === 0) return { adresler, agac: null, tutarli: false };
+
+  const agac = agacKur(adresler);
+  const tutarli = agac.root === bolge.merkleKoku && BigInt(adresler.length) === bolge.secmenSayisi;
+  return { adresler, agac, tutarli };
+}
+
+// ---------------------------------------------------------------------------
+// SEÇİMLER
+// ---------------------------------------------------------------------------
+
+async function bolgeOku(sozlesme, bolgeId, listeyiDogrula) {
+  const b = await sozlesme.bolgeler(bolgeId);
+  const secmenSayisi = n(b.secmenSayisi);
+  const yayinlananSayisi = n(b.yayinlananSayisi);
+  const bolge = {
+    id: n(bolgeId),
+    ad: b.ad,
+    gorevli: b.gorevli === "0x0000000000000000000000000000000000000000" ? null : b.gorevli,
+    secmenSayisi,
+    yayinlananSayisi,
+    listeTamam: secmenSayisi > 0 && yayinlananSayisi === secmenSayisi,
+    listeTutarli: null, // doğrulanmadıysa bilinmiyor
+  };
+  if (listeyiDogrula && bolge.listeTamam) bolge.listeTutarli = (await bolgeListesiniOku(bolgeId)).tutarli;
+  return bolge;
+}
+
+async function pusulaOku(sozlesme, pusulaId, tumBolgeler) {
+  const [p, secenekler, bolgeler, toplamOy, sonuclar] = await Promise.all([
+    sozlesme.pusulalar(pusulaId),
+    sozlesme.pusulaSecenekleri(pusulaId),
+    sozlesme.pusulaBolgeleri(pusulaId),
+    sozlesme.toplamOy(pusulaId),
+    sozlesme.oySonuclari(pusulaId),
+  ]);
+  const gecerliBolgeler = bolgeler.length === 0 ? tumBolgeler : bolgeler.map(n);
+  const bolgeSonuclari = {};
+  await Promise.all(
+    gecerliBolgeler.map(async (bolgeId) => {
+      bolgeSonuclari[bolgeId] = (await sozlesme.bolgeOySonuclari(pusulaId, bolgeId)).map(n);
+    }),
+  );
   return {
-    ...secim,
-    bolgeler,
-    asama: asamaHesapla(secim),
-    toplamSecmen: bolgeler.reduce((t, b) => t + b.secmenSayisi, 0),
+    id: n(pusulaId),
+    baslik: p.baslik,
+    tur: TUR_ADLARI[n(p.tur)],
+    secenekler: [...secenekler],
+    bolgeler: bolgeler.map(n),
+    toplamOy: n(toplamOy),
+    sonuclar: sonuclar.map(n),
+    bolgeSonuclari,
   };
 }
 
+async function secimOku(secimId, { ayrinti }) {
+  const { sozlesme, saglayici } = await baglan();
+  const s = await sozlesme.secimler(secimId);
+  if (s.yonetici === "0x0000000000000000000000000000000000000000") return null; // böyle bir seçim yok
+
+  const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
+  const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
+  const [bolgeler, pusulalar] = await Promise.all([
+    Promise.all(bolgeIdleri.map((id) => bolgeOku(sozlesme, id, ayrinti))),
+    ayrinti ? Promise.all(pusulaIdleri.map((id) => pusulaOku(sozlesme, id, bolgeIdleri))) : pusulaIdleri.map((id) => ({ id })),
+  ]);
+  await zincirSaatiniGuncelle(saglayici);
+
+  const secim = {
+    id: n(secimId),
+    ad: s.ad,
+    yonetici: s.yonetici,
+    baslangic: n(s.baslangic),
+    bitis: n(s.bitis),
+    iptal: s.iptal,
+    bolgeler,
+    pusulalar,
+    toplamSecmen: bolgeler.reduce((t, b) => t + b.secmenSayisi, 0),
+  };
+  secim.asama = asamaHesapla(secim);
+  return secim;
+}
+
+/** Tüm seçimler (liste sayfası için; pusula ayrıntıları ve liste doğrulaması olmadan). */
 export async function secimleriGetir() {
-  return ornekSecimler.map(zenginlestir);
+  const { sozlesme } = await baglan();
+  const adet = n(await sozlesme.secimSayisi());
+  const idler = Array.from({ length: adet }, (_, i) => i + 1);
+  return Promise.all(idler.map((id) => secimOku(id, { ayrinti: false })));
 }
 
+/** Tek bir seçimin tüm ayrıntıları (bölgeler, pusulalar, sonuçlar, liste doğrulaması). */
 export async function secimGetir(secimId) {
-  const secim = ornekSecimler.find((s) => s.id === Number(secimId));
-  return secim ? zenginlestir(secim) : null;
+  const id = Number(secimId);
+  if (!Number.isInteger(id) || id < 1) return null;
+  return secimOku(id, { ayrinti: true });
 }
 
-/** Bağlı seçmenin bir seçimdeki durumu: kayıtlı bölgesi ve oy kullandığı pusulalar. */
+// ---------------------------------------------------------------------------
+// SEÇMEN DURUMU
+// ---------------------------------------------------------------------------
+
+/**
+ * Bir adresin seçimdeki durumu: kayıtlı olduğu bölge, Merkle kanıtı ve oy kullandığı pusulalar.
+ * Bölge, listeler zincirdeki notlardan yeniden kurularak bulunur.
+ */
 export async function secmenDurumuGetir(secimId, adres) {
   if (!adres) return null;
-  const bolgeId = ornekSecmen.kayitliBolgeler[secimId] ?? null;
-  return { bolgeId, oyKullandigiPusulalar: ornekSecmen.oyKullandigiPusulalar };
+  const { sozlesme } = await baglan();
+  const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
+
+  let bolgeId = null;
+  let kanit = null;
+  for (const id of bolgeIdleri) {
+    const { agac } = await bolgeListesiniOku(id);
+    if (!agac) continue;
+    for (const [i, [a]] of agac.entries()) {
+      if (a.toLowerCase() === adres.toLowerCase()) {
+        bolgeId = id;
+        kanit = agac.getProof(i);
+        break;
+      }
+    }
+    if (bolgeId) break;
+  }
+
+  const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
+  const kullanildi = await Promise.all(pusulaIdleri.map((p) => sozlesme.oyKullandi(p, adres)));
+  return {
+    bolgeId,
+    kanit,
+    oyKullandigiPusulalar: pusulaIdleri.filter((_, i) => kullanildi[i]),
+  };
 }
 
+// ---------------------------------------------------------------------------
+// KAYIT NOTLARI (şeffaflık paneli)
+// ---------------------------------------------------------------------------
+
+/** Seçimle ilgili tüm kayıt notlarını zincirden okur ve zaman sırasına koyar. */
 export async function kayitNotlariGetir(secimId) {
-  return ornekKayitNotlari[secimId] ?? [];
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const f = sozlesme.filters;
+  const bas = dagitim.yuklemeBlogu;
+  const sorgu = (filtre) => sozlesme.queryFilter(filtre, bas);
+
+  const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
+  const bolgeAdlari = Object.fromEntries(
+    await Promise.all(bolgeIdleri.map(async (id) => [id, (await sozlesme.bolgeler(id)).ad])),
+  );
+
+  const [olusturma, saat, iptal, bolge, gorevli, pusulaE, pusulaG, liste, oylar, ...yayinlar] = await Promise.all([
+    sorgu(f.SecimOlusturuldu(secimId)),
+    sorgu(f.SecimSaatleriGuncellendi(secimId)),
+    sorgu(f.SecimIptalEdildi(secimId)),
+    sorgu(f.BolgeEklendi(null, secimId)),
+    sorgu(f.GorevliAtandi(null, secimId)),
+    sorgu(f.PusulaEklendi(null, secimId)),
+    sorgu(f.PusulaGuncellendi(null, secimId)),
+    sorgu(f.SecmenListesiBaslatildi(null, secimId)),
+    sorgu(f.OyVerildi(null, secimId)),
+    ...bolgeIdleri.map((id) => sorgu(f.SecmenlerYayinlandi(id))),
+  ]);
+
+  const notlar = [];
+  const ekle = (olay, tur, ayrinti) => notlar.push({ olay, tur, ayrinti });
+  olusturma.forEach((o) => ekle(o, "Seçim oluşturuldu", o.args.ad));
+  saat.forEach((o) => ekle(o, "Seçim saatleri değiştirildi", "Başlangıç/bitiş güncellendi"));
+  iptal.forEach((o) => ekle(o, "Seçim iptal edildi", ""));
+  bolge.forEach((o) => ekle(o, "Bölge eklendi", o.args.ad));
+  gorevli.forEach((o) =>
+    ekle(o, "Görevli atandı", `${bolgeAdlari[n(o.args.bolgeId)]} → ${o.args.gorevli === "0x0000000000000000000000000000000000000000" ? "görevli kaldırıldı" : o.args.gorevli}`),
+  );
+  pusulaE.forEach((o) => ekle(o, "Pusula eklendi", `${o.args.baslik} (${o.args.secenekler.length} seçenek)`));
+  pusulaG.forEach((o) => ekle(o, "Pusula güncellendi", o.args.baslik));
+  liste.forEach((o) =>
+    ekle(o, "Seçmen listesi başlatıldı", `${bolgeAdlari[n(o.args.bolgeId)]} · ${n(o.args.secmenSayisi)} seçmen · sürüm ${n(o.args.listeSurumu)}`),
+  );
+  yayinlar.flat().forEach((o) =>
+    ekle(o, "Seçmen adresleri yayınlandı", `${bolgeAdlari[n(o.args.bolgeId)]} · ${o.args.adresler.length} adres`),
+  );
+  const pusulaAdlari = Object.fromEntries(pusulaE.map((o) => [n(o.args.pusulaId), o.args.baslik]));
+  pusulaG.forEach((o) => (pusulaAdlari[n(o.args.pusulaId)] = o.args.baslik)); // güncel başlık
+  oylar.forEach((o) => ekle(o, "Oy kullanıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`));
+
+  // Her notun zamanını (bloğun saati) ve işlemi gönderen kişiyi ekle
+  const bloklar = new Map();
+  await Promise.all(
+    notlar.map(async (not) => {
+      if (!bloklar.has(not.olay.blockNumber)) bloklar.set(not.olay.blockNumber, saglayici.getBlock(not.olay.blockNumber));
+      const [blok, islem] = await Promise.all([bloklar.get(not.olay.blockNumber), not.olay.getTransaction()]);
+      not.zaman = blok.timestamp;
+      not.kim = islem.from;
+      not.islemKodu = not.olay.transactionHash;
+      not.sira = not.olay.blockNumber * 1e6 + not.olay.index;
+    }),
+  );
+
+  // Oylama başladı / bitti anlarını da (zaman geldiyse) çizelgeye ekle
+  await zincirSaatiniGuncelle(saglayici);
+  const s = await sozlesme.secimler(secimId);
+  const simdi = simdikiZaman();
+  if (!s.iptal && simdi >= n(s.baslangic))
+    notlar.push({ tur: "Oylama başladı", ayrinti: "Ayarlar kilitlendi", zaman: n(s.baslangic), kim: null, sira: n(s.baslangic) * 1e9 });
+  if (!s.iptal && simdi >= n(s.bitis))
+    notlar.push({ tur: "Oylama bitti", ayrinti: `${oylar.length} oy kullanıldı`, zaman: n(s.bitis), kim: null, sira: n(s.bitis) * 1e9 });
+
+  return notlar.sort((a, b) => a.zaman - b.zaman || a.sira - b.sira).map(({ olay, sira, ...geri }) => geri);
 }
 
-/** İşlem koduna göre oy makbuzunu bulur. Bulamazsa null. */
+// ---------------------------------------------------------------------------
+// OY MAKBUZU
+// ---------------------------------------------------------------------------
+
+/** İşlem koduna göre oy kaydını zincirden bulur. Bulamazsa null. */
 export async function oyMakbuzuGetir(islemKodu) {
-  // Örnek veri: geçerli biçimdeki her kod örnek makbuzu döndürür
-  if (/^0x[0-9a-fA-F]{64}$/.test(islemKodu.trim())) return { ...ornekOyMakbuzu, islemKodu: islemKodu.trim() };
-  return null;
+  const kod = islemKodu.trim();
+  if (!/^0x[0-9a-fA-F]{64}$/.test(kod)) return null;
+  const { sozlesme, saglayici, dagitim } = await baglan();
+
+  const makbuz = await saglayici.getTransactionReceipt(kod);
+  if (!makbuz) return null;
+  for (const kayit of makbuz.logs) {
+    if (kayit.address.toLowerCase() !== dagitim.sozlesmeAdresi.toLowerCase()) continue;
+    const olay = sozlesme.interface.parseLog(kayit);
+    if (olay?.name !== "OyVerildi") continue;
+    const blok = await saglayici.getBlock(makbuz.blockNumber);
+    return {
+      islemKodu: kod,
+      blokNumarasi: makbuz.blockNumber,
+      zaman: blok.timestamp,
+      secimId: n(olay.args.secimId),
+      pusulaId: n(olay.args.pusulaId),
+      bolgeId: n(olay.args.bolgeId),
+      secenekNo: n(olay.args.secenekNo),
+      secmen: olay.args.secmen,
+    };
+  }
+  return null; // bu işlem bir oy değil
 }
 
-/** Aşama 6'ya kadar tüm veri örnektir. Sayfalar bunu kullanıcıya gösterir. */
-export const ORNEK_VERI_KULLANILIYOR = true;
+/** Demo için: zincirdeki en son oyun işlem kodu (yoksa null). */
+export async function sonOyIslemKodu() {
+  const { sozlesme, dagitim } = await baglan();
+  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu);
+  return oylar.at(-1)?.transactionHash ?? null;
+}
+
+/** Sayfalar örnek veri bandını buna göre gösterir. */
+export const ORNEK_VERI_KULLANILIYOR = false;

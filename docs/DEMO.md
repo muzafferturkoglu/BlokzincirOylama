@@ -44,6 +44,14 @@ npm run demo:dugum
 npm run demo:kur
 ```
 
+**3. terminal: web sitesini başlat** (`frontend` klasöründe)
+
+```powershell
+npm run gelistir
+```
+
+Ardından tarayıcıda **http://localhost:5173** adresini açın. Site, `demo:kur` komutunun ürettiği `frontend/public/dagitim.json` dosyasından sözleşmenin adresini okur ve verileri doğrudan demo blokzincirinden gösterir. Saat ileri sarıldıktan sonra sayfayı yenileyin.
+
 Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra başlar. Beklememek için:
 
 | Komut | Ne yapar |
@@ -78,3 +86,6 @@ Hayır. Saati ileri sarmak **yalnızca bilgisayardaki deneme ağında** mümkün
 | `Oylama henüz başlamadı` | `npm run demo:baslat` çalıştırın. |
 | `Oylama bitmiş` | Baştan başlamak için yukarıdaki adımları izleyin. |
 | Bağlantı hatası (`ECONNREFUSED`) | 1. terminalde `npm run demo:dugum` çalışmıyor; başlatın. |
+| Sitede "Demo blokzincirine bağlanılamadı" | 1. terminalde demo ağı çalışmıyor; başlatın ve `npm run demo:kur` çalıştırın. |
+| Sitede "Sözleşme bilgisi bulunamadı" | Henüz `npm run demo:kur` çalıştırılmamış. |
+| Site eski aşamayı gösteriyor | Saat ileri sarıldıktan sonra sayfayı yenileyin. |

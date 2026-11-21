@@ -13,7 +13,7 @@
 // -----------------------------------------------------------------------------
 
 import { network } from "hardhat";
-import { dagitimiYaz, listeyiYukle, tarih, DAGITIM_DOSYASI } from "./ortak.js";
+import { dagitimiYaz, siteIcinYaz, listeyiYukle, tarih, DAGITIM_DOSYASI, SITE_DAGITIM_DOSYASI } from "./ortak.js";
 
 const { ethers, networkHelpers } = await network.getOrCreate();
 const { time } = networkHelpers;
@@ -141,6 +141,19 @@ dagitimiYaz({
   },
 });
 
+// Web sitesi için: ağ adresi, sözleşme adresi ve sözleşmenin arayüz tanımı (ABI).
+// ABI, sitenin sözleşmenin hangi işlevleri ve notları olduğunu bilmesini sağlar.
+const chainId = Number((await ethers.provider.getNetwork()).chainId);
+siteIcinYaz({
+  aciklama: "npm run demo:kur tarafından üretilir; elle düzenlemeyin.",
+  agAdi: "AçıkSandık Demo Ağı",
+  chainId,
+  rpcAdresi: "http://127.0.0.1:8545",
+  sozlesmeAdresi,
+  yuklemeBlogu,
+  abi: JSON.parse(platform.interface.formatJson()),
+});
+
 // ---------------------------------------------------------------------------
 // 5) Özet
 // ---------------------------------------------------------------------------
@@ -164,6 +177,7 @@ Hesaplar ve rolleri (numaralar, demo ağı açılırken listelenen "Account #" n
   #17–#19  İstanbul 1 seçmenleri
 
 Ayrıntılar: ${DAGITIM_DOSYASI}
+Web sitesi bağlantı bilgisi: ${SITE_DAGITIM_DOSYASI}
 
 Sıradaki komutlar:
   npm run demo:baslat        → oylamayı hemen başlat (saati ileri sarar)

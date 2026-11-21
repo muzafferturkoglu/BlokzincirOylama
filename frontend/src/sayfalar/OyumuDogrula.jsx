@@ -1,23 +1,50 @@
 // OYUMU DOĞRULA: oy makbuzundaki işlem koduyla oyun zincirdeki kaydını gösterir.
+// Adreste ?kod=0x… varsa (ör. şeffaflık panelindeki bağlantıdan gelindiyse) otomatik arar.
 
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { OrnekVeriBandi, Adres, HataKutusu } from "../bilesenler/Ortak.jsx";
-import { oyMakbuzuGetir, secimGetir } from "../veri/kaynak.js";
-import { ornekOyMakbuzu } from "../veri/ornekVeri.js";
+import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu } from "../veri/kaynak.js";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 export default function OyumuDogrula() {
-  const [kod, setKod] = useState("");
-  const [sonuc, setSonuc] = useState(null); // { makbuz, secim } | "yok"
+  const [aramaParametreleri, setAramaParametreleri] = useSearchParams();
+  const [kod, setKod] = useState(aramaParametreleri.get("kod") ?? "");
+  const [sonuc, setSonuc] = useState(null); // { makbuz, secim } | "yok" | { hata }
   const [araniyor, setAraniyor] = useState(false);
 
-  const ara = async (e) => {
-    e.preventDefault();
+  const ara = async (aranacak) => {
     setAraniyor(true);
-    const makbuz = await oyMakbuzuGetir(kod);
-    setSonuc(makbuz ? { makbuz, secim: await secimGetir(makbuz.secimId) } : "yok");
+    try {
+      const makbuz = await oyMakbuzuGetir(aranacak);
+      setSonuc(makbuz ? { makbuz, secim: await secimGetir(makbuz.secimId) } : "yok");
+    } catch (hata) {
+      setSonuc({ hata: hata.message });
+    }
     setAraniyor(false);
+  };
+
+  // Adresle gelen kodu otomatik ara
+  useEffect(() => {
+    const gelen = aramaParametreleri.get("kod");
+    if (gelen) ara(gelen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const gonder = (e) => {
+    e.preventDefault();
+    setAramaParametreleri({ kod: kod.trim() });
+    ara(kod);
+  };
+
+  const sonOyuDene = async () => {
+    try {
+      const son = await sonOyIslemKodu();
+      if (son) setKod(son);
+      else setSonuc({ hata: "Zincirde henüz hiç oy yok." });
+    } catch (hata) {
+      setSonuc({ hata: hata.message });
+    }
   };
 
   return (
@@ -28,7 +55,7 @@ export default function OyumuDogrula() {
         <p>Oy verdikten sonra aldığınız işlem kodunu girin; oyunuzun blokzincire nasıl kaydedildiğini görün.</p>
       </div>
 
-      <form className="kart" onSubmit={ara}>
+      <form className="kart" onSubmit={gonder}>
         <div className="alan">
           <label htmlFor="kod">İşlem kodu (oy makbuzu)</label>
           <input id="kod" type="text" value={kod} onChange={(e) => setKod(e.target.value)} placeholder="0x…" spellCheck={false} />
@@ -38,21 +65,23 @@ export default function OyumuDogrula() {
           <button type="submit" className="dugme" disabled={!kod.trim() || araniyor}>
             {araniyor ? "Aranıyor…" : "Doğrula"}
           </button>
-          <button type="button" className="dugme dugme-ikincil" onClick={() => setKod(ornekOyMakbuzu.islemKodu)}>
-            Örnek kod dene
+          <button type="button" className="dugme dugme-ikincil" onClick={sonOyuDene}>
+            Son verilen oyu dene (demo)
           </button>
         </div>
       </form>
 
       {sonuc === "yok" && (
         <div className="bosluk-ust">
-          <HataKutusu>
-            Bu koda ait bir oy kaydı bulunamadı. Kodu doğru kopyaladığınızdan emin olun.
-          </HataKutusu>
+          <HataKutusu>Bu koda ait bir oy kaydı bulunamadı. Kodu doğru kopyaladığınızdan emin olun.</HataKutusu>
         </div>
       )}
-
-      {sonuc && sonuc !== "yok" && <DogrulamaSonucu {...sonuc} />}
+      {sonuc?.hata && (
+        <div className="bosluk-ust">
+          <HataKutusu>{sonuc.hata}</HataKutusu>
+        </div>
+      )}
+      {sonuc?.makbuz && <DogrulamaSonucu {...sonuc} />}
 
       <div className="kart bosluk-ust">
         <h2>Bu neden önemli?</h2>
@@ -76,6 +105,7 @@ function DogrulamaSonucu({ makbuz, secim }) {
     ["Seçmen", <Adres adres={makbuz.secmen} />],
     ["Zaman", tarihSaat(makbuz.zaman)],
     ["Blok numarası", sayi(makbuz.blokNumarasi)],
+    ["İşlem kodu", <code className="adres">{makbuz.islemKodu}</code>],
   ];
   return (
     <div className="bosluk-ust">

@@ -14,6 +14,14 @@ import { fileURLToPath } from "node:url";
 
 const buKlasor = dirname(fileURLToPath(import.meta.url));
 export const DAGITIM_DOSYASI = resolve(buKlasor, "../../demo-cikti/dagitim.json");
+/** Web sitesinin okuduğu bağlantı bilgisi (sözleşme adresi + ABI). */
+export const SITE_DAGITIM_DOSYASI = resolve(buKlasor, "../../../frontend/public/dagitim.json");
+
+/** Web sitesi için bağlantı bilgisini yazar. Site bu dosyayı açılışta okur. */
+export function siteIcinYaz(veri) {
+  mkdirSync(dirname(SITE_DAGITIM_DOSYASI), { recursive: true });
+  writeFileSync(SITE_DAGITIM_DOSYASI, JSON.stringify(veri, null, 2), "utf8");
+}
 
 /** Tek işlemde yayınlanacak en fazla adres sayısı. */
 export const PARCA = 500;
