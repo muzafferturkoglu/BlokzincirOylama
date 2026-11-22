@@ -45,8 +45,8 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 | T-10 | Kendini **başka bölgeye görevli atamak** | ✅ | Görevli atama yalnızca yöneticiye açıktır | *yönetici olmayan kişi görevli atayamamalı (görevlinin kendisi bile)* |
 | T-11 | Beyan ettiği sayıdan **fazla adres yayınlamak** | ✅ | Reddedilir (`FazlaSecmenYayinlandi`) | *beyan edilen sayıdan fazla adres yayınlanamamalı* |
 | T-12 | Listeyi **yarım bırakmak** (bir kısım seçmeni gizlemek) | ✅ | Listesi tam yayınlanmamış bölgede **hiç kimse** oy kullanamaz; hile seçimi bozar ama sonucu değiştiremez | *LİSTE: listesi tam yayınlanmamış bölgede kimse oy verememeli* |
-| T-13 | Yayınladığı listeden **farklı bir parmak izi** kaydetmek (gizli seçmen eklemek) | 🔍 | Sözleşme notları okuyamadığı için engelleyemez. Şeffaflık panelindeki **"Seçmen listesini doğrula"** aracı, notlardan parmak izini yeniden hesaplayıp karşılaştırır *(arayüz, Aşama 7)* | Panel testi Aşama 7'de |
-| T-14 | Aynı kişiyi **iki bölgeye** kaydetmek | ✅ / 🔍 | Aynı pusulada ikinci oy engellenir (✅). Ancak bölgeye özel iki farklı pusulada (ör. iki ayrı milletvekili pusulası) oy verebilir; bu durum panelin **çift kayıt kontrolüyle** tespit edilir (🔍, Aşama 7) | *TEK OY: görevli hatasıyla iki bölgeye kayıtlı seçmen bile ikinci kez oy verememeli* |
+| T-13 | Yayınladığı listeden **farklı bir parmak izi** kaydetmek (gizli seçmen eklemek) | 🔍 | Sözleşme notları okuyamadığı için engelleyemez. Şeffaflık panelindeki **"Seçmen listesini doğrula"** aracı, notlardan parmak izini yeniden hesaplayıp karşılaştırır *(arayüzde mevcut)* | Arayüz: Şeffaflık paneli → Seçmen listesi doğrulama |
+| T-14 | Aynı kişiyi **iki bölgeye** kaydetmek | ✅ / 🔍 | Aynı pusulada ikinci oy engellenir (✅). Ancak bölgeye özel iki farklı pusulada (ör. iki ayrı milletvekili pusulası) oy verebilir; bu durum panelin **çift kayıt kontrolüyle** tespit edilir (🔍) | *TEK OY: görevli hatasıyla iki bölgeye kayıtlı seçmen bile ikinci kez oy verememeli* |
 | T-15 | Seçim başlamadan önce listeyi yeniden yükleyerek **seçmen çıkarmak** | 🔍 | Başlamadan önce izin verilir (hata düzeltme için); her yükleme yeni bir liste sürümü ve kayıt notu bırakır. Seçmen "Oy verebileceğim pusulalar" sayfasında listede olup olmadığını görebilir | *liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır)* |
 | T-16 | Listeye **açıkça sahte (kendine ait) adresler** eklemek | ⚠️ | Blokzincir "bu adres gerçek bir kişiye mi ait?" sorusunu cevaplayamaz. Seçmen sayısı ve liste herkese açık olduğu için gerçek kayıtlarla karşılaştırılabilir, ancak çözüm zincir dışında **kimlik doğrulamadır** | — |
 
@@ -69,7 +69,7 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 | T-24 | **Başka bir seçmenin kanıtını** kopyalayıp onun yerine oy vermek | ✅ | Kanıt, işlemi gönderen cüzdanın adresiyle birlikte doğrulanır; başkasının kanıtı işe yaramaz | *LİSTE: başkasının kanıtını kullanarak oy verilememeli* |
 | T-25 | Seçmen listesine **kendini eklemek** | ✅ | Liste yalnızca yönetici veya bölge görevlisi tarafından yüklenebilir | *ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı* |
 | T-26 | Çok büyük bir pusula ile sistemi **tıkamak** | ✅ | Seçenek sayısı 2–50 ile sınırlıdır; oy verme işleminde uzun döngü yoktur | *50 seçeneğe izin vermeli, 51 seçeneği reddetmeli* |
-| T-27 | **Sahte bir web sitesi** kurup seçmene yanlış aday göstermek | 🔍 | Oy zincire kaydedildiği için seçmen **"Oyumu doğrula"** sayfasında (veya doğrudan zincirden) oyunun hangi seçeneğe gittiğini kontrol edebilir *(arayüz, Aşama 7)* | Doğrulama sayfası Aşama 7'de |
+| T-27 | **Sahte bir web sitesi** kurup seçmene yanlış aday göstermek | 🔍 | Oy zincire kaydedildiği için seçmen **"Oyumu doğrula"** sayfasında (veya doğrudan zincirden) oyunun hangi seçeneğe gittiğini kontrol edebilir *(arayüzde mevcut)* | Arayüz: Oyumu doğrula sayfası |
 
 ## 5. Ağ ve genel tehditler
 
@@ -108,5 +108,5 @@ Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun 
 ## Değerlendirme
 
 - Sözleşmenin **kendisinin** engellediği 24 tehdidin 21'i otomatik testlerle kanıtlanmıştır; kalan 3'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş) tasarım ve dil özellikleri gereği uygulanamaz.
-- Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için şeffaflık paneli ve oy doğrulama sayfası Aşama 7'de yapılacaktır.
+- Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için şeffaflık panelindeki liste doğrulama ve çift kayıt taraması ile oy doğrulama sayfası arayüzde hazırdır. Çift kayıt senaryosu `npm run demo:cift-kayit` ile canlı gösterilebilir.
 - Kapsam dışı tehditler (⚠️) blokzincir tabanlı oylamanın genel ve bilinen sorunlarıdır; proje bunları gizlemek yerine açıkça tartışır.

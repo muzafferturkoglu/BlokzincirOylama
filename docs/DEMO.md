@@ -61,6 +61,7 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:ornek-oylar` | Seçmenlerin çoğu adına örnek oylar verir (oylama sürerken) |
 | `npm run demo:bitir` | Saati oylamanın sonuna ileri sarar → **Bitti** aşaması, sonuçlar görünür |
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
+| `npm run demo:cift-kayit` | Görevli hatasıyla bir seçmenin iki bölgeye kaydedildiği örnek seçim kurar; şeffaflık paneli bunu yakalar (tehdit modeli T-14) |
 
 Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv](ornek-secmen-listesi.csv) (#10–#13 hesapları).
 

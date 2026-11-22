@@ -299,6 +299,50 @@ export async function kayitNotlariGetir(secimId) {
 }
 
 // ---------------------------------------------------------------------------
+// ŞEFFAFLIK: zaman serisi ve çift kayıt
+// ---------------------------------------------------------------------------
+
+/**
+ * Seçimde kullanılan oyların zamana göre birikimi (her oy notu bir nokta).
+ * @returns {Promise<{zaman:number, toplam:number}[]>}
+ */
+export async function oyZamanSerisi(secimId) {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(null, secimId), dagitim.yuklemeBlogu);
+  const bloklar = new Map();
+  for (const o of oylar) {
+    if (!bloklar.has(o.blockNumber)) bloklar.set(o.blockNumber, (await saglayici.getBlock(o.blockNumber)).timestamp);
+  }
+  let toplam = 0;
+  return oylar
+    .map((o) => ({ zaman: bloklar.get(o.blockNumber), sira: o.blockNumber * 1e6 + o.index }))
+    .sort((a, b) => a.sira - b.sira)
+    .map((o) => ({ zaman: o.zaman, toplam: ++toplam }));
+}
+
+/**
+ * Çift kayıt taraması: aynı adres bu seçimin birden fazla bölgesinin listesinde mi?
+ * (Tehdit modeli T-14. Sözleşme bunu engelleyemez; listeler zincirde açık olduğu için
+ * herkes tespit edebilir.)
+ * @returns {Promise<{adres:string, bolgeler:string[]}[]>}
+ */
+export async function ciftKayitlariBul(secimId) {
+  const { sozlesme } = await baglan();
+  const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
+  const adresBolgeleri = new Map(); // adres (küçük harf) → { adres, bolgeler[] }
+  for (const id of bolgeIdleri) {
+    const [{ adresler }, bolge] = await Promise.all([bolgeListesiniOku(id), sozlesme.bolgeler(id)]);
+    for (const a of adresler) {
+      const anahtar = a.toLowerCase();
+      const kayit = adresBolgeleri.get(anahtar) ?? { adres: a, bolgeler: [] };
+      kayit.bolgeler.push(bolge.ad);
+      adresBolgeleri.set(anahtar, kayit);
+    }
+  }
+  return [...adresBolgeleri.values()].filter((k) => k.bolgeler.length > 1);
+}
+
+// ---------------------------------------------------------------------------
 // OY MAKBUZU
 // ---------------------------------------------------------------------------
 

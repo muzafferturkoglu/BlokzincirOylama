@@ -116,8 +116,8 @@ Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy 
 | 3. Güvenlik ve ölçüm | Saldırı testleri, tehdit modeli, maliyet analizi, kapsama | ✅ (bkz. docs/rapor) |
 | 4. Demo verisi | Apartman + mini ülke seçimi, saati ileri sar | ✅ (bkz. docs/DEMO.md) |
 | 5. Arayüz iskeleti | Sayfaların görünümü | ✅ (örnek veriyle) |
-| 6. Bağlantı | **MetaMask kurulumu** + site ↔ sözleşme | ⏳ |
-| 7. Özgünlük katmanı | CSV, görevli paneli, doğrulama, şeffaflık paneli, grafikler | ⏳ |
+| 6. Bağlantı | **MetaMask kurulumu** + site ↔ sözleşme | ✅ |
+| 7. Özgünlük katmanı | CSV, görevli paneli, doğrulama, şeffaflık paneli, grafikler | ✅ |
 | 8. Cilalama | Tasarım, Türkçe hata mesajları, telefonda görünüm | ⏳ |
 | 9. Rapor ve sunum | Diyagramlar, tablolar, jüri soru-cevap | ⏳ |
 | 10. (İsteğe bağlı) | Gizli oy, yayınlama | ⏳ |

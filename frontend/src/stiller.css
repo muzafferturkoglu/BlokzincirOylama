@@ -19,6 +19,14 @@
   --hata: #c53030;
   --hata-acik: #fdeaea;
 
+  /* Grafik renkleri: sabit sırayla atanır (renk körlüğü kontrolünden geçmiş palet) */
+  --seri-1: #2a78d6;
+  --seri-2: #eb6834;
+  --seri-3: #1baf7a;
+  --seri-4: #eda100;
+  --grafik-cizgi: #e1e0d9;
+  --grafik-eksen: #898781;
+
   --kose: 10px;
   --golge: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
   --yazi: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -43,6 +51,12 @@
     --hata: #f07070;
     --hata-acik: #3a1c1c;
     --golge: none;
+    --seri-1: #3987e5;
+    --seri-2: #d95926;
+    --seri-3: #199e70;
+    --seri-4: #c98500;
+    --grafik-cizgi: #2c2c2a;
+    --grafik-eksen: #898781;
   }
 }
 

@@ -2,6 +2,7 @@
 
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
+import Grafik from "../bilesenler/Grafik.jsx";
 import { sayi, yuzde } from "../yardimcilar/bicim.js";
 
 /** Pusulanın geçerli olduğu bölgeler (boş liste = tüm bölgeler). */
@@ -29,12 +30,68 @@ function Kazanan({ pusula }) {
   );
 }
 
+/**
+ * Bölge bölge oy payları: her bölge bir satır, adaylar %100'e tamamlanan dilimler.
+ * Seçenek sayısı paletteki renk sayısını (4) aşarsa yalnızca tablo gösterilir.
+ */
+function BolgeGrafigi({ bolgeler, pusula }) {
+  const paylar = bolgeler.map((b) => {
+    const oylar = pusula.bolgeSonuclari[b.id] ?? pusula.secenekler.map(() => 0);
+    const toplam = oylar.reduce((a, c) => a + c, 0);
+    return { oylar, toplam };
+  });
+  return (
+    <Grafik
+      etiket={`${pusula.baslik}: bölge bölge oy payları`}
+      yukseklik={60 + bolgeler.length * 44}
+      bagimliliklar={[JSON.stringify(pusula.bolgeSonuclari)]}
+      ayarlar={(r) => ({
+        type: "bar",
+        data: {
+          labels: bolgeler.map((b) => b.ad),
+          datasets: pusula.secenekler.map((ad, i) => ({
+            label: ad,
+            data: paylar.map((p) => (p.toplam ? (p.oylar[i] / p.toplam) * 100 : 0)),
+            oylar: paylar.map((p) => p.oylar[i]),
+            backgroundColor: r.seriler[i],
+            borderColor: r.yuzey, // dilimler arasında ince boşluk
+            borderWidth: { left: 0, right: 2, top: 0, bottom: 0 },
+            borderSkipped: false,
+            barThickness: 24,
+          })),
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          animation: false,
+          scales: {
+            x: { stacked: true, max: 100, ticks: { callback: (d) => `%${d}` }, grid: { color: r.cizgi }, border: { color: r.eksen } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: r.metin } },
+          },
+          plugins: {
+            legend: { position: "top", align: "start", labels: { boxWidth: 12, boxHeight: 12, color: r.metin } },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${c.dataset.label}: ${sayi(c.dataset.oylar[c.dataIndex])} oy (%${c.parsed.x.toLocaleString("tr-TR", { maximumFractionDigits: 1 })})`,
+              },
+            },
+          },
+        },
+      })}
+    />
+  );
+}
+
 function BolgeKirilimi({ secim, pusula }) {
   const bolgeler = pusulaBolgeleri(secim, pusula);
   if (bolgeler.length < 2) return null;
+  const grafikUygun = pusula.secenekler.length <= 4;
   return (
-    <details className="bosluk-ust">
-      <summary>Bölge bölge sonuçlar</summary>
+    <div className="bosluk-ust">
+      <h4 style={{ margin: "0 0 8px" }}>Bölge bölge oy payları</h4>
+      {grafikUygun && <BolgeGrafigi bolgeler={bolgeler} pusula={pusula} />}
+      <details className="bosluk-ust" open={!grafikUygun}>
+      <summary>Tablo görünümü</summary>
       <div className="tablo-kabi bosluk-ust">
         <table>
           <thead>
@@ -69,7 +126,8 @@ function BolgeKirilimi({ secim, pusula }) {
           </tbody>
         </table>
       </div>
-    </details>
+      </details>
+    </div>
   );
 }
 
