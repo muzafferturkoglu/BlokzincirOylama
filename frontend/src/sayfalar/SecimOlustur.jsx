@@ -1,11 +1,43 @@
 // SEÇİM OLUŞTUR: yeni seçim formu.
-// Aşama 5'te form çalışır ve kurallar kontrol edilir; "Oluştur" düğmesi Aşama 6'da
-// blokzincire bağlanacak.
+// Form, kuralları sözleşmeyle aynı şekilde önceden kontrol eder. "Oluştur"a basılınca
+// seçim, bölgeler, görevliler ve pusulalar SIRAYLA blokzincire kaydedilir; her biri
+// ayrı bir işlemdir ve cüzdanda ayrı ayrı onaylanır.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { OrnekVeriBandi, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
-import { simdikiZaman } from "../veri/kaynak.js";
+import { simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
+import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
+import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { tarihSaat } from "../yardimcilar/bicim.js";
+
+const TUR_NO = { aday: 0, referandum: 1 }; // sözleşmedeki PusulaTuru sırası
+
+/** Bir işlem makbuzundaki "…Eklendi/Olusturuldu" notundan yeni kaydın numarasını okur. */
+function olaydanNumara(arayuz, makbuz, olayAdi) {
+  for (const kayit of makbuz.logs) {
+    try {
+      const olay = arayuz.parseLog(kayit);
+      if (olay?.name === olayAdi) return Number(olay.args[0]);
+    } catch {
+      /* başka sözleşmenin notu */
+    }
+  }
+  throw new Error(`${olayAdi} notu bulunamadı`);
+}
+
+/** Tek bir işlemi cüzdanla gönderir, onaylanmasını bekler ve makbuzu + arayüzü döndürür. */
+async function islemGonder(cagri) {
+  let arayuz;
+  const islem = await cuzdanlaCalistir((sozlesme) => {
+    arayuz = sozlesme.interface;
+    return cagri(sozlesme);
+  });
+  const makbuz = await islem.wait();
+  return { makbuz, arayuz };
+}
 
 // datetime-local kutusunun beklediği "2026-11-22T10:00" biçimi
 function kutuBicimi(saniye) {
@@ -32,6 +64,22 @@ export default function SecimOlustur() {
   const [bolgeler, setBolgeler] = useState([{ ad: "Genel", gorevli: "" }]);
   const [pusulalar, setPusulalar] = useState([yeniPusula()]);
   const [denendi, setDenendi] = useState(false);
+  const [zincirSaati, setZincirSaati] = useState(null);
+  const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], secimId, hata }
+  const { adres, agDogru, cuzdanVar, bagla, agiDegistir } = useCuzdan();
+
+  // Blokzincirin saatini oku (demo ağında saat ileri sarılmış olabilir) ve
+  // varsayılan saatleri ona göre "zincir saatine göre yarın" olarak ayarla.
+  useEffect(() => {
+    zincirSaatiniOku()
+      .then((s) => {
+        setZincirSaati(s);
+        const ertesi = s + 24 * 3600 - ((s + 24 * 3600) % 3600);
+        setBaslangic(kutuBicimi(ertesi));
+        setBitis(kutuBicimi(ertesi + 8 * 3600));
+      })
+      .catch(() => {});
+  }, []);
 
   // ---- Form verisini kurallara göre kontrol et ----
   const pusulaSecenekleri = (p) => {
@@ -67,10 +115,69 @@ export default function SecimOlustur() {
     setPusulalar(pusulalar.map((p) => ({ ...p, bolgeler: p.bolgeler.filter((b) => b !== i).map((b) => (b > i ? b - 1 : b)) })));
   };
 
+  // ---- Blokzincire kaydet ----
+  const adimiGuncelle = (i, degisiklik) =>
+    setKurulum((k) => ({ ...k, adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, ...degisiklik } : a)) }));
+
+  const olustur = async () => {
+    // Yapılacak işlemlerin listesi (ekranda ilerleme olarak gösterilir)
+    const gorevliler = bolgeler.map((b, i) => ({ ...b, sira: i })).filter((b) => b.gorevli.trim());
+    const adimlar = [
+      { ad: `Seçim: ${ad.trim()}` },
+      ...bolgeler.map((b) => ({ ad: `Bölge: ${b.ad.trim()}` })),
+      ...gorevliler.map((b) => ({ ad: `Görevli: ${b.ad.trim()}` })),
+      ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}` })),
+    ].map((a) => ({ ...a, durum: "bekliyor" }));
+    setKurulum({ adimlar, secimId: null, hata: null });
+
+    let sira = 0;
+    const calistir = async (cagri) => {
+      adimiGuncelle(sira, { durum: "imza" });
+      const sonuc = await islemGonder(cagri);
+      adimiGuncelle(sira, { durum: "tamam" });
+      sira++;
+      return sonuc;
+    };
+
+    let arayuz;
+    try {
+      // 1) Seçim
+      const s = await calistir((c) => c.secimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis)));
+      arayuz = s.arayuz;
+      const secimId = olaydanNumara(arayuz, s.makbuz, "SecimOlusturuldu");
+      setKurulum((k) => ({ ...k, secimId }));
+
+      // 2) Bölgeler (formdaki sıra → zincirdeki bölge numarası)
+      const bolgeNumaralari = [];
+      for (const b of bolgeler) {
+        const r = await calistir((c) => c.bolgeEkle(secimId, b.ad.trim()));
+        bolgeNumaralari.push(olaydanNumara(arayuz, r.makbuz, "BolgeEklendi"));
+      }
+
+      // 3) Görevliler
+      for (const b of gorevliler) {
+        await calistir((c) => c.bolgeGorevlisiAta(bolgeNumaralari[b.sira], b.gorevli.trim()));
+      }
+
+      // 4) Pusulalar
+      for (const p of pusulalar) {
+        const gecerli = p.tumBolgeler ? [] : p.bolgeler.map((i) => bolgeNumaralari[i]);
+        await calistir((c) => c.pusulaEkle(secimId, p.baslik.trim(), TUR_NO[p.tur], pusulaSecenekleri(p), gecerli));
+      }
+    } catch (hata) {
+      adimiGuncelle(sira, { durum: "hata" });
+      setKurulum((k) => ({ ...k, hata: hataMesaji(hata, arayuz) }));
+    }
+  };
+
   const gonder = (e) => {
     e.preventDefault();
     setDenendi(true);
+    if (hatalar.length === 0 && adres && agDogru) olustur();
   };
+
+  const kurulumSuruyor = kurulum && !kurulum.hata && kurulum.adimlar.some((a) => a.durum !== "tamam");
+  const kurulumBitti = kurulum && kurulum.adimlar.every((a) => a.durum === "tamam");
 
   return (
     <>
@@ -100,6 +207,12 @@ export default function SecimOlustur() {
           </div>
           <p className="aciklama soluk kucuk" style={{ margin: 0 }}>
             Saatler, oylama başlayana kadar değiştirilebilir. Başladıktan sonra yönetici dahil kimse değiştiremez.
+            {zincirSaati && (
+              <>
+                {" "}
+                Blokzincirin şu anki saati: <strong>{tarihSaat(zincirSaati)}</strong> (başlangıç bundan sonra olmalı).
+              </>
+            )}
           </p>
         </section>
 
@@ -243,13 +356,61 @@ export default function SecimOlustur() {
               </ul>
             </HataKutusu>
           )}
-          {denendi && hatalar.length === 0 && (
-            <div className="bilgi-kutusu basari">
-              Form kurallara uygun. Blokzincire gönderme Aşama 6'da etkinleşecek.
+          {denendi && hatalar.length === 0 && (!cuzdanVar || !adres || !agDogru) && (
+            <div className="bilgi-kutusu uyari satir">
+              <span>Form kurallara uygun. Seçimi kurmak için cüzdanınızı bağlayın; seçimi kuran hesap yönetici olur.</span>
+              {cuzdanVar && !adres && (
+                <button type="button" className="dugme" onClick={bagla}>
+                  Cüzdan bağla
+                </button>
+              )}
+              {cuzdanVar && adres && !agDogru && (
+                <button type="button" className="dugme" onClick={agiDegistir}>
+                  Demo ağına geç
+                </button>
+              )}
             </div>
           )}
-          <button type="submit" className="dugme bosluk-ust">
-            Kontrol et ve oluştur
+
+          {kurulum && (
+            <div className="alt-kart bosluk-ust">
+              <strong>Blokzincire kaydediliyor</strong>
+              <ol className="kurulum-adimlari">
+                {kurulum.adimlar.map((a, i) => (
+                  <li key={i} className={`adim-${a.durum}`}>
+                    <span className="adim-simge" aria-hidden="true">
+                      {{ bekliyor: "○", imza: "…", tamam: "✓", hata: "✗" }[a.durum]}
+                    </span>
+                    {a.ad}
+                    {a.durum === "imza" && <span className="soluk kucuk"> · cüzdanda onaylayın</span>}
+                  </li>
+                ))}
+              </ol>
+              {kurulum.hata && (
+                <HataKutusu>
+                  {kurulum.hata}
+                  {kurulum.secimId && (
+                    <div className="kucuk bosluk-ust">
+                      Seçim kısmen kuruldu. <Link to={`/secim/${kurulum.secimId}`}>Seçimi görüntüleyin</Link>; hazırlık aşamasında
+                      eksikler tamamlanabilir veya seçim iptal edilebilir.
+                    </div>
+                  )}
+                </HataKutusu>
+              )}
+              {kurulumBitti && (
+                <div className="bilgi-kutusu basari">
+                  ✓ Seçim blokzincire kaydedildi. Siz bu seçimin yöneticisisiniz.{" "}
+                  <Link to={`/secim/${kurulum.secimId}`}>Seçime git →</Link>
+                  <div className="kucuk">
+                    Sıradaki adım: <Link to={`/secim/${kurulum.secimId}/gorevli`}>Görevli panelinden</Link> seçmen listelerini yükleyin.
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <button type="submit" className="dugme bosluk-ust" disabled={kurulumSuruyor || kurulumBitti}>
+            {kurulumSuruyor ? "Kaydediliyor…" : "Kontrol et ve oluştur"}
           </button>
         </section>
       </form>

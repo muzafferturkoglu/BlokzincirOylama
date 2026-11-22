@@ -24,6 +24,13 @@ async function zincirSaatiniGuncelle(saglayici) {
   zincirSaatFarki = blok.timestamp - Date.now() / 1000;
 }
 
+/** Blokzincirin saatini zincirden okur ve döndürür (saniye). */
+export async function zincirSaatiniOku() {
+  const { saglayici } = await baglan();
+  await zincirSaatiniGuncelle(saglayici);
+  return simdikiZaman();
+}
+
 /** Blokzincirin şu anki saati (saniye). */
 export function simdikiZaman() {
   return Math.floor(Date.now() / 1000 + zincirSaatFarki);

@@ -715,6 +715,38 @@ textarea:focus {
   border-color: var(--hata);
 }
 
+/* ---- Kurulum adımları (seçim oluşturma ilerlemesi) ---- */
+
+.kurulum-adimlari {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+}
+
+.adim-simge {
+  display: inline-block;
+  width: 22px;
+  font-weight: 700;
+}
+
+.adim-bekliyor {
+  color: var(--metin-soluk);
+}
+
+.adim-imza {
+  font-weight: 600;
+}
+
+.adim-tamam .adim-simge {
+  color: var(--basari);
+}
+
+.adim-hata {
+  color: var(--hata);
+}
+
 /* ---- Zaman çizelgesi (kayıt notları) ---- */
 
 .zaman-cizelgesi {
