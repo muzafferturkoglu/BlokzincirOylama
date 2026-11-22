@@ -28,7 +28,8 @@ function ZamanBilgisi({ secim }) {
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
   const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
-  const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci]);
+  // 8 saniyede bir arka planda yenilenir (yeni oylar, aşama değişimi)
+  const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
   // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
   const yenile = () => setYenilemeSayaci((s) => s + 1);
 

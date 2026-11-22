@@ -194,12 +194,33 @@ export async function secmenDurumuGetir(secimId, adres) {
   }
 
   const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
-  const kullanildi = await Promise.all(pusulaIdleri.map((p) => sozlesme.oyKullandi(p, adres)));
+  const [kullanildi, pusulaBolgeleri] = await Promise.all([
+    Promise.all(pusulaIdleri.map((p) => sozlesme.oyKullandi(p, adres))),
+    Promise.all(pusulaIdleri.map(async (p) => (await sozlesme.pusulaBolgeleri(p)).map(n))),
+  ]);
   return {
     bolgeId,
     kanit,
     oyKullandigiPusulalar: pusulaIdleri.filter((_, i) => kullanildi[i]),
+    // Seçmenin bölgesinde geçerli pusulalar (bölge listesi boş = tüm bölgeler)
+    gecerliPusulalar: bolgeId ? pusulaIdleri.filter((_, i) => pusulaBolgeleri[i].length === 0 || pusulaBolgeleri[i].includes(bolgeId)) : [],
   };
+}
+
+/**
+ * Bağlı seçmenin oylaması süren seçimlerde henüz kullanmadığı oyları bulur.
+ * @returns {Promise<{secimId:number, ad:string, bitis:number, bekleyen:number, toplam:number}[]>}
+ */
+export async function oyVerebilecegimSecimler(adres, secimler) {
+  if (!adres) return [];
+  const sonuc = [];
+  for (const s of secimler.filter((x) => x.asama === "oylama")) {
+    const d = await secmenDurumuGetir(s.id, adres);
+    if (!d.bolgeId) continue;
+    const bekleyen = d.gecerliPusulalar.filter((p) => !d.oyKullandigiPusulalar.includes(p)).length;
+    sonuc.push({ secimId: s.id, ad: s.ad, bitis: s.bitis, bekleyen, toplam: d.gecerliPusulalar.length });
+  }
+  return sonuc;
 }
 
 // ---------------------------------------------------------------------------

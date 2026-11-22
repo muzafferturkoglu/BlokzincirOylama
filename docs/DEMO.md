@@ -84,6 +84,8 @@ Hayır. Saati ileri sarmak **yalnızca bilgisayardaki deneme ağında** mümkün
 
 | Mesaj | Çözüm |
 |---|---|
+| PowerShell'de `running scripts is disabled on this system` | Windows betik engeli. Komutlarda `npm` yerine **`npm.cmd`** yazın (ör. `npm.cmd run demo:dugum`). |
+| MetaMask'te `nonce` hatası (demo ağı yeniden başlatıldıktan sonra) | MetaMask → Ayarlar → Gelişmiş → **"Etkinlik sekmesi verilerini temizle"** |
 | `Önce demo kurulmalı` | `npm run demo:kur` çalıştırın. |
 | `Sözleşme bu ağda bulunamadı` | Demo ağı yeniden başlatılmış; `npm run demo:kur` çalıştırın. |
 | `Oylama henüz başlamadı` | `npm run demo:baslat` çalıştırın. |
