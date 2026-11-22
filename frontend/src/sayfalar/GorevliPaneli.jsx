@@ -1,11 +1,183 @@
-// GÖREVLİ PANELİ: yetkili olunan bölgelerin seçmen listeleri.
-// Aşama 5'te görünüm; CSV yükleme Aşama 7'de, blokzincire gönderme Aşama 6'da eklenecek.
+// GÖREVLİ PANELİ: yetkili olunan bölgelerin seçmen listelerini yükleme.
+//
+// Akış (her bölge için):
+//   1) CSV dosyası seçilir veya adresler yapıştırılır.
+//   2) Site listeyi bilgisayarda kontrol eder: hatalı satırlar, tekrarlar, başka bölgelerle çakışma.
+//   3) "Blokzincire yükle": önce parmak izi + seçmen sayısı (1 işlem), sonra adresler
+//      500'lük parçalar hâlinde not olarak yayınlanır (her parça 1 işlem).
+//   4) Yayınlanan sayı = beyan edilen sayı olunca liste TAMAM olur.
 
+import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
+import { Adres, IlerlemeCubugu, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
+import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { bolgeListesiniOku } from "../veri/kaynak.js";
+import { listeyiAyikla, parmakIzi, PARCA } from "../yardimcilar/secmenListesi.js";
+import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { sayi } from "../yardimcilar/bicim.js";
 
-function BolgeListesiKarti({ bolge, kilitli }) {
+const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
+
+function ListeYukleyici({ secim, bolge, yenile }) {
+  const [metin, setMetin] = useState("");
+  const [onizleme, setOnizleme] = useState(null); // listeyiAyikla sonucu + çakışmalar
+  const [yukleme, setYukleme] = useState(null); // { yapilan, toplam, hata, bitti }
+
+  const dosyaSecildi = async (e) => {
+    const dosya = e.target.files?.[0];
+    if (dosya) setMetin(await dosya.text());
+  };
+
+  const kontrolEt = async () => {
+    const sonuc = listeyiAyikla(metin);
+    // Çift kayıt kontrolü: aynı adres bu seçimin başka bir bölgesinde de var mı?
+    const cakismalar = [];
+    for (const diger of secim.bolgeler) {
+      if (diger.id === bolge.id || diger.yayinlananSayisi === 0) continue;
+      const { adresler } = await bolgeListesiniOku(diger.id);
+      const kume = new Set(adresler.map((a) => a.toLowerCase()));
+      sonuc.adresler.filter((a) => kume.has(a.toLowerCase())).forEach((a) => cakismalar.push({ adres: a, bolge: diger.ad }));
+    }
+    setOnizleme({ ...sonuc, cakismalar });
+    setYukleme(null);
+  };
+
+  const yukle = async () => {
+    const { adresler } = onizleme;
+    const parcalar = [];
+    for (let i = 0; i < adresler.length; i += PARCA) parcalar.push(adresler.slice(i, i + PARCA));
+    const toplam = 1 + parcalar.length;
+    setYukleme({ yapilan: 0, toplam });
+
+    let arayuz;
+    const gonder = async (cagri) => {
+      const islem = await cuzdanlaCalistir((c) => {
+        arayuz = c.interface;
+        return cagri(c);
+      });
+      await islem.wait();
+      setYukleme((y) => ({ ...y, yapilan: y.yapilan + 1 }));
+    };
+
+    try {
+      // 1) Parmak izi + seçmen sayısı (önceki liste varsa geçersiz olur)
+      await gonder((c) => c.secmenListesiBaslat(bolge.id, parmakIzi(adresler), adresler.length));
+      // 2) Adresleri not olarak yayınla
+      for (const parca of parcalar) await gonder((c) => c.secmenleriYayinla(bolge.id, parca));
+      setYukleme((y) => ({ ...y, bitti: true }));
+      setOnizleme(null);
+      setMetin("");
+      yenile();
+    } catch (hata) {
+      setYukleme((y) => ({ ...y, hata: hataMesaji(hata, arayuz) }));
+      yenile();
+    }
+  };
+
+  const yukleniyor = yukleme && !yukleme.bitti && !yukleme.hata;
+
+  return (
+    <div className="alt-kart bosluk-ust">
+      <strong>Seçmen listesi yükle</strong>
+      <p className="soluk kucuk">
+        Yalnızca <strong>cüzdan adresleri</strong> (her satıra bir adres; CSV'de ilk sütun). İsim, kimlik numarası gibi kişisel
+        bilgiler blokzincire <strong>yazılmaz</strong>. Yeni liste öncekinin yerine geçer.
+      </p>
+
+      <div className="alan">
+        <label htmlFor={`dosya-${bolge.id}`}>CSV dosyası seçin…</label>
+        <input id={`dosya-${bolge.id}`} type="file" accept=".csv,.txt,text/csv,text/plain" onChange={dosyaSecildi} disabled={yukleniyor} />
+      </div>
+      <div className="alan">
+        <label htmlFor={`metin-${bolge.id}`}>…veya adresleri buraya yapıştırın</label>
+        <textarea
+          id={`metin-${bolge.id}`}
+          value={metin}
+          onChange={(e) => {
+            setMetin(e.target.value);
+            setOnizleme(null);
+          }}
+          placeholder={"0x70997970C51812dc3A010C7d01b50e0d17dc79C8\n0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"}
+          spellCheck={false}
+          disabled={yukleniyor}
+        />
+      </div>
+      <button className="dugme dugme-ikincil" onClick={kontrolEt} disabled={!metin.trim() || yukleniyor}>
+        Listeyi kontrol et
+      </button>
+
+      {onizleme && (
+        <div className="bosluk-ust">
+          <div className={`bilgi-kutusu ${onizleme.adresler.length > 0 ? "basari" : "hata"}`}>
+            <strong>{sayi(onizleme.adresler.length)} geçerli adres</strong> bulundu.
+            {onizleme.tekrarlar.length > 0 && <> {onizleme.tekrarlar.length} tekrar eden adres çıkarıldı.</>}
+            {onizleme.adresler.length > 0 && (
+              <div className="kucuk">
+                Blokzincire {1 + Math.ceil(onizleme.adresler.length / PARCA)} işlemle yüklenecek (cüzdanda her biri ayrı onaylanır).
+              </div>
+            )}
+          </div>
+          {onizleme.hataliSatirlar.length > 0 && (
+            <div className="bilgi-kutusu uyari">
+              <strong>{onizleme.hataliSatirlar.length} satır geçerli bir adres değil ve atlanacak:</strong>
+              <ul className="hata-listesi">
+                {onizleme.hataliSatirlar.slice(0, 5).map((h) => (
+                  <li key={h.satir}>
+                    {h.satir}. satır: <code>{h.metin.slice(0, 50)}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {onizleme.cakismalar.length > 0 && (
+            <div className="bilgi-kutusu uyari">
+              <strong>Çift kayıt uyarısı:</strong> {onizleme.cakismalar.length} adres bu seçimin başka bir bölgesinde de kayıtlı.
+              Aynı kişi bölgeye özel iki farklı pusulada oy verebilir.
+              <ul className="hata-listesi">
+                {onizleme.cakismalar.slice(0, 5).map((c) => (
+                  <li key={c.adres}>
+                    <Adres adres={c.adres} /> → {c.bolge}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {onizleme.adresler.length > 0 && (
+            <button className="dugme bosluk-ust" onClick={yukle} disabled={yukleniyor}>
+              {yukleniyor ? "Yükleniyor…" : `${sayi(onizleme.adresler.length)} seçmeni blokzincire yükle`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {yukleme && (
+        <div className="bosluk-ust">
+          <div className="cubuk-ust">
+            <span>{yukleme.bitti ? "Yükleme tamamlandı" : "İşlemler"}</span>
+            <span className="cubuk-deger">
+              {yukleme.yapilan} / {yukleme.toplam}
+            </span>
+          </div>
+          <IlerlemeCubugu deger={yukleme.yapilan} toplam={yukleme.toplam} etiket="Liste yükleme ilerlemesi" />
+          {yukleniyor && <p className="soluk kucuk">Cüzdanınızda sıradaki işlemi onaylayın.</p>}
+          {yukleme.bitti && <div className="bilgi-kutusu basari bosluk-ust">✓ Liste blokzincire yüklendi ve tamamlandı.</div>}
+          {yukleme.hata && (
+            <div className="bosluk-ust">
+              <HataKutusu>
+                {yukleme.hata}
+                <div className="kucuk">Liste yarım kaldıysa yeniden yükleyebilirsiniz; yeni yükleme eskisinin yerine geçer.</div>
+              </HataKutusu>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BolgeKarti({ secim, bolge, yetkili, yenile }) {
+  const kilitli = secim.asama !== "hazirlik";
   const durum = bolge.listeTamam
     ? { sinif: "rozet-durum-iyi", metin: "Liste tamam" }
     : bolge.secmenSayisi === 0
@@ -39,44 +211,64 @@ function BolgeListesiKarti({ bolge, kilitli }) {
         </>
       )}
 
-      <div className="alt-kart bosluk-ust">
-        <strong>Seçmen listesi yükle (CSV)</strong>
-        <p className="soluk kucuk">
-          Dosyada yalnızca cüzdan adresleri olmalı (her satıra bir adres). İsim, kimlik numarası gibi kişisel bilgiler
-          blokzincire <strong>yazılmaz</strong>. Yeni liste, öncekinin yerine geçer.
-        </p>
-        <input type="file" accept=".csv,text/csv" disabled={kilitli} aria-label={`${bolge.ad} için CSV dosyası`} />
+      {kilitli ? (
         <p className="soluk kucuk" style={{ marginBottom: 0 }}>
-          {kilitli ? "Oylama başladığı için liste artık değiştirilemez." : "CSV yükleme Aşama 7'de etkinleşecek."}
+          {secim.asama === "iptal" ? "Seçim iptal edildi." : "Oylama başladı;"} seçmen listesi artık değiştirilemez.
         </p>
-      </div>
+      ) : yetkili ? (
+        <ListeYukleyici secim={secim} bolge={bolge} yenile={yenile} />
+      ) : (
+        <p className="soluk kucuk" style={{ marginBottom: 0 }}>
+          Bu bölgenin listesini yalnızca seçimin yöneticisi veya bölgenin görevlisi yükleyebilir.
+        </p>
+      )}
     </div>
   );
 }
 
 export default function GorevliPaneli() {
+  const { adres, agDogru, cuzdanVar, bagla, agiDegistir } = useCuzdan();
   return (
     <SecimSayfasi>
-      {(secim) => {
-        const kilitli = secim.asama !== "hazirlik";
+      {(secim, yenile) => {
+        const baglandi = adres && agDogru;
+        const yonetici = baglandi && ayni(adres, secim.yonetici);
+        const yetkiliMi = (b) => yonetici || (baglandi && ayni(adres, b.gorevli));
+        const yetkiliBolgeler = secim.bolgeler.filter(yetkiliMi);
         return (
           <>
-            <div className="bilgi-kutusu">
-              Bu panelde <strong>yetkili olduğunuz bölgeler</strong> gösterilir: yöneticiyseniz tüm bölgeler, görevliyseniz
-              yalnızca kendi bölgeniz. Cüzdan bağlantısıyla birlikte (Aşama 6) yetki otomatik belirlenecek; şimdilik tüm
-              bölgeler gösteriliyor.
-            </div>
-            {kilitli && (
+            {!baglandi ? (
+              <div className="bilgi-kutusu satir">
+                <span>Seçmen listesi yüklemek için cüzdanınızı bağlayın. Yetkili olduğunuz bölgeler otomatik belirlenir.</span>
+                {cuzdanVar && !adres && (
+                  <button className="dugme" onClick={bagla}>
+                    Cüzdan bağla
+                  </button>
+                )}
+                {cuzdanVar && adres && !agDogru && (
+                  <button className="dugme" onClick={agiDegistir}>
+                    Demo ağına geç
+                  </button>
+                )}
+              </div>
+            ) : yetkiliBolgeler.length === 0 ? (
               <div className="bilgi-kutusu uyari">
-                <strong>Kilitli:</strong> {secim.asama === "iptal" ? "Seçim iptal edildi." : "Oylama başladı."} Seçmen listeleri
-                artık değiştirilemez.
+                Bağlı cüzdan (<Adres adres={adres} />) bu seçimin yöneticisi veya herhangi bir bölgesinin görevlisi değil.
+              </div>
+            ) : (
+              <div className="bilgi-kutusu basari">
+                {yonetici ? "Bu seçimin yöneticisisiniz: tüm bölgelerde yetkilisiniz." : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} bölgesinin görevlisisiniz.`}
               </div>
             )}
+
             <div className="bosluk-ust">
               {secim.bolgeler.length === 0 ? (
                 <p className="soluk">Bu seçimde bölge yok.</p>
               ) : (
-                secim.bolgeler.map((b) => <BolgeListesiKarti key={b.id} bolge={b} kilitli={kilitli} />)
+                // Yetkili olunan bölgeler önce
+                [...secim.bolgeler]
+                  .sort((a, b) => Number(yetkiliMi(b)) - Number(yetkiliMi(a)))
+                  .map((b) => <BolgeKarti key={b.id} secim={secim} bolge={b} yetkili={yetkiliMi(b)} yenile={yenile} />)
               )}
             </div>
           </>

@@ -4,6 +4,7 @@
 // Kullanım:
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
+import { useState } from "react";
 import { NavLink, useParams, Link } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
@@ -26,9 +27,12 @@ function ZamanBilgisi({ secim }) {
 
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
-  const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId]);
+  const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
+  const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci]);
+  // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
+  const yenile = () => setYenilemeSayaci((s) => s + 1);
 
-  if (yukleniyor) return <Yukleniyor />;
+  if (yukleniyor && !secim) return <Yukleniyor />;
   if (hata) return <HataKutusu>Seçim yüklenemedi: {hata.message}</HataKutusu>;
   if (!secim)
     return (
@@ -64,7 +68,7 @@ export default function SecimSayfasi({ children }) {
         <NavLink to={`${yol}/gorevli`}>Görevli paneli</NavLink>
       </nav>
 
-      {children(secim)}
+      {children(secim, yenile)}
     </>
   );
 }

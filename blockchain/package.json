@@ -15,7 +15,8 @@
     "demo:baslat": "hardhat run --network localhost scripts/demo/baslat.js",
     "demo:ornek-oylar": "hardhat run --network localhost scripts/demo/ornek-oylar.js",
     "demo:bitir": "hardhat run --network localhost scripts/demo/bitir.js",
-    "demo:durum": "hardhat run --network localhost scripts/demo/durum.js"
+    "demo:durum": "hardhat run --network localhost scripts/demo/durum.js",
+    "demo:sonraki-asama": "hardhat run --network localhost scripts/demo/sonraki-asama.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "4.2.2",
