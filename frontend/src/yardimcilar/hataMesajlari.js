@@ -63,8 +63,12 @@ export function hataMesaji(hata, arayuz) {
   if (metin.includes("nonce"))
     return "Cüzdanınız demo ağının yeniden başlatıldığını fark etmedi. MetaMask'te Ayarlar → Gelişmiş → \"Etkinlik sekmesi verilerini temizle\" seçeneğini kullanıp tekrar deneyin.";
   if (metin.includes("insufficient funds")) return "Cüzdanınızda işlem ücretini ödeyecek kadar ETH yok.";
-  if (metin.includes("failed to fetch") || metin.includes("could not coalesce"))
+  if (metin.includes("failed to fetch"))
     return "Demo blokzincirine ulaşılamadı. \"npm run demo:dugum\" komutunun çalıştığından emin olun.";
 
-  return `İşlem başarısız oldu: ${hata?.shortMessage ?? hata?.message ?? "bilinmeyen hata"}`;
+  // Bilinmeyen hata: cüzdanın verdiği asıl mesajı da göster (sorun gidermek için)
+  console.error("İşlem hatası:", hata);
+  const ic = hata?.info?.error ?? hata?.error;
+  const ayrinti = [hata?.shortMessage ?? hata?.message, ic?.message, ic?.data?.message].filter(Boolean).join(" | ");
+  return `İşlem başarısız oldu. Cüzdanın verdiği ayrıntı: ${ayrinti || "bilinmeyen hata"}`;
 }
