@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { OrnekVeriBandi, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { HataKutusu } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
 import { simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -181,7 +181,6 @@ export default function SecimOlustur() {
 
   return (
     <>
-      <OrnekVeriBandi />
       <div className="sayfa-basligi">
         <h1>Seçim oluştur</h1>
         <p>Seçimi kuran kişi o seçimin yöneticisi olur. Oylama başladığında tüm ayarlar kilitlenir.</p>

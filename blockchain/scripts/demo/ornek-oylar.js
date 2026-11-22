@@ -33,8 +33,11 @@ const hesaplar = await ethers.getSigners();
 const hesabiBul = (adres) => hesaplar.find((h) => h.address.toLowerCase() === adres.toLowerCase());
 
 // Seçmenin seçimini belirleyen basit, tekrarlanabilir kural:
-// seçmen sırası ve pusula numarasına göre seçenek seçilir (gerçekçi bir dağılım için).
-const tercih = (secmenSirasi, pusulaId, secenekSayisi) => (secmenSirasi * 2 + pusulaId) % secenekSayisi;
+// Her pusulada çoğunluk aynı seçeneği seçer (pusula numarasına göre değişir), her
+// üç seçmenden biri bir sonraki seçeneği seçer. Böylece sunumda eşitlik yerine
+// net bir kazanan ve farklı pusulalarda farklı kazananlar görünür.
+const tercih = (secmenSirasi, pusulaId, secenekSayisi) =>
+  (pusulaId + (secmenSirasi % 3 === 2 ? 1 : 0)) % secenekSayisi;
 
 async function bolgedeOyVer(secimId, bolgeId, secmenAdresleri) {
   const { agac, tutarli } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);

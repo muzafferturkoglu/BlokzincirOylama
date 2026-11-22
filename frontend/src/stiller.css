@@ -260,6 +260,7 @@ h2 {
 /* ---- Bilgi kutusu ---- */
 
 .bilgi-kutusu {
+  overflow-wrap: anywhere;
   border-radius: var(--kose);
   padding: 12px 16px;
   background: var(--vurgu-acik);
@@ -333,18 +334,6 @@ h2 {
 
 .bolum-basligi h2 {
   margin: 0;
-}
-
-/* ---- Örnek veri bandı ---- */
-
-.ornek-bandi {
-  background: var(--uyari-acik);
-  border: 1px dashed var(--uyari);
-  color: var(--metin);
-  border-radius: var(--kose);
-  padding: 8px 14px;
-  font-size: 0.875rem;
-  margin-bottom: 20px;
 }
 
 /* ---- Aşama rozetleri ---- */
@@ -771,6 +760,7 @@ textarea:focus {
 }
 
 .zaman-cizelgesi li {
+  overflow-wrap: anywhere; /* uzun adresler dar ekranda taşmasın */
   position: relative;
   padding: 0 0 16px 20px;
 }

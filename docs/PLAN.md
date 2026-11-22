@@ -118,7 +118,7 @@ Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy 
 | 5. Arayüz iskeleti | Sayfaların görünümü | ✅ (örnek veriyle) |
 | 6. Bağlantı | **MetaMask kurulumu** + site ↔ sözleşme | ✅ |
 | 7. Özgünlük katmanı | CSV, görevli paneli, doğrulama, şeffaflık paneli, grafikler | ✅ |
-| 8. Cilalama | Tasarım, Türkçe hata mesajları, telefonda görünüm | ⏳ |
+| 8. Cilalama | Tasarım, Türkçe hata mesajları, telefonda görünüm | ✅ |
 | 9. Rapor ve sunum | Diyagramlar, tablolar, jüri soru-cevap | ⏳ |
 | 10. (İsteğe bağlı) | Gizli oy, yayınlama | ⏳ |
 

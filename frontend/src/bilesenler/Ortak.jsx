@@ -1,7 +1,6 @@
 // Sayfaların ortak kullandığı küçük parçalar (bileşenler).
 
 import { ASAMA_ADLARI, kisaAdres, sayi, yuzde } from "../yardimcilar/bicim.js";
-import { ORNEK_VERI_KULLANILIYOR } from "../veri/kaynak.js";
 
 /** Seçimin aşamasını renkli bir etiketle gösterir. */
 export function AsamaRozeti({ asama }) {
@@ -15,16 +14,6 @@ export function Adres({ adres }) {
     <code className="adres" title={adres}>
       {kisaAdres(adres)}
     </code>
-  );
-}
-
-/** Aşama 6'ya kadar sayfaların örnek veri gösterdiğini belirten bant. */
-export function OrnekVeriBandi() {
-  if (!ORNEK_VERI_KULLANILIYOR) return null;
-  return (
-    <div className="ornek-bandi" role="note">
-      <strong>Örnek veri</strong> · Bu sayfa tasarım için örnek veri gösteriyor. Blokzincir bağlantısı Aşama 6'da eklenecek.
-    </div>
   );
 }
 

@@ -7,6 +7,7 @@
 
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { baglan } from "./zincir.js";
+import { kisaAdres } from "../yardimcilar/bicim.js";
 
 const TUR_ADLARI = ["aday", "referandum"]; // sözleşmedeki PusulaTuru sırası
 const n = (deger) => Number(deger); // BigInt → sayı
@@ -259,7 +260,7 @@ export async function kayitNotlariGetir(secimId) {
   iptal.forEach((o) => ekle(o, "Seçim iptal edildi", ""));
   bolge.forEach((o) => ekle(o, "Bölge eklendi", o.args.ad));
   gorevli.forEach((o) =>
-    ekle(o, "Görevli atandı", `${bolgeAdlari[n(o.args.bolgeId)]} → ${o.args.gorevli === "0x0000000000000000000000000000000000000000" ? "görevli kaldırıldı" : o.args.gorevli}`),
+    ekle(o, "Görevli atandı", `${bolgeAdlari[n(o.args.bolgeId)]} → ${o.args.gorevli === "0x0000000000000000000000000000000000000000" ? "görevli kaldırıldı" : kisaAdres(o.args.gorevli)}`),
   );
   pusulaE.forEach((o) => ekle(o, "Pusula eklendi", `${o.args.baslik} (${o.args.secenekler.length} seçenek)`));
   pusulaG.forEach((o) => ekle(o, "Pusula güncellendi", o.args.baslik));
@@ -380,5 +381,3 @@ export async function sonOyIslemKodu() {
   return oylar.at(-1)?.transactionHash ?? null;
 }
 
-/** Sayfalar örnek veri bandını buna göre gösterir. */
-export const ORNEK_VERI_KULLANILIYOR = false;

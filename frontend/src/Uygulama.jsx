@@ -9,20 +9,26 @@
 //   /secim/:secimId/gorevli        Görevli paneli
 //   /dogrula                       Oyumu doğrula
 
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
 import Duzen from "./bilesenler/Duzen.jsx";
-import AnaSayfa from "./sayfalar/AnaSayfa.jsx";
-import SecimOlustur from "./sayfalar/SecimOlustur.jsx";
-import SecimDetay from "./sayfalar/SecimDetay.jsx";
-import OyVer from "./sayfalar/OyVer.jsx";
-import Sonuclar from "./sayfalar/Sonuclar.jsx";
-import SeffaflikPaneli from "./sayfalar/SeffaflikPaneli.jsx";
-import GorevliPaneli from "./sayfalar/GorevliPaneli.jsx";
-import OyumuDogrula from "./sayfalar/OyumuDogrula.jsx";
-import Bulunamadi from "./sayfalar/Bulunamadi.jsx";
+import { Yukleniyor } from "./bilesenler/Ortak.jsx";
+
+// Sayfalar ihtiyaç anında yüklenir ("lazy"): ilk açılış hızlanır; örneğin grafik
+// kütüphanesi yalnızca sonuç ve şeffaflık sayfaları açılınca indirilir.
+const AnaSayfa = lazy(() => import("./sayfalar/AnaSayfa.jsx"));
+const SecimOlustur = lazy(() => import("./sayfalar/SecimOlustur.jsx"));
+const SecimDetay = lazy(() => import("./sayfalar/SecimDetay.jsx"));
+const OyVer = lazy(() => import("./sayfalar/OyVer.jsx"));
+const Sonuclar = lazy(() => import("./sayfalar/Sonuclar.jsx"));
+const SeffaflikPaneli = lazy(() => import("./sayfalar/SeffaflikPaneli.jsx"));
+const GorevliPaneli = lazy(() => import("./sayfalar/GorevliPaneli.jsx"));
+const OyumuDogrula = lazy(() => import("./sayfalar/OyumuDogrula.jsx"));
+const Bulunamadi = lazy(() => import("./sayfalar/Bulunamadi.jsx"));
 
 export default function Uygulama() {
   return (
+    <Suspense fallback={<Yukleniyor />}>
     <Routes>
       {/* Tüm sayfalar ortak düzenin (üst menü + alt bilgi) içinde açılır */}
       <Route element={<Duzen />}>
@@ -37,5 +43,6 @@ export default function Uygulama() {
         <Route path="*" element={<Bulunamadi />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

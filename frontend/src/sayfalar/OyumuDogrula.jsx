@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { OrnekVeriBandi, Adres, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { Adres, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu } from "../veri/kaynak.js";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
@@ -49,7 +49,6 @@ export default function OyumuDogrula() {
 
   return (
     <>
-      <OrnekVeriBandi />
       <div className="sayfa-basligi">
         <h1>Oyumu doğrula</h1>
         <p>Oy verdikten sonra aldığınız işlem kodunu girin; oyunuzun blokzincire nasıl kaydedildiğini görün.</p>

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { NavLink, useParams, Link } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
-import { AsamaRozeti, Adres, OrnekVeriBandi, Yukleniyor, HataKutusu } from "./Ortak.jsx";
+import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
 function ZamanBilgisi({ secim }) {
@@ -45,7 +45,6 @@ export default function SecimSayfasi({ children }) {
   const yol = `/secim/${secim.id}`;
   return (
     <>
-      <OrnekVeriBandi />
       <div className="secim-basligi">
         <div className="secim-basligi-ust">
           <AsamaRozeti asama={secim.asama} />

@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
-import { AsamaRozeti, OrnekVeriBandi, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { sayi, sureMetni } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -101,7 +101,6 @@ export default function AnaSayfa() {
 
   return (
     <>
-      <OrnekVeriBandi />
       <div className="sayfa-basligi bolum-basligi">
         <div>
           <h1>Seçimler</h1>
