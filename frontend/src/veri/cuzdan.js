@@ -34,6 +34,35 @@ export async function demoAginaGec() {
   }
 }
 
+/** Cüzdan "bu site bu ağda yetkili değil" (4100) hatası mı verdi? */
+function yetkiHatasiMi(hata) {
+  const kodlar = [hata?.code, hata?.info?.error?.code, hata?.error?.code];
+  const metin = `${hata?.message ?? ""} ${hata?.info?.error?.message ?? ""}`;
+  return kodlar.includes(4100) || metin.includes("has not been authorized");
+}
+
+/** Cüzdandan bu siteye (demo ağında) hesap izni ister. MetaMask bir onay penceresi açar. */
+export async function izinIste() {
+  await window.ethereum.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+}
+
+/**
+ * Bir yazma işlemini bağlı cüzdanla çalıştırır.
+ * Yeni MetaMask sürümleri siteye ağ ağ izin verir; site demo ağı için henüz yetkili değilse
+ * (4100 hatası) izni yeniden ister ve işlemi bir kez daha dener.
+ * @param {(sozlesme: Contract) => Promise<any>} islem
+ */
+export async function cuzdanlaCalistir(islem) {
+  await demoAginaGec();
+  try {
+    return await islem(await yazilabilirSozlesme());
+  } catch (hata) {
+    if (!yetkiHatasiMi(hata)) throw hata;
+    await izinIste();
+    return await islem(await yazilabilirSozlesme());
+  }
+}
+
 /** Bağlı cüzdanla imzalanan (yazma yapabilen) sözleşme nesnesi. */
 export async function yazilabilirSozlesme() {
   if (!cuzdanKurulu()) throw new Error("Bu işlem için MetaMask gerekli.");

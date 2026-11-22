@@ -59,9 +59,11 @@ export function CuzdanSaglayici({ children }) {
     setHata(null);
     setBekleniyor(true);
     try {
+      // ÖNCE demo ağına geç, SONRA izin iste: yeni MetaMask sürümleri izni ağ ağ verdiği
+      // için böylece izin baştan demo ağı için verilir.
+      await demoAginaGec();
       const hesaplar = await window.ethereum.request({ method: "eth_requestAccounts" });
       setAdres(hesaplar[0] ?? null);
-      await demoAginaGec(); // bağlanınca doğrudan demo ağına geç
     } catch (e) {
       setHata(hataMesaji(e));
     }

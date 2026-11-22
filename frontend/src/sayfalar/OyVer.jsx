@@ -13,7 +13,7 @@ import { Adres, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
-import { yazilabilirSozlesme } from "../veri/cuzdan.js";
+import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 
 function OyMakbuzu({ islemKodu }) {
@@ -56,16 +56,18 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
   }
 
   const gonder = async () => {
-    let sozlesme;
+    let arayuz;
     try {
       setGonderim({ durum: "imza" });
-      sozlesme = await yazilabilirSozlesme();
-      const islem = await sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
+      const islem = await cuzdanlaCalistir((sozlesme) => {
+        arayuz = sozlesme.interface;
+        return sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
+      });
       setGonderim({ durum: "yaziliyor", islemKodu: islem.hash });
       await islem.wait(); // blokzincire yazılmasını bekle
       oyVerildi(pusula.id, islem.hash);
     } catch (hata) {
-      setGonderim({ durum: "hata", mesaj: hataMesaji(hata, sozlesme?.interface) });
+      setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
     }
   };
 
