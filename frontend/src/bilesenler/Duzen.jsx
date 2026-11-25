@@ -33,15 +33,9 @@ function CuzdanDugmesi() {
   );
 }
 
+/** Logo: tek bir kırmızı kare (sandık / oy) + kelime işareti. */
 function Logo() {
-  return (
-    <svg className="logo-simge" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="12" width="24" height="16" rx="3" fill="var(--vurgu)" />
-      <rect x="10" y="15" width="12" height="2" rx="1" fill="var(--zemin)" />
-      <path d="M11 4h10v9H11z" fill="var(--zemin)" stroke="var(--vurgu)" strokeWidth="2" />
-      <path d="M13.5 8.5l2 2 3.5-4" fill="none" stroke="var(--basari)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <span className="logo-isaret" aria-hidden="true" />;
 }
 
 /** Cüzdan bağlanırken bir hata olursa menünün altında gösterilir. */
@@ -81,8 +75,9 @@ export default function Duzen() {
       </main>
 
       <footer className="alt-bilgi">
-        <div className="kapsayici">
-          AçıkSandık · Blokzincir tabanlı, şeffaf ve denetlenebilir oylama platformu · Bitirme projesi
+        <div className="kapsayici alt-bilgi-ic">
+          <span>AÇIKSANDIK — BLOKZİNCİR TABANLI, ŞEFFAF VE DENETLENEBİLİR OYLAMA</span>
+          <span>BİTİRME PROJESİ · TÜM VERİ DOĞRUDAN BLOKZİNCİRDEN OKUNUR</span>
         </div>
       </footer>
     </div>
