@@ -15,19 +15,7 @@ import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
-
-function OyMakbuzu({ islemKodu }) {
-  return (
-    <div className="makbuz">
-      <div className="etiket-mono kucuk soluk">Oy makbuzu · işlem kodu</div>
-      <code className="makbuz-kod">{islemKodu}</code>
-      <p className="kucuk" style={{ margin: 0 }}>
-        Bu kodu saklayın. Oyunuzun doğru kaydedildiğini istediğiniz zaman{" "}
-        <Link to={`/dogrula?kod=${islemKodu}`}>Oyumu doğrula</Link> sayfasında kontrol edebilirsiniz.
-      </p>
-    </div>
-  );
-}
+import { OyMakbuzu, OyYolculugu } from "../bilesenler/OyMakbuzu.jsx";
 
 /** Pusulanın siyah üst şeridi: "OY PUSULASI · 004" ve türü. */
 function PusulaUst({ pusula, sag }) {
@@ -39,12 +27,13 @@ function PusulaUst({ pusula, sag }) {
   );
 }
 
-function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }) {
+function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }) {
   const [secilen, setSecilen] = useState(null);
+  const [makbuzGorunsun, setMakbuzGorunsun] = useState(false);
   const [onayAsamasi, setOnayAsamasi] = useState(false);
   const [gonderim, setGonderim] = useState({ durum: "bos" }); // bos | imza | yaziliyor | hata
 
-  if (oyKullanildi) {
+  if (oyKullanildi || makbuz) {
     return (
       <div className="pusula">
         <PusulaUst pusula={pusula} sag="✓ Oy kullanıldı" />
@@ -52,8 +41,19 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
           <h3>{pusula.baslik}</h3>
           {makbuz ? (
             <>
-              <p className="pusula-kullanildi">Oyunuz blokzincire kaydedildi. Artık değiştirilemez.</p>
-              <OyMakbuzu islemKodu={makbuz} />
+              <OyYolculugu asama={4} blokNo={makbuz.blokNo} canlandir onBitti={() => setMakbuzGorunsun(true)} />
+              {makbuzGorunsun && (
+                <>
+                  <p className="pusula-kullanildi">Oyunuz blokzincire kaydedildi. Artık değiştirilemez.</p>
+                  <OyMakbuzu
+                    islemKodu={makbuz.islemKodu}
+                    blokNo={makbuz.blokNo}
+                    secenek={makbuz.secenek}
+                    pusulaBaslik={pusula.baslik}
+                    secimAd={secimAd}
+                  />
+                </>
+              )}
             </>
           ) : (
             <p className="soluk" style={{ margin: "8px 0 0" }}>
@@ -74,8 +74,8 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
         return sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
       });
       setGonderim({ durum: "yaziliyor", islemKodu: islem.hash });
-      await islem.wait(); // blokzincire yazılmasını bekle
-      oyVerildi(pusula.id, islem.hash);
+      const kayit = await islem.wait(); // blokzincire yazılmasını bekle
+      oyVerildi(pusula.id, { islemKodu: islem.hash, blokNo: kayit?.blockNumber, secenek: pusula.secenekler[secilen] });
     } catch (hata) {
       setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
     }
@@ -97,7 +97,7 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
             <input type="radio" name={`pusula-${pusula.id}`} checked={secilen === i} onChange={() => setSecilen(i)} />
             <span className="secenek-no">{String(i + 1).padStart(2, "0")}</span>
             <span>{s}</span>
-            <span className="secenek-isaret" aria-hidden="true">{secilen === i ? "✕" : ""}</span>
+            <span key={secilen === i ? "secili" : "bos"} className="secenek-isaret" aria-hidden="true">{secilen === i ? "✕" : ""}</span>
           </label>
         ))}
       </fieldset>
@@ -132,6 +132,7 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
               MetaMask penceresinde işlemi onaylayın.
             </p>
           )}
+          {mesgul && <OyYolculugu asama={gonderim.durum === "imza" ? 0 : 2} />}
           {gonderim.durum === "hata" && (
             <div className="bosluk-ust">
               <HataKutusu>{gonderim.mesaj}</HataKutusu>
@@ -227,7 +228,7 @@ function CuzdanGerekli() {
 function OyVerIcerik({ secim }) {
   const { adres, agDogru } = useCuzdan();
   const [yenile, setYenile] = useState(0);
-  const [makbuzlar, setMakbuzlar] = useState({}); // pusulaId → işlem kodu (bu oturumda verilen oylar)
+  const [makbuzlar, setMakbuzlar] = useState({}); // pusulaId → { islemKodu, blokNo, secenek } (bu oturumda verilen oylar)
   const { veri: durum, yukleniyor, hata } = useVeri(
     () => secmenDurumuGetir(secim.id, adres),
     [secim.id, adres, yenile],
@@ -251,8 +252,8 @@ function OyVerIcerik({ secim }) {
 
   const bolge = secim.bolgeler.find((b) => b.id === durum.bolgeId);
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));
-  const oyVerildi = (pusulaId, islemKodu) => {
-    setMakbuzlar((m) => ({ ...m, [pusulaId]: islemKodu }));
+  const oyVerildi = (pusulaId, makbuz) => {
+    setMakbuzlar((m) => ({ ...m, [pusulaId]: makbuz }));
     setYenile((y) => y + 1); // seçmen durumunu zincirden yeniden oku
   };
 
@@ -273,6 +274,7 @@ function OyVerIcerik({ secim }) {
           <PusulaKarti
             key={p.id}
             pusula={p}
+            secimAd={secim.ad}
             bolgeId={bolge.id}
             kanit={durum.kanit}
             oyKullanildi={durum.oyKullandigiPusulalar.includes(p.id)}

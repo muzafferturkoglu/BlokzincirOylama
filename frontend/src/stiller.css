@@ -1939,6 +1939,76 @@ main > *:nth-child(n + 5) { animation-delay: 0.24s; }
 .bolge-satiri.seri-4 .ilerleme-dolu { background: var(--seri-4); }
 .bolge-satiri .ilerleme { height: 10px; }
 
+/* ---- Pusula: yumuşak köşe, seçilince mühür basılır ---- */
+.pusula { border-radius: 14px; overflow: hidden; }
+.pusula .secenek { transition: background 0.2s, padding 0.2s var(--akis); }
+.pusula .secenek:not(:has(input:checked)):hover { background: var(--yuzey-2); }
+.secenek-isaret { border-radius: 8px; transition: border-color 0.2s; }
+.secenek:has(input:checked) .secenek-isaret { animation: muhur 0.45s var(--akis); }
+@keyframes muhur {
+  0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+  60% { transform: scale(0.9) rotate(4deg); opacity: 1; }
+  100% { transform: none; }
+}
+
+/* ---- Oy yolculuğu: 4 adım ---- */
+.oy-yolculugu { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; }
+.yolculuk-adim {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 0;
+  opacity: 0.35;
+  transition: opacity 0.35s;
+}
+.yolculuk-adim.tamam, .yolculuk-adim.suruyor { opacity: 1; }
+.yolculuk-adim:not(:last-child)::after {
+  content: ""; position: absolute; left: 12px; top: 32px; width: 2px; height: 12px;
+  background: var(--cizgi);
+}
+.yolculuk-adim.tamam:not(:last-child)::after { background: var(--basari); }
+.yolculuk-nokta {
+  width: 26px; height: 26px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+.yolculuk-adim.tamam .yolculuk-nokta {
+  background: var(--basari); border-color: var(--basari); color: #fff;
+  animation: muhur 0.4s var(--akis);
+}
+.yolculuk-adim.suruyor .yolculuk-nokta {
+  border-color: var(--vurgu); color: var(--vurgu);
+  animation: halka 1.4s ease-out infinite;
+}
+.yolculuk-blok { font-family: var(--mono); font-size: 0.85em; }
+
+/* ---- Makbuz: kayarak açılır, QR kodlu ---- */
+.makbuz { border-radius: 14px; }
+.makbuz-canli {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  animation: makbuzCik 0.7s var(--akis) both;
+}
+@keyframes makbuzCik { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+.makbuz-secenek { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.03em; margin: 4px 0 12px; }
+.makbuz-eylemler { margin-top: 6px; gap: 8px; }
+.makbuz-qr {
+  width: 132px; height: 132px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fff;
+  animation: belir 0.6s var(--akis) 0.25s both;
+}
+.makbuz-qr svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 560px) {
+  .makbuz-canli { grid-template-columns: 1fr; }
+  .makbuz-qr { justify-self: start; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
