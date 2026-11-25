@@ -6,6 +6,7 @@
 // 5) Tüm seçimler: tipografik liste
 
 import { useState } from "react";
+import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
 import { Link } from "react-router";
 import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstatistigi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
@@ -189,6 +190,7 @@ export default function AnaSayfa() {
   return (
     <>
       <Giris />
+      <YeniOyBildirimi />
       {secimler && <CanliSayilar secimler={secimler} />}
       {secimler && <CanliBlokSeridi />}
       <NasilCalisir />

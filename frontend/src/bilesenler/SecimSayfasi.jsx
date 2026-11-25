@@ -5,6 +5,7 @@
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
 import { useState } from "react";
+import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
@@ -90,6 +91,7 @@ export default function SecimSayfasi({ children }) {
       </nav>
 
       {children(secim, yenile)}
+      <YeniOyBildirimi />
     </>
   );
 }

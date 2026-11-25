@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres } from "../bilesenler/Ortak.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
+import { KatilimHalkasi } from "../bilesenler/Canli.jsx";
 
 function AsamaMesaji({ secim }) {
   const yol = `/secim/${secim.id}`;
@@ -111,12 +112,34 @@ function PusulaListesi({ secim }) {
   );
 }
 
+/** Seçim geneli ve bölge bölge katılım halkaları (bölgede en çok oy alan pusulaya göre). */
+function KatilimOzeti({ secim }) {
+  if (secim.asama === "hazirlik" || secim.toplamSecmen === 0) return null;
+  const bolgeler = secim.bolgeler.map((b) => ({
+    ...b,
+    oy: Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((t, x) => t + x, 0))),
+  }));
+  const toplamOy = bolgeler.reduce((t, b) => t + b.oy, 0);
+  return (
+    <section className="katilim-ozeti bosluk-ust" aria-label="Katılım">
+      <KatilimHalkasi oran={toplamOy / secim.toplamSecmen} etiket="Genel" alt={`${sayi(toplamOy)} / ${sayi(secim.toplamSecmen)} seçmen`} />
+      {bolgeler.length > 1 &&
+        bolgeler.map((b, i) => (
+          <div key={b.id} className={`seri-${(i % 4) + 1}`}>
+            <KatilimHalkasi oran={b.secmenSayisi ? b.oy / b.secmenSayisi : 0} etiket={b.ad} alt={`${sayi(b.oy)} / ${sayi(b.secmenSayisi)}`} />
+          </div>
+        ))}
+    </section>
+  );
+}
+
 export default function SecimDetay() {
   return (
     <SecimSayfasi>
       {(secim) => (
         <>
           <AsamaMesaji secim={secim} />
+          <KatilimOzeti secim={secim} />
 
           <section className="bolum bosluk-ust">
             <div className="bolum-basligi">
