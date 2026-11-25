@@ -6,7 +6,7 @@
 
 import { useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
-import { NavLink, useParams, Link } from "react-router";
+import { NavLink, useParams, Link, useLocation } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
@@ -32,6 +32,7 @@ function zamanBilgisi(secim) {
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
   const sekmeRef = useRef(null);
+  const { pathname } = useLocation();
   const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
   // 8 saniyede bir arka planda yenilenir (yeni oylar, aşama değişimi)
   const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
@@ -93,7 +94,9 @@ export default function SecimSayfasi({ children }) {
         <KayanCizgi ad="secim-sekmeleri" kapRef={sekmeRef} />
       </nav>
 
-      {children(secim, yenile)}
+      <div key={pathname} className="sekme-gecisi">
+        {children(secim, yenile)}
+      </div>
       <YeniOyBildirimi />
     </>
   );

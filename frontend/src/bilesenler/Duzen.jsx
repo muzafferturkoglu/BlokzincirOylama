@@ -1,7 +1,7 @@
 // Tüm sayfaların ortak düzeni: üst menü, sayfa içeriği ve alt bilgi.
 
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { kayitliTema, temayiUygula, TEMALAR } from "../yardimcilar/tema.js";
 
 const TEMA_ADLARI = { otomatik: "Otomatik", gunduz: "Gündüz", gece: "Gece" };
@@ -83,8 +83,20 @@ function CuzdanHatasi() {
   );
 }
 
+/** Sayfa yüklenirken menünün altında soldan sağa dolan ince kırmızı çizgi. */
+function YuklemeCizgisi() {
+  return <div className="yukleme-cizgisi" role="progressbar" aria-label="Sayfa yükleniyor" />;
+}
+
+/** Geçiş anahtarı: seçim sayfalarında sekme değişince tüm sayfa değil yalnızca içerik geçiş yapar. */
+function gecisAnahtari(yol) {
+  const m = yol.match(/^\/secim\/(\d+)/);
+  return m ? `/secim/${m[1]}` : yol;
+}
+
 export default function Duzen() {
   const menuRef = useRef(null);
+  const { pathname } = useLocation();
   return (
     <div className="sayfa-cercevesi">
       <header className="ust-menu">
@@ -111,7 +123,11 @@ export default function Duzen() {
       <CuzdanHatasi />
 
       <main className="kapsayici icerik">
-        <Outlet />
+        <div key={gecisAnahtari(pathname)} className="sayfa-gecisi">
+          <Suspense fallback={<YuklemeCizgisi />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
 
       <footer className="alt-bilgi">

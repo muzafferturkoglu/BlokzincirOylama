@@ -17,6 +17,10 @@ export function kayitliTema() {
 
 export function temayiUygula(tema) {
   const kok = document.documentElement;
+  // Renkler bir anda değil, yarım saniyede yumuşakça geçsin
+  kok.classList.add("tema-gecisi");
+  clearTimeout(temayiUygula.zaman);
+  temayiUygula.zaman = setTimeout(() => kok.classList.remove("tema-gecisi"), 600);
   if (tema === "otomatik") kok.removeAttribute("data-tema");
   else kok.setAttribute("data-tema", tema);
   try {

@@ -1,6 +1,45 @@
 // Sayfaların ortak kullandığı küçük parçalar (bileşenler).
 
+import { useState } from "react";
 import { ASAMA_ADLARI, kisaAdres, sayi, yuzde } from "../yardimcilar/bicim.js";
+
+/** Metni panoya kopyalar; basınca simge ✓ olur ve "Kopyalandı" yazısı belirip kaybolur. */
+export function KopyalaDugmesi({ metin, etiket = "Kopyala" }) {
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const kopyala = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    let basarili = false;
+    try {
+      await navigator.clipboard.writeText(metin);
+      basarili = true;
+    } catch {
+      // Pano izni yoksa (ör. sayfa odakta değil) eski yöntemle dene
+      const alan = document.createElement("textarea");
+      alan.value = metin;
+      alan.setAttribute("readonly", "");
+      alan.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(alan);
+      alan.select();
+      try {
+        basarili = document.execCommand("copy");
+      } catch {
+        basarili = false;
+      }
+      alan.remove();
+    }
+    if (basarili) {
+      setKopyalandi(true);
+      setTimeout(() => setKopyalandi(false), 1600);
+    }
+  };
+  return (
+    <button type="button" className={`kopyala${kopyalandi ? " tamam" : ""}`} onClick={kopyala} aria-label={kopyalandi ? "Kopyalandı" : etiket} title={etiket}>
+      <span aria-hidden="true">{kopyalandi ? "✓" : "⧉"}</span>
+      {kopyalandi && <span className="kopyala-balon" role="status">Kopyalandı</span>}
+    </button>
+  );
+}
 
 /** Seçimin aşamasını renkli bir etiketle gösterir. */
 export function AsamaRozeti({ asama }) {
@@ -11,9 +50,12 @@ export function AsamaRozeti({ asama }) {
 export function Adres({ adres }) {
   if (!adres) return <span className="soluk">—</span>;
   return (
-    <code className="adres" title={adres}>
-      {kisaAdres(adres)}
-    </code>
+    <span className="adres-kabi">
+      <code className="adres" title={adres}>
+        {kisaAdres(adres)}
+      </code>
+      <KopyalaDugmesi metin={adres} etiket="Adresi kopyala" />
+    </span>
   );
 }
 

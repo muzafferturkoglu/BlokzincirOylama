@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Adres, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { Adres, HataKutusu, KopyalaDugmesi } from "../bilesenler/Ortak.jsx";
 import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu, sonBlokNumarasi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
@@ -168,7 +168,10 @@ function DogrulamaSonucu({ makbuz, secim }) {
           ))}
         </dl>
         <div className="etiket-mono kucuk soluk" style={{ marginTop: 16 }}>İşlem kodu</div>
-        <code className="makbuz-kod">{makbuz.islemKodu}</code>
+        <div className="kod-satiri">
+          <code className="makbuz-kod">{makbuz.islemKodu}</code>
+          <KopyalaDugmesi metin={makbuz.islemKodu} etiket="İşlem kodunu kopyala" />
+        </div>
         <p className="kucuk soluk" style={{ margin: 0 }}>
           Bu oy blokzincirde kayıtlıdır ve değiştirilemez. Bilgiler sitenin kendisinden değil, doğrudan blokzincirden okundu.
         </p>

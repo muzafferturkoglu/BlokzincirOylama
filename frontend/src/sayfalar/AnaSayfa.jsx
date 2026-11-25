@@ -5,7 +5,7 @@
 // 4) Cüzdan bağlıysa: oy verebileceğiniz seçimler
 // 5) Tüm seçimler: tipografik liste
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
 import { Link } from "react-router";
 import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstatistigi } from "../veri/kaynak.js";
@@ -13,6 +13,7 @@ import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
+import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
 import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -143,7 +144,7 @@ const FILTRELER = [
 // Aşamalar bu sırayla gösterilir: önce oylaması sürenler
 const SIRA = { oylama: 0, hazirlik: 1, bitti: 2, iptal: 3 };
 
-function SecimSatiri({ secim, yonetici }) {
+function SecimSatiri({ secim, yonetici, sira = 0 }) {
   const simdi = simdikiZaman();
   const zaman = {
     hazirlik: `${sureMetni(secim.baslangic - simdi)} sonra başlıyor`,
@@ -153,7 +154,7 @@ function SecimSatiri({ secim, yonetici }) {
   }[secim.asama];
 
   return (
-    <Link to={`/secim/${secim.id}`} className={`secim-satiri asama-${secim.asama}`}>
+    <Link to={`/secim/${secim.id}`} className={`secim-satiri asama-${secim.asama}`} style={{ "--sira": sira }}>
       {secim.asama === "oylama" && (
         <span className="secim-ilerleme" aria-hidden="true">
           <i style={{ width: `${Math.min(100, ((simdi - secim.baslangic) / (secim.bitis - secim.baslangic)) * 100)}%` }} />
@@ -182,6 +183,7 @@ function SecimSatiri({ secim, yonetici }) {
 }
 
 export default function AnaSayfa() {
+  const filtreRef = useRef(null);
   // Ana sayfada arka plandaki dağınık ışıklar kapalı; yalnızca girişteki tek ışık görünür
   useEffect(() => {
     document.body.classList.add("ana-sayfa");
@@ -208,7 +210,7 @@ export default function AnaSayfa() {
       <section className="bolum">
         <div className="bolum-basligi bolum-cizgili">
           <h2>Tüm seçimler</h2>
-          <div className="filtreler" role="group" aria-label="Aşamaya göre filtrele" style={{ marginBottom: 0 }}>
+          <div ref={filtreRef} className="filtreler" role="group" aria-label="Aşamaya göre filtrele" style={{ marginBottom: 0 }}>
             {FILTRELER.map((f) => (
               <button
                 key={f.anahtar}
@@ -219,6 +221,7 @@ export default function AnaSayfa() {
                 {f.ad}
               </button>
             ))}
+            <KayanCizgi ad="filtre" kapRef={filtreRef} secici="button.secili" tetik={filtre} />
           </div>
         </div>
 
@@ -228,9 +231,9 @@ export default function AnaSayfa() {
           (gosterilen.length === 0 ? (
             <p className="soluk">Bu filtreye uyan seçim yok.</p>
           ) : (
-            <div className="secim-listesi">
-              {gosterilen.map((s) => (
-                <SecimSatiri key={s.id} secim={s} yonetici={ayni(adres, s.yonetici)} />
+            <div key={filtre} className="secim-listesi sirali-gelis">
+              {gosterilen.map((s, i) => (
+                <SecimSatiri key={s.id} secim={s} sira={i} yonetici={ayni(adres, s.yonetici)} />
               ))}
             </div>
           ))}

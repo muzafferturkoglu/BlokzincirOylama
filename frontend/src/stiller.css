@@ -2405,3 +2405,179 @@ body::before {
     opacity 0.2s;
 }
 .sekmeler .kayan-cizgi { --kalinlik: 4px; }
+
+/* ==========================================================================
+   KÜÇÜK DOKUNUŞLAR
+   ========================================================================== */
+
+/* 1) Düğmede basma dalgası */
+.dugme { position: relative; overflow: hidden; isolation: isolate; }
+.dalga {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  pointer-events: none;
+  animation: dalgaYay 0.6s ease-out forwards;
+}
+@keyframes dalgaYay { to { transform: scale(1); opacity: 0; } }
+
+/* 2) Kartlarda fareyi takip eden hafif ışık */
+.secim-satiri:hover,
+.canli-sayi:hover,
+.ozet-sayi:hover,
+.pusula-ozet:hover,
+.katilim-ozeti:hover,
+.blok-seridi:hover {
+  background:
+    radial-gradient(260px circle at var(--fx, 50%) var(--fy, 50%), color-mix(in srgb, var(--vurgu) 9%, transparent), transparent 70%),
+    var(--yuzey);
+}
+
+/* 3) Ok: üzerine gelince ileri kayıp hafifçe geri yaylanır */
+.secim-satiri:hover .secim-ok { transform: none; animation: okYayla 0.6s var(--akis) both; }
+@keyframes okYayla {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(9px); }
+  70% { transform: translateX(3px); }
+  100% { transform: translateX(6px); }
+}
+
+/* 4) Yumuşak sayfa geçişi (sayfa ve seçim sekmeleri) */
+main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
+.sekme-gecisi { animation: sayfaGel 0.4s var(--akis) both; }
+@keyframes sayfaGel {
+  from { opacity: 0; transform: translateY(10px); filter: blur(2px); }
+}
+
+/* 5) Sayfa yüklenirken menünün altında ilerleme çizgisi */
+.yukleme-cizgisi {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--vurgu-acik), var(--vurgu));
+  transform-origin: left;
+  animation: yuklemeDol 1.6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--vurgu) 50%, transparent);
+}
+@keyframes yuklemeDol {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.85); }
+}
+
+/* 6) Kopyala düğmesi */
+.adres-kabi { display: inline-flex; align-items: center; gap: 4px; }
+.kod-satiri { display: flex; align-items: flex-start; gap: 8px; }
+.kod-satiri .makbuz-kod { flex: 1; min-width: 0; }
+.kopyala {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: var(--metin-soluk);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+}
+.adres-kabi:hover .kopyala,
+.kod-satiri:hover .kopyala,
+.kopyala:focus-visible { opacity: 1; }
+.kopyala:hover { color: var(--metin); border-color: var(--metin-soluk); }
+.kopyala:active { transform: scale(0.9); }
+.kopyala.tamam { opacity: 1; color: #fff; background: var(--basari); border-color: var(--basari); animation: muhur 0.35s var(--akis); }
+.kopyala-balon {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--metin);
+  color: var(--zemin);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: balon 1.6s var(--akis) both;
+}
+@keyframes balon {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* 7) Tema değişince renkler yumuşakça geçer */
+.tema-gecisi,
+.tema-gecisi *,
+.tema-gecisi *::before,
+.tema-gecisi *::after {
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease,
+    fill 0.5s ease,
+    stroke 0.5s ease !important;
+}
+
+/* 8) Filtre: seçili çizgi kayar, seçimler sırayla gelir */
+.filtreler { position: relative; }
+.filtre.secili { border-bottom-color: transparent; }
+.sirali-gelis > .secim-satiri {
+  animation: siraGel 0.5s var(--akis) both;
+  animation-delay: calc(var(--sira, 0) * 0.07s);
+}
+@keyframes siraGel {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+
+/* 9) Kaydırınca belirme */
+.belirecek { opacity: 0; transform: translateY(24px); }
+.belirecek.gorundu {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s var(--akis), transform 0.7s var(--akis);
+}
+
+/* 10) Yukarı çık düğmesi */
+.yukari-dugmesi {
+  position: fixed;
+  z-index: 40;
+  left: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--metin);
+  color: var(--zemin);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.3s var(--akis), transform 0.3s var(--akis), background 0.2s;
+}
+.yukari-dugmesi.gorunur { opacity: 1; transform: none; pointer-events: auto; }
+.yukari-dugmesi:hover { background: var(--vurgu); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .belirecek { opacity: 1; transform: none; }
+}

@@ -11,14 +11,14 @@ import { useLocation } from "react-router";
 // yeni sayfa çizgiyi eski yerinden başlatıp kaydırır.
 const sonKonumlar = {};
 
-export default function KayanCizgi({ kapRef, ad }) {
+export default function KayanCizgi({ kapRef, ad, secici = "a.active", tetik }) {
   const { pathname } = useLocation();
   const [konum, setKonum] = useState(() => sonKonumlar[ad] ?? null);
 
   useLayoutEffect(() => {
     const olc = () => {
       const kap = kapRef.current;
-      const secili = kap?.querySelector("a.active");
+      const secili = kap?.querySelector(secici);
       if (!kap || !secili) return setKonum(null);
       const yeni = { sol: secili.offsetLeft, genislik: secili.offsetWidth, ust: secili.offsetTop + secili.offsetHeight };
       sonKonumlar[ad] = yeni;
@@ -33,7 +33,7 @@ export default function KayanCizgi({ kapRef, ad }) {
       cancelAnimationFrame(kare);
       window.removeEventListener("resize", olc);
     };
-  }, [pathname, kapRef, ad]);
+  }, [pathname, kapRef, ad, secici, tetik]);
 
   return (
     <span
