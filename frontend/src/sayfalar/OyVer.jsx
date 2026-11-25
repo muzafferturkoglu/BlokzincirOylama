@@ -18,13 +18,23 @@ import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 
 function OyMakbuzu({ islemKodu }) {
   return (
-    <div className="alt-kart bosluk-ust">
-      <div className="kucuk soluk">Oy makbuzunuz (işlem kodu)</div>
-      <code className="adres">{islemKodu}</code>
-      <p className="kucuk" style={{ marginBottom: 0 }}>
+    <div className="makbuz">
+      <div className="etiket-mono kucuk soluk">Oy makbuzu · işlem kodu</div>
+      <code className="makbuz-kod">{islemKodu}</code>
+      <p className="kucuk" style={{ margin: 0 }}>
         Bu kodu saklayın. Oyunuzun doğru kaydedildiğini istediğiniz zaman{" "}
         <Link to={`/dogrula?kod=${islemKodu}`}>Oyumu doğrula</Link> sayfasında kontrol edebilirsiniz.
       </p>
+    </div>
+  );
+}
+
+/** Pusulanın siyah üst şeridi: "OY PUSULASI · 004" ve türü. */
+function PusulaUst({ pusula, sag }) {
+  return (
+    <div className="pusula-ust">
+      <span>Oy pusulası · {String(pusula.id).padStart(3, "0")}</span>
+      <span>{sag ?? (pusula.tur === "referandum" ? "Referandum" : "Aday seçimi")}</span>
     </div>
   );
 }
@@ -36,21 +46,21 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
 
   if (oyKullanildi) {
     return (
-      <div className="kart">
-        <div className="bolum-basligi">
-          <h3 style={{ margin: 0 }}>{pusula.baslik}</h3>
-          <span className="rozet rozet-durum-iyi">✓ Oy kullanıldı</span>
+      <div className="pusula">
+        <PusulaUst pusula={pusula} sag="✓ Oy kullanıldı" />
+        <div className="pusula-govde">
+          <h3>{pusula.baslik}</h3>
+          {makbuz ? (
+            <>
+              <p className="pusula-kullanildi">Oyunuz blokzincire kaydedildi. Artık değiştirilemez.</p>
+              <OyMakbuzu islemKodu={makbuz} />
+            </>
+          ) : (
+            <p className="soluk" style={{ margin: "8px 0 0" }}>
+              Bu pusulada oyunuzu kullandınız. Her pusulada yalnızca bir kez oy verilebilir.
+            </p>
+          )}
         </div>
-        {makbuz ? (
-          <>
-            <div className="bilgi-kutusu basari">Oyunuz blokzincire kaydedildi. Artık değiştirilemez.</div>
-            <OyMakbuzu islemKodu={makbuz} />
-          </>
-        ) : (
-          <p className="soluk kucuk" style={{ margin: 0 }}>
-            Bu pusulada oyunuzu kullandınız. Her pusulada yalnızca bir kez oy verilebilir.
-          </p>
-        )}
       </div>
     );
   }
@@ -74,18 +84,20 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
   const mesgul = gonderim.durum === "imza" || gonderim.durum === "yaziliyor";
 
   return (
-    <div className="kart">
-      <div className="bolum-basligi">
-        <h3 style={{ margin: 0 }}>{pusula.baslik}</h3>
-        <span className="rozet rozet-notr">{pusula.tur === "referandum" ? "Referandum" : "Aday seçimi"}</span>
-      </div>
+    <div className="pusula">
+      <PusulaUst pusula={pusula} />
+      <div className="pusula-govde">
+      <h3>{pusula.baslik}</h3>
+      <p className="soluk" style={{ margin: 0 }}>Tek bir seçenek işaretleyin.</p>
 
-      <fieldset className="pusula-secenekleri" disabled={onayAsamasi} style={{ border: 0, padding: 0 }}>
-        <legend className="soluk kucuk">Bir seçenek işaretleyin:</legend>
+      <fieldset className="pusula-secenekleri" disabled={onayAsamasi} style={{ borderLeft: 0, borderRight: 0, borderBottom: 0, padding: 0 }}>
+        <legend className="sr-only">{pusula.baslik} seçenekleri</legend>
         {pusula.secenekler.map((s, i) => (
           <label key={s} className="secenek">
             <input type="radio" name={`pusula-${pusula.id}`} checked={secilen === i} onChange={() => setSecilen(i)} />
-            {s}
+            <span className="secenek-no">{String(i + 1).padStart(2, "0")}</span>
+            <span>{s}</span>
+            <span className="secenek-isaret" aria-hidden="true">{secilen === i ? "✕" : ""}</span>
           </label>
         ))}
       </fieldset>
@@ -127,6 +139,7 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

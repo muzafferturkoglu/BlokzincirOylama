@@ -12,21 +12,58 @@ const pusulaBolgeleri = (secim, pusula) =>
 /** Pusulada oy verebilecek toplam seçmen sayısı. */
 const hakSahibi = (secim, pusula) => pusulaBolgeleri(secim, pusula).reduce((t, b) => t + b.secmenSayisi, 0);
 
-function Kazanan({ pusula }) {
+/** "%85,7" yerine büyük rakam + küçük yüzde işareti: [sayı metni] */
+const yuzdeSayisi = (pay, payda) =>
+  payda ? ((pay / payda) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "0";
+
+/**
+ * Bir pusulanın sonucu: en çok oy alan DEV RAKAMLA üstte, diğer seçenekler altında satır satır.
+ * Eşitlik varsa kazanan gösterilmez, eşit olanlar yazılır.
+ */
+function SonucTablosu({ pusula }) {
   if (pusula.toplamOy === 0) return <p className="soluk">Bu pusulada oy kullanılmadı.</p>;
-  const enYuksek = Math.max(...pusula.sonuclar);
-  const ondekiler = pusula.secenekler.filter((_, i) => pusula.sonuclar[i] === enYuksek);
-  if (ondekiler.length > 1)
-    return (
-      <p>
-        <span className="rozet rozet-durum-kotu">Eşitlik</span> {ondekiler.join(" ve ")} eşit oy aldı ({sayi(enYuksek)} oy).
-      </p>
-    );
+  const sirali = pusula.secenekler
+    .map((ad, i) => ({ ad, oy: pusula.sonuclar[i] }))
+    .sort((a, b) => b.oy - a.oy);
+  const enYuksek = sirali[0].oy;
+  const ondekiler = sirali.filter((s) => s.oy === enYuksek);
+  const esitlik = ondekiler.length > 1;
+
   return (
-    <p>
-      <span className="rozet rozet-durum-iyi">En çok oy</span> <strong>{ondekiler[0]}</strong> · {sayi(enYuksek)} oy (
-      {yuzde(enYuksek, pusula.toplamOy)})
-    </p>
+    <>
+      {esitlik ? (
+        <div className="kazanan">
+          <div>
+            <div className="kazanan-etiket">Eşitlik · {sayi(enYuksek)} oy</div>
+            <div className="esitlik">{ondekiler.map((s) => s.ad).join(" = ")}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="kazanan">
+          <div>
+            <div className="kazanan-etiket">En çok oy</div>
+            <div className="kazanan-ad">{sirali[0].ad}</div>
+            <div className="kazanan-oy">{sayi(enYuksek)} oy</div>
+          </div>
+          <div className="kazanan-yuzde">
+            {yuzdeSayisi(enYuksek, pusula.toplamOy)}
+            <small>%</small>
+          </div>
+        </div>
+      )}
+      <div className="sonuc-satirlari">
+        {sirali.slice(esitlik ? 0 : 1).map((s) => (
+          <div className="sonuc-satiri" key={s.ad}>
+            <span className="sonuc-satiri-ad">{s.ad}</span>
+            <span className="sonuc-satiri-oy">{sayi(s.oy)} oy</span>
+            <span className="sonuc-satiri-yuzde">%{yuzdeSayisi(s.oy, pusula.toplamOy)}</span>
+            <span className="sonuc-satiri-cubuk" aria-hidden="true">
+              <span style={{ width: `${(s.oy / pusula.toplamOy) * 100}%` }} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -183,17 +220,16 @@ function SonuclarIcerik({ secim }) {
         {secim.pusulalar.map((p) => {
           const hak = hakSahibi(secim, p);
           return (
-            <div className="kart" key={p.id}>
-              <div className="bolum-basligi">
-                <h3 style={{ margin: 0 }}>{p.baslik}</h3>
-                <span className="soluk kucuk">
-                  {sayi(p.toplamOy)} / {sayi(hak)} seçmen oy kullandı · katılım {yuzde(p.toplamOy, hak)}
+            <div className="sonuc-blok" key={p.id}>
+              <div className="sonuc-blok-ust">
+                <h3>{p.baslik}</h3>
+                <span className="sonuc-katilim">
+                  {sayi(p.toplamOy)} / {sayi(hak)} seçmen · katılım {yuzde(p.toplamOy, hak)}
                 </span>
               </div>
               {bitti ? (
                 <>
-                  <Kazanan pusula={p} />
-                  <CubukListesi secenekler={p.secenekler} oylar={p.sonuclar} />
+                  <SonucTablosu pusula={p} />
                   <BolgeKirilimi secim={secim} pusula={p} />
                 </>
               ) : (

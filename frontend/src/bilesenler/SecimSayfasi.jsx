@@ -11,17 +11,18 @@ import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
-function ZamanBilgisi({ secim }) {
+/** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
+function zamanBilgisi(secim) {
   const simdi = simdikiZaman();
   switch (secim.asama) {
     case "hazirlik":
-      return <>Oylama <strong>{sureMetni(secim.baslangic - simdi)}</strong> sonra başlayacak</>;
+      return ["Başlamasına", sureMetni(secim.baslangic - simdi)];
     case "oylama":
-      return <>Oylamanın bitmesine <strong>{sureMetni(secim.bitis - simdi)}</strong> kaldı</>;
+      return ["Bitmesine", sureMetni(secim.bitis - simdi)];
     case "bitti":
-      return <>Oylama {sureMetni(simdi - secim.bitis)} önce bitti</>;
+      return ["Bitti", `${sureMetni(simdi - secim.bitis)} önce`];
     default:
-      return <>Bu seçim başlamadan önce yöneticisi tarafından iptal edildi</>;
+      return ["Durum", "İptal edildi"];
   }
 }
 
@@ -43,21 +44,35 @@ export default function SecimSayfasi({ children }) {
     );
 
   const yol = `/secim/${secim.id}`;
+  const [zamanEtiketi, zamanDegeri] = zamanBilgisi(secim);
   return (
     <>
       <div className="secim-basligi">
         <div className="secim-basligi-ust">
+          <span className="soluk">Seçim {String(secim.id).padStart(3, "0")}</span>
           <AsamaRozeti asama={secim.asama} />
-          <span className="soluk">Seçim #{secim.id}</span>
         </div>
         <h1>{secim.ad}</h1>
-        <p className="soluk">
-          <ZamanBilgisi secim={secim} />
-          {" · "}
-          {tarihSaat(secim.baslangic)} – {tarihSaat(secim.bitis)}
-          {" · "}
-          Yönetici: <Adres adres={secim.yonetici} />
-        </p>
+        <dl className="secim-meta">
+          <div className="secim-meta-oge secim-meta-vurgu">
+            <dt>{zamanEtiketi}</dt>
+            <dd>{zamanDegeri}</dd>
+          </div>
+          <div className="secim-meta-oge">
+            <dt>Başlangıç</dt>
+            <dd>{tarihSaat(secim.baslangic)}</dd>
+          </div>
+          <div className="secim-meta-oge">
+            <dt>Bitiş</dt>
+            <dd>{tarihSaat(secim.bitis)}</dd>
+          </div>
+          <div className="secim-meta-oge">
+            <dt>Yönetici</dt>
+            <dd>
+              <Adres adres={secim.yonetici} />
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <nav className="sekmeler" aria-label="Seçim sayfaları">
