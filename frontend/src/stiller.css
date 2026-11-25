@@ -2353,3 +2353,35 @@ body::before {
   -webkit-mask-image: linear-gradient(#000 55%, transparent);
   mask-image: linear-gradient(#000 55%, transparent);
 }
+
+/* SÜS RENKLERİ: kartların üst şeridi ve harf kutuları için kırmızının kendi ailesi
+   (kırmızı · bordo · mercan · antrasit). Grafiklerdeki veri renkleri (--seri-*) ayrıdır;
+   onlar birbirinden kolay ayırt edilsin diye farklı renk ailelerinden seçilmiştir. */
+:root {
+  --aksan-1: #e4002b;
+  --aksan-2: #8c1c2f;
+  --aksan-3: #ef7a5a;
+  --aksan-4: #2b2b2b;
+}
+:root[data-tema="gece"] {
+  --aksan-1: #ff3b4e;
+  --aksan-2: #c4475a;
+  --aksan-3: #ff9d82;
+  --aksan-4: #d9d4ca;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="gunduz"]) {
+    --aksan-1: #ff3b4e;
+    --aksan-2: #c4475a;
+    --aksan-3: #ff9d82;
+    --aksan-4: #d9d4ca;
+  }
+}
+.canli-sayi, .canli-sayi + .canli-sayi, .ozet-sayi { border-top-color: var(--aksan-1); }
+.canli-sayi:nth-child(2), .ozet-sayi:nth-child(2) { border-top-color: var(--aksan-2); }
+.canli-sayi:nth-child(3), .ozet-sayi:nth-child(3) { border-top-color: var(--aksan-3); }
+.canli-sayi:nth-child(4), .ozet-sayi:nth-child(4) { border-top-color: var(--aksan-4); }
+.secim-harf { background: var(--aksan-1); color: #fff; }
+.secim-harf.seri-2 { background: var(--aksan-2); }
+.secim-harf.seri-3 { background: var(--aksan-3); }
+.secim-harf.seri-4 { background: var(--aksan-4); color: var(--zemin); }
