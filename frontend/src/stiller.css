@@ -2016,3 +2016,8 @@ main > *:nth-child(n + 5) { animation-delay: 0.24s; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Doğrulama: kontroller geçince kayıt makbuz gibi açılır ---- */
+.dogrulama-kontrolleri { animation: belir 0.5s var(--akis) both; }
+.dogrulama-kaydi { animation: makbuzCik 0.7s var(--akis) both; }
+.dogrulama-kaydi .dogrulama-oy { animation: muhur 0.6s var(--akis) 0.3s both; display: inline-block; }

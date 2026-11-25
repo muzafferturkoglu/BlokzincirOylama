@@ -415,3 +415,9 @@ export async function sonBloklar(adet = 14) {
     tur: oyluBloklar.has(b.number) ? "oy" : b.transactions.length > 0 ? "islem" : "bos",
   }));
 }
+
+/** Zincirdeki en son blok numarası (onay sayısını hesaplamak için). */
+export async function sonBlokNumarasi() {
+  const { saglayici } = await baglan();
+  return saglayici.getBlockNumber();
+}

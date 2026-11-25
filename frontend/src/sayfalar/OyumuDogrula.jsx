@@ -4,7 +4,9 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Adres, HataKutusu } from "../bilesenler/Ortak.jsx";
-import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu } from "../veri/kaynak.js";
+import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu, sonBlokNumarasi } from "../veri/kaynak.js";
+import { useVeri } from "../veri/useVeri.js";
+import { SayanSayi } from "../bilesenler/Canli.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 export default function OyumuDogrula() {
@@ -80,7 +82,7 @@ export default function OyumuDogrula() {
           <HataKutusu>{sonuc.hata}</HataKutusu>
         </div>
       )}
-      {sonuc?.makbuz && <DogrulamaSonucu {...sonuc} />}
+      {sonuc?.makbuz && <DogrulamaAkisi key={sonuc.makbuz.islemKodu} {...sonuc} />}
 
       <div className="kart bosluk-ust">
         <h2>Bu neden önemli?</h2>
@@ -89,6 +91,49 @@ export default function OyumuDogrula() {
           kaydedildiyse burada o görünür. Bu bilgi sitenin kendisinden değil, doğrudan blokzincirden okunur.
         </p>
       </div>
+    </>
+  );
+}
+
+/**
+ * Doğrulama sırasında sitenin yaptığı kontrolleri adım adım gösterir,
+ * hepsi geçince oy kaydını açar. Onay sayısı (kayıttan sonra eklenen blok) canlı artar.
+ */
+function DogrulamaAkisi({ makbuz, secim }) {
+  const [gorunen, setGorunen] = useState(0);
+  const { veri: sonBlok } = useVeri(sonBlokNumarasi, [], 3000);
+  const onay = sonBlok != null ? Math.max(0, sonBlok - makbuz.blokNumarasi) : null;
+  const adimlar = [
+    ["İşlem kodu blokzincirde bulundu", `blok #${sayi(makbuz.blokNumarasi)}`],
+    ["İşlem bu platformun akıllı sözleşmesine ait", "sahte bir sözleşme değil"],
+    ["Kayıtta bir oy notu var", "OyVerildi kaydı okundu"],
+    ["Kayıt değiştirilemez durumda", onay != null ? <><SayanSayi deger={onay} /> blok üstüne eklendi</> : "kontrol ediliyor"],
+  ];
+  useEffect(() => {
+    if (gorunen >= adimlar.length) return;
+    const z = setTimeout(() => setGorunen((g) => g + 1), gorunen === 0 ? 250 : 500);
+    return () => clearTimeout(z);
+  }, [gorunen, adimlar.length]);
+
+  return (
+    <>
+      <div className="kart bosluk-ust dogrulama-kontrolleri">
+        <div className="etiket-mono kucuk soluk">Site şunları blokzincirden kontrol etti</div>
+        <ol className="oy-yolculugu">
+          {adimlar.map(([metin, ayrinti], i) => {
+            const durum = i < gorunen ? "tamam" : i === gorunen ? "suruyor" : "bekliyor";
+            return (
+              <li key={metin} className={`yolculuk-adim ${durum}`}>
+                <span className="yolculuk-nokta" aria-hidden="true">{durum === "tamam" ? "✓" : i + 1}</span>
+                <span>
+                  {metin} <span className="soluk kucuk">· {ayrinti}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      {gorunen >= adimlar.length && <DogrulamaSonucu makbuz={makbuz} secim={secim} />}
     </>
   );
 }
@@ -106,7 +151,7 @@ function DogrulamaSonucu({ makbuz, secim }) {
   ];
   // Resmî bir makbuz gibi: üstte siyah şerit, ortada verilen oy dev harflerle, altında ayrıntılar
   return (
-    <div className="pusula bosluk-ust">
+    <div className="pusula bosluk-ust dogrulama-kaydi">
       <div className="pusula-ust">
         <span>Oy kaydı · doğrulandı</span>
         <span>✓ Blokzincirde kayıtlı</span>
