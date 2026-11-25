@@ -28,7 +28,18 @@ Demo ağı açılırken 20 test hesabını (`Account #0` … `#19`) ve özel ana
 
 `demo:ornek-oylar` komutu her bölgenin **son seçmenini** (#9, #13, #16, #19) bilerek oy vermeden bırakır; sunumda bu seçmenlerle canlı oy verilir.
 
-## Çalıştırma
+## En kolay yol: tek tıkla başlat
+
+Proje klasöründeki **`Demoyu-Baslat.cmd`** dosyasına çift tıklayın. Dosya sırayla:
+
+1. Demo zincirini kendi penceresinde başlatır,
+2. Örnek seçimleri kurar, oylamayı başlatır ve örnek oyları verir,
+3. Web sitesini kendi penceresinde başlatır,
+4. Tarayıcıda **http://localhost:5173** adresini açar.
+
+Açılan **"Demo zinciri"** ve **"Web sitesi"** pencereleri açık kalmalıdır; kapatınca demo durur. Zincir kapanınca tüm demo verisi silinir; yeniden başlatmak için dosyaya tekrar çift tıklayın. Zincir veya site zaten çalışıyorsa dosya yenisini açmaz, mevcut olanı kullanır.
+
+## Elle çalıştırma (komutlarla)
 
 İki terminal penceresi gerekir.
 
