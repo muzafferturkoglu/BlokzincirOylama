@@ -37,6 +37,7 @@ pushd "%~dp0blockchain"
 call npm.cmd run --silent demo:kur
 call npm.cmd run --silent demo:baslat
 call npm.cmd run --silent demo:ornek-oylar
+call npm.cmd run --silent demo:sayac
 popd
 echo.
 
@@ -57,8 +58,7 @@ echo.
 echo  Hazir. Bu pencereyi kapatabilirsiniz.
 echo  "Demo zinciri" ve "Web sitesi" pencereleri acik kalmali.
 echo.
-echo  MetaMask "nonce" hatasi verirse: MetaMask - Ayarlar - Gelismis -
-echo  "Etkinlik ve nonce verilerini temizle".
+echo  MetaMask "nonce" hatasi verirse bu dosyayi yeniden calistirin.
 echo.
 pause
 exit /b 0
