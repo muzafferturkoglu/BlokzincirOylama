@@ -11,6 +11,7 @@ import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstati
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -57,7 +58,7 @@ function CanliSayilar({ secimler }) {
       {kutular.map((k) => (
         <div key={k.etiket} className="canli-sayi">
           <div className="canli-deger">
-            {typeof k.deger === "number" ? sayi(k.deger) : k.deger}
+            {typeof k.deger === "number" ? <SayanSayi deger={k.deger} /> : k.deger}
             {k.canli && <span className="canli-nokta" aria-label="canlı" />}
           </div>
           <div className="etiket-mono canli-etiket">{k.etiket}</div>
@@ -151,7 +152,12 @@ function SecimSatiri({ secim, yonetici }) {
   }[secim.asama];
 
   return (
-    <Link to={`/secim/${secim.id}`} className="secim-satiri">
+    <Link to={`/secim/${secim.id}`} className={`secim-satiri asama-${secim.asama}`}>
+      {secim.asama === "oylama" && (
+        <span className="secim-ilerleme" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, ((simdi - secim.baslangic) / (secim.bitis - secim.baslangic)) * 100)}%` }} />
+        </span>
+      )}
       <span className="secim-no">{String(secim.id).padStart(3, "0")}</span>
       <span className="secim-ad">
         {secim.ad}
@@ -184,6 +190,7 @@ export default function AnaSayfa() {
     <>
       <Giris />
       {secimler && <CanliSayilar secimler={secimler} />}
+      {secimler && <CanliBlokSeridi />}
       <NasilCalisir />
 
       {secimler && <OyVerebileceklerim secimler={secimler} />}

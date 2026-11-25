@@ -10,6 +10,7 @@ import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
+import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
 
 /** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
 function zamanBilgisi(secim) {
@@ -53,26 +54,31 @@ export default function SecimSayfasi({ children }) {
           <AsamaRozeti asama={secim.asama} />
         </div>
         <h1>{secim.ad}</h1>
-        <dl className="secim-meta">
-          <div className="secim-meta-oge secim-meta-vurgu">
-            <dt>{zamanEtiketi}</dt>
-            <dd>{zamanDegeri}</dd>
-          </div>
-          <div className="secim-meta-oge">
-            <dt>Başlangıç</dt>
-            <dd>{tarihSaat(secim.baslangic)}</dd>
-          </div>
-          <div className="secim-meta-oge">
-            <dt>Bitiş</dt>
-            <dd>{tarihSaat(secim.bitis)}</dd>
-          </div>
-          <div className="secim-meta-oge">
-            <dt>Yönetici</dt>
-            <dd>
-              <Adres adres={secim.yonetici} />
-            </dd>
-          </div>
-        </dl>
+        <div className="secim-canli">
+          {secim.asama === "hazirlik" || secim.asama === "oylama" ? (
+            <GeriSayim hedef={secim.asama === "hazirlik" ? secim.baslangic : secim.bitis} etiket={secim.asama === "hazirlik" ? "Oylamanın başlamasına" : "Oylamanın bitmesine"} />
+          ) : (
+            <div className="geri-sayim">
+              <div className="etiket-mono geri-sayim-etiket">{zamanEtiketi}</div>
+              <div className="geri-sayim-metin">{zamanDegeri}</div>
+            </div>
+          )}
+          <dl className="secim-mini-meta">
+            <div>
+              <dt className="etiket-mono">Yönetici</dt>
+              <dd>
+                <Adres adres={secim.yonetici} />
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <ZamanCizelgesi
+          baslangic={secim.baslangic}
+          bitis={secim.bitis}
+          asama={secim.asama}
+          basEtiket={`Başlangıç · ${tarihSaat(secim.baslangic)}`}
+          bitEtiket={`Bitiş · ${tarihSaat(secim.bitis)}`}
+        />
       </div>
 
       <nav className="sekmeler" aria-label="Seçim sayfaları">

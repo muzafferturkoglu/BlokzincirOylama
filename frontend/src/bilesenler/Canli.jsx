@@ -1,0 +1,147 @@
+// CANLI GÖRSEL PARÇALAR
+// Sayarak artan sayılar, saniye saniye geri sayım, zaman çizelgesi ve canlı blok şeridi.
+// Bilgisayarında "hareketi azalt" ayarı açık olanlar için animasyonlar kapanır.
+
+import { useEffect, useRef, useState } from "react";
+import { simdikiZaman, sonBloklar } from "../veri/kaynak.js";
+import { useVeri } from "../veri/useVeri.js";
+import { sayi as sayiBicimi } from "../yardimcilar/bicim.js";
+
+const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Her saniye yeniden çizilmek için zincir saatini döndürür. */
+export function useSaniye() {
+  const [simdi, setSimdi] = useState(simdikiZaman);
+  useEffect(() => {
+    const z = setInterval(() => setSimdi(simdikiZaman()), 1000);
+    return () => clearInterval(z);
+  }, []);
+  return simdi;
+}
+
+/** Değer değişince eski değerden yenisine yumuşakça sayar; artınca kısa bir parlama yapar. */
+export function SayanSayi({ deger, bicim = sayiBicimi, sure = 1200 }) {
+  const [gosterilen, setGosterilen] = useState(hareketAzalt() ? deger : 0);
+  const [parla, setParla] = useState(false);
+  const onceki = useRef(gosterilen);
+  useEffect(() => {
+    const bas = onceki.current;
+    if (bas === deger) return;
+    if (bas !== 0 && deger > bas) {
+      setParla(true);
+      setTimeout(() => setParla(false), 700);
+    }
+    if (hareketAzalt()) {
+      onceki.current = deger;
+      setGosterilen(deger);
+      return;
+    }
+    const t0 = performance.now();
+    let kare;
+    const adim = (t) => {
+      const k = Math.min(1, (t - t0) / sure);
+      const v = bas + (deger - bas) * (1 - Math.pow(1 - k, 3));
+      onceki.current = v;
+      setGosterilen(v);
+      if (k < 1) kare = requestAnimationFrame(adim);
+    };
+    kare = requestAnimationFrame(adim);
+    return () => cancelAnimationFrame(kare);
+  }, [deger, sure]);
+  const yuvarlak = Number.isInteger(deger) ? Math.round(gosterilen) : gosterilen;
+  return <span className={`sayan-sayi${parla ? " parla" : ""}`}>{bicim(yuvarlak)}</span>;
+}
+
+/** Tek hane kutusu: değeri değişince kısa bir zıplama yapar. */
+function Hane({ deger }) {
+  const ref = useRef(null);
+  const onceki = useRef(deger);
+  useEffect(() => {
+    if (onceki.current !== deger && ref.current) {
+      ref.current.classList.remove("zipla");
+      void ref.current.offsetWidth;
+      ref.current.classList.add("zipla");
+    }
+    onceki.current = deger;
+  }, [deger]);
+  return (
+    <span ref={ref} className="hane">
+      {deger}
+    </span>
+  );
+}
+
+/** Hedef zamana saniye saniye geri sayım (gün varsa gün de gösterilir). */
+export function GeriSayim({ hedef, etiket }) {
+  const simdi = useSaniye();
+  const kalan = Math.max(0, hedef - simdi);
+  const gun = Math.floor(kalan / 86400);
+  const parcalar = [
+    ...(gun > 0 ? [[gun, "gün"]] : []),
+    [Math.floor((kalan % 86400) / 3600), "saat"],
+    [Math.floor((kalan % 3600) / 60), "dk"],
+    [kalan % 60, "sn"],
+  ];
+  return (
+    <div className="geri-sayim" role="timer" aria-label={`${etiket}: ${gun} gün ${parcalar.map((p) => p.join(" ")).join(" ")}`}>
+      <div className="etiket-mono geri-sayim-etiket">{etiket}</div>
+      <div className="geri-sayim-haneler" aria-hidden="true">
+        {parcalar.map(([v, ad], i) => (
+          <span key={ad} className="geri-sayim-parca">
+            {i > 0 && <span className="geri-sayim-ayrac">:</span>}
+            <span className="geri-sayim-kutu">
+              <Hane deger={String(v).padStart(2, "0")} />
+              <span className="geri-sayim-birim">{ad}</span>
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Başlangıç → bitiş çizelgesi; "şimdi" işareti saniye saniye ilerler. */
+export function ZamanCizelgesi({ baslangic, bitis, asama, basEtiket, bitEtiket }) {
+  const simdi = useSaniye();
+  const oran = Math.min(1, Math.max(0, (simdi - baslangic) / (bitis - baslangic)));
+  const yuzdeMetni = `%${(oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}`;
+  return (
+    <div className={`zaman-cizelgesi zaman-${asama}`}>
+      <div className="zaman-ray" role="progressbar" aria-valuenow={Math.round(oran * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Oylama süresinin geçen kısmı">
+        <div className="zaman-dolu" style={{ width: `${oran * 100}%` }} />
+        {asama === "oylama" && <div className="zaman-simdi" style={{ left: `${oran * 100}%` }} />}
+      </div>
+      <div className="zaman-etiketler etiket-mono">
+        <span>{basEtiket}</span>
+        <strong>{asama === "hazirlik" ? "Henüz başlamadı" : asama === "oylama" ? `${yuzdeMetni} geçti` : "Tamamlandı"}</strong>
+        <span>{bitEtiket}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Zincirdeki son blokları renkli kareler olarak gösterir; yeni blok kayarak eklenir. */
+export function CanliBlokSeridi({ adet = 16 }) {
+  const { veri: bloklar } = useVeri(() => sonBloklar(adet), [adet], 3000);
+  if (!bloklar) return null;
+  const sirali = [...bloklar].reverse();
+  return (
+    <section className="blok-seridi" aria-label="Canlı blokzincir">
+      <div className="blok-seridi-ust">
+        <span className="etiket-mono">
+          <span className="canli-nokta-kucuk" /> Canlı blokzincir · son blok #{sirali[0]?.no}
+        </span>
+        <span className="etiket-mono blok-aciklama">
+          <i className="blok-renk blok-oy" /> oy <i className="blok-renk blok-islem" /> işlem <i className="blok-renk blok-bos" /> boş
+        </span>
+      </div>
+      <ol className="blok-listesi">
+        {sirali.map((b) => (
+          <li key={b.no} className={`blok blok-${b.tur}`} title={`Blok #${b.no} · ${b.islemSayisi} işlem`}>
+            <span className="blok-no">{b.no}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

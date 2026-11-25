@@ -393,3 +393,25 @@ export async function sonOyIslemKodu() {
   return oylar.at(-1)?.transactionHash ?? null;
 }
 
+
+/**
+ * Canlı blok şeridi için zincirdeki son blokları okur.
+ * Her blok için: numara, işlem sayısı ve içinde oy olup olmadığı.
+ * tur: "oy" (en az bir oy) | "islem" (oy dışı işlem) | "bos"
+ */
+export async function sonBloklar(adet = 14) {
+  const { sozlesme, saglayici } = await baglan();
+  const son = await saglayici.getBlockNumber();
+  const ilk = Math.max(0, son - adet + 1);
+  const [bloklar, oylar] = await Promise.all([
+    Promise.all(Array.from({ length: son - ilk + 1 }, (_, i) => saglayici.getBlock(ilk + i))),
+    sozlesme.queryFilter(sozlesme.filters.OyVerildi(), ilk, son),
+  ]);
+  const oyluBloklar = new Set(oylar.map((o) => o.blockNumber));
+  return bloklar.map((b) => ({
+    no: b.number,
+    zaman: b.timestamp,
+    islemSayisi: b.transactions.length,
+    tur: oyluBloklar.has(b.number) ? "oy" : b.transactions.length > 0 ? "islem" : "bos",
+  }));
+}
