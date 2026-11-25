@@ -35,6 +35,7 @@ function TemaDugmesi() {
 }
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
+import ZincirDurumu from "./ZincirDurumu.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
 function CuzdanDugmesi() {
@@ -98,6 +99,7 @@ export default function Duzen() {
           </nav>
 
           <div className="ust-menu-sag">
+            <ZincirDurumu />
             <TemaDugmesi />
             <CuzdanDugmesi />
           </div>

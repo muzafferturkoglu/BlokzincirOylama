@@ -159,8 +159,11 @@ function SecimSatiri({ secim, yonetici }) {
           <i style={{ width: `${Math.min(100, ((simdi - secim.baslangic) / (secim.bitis - secim.baslangic)) * 100)}%` }} />
         </span>
       )}
-      <span className="secim-no">{String(secim.id).padStart(3, "0")}</span>
+      <span className={`secim-harf seri-${((secim.id - 1) % 4) + 1}`} aria-hidden="true">
+        {secim.ad.trim().charAt(0).toLocaleUpperCase("tr-TR")}
+      </span>
       <span className="secim-ad">
+        <span className="secim-no">Seçim {String(secim.id).padStart(3, "0")}</span>
         {secim.ad}
         {yonetici && <span className="etiket-mono secim-yonetici">Yöneticisiniz</span>}
       </span>
