@@ -61,7 +61,7 @@ export function hataMesaji(hata, arayuz) {
 
   const metin = `${hata?.shortMessage ?? ""} ${hata?.message ?? ""}`.toLowerCase();
   if (metin.includes("nonce"))
-    return "Cüzdanınız demo ağının yeniden başlatıldığını fark etmedi. MetaMask'te Ayarlar → Gelişmiş → \"Etkinlik sekmesi verilerini temizle\" seçeneğini kullanıp tekrar deneyin.";
+    return "Cüzdanınız demo ağının yeniden başlatıldığını fark etmedi (eski işlem sayacını hatırlıyor). MetaMask'te Ayarlar → Gelişmiş bölümündeki \"Etkinlik ve nonce verilerini temizle\" (İngilizce: \"Clear activity and nonce data\") düğmesine basıp tekrar deneyin. Alternatif: Daha önce hiç işlem yapmadığınız başka bir demo hesabını kullanın.";
   if (metin.includes("insufficient funds")) return "Cüzdanınızda işlem ücretini ödeyecek kadar ETH yok.";
   if (metin.includes("failed to fetch"))
     return "Demo blokzincirine ulaşılamadı. \"npm run demo:dugum\" komutunun çalıştığından emin olun.";
