@@ -2257,3 +2257,56 @@ html, body { overflow-x: clip; }
 .ozet-sayi:nth-child(2) { border-top-color: var(--seri-2); }
 .ozet-sayi:nth-child(3) { border-top-color: var(--seri-4); }
 .ozet-sayi:nth-child(4) { border-top-color: var(--seri-3); }
+
+/* Diğer sayfaların başlıklarında da aynı yumuşak kırmızı ışık */
+.sayfa-basligi,
+.secim-basligi {
+  position: relative;
+  isolation: isolate;
+}
+.sayfa-basligi::after,
+.secim-basligi::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: -60px;
+  width: min(560px, 70vw);
+  height: 380px;
+  background: radial-gradient(closest-side, var(--isik), transparent);
+  pointer-events: none;
+  animation: isikSuz 12s ease-in-out infinite alternate;
+}
+.secim-basligi::after { top: -80px; height: 420px; }
+@media (prefers-reduced-motion: reduce) {
+  .sayfa-basligi::after, .secim-basligi::after { animation: none; }
+}
+
+/* Form alanları: beyaz, yumuşak köşeli; seçilince kırmızı parıltı */
+input[type="text"],
+input[type="datetime-local"],
+select,
+textarea,
+.alt-kart {
+  border-radius: var(--yumusak);
+  background: var(--yuzey);
+}
+input[type="text"],
+input[type="datetime-local"],
+select,
+textarea {
+  border-color: var(--cizgi);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input[type="text"]:hover,
+input[type="datetime-local"]:hover,
+select:hover,
+textarea:hover { border-color: var(--metin-soluk); }
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--vurgu);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vurgu) 18%, transparent);
+}
+.numarali-baslik { border-top-color: var(--vurgu); }
