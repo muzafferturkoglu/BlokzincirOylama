@@ -159,6 +159,18 @@ export async function secimleriGetir() {
   return Promise.all(idler.map((id) => secimOku(id, { ayrinti: false })));
 }
 
+/**
+ * Ana sayfadaki canlı sayılar: kullanılan toplam oy (zincirdeki oy notlarının sayısı)
+ * ve son oyun zamanı. Seçim ve seçmen sayıları seçim listesinden hesaplanır.
+ */
+export async function platformOyIstatistigi() {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu);
+  const son = oylar.at(-1);
+  const sonOyZamani = son ? (await saglayici.getBlock(son.blockNumber)).timestamp : null;
+  return { toplamOy: oylar.length, sonOyZamani };
+}
+
 /** Tek bir seçimin tüm ayrıntıları (bölgeler, pusulalar, sonuçlar, liste doğrulaması). */
 export async function secimGetir(secimId) {
   const id = Number(secimId);

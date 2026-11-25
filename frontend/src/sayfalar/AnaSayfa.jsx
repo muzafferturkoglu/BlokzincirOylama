@@ -1,14 +1,96 @@
-// ANA SAYFA: platformdaki tüm seçimler.
+// ANA SAYFA
+// 1) Giriş: platformun tek cümlelik iddiası ve iki ana eylem
+// 2) Canlı sayılar: doğrudan blokzincirden (seçim, oy, seçmen, oylaması süren)
+// 3) Nasıl çalışır: üç adım
+// 4) Cüzdan bağlıysa: oy verebileceğiniz seçimler
+// 5) Tüm seçimler: tipografik liste
 
 import { useState } from "react";
 import { Link } from "react-router";
-import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler } from "../veri/kaynak.js";
+import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstatistigi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
-import { sayi, sureMetni } from "../yardimcilar/bicim.js";
+import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
+
+// ---------------------------------------------------------------------------
+
+function Giris() {
+  return (
+    <section className="giris">
+      <div className="etiket-mono giris-ust">Blokzincir tabanlı oylama platformu</div>
+      <h1 className="giris-baslik">
+        Oylar silinmez.
+        <br />
+        Sonuçlar <span className="vurgu-metin">herkesindir.</span>
+      </h1>
+      <p className="giris-metin">
+        Apartman toplantısından ülke seçimine kadar her seçimi blokzincir üzerinde kurun. Kurallar değiştirilemez,
+        oylar silinemez ve sonuçları herkes kendisi denetleyebilir.
+      </p>
+      <div className="satir giris-eylemler">
+        <Link to="/secim/yeni" className="dugme">
+          Seçim oluştur →
+        </Link>
+        <Link to="/dogrula" className="dugme dugme-ikincil">
+          Oyumu doğrula
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function CanliSayilar({ secimler }) {
+  const { veri: oy } = useVeri(platformOyIstatistigi, [secimler?.length], 10000);
+  const oylamada = secimler.filter((s) => s.asama === "oylama").length;
+  const secmen = secimler.reduce((t, s) => t + s.toplamSecmen, 0);
+  const kutular = [
+    { deger: secimler.length, etiket: "Seçim" },
+    { deger: oylamada, etiket: "Oylaması süren", canli: oylamada > 0 },
+    { deger: oy ? oy.toplamOy : "–", etiket: "Kullanılan oy" },
+    { deger: secmen, etiket: "Kayıtlı seçmen" },
+  ];
+  return (
+    <section className="canli-sayilar" aria-label="Platformun canlı sayıları">
+      {kutular.map((k) => (
+        <div key={k.etiket} className="canli-sayi">
+          <div className="canli-deger">
+            {typeof k.deger === "number" ? sayi(k.deger) : k.deger}
+            {k.canli && <span className="canli-nokta" aria-label="canlı" />}
+          </div>
+          <div className="etiket-mono canli-etiket">{k.etiket}</div>
+        </div>
+      ))}
+      <div className="etiket-mono canli-kaynak">
+        Doğrudan blokzincirden · 10 saniyede bir güncellenir
+        {oy?.sonOyZamani && <> · Son oy {tarihSaat(oy.sonOyZamani)}</>}
+      </div>
+    </section>
+  );
+}
+
+function NasilCalisir() {
+  const adimlar = [
+    ["Kur", "Seçimi, bölgeleri ve pusulaları oluşturun. Seçimi kuran kişi yöneticisi olur."],
+    ["Listeyi yükle", "Seçmenlerin cüzdan adreslerini yükleyin. Liste herkese açıktır, kişisel bilgi içermez."],
+    ["Oy ver, doğrula", "Oylama başlayınca her şey kilitlenir. Her oy bir makbuz bırakır; herkes kendisi kontrol eder."],
+  ];
+  return (
+    <section className="nasil">
+      {adimlar.map(([baslik, metin], i) => (
+        <div key={baslik} className="nasil-adim">
+          <div className="nasil-no">{String(i + 1).padStart(2, "0")}</div>
+          <h3>{baslik}</h3>
+          <p>{metin}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 /** Cüzdan bağlıysa: oylaması süren ve seçmen listesinde olunan seçimler. */
 function OyVerebileceklerim({ secimler }) {
@@ -18,36 +100,29 @@ function OyVerebileceklerim({ secimler }) {
     () => (baglandi ? oyVerebilecegimSecimler(adres, secimler) : Promise.resolve(null)),
     [baglandi, adres, secimler],
   );
-  if (!baglandi) {
-    return (
-      <div className="bilgi-kutusu">
-        <strong>Oy verebileceğiniz seçimler</strong> burada listelenir. Cüzdanınızı bağladığınızda, seçmen listelerinde kayıtlı
-        olduğunuz seçimler otomatik olarak bulunur.
-      </div>
-    );
-  }
-  if (!liste) return null;
-  if (liste.length === 0)
-    return <div className="bilgi-kutusu">Bağlı cüzdan, oylaması süren hiçbir seçimin seçmen listesinde yok.</div>;
+  if (!baglandi || !liste || liste.length === 0) return null;
 
   const simdi = simdikiZaman();
   return (
     <section className="bolum">
-      <h2>Oy verebileceğiniz seçimler</h2>
-      <div className="secim-izgarasi">
+      <div className="bolum-basligi bolum-cizgili">
+        <h2>Oy verebileceğiniz seçimler</h2>
+        <span className="etiket-mono soluk">Cüzdanınıza göre</span>
+      </div>
+      <div className="secim-listesi">
         {liste.map((s) => (
-          <Link key={s.secimId} to={`/secim/${s.secimId}/oy-ver`} className="kart secim-karti">
-            <div className="satir">
+          <Link key={s.secimId} to={`/secim/${s.secimId}/oy-ver`} className="secim-satiri">
+            <span className="secim-no">{String(s.secimId).padStart(3, "0")}</span>
+            <span className="secim-ad">{s.ad}</span>
+            <span className="secim-durum">
               {s.bekleyen > 0 ? (
-                <span className="rozet rozet-oylama">{s.bekleyen} pusula sizi bekliyor</span>
+                <span className="rozet rozet-oylama">{s.bekleyen} pusula bekliyor</span>
               ) : (
-                <span className="rozet rozet-durum-iyi">✓ Tüm oylarınızı kullandınız</span>
+                <span className="rozet rozet-durum-iyi">Tüm oylar kullanıldı</span>
               )}
-            </div>
-            <h3>{s.ad}</h3>
-            <div className="soluk kucuk">
-              {s.toplam - s.bekleyen}/{s.toplam} pusulada oy kullandınız · bitmesine {sureMetni(s.bitis - simdi)} kaldı
-            </div>
+            </span>
+            <span className="secim-zaman">Bitmesine {sureMetni(s.bitis - simdi)}</span>
+            <span className="secim-ok" aria-hidden="true">→</span>
           </Link>
         ))}
       </div>
@@ -66,29 +141,32 @@ const FILTRELER = [
 // Aşamalar bu sırayla gösterilir: önce oylaması sürenler
 const SIRA = { oylama: 0, hazirlik: 1, bitti: 2, iptal: 3 };
 
-function SecimKarti({ secim, yonetici }) {
+function SecimSatiri({ secim, yonetici }) {
   const simdi = simdikiZaman();
   const zaman = {
     hazirlik: `${sureMetni(secim.baslangic - simdi)} sonra başlıyor`,
-    oylama: `Bitmesine ${sureMetni(secim.bitis - simdi)} kaldı`,
+    oylama: `Bitmesine ${sureMetni(secim.bitis - simdi)}`,
     bitti: `${sureMetni(simdi - secim.bitis)} önce bitti`,
-    iptal: "Başlamadan önce iptal edildi",
+    iptal: "İptal edildi",
   }[secim.asama];
 
   return (
-    <Link to={`/secim/${secim.id}`} className="kart secim-karti">
-      <div className="satir">
+    <Link to={`/secim/${secim.id}`} className="secim-satiri">
+      <span className="secim-no">{String(secim.id).padStart(3, "0")}</span>
+      <span className="secim-ad">
+        {secim.ad}
+        {yonetici && <span className="etiket-mono secim-yonetici">Yöneticisiniz</span>}
+      </span>
+      <span className="secim-durum">
         <AsamaRozeti asama={secim.asama} />
-        <span className="soluk kucuk">#{secim.id}</span>
-        {yonetici && <span className="rozet rozet-notr">Yöneticisiniz</span>}
-      </div>
-      <h3>{secim.ad}</h3>
-      <div className="soluk kucuk">{zaman}</div>
-      <div className="secim-karti-alt">
-        <span>{secim.bolgeler.length} bölge</span>
-        <span>{secim.pusulalar.length} pusula</span>
-        <span>{sayi(secim.toplamSecmen)} seçmen</span>
-      </div>
+      </span>
+      <span className="secim-zaman">
+        {zaman}
+        <span className="secim-olcu">
+          {secim.bolgeler.length} bölge · {secim.pusulalar.length} pusula · {sayi(secim.toplamSecmen)} seçmen
+        </span>
+      </span>
+      <span className="secim-ok" aria-hidden="true">→</span>
     </Link>
   );
 }
@@ -98,58 +176,48 @@ export default function AnaSayfa() {
   // 10 saniyede bir arka planda yenilenir (yeni seçimler, aşama değişimleri)
   const { veri: secimler, yukleniyor, hata } = useVeri(secimleriGetir, [], 10000);
   const { adres } = useCuzdan();
+  const gosterilen = secimler
+    ?.filter((s) => filtre === "hepsi" || s.asama === filtre)
+    .sort((a, b) => SIRA[a.asama] - SIRA[b.asama] || b.id - a.id);
 
   return (
     <>
-      <div className="sayfa-basligi bolum-basligi">
-        <div>
-          <h1>Seçimler</h1>
-          <p>Apartman toplantısından ülke seçimine: platformdaki tüm seçimler. Herkes görebilir, herkes denetleyebilir.</p>
-        </div>
-        <Link to="/secim/yeni" className="dugme">
-          + Seçim oluştur
-        </Link>
-      </div>
+      <Giris />
+      {secimler && <CanliSayilar secimler={secimler} />}
+      <NasilCalisir />
 
       {secimler && <OyVerebileceklerim secimler={secimler} />}
 
-      <div className="bolum bosluk-ust">
-        {secimler && <h2>Tüm seçimler</h2>}
-        <div className="filtreler" role="group" aria-label="Aşamaya göre filtrele">
-          {FILTRELER.map((f) => (
-            <button
-              key={f.anahtar}
-              className={`filtre ${filtre === f.anahtar ? "secili" : ""}`}
-              onClick={() => setFiltre(f.anahtar)}
-              aria-pressed={filtre === f.anahtar}
-            >
-              {f.ad}
-            </button>
-          ))}
+      <section className="bolum">
+        <div className="bolum-basligi bolum-cizgili">
+          <h2>Tüm seçimler</h2>
+          <div className="filtreler" role="group" aria-label="Aşamaya göre filtrele" style={{ marginBottom: 0 }}>
+            {FILTRELER.map((f) => (
+              <button
+                key={f.anahtar}
+                className={`filtre ${filtre === f.anahtar ? "secili" : ""}`}
+                onClick={() => setFiltre(f.anahtar)}
+                aria-pressed={filtre === f.anahtar}
+              >
+                {f.ad}
+              </button>
+            ))}
+          </div>
         </div>
 
         {yukleniyor && !secimler && <Yukleniyor />}
         {hata && <HataKutusu>Seçimler yüklenemedi: {hata.message}</HataKutusu>}
-        {secimler && (
-          <SecimIzgarasi
-            adres={adres}
-            secimler={secimler
-              .filter((s) => filtre === "hepsi" || s.asama === filtre)
-              .sort((a, b) => SIRA[a.asama] - SIRA[b.asama] || b.id - a.id)}
-          />
-        )}
-      </div>
+        {gosterilen &&
+          (gosterilen.length === 0 ? (
+            <p className="soluk">Bu filtreye uyan seçim yok.</p>
+          ) : (
+            <div className="secim-listesi">
+              {gosterilen.map((s) => (
+                <SecimSatiri key={s.id} secim={s} yonetici={ayni(adres, s.yonetici)} />
+              ))}
+            </div>
+          ))}
+      </section>
     </>
-  );
-}
-
-function SecimIzgarasi({ secimler, adres }) {
-  if (secimler.length === 0) return <p className="soluk">Bu filtreye uyan seçim yok.</p>;
-  return (
-    <div className="secim-izgarasi">
-      {secimler.map((s) => (
-        <SecimKarti key={s.id} secim={s} yonetici={ayni(adres, s.yonetici)} />
-      ))}
-    </div>
   );
 }
