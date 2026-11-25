@@ -40,11 +40,40 @@
   --yazi: "Space Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
 
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+/* GECE (koyu) renkleri iki durumda uygulanır:
+   1) Kullanıcı sitedeki tema düğmesinden "Gece"yi seçtiyse   → html[data-tema="gece"]
+   2) Tema "Otomatik"se ve bilgisayar koyu temadaysa          → aşağıdaki @media
+   "Gündüz" seçildiyse (data-tema="gunduz") bilgisayar koyu olsa da açık renkler kalır. */
+:root[data-tema="gece"] {
+  --zemin: #0b0b0b;
+  --yuzey: #0b0b0b;
+  --yuzey-2: #1a1a18;
+  --cizgi: #2e2e2b;
+  --cizgi-kalin: #f2f2ee;
+  --metin: #f2f2ee;
+  --metin-soluk: #a3a39c;
+  --vurgu: #ff3b4e;
+  --vurgu-acik: #3a0f15;
+  --basari: #4cc27e;
+  --basari-acik: #10281a;
+  --uyari: #e6a640;
+  --uyari-acik: #2e2210;
+  --hata: #ff3b4e;
+  --hata-acik: #3a0f15;
+  --seri-1: #ff3b4e;
+  --seri-2: #3987e5;
+  --seri-3: #c98500;
+  --seri-4: #199e70;
+  --grafik-cizgi: #262624;
+  --grafik-eksen: #8a8a84;
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="gunduz"]) {
     --zemin: #0b0b0b;
     --yuzey: #0b0b0b;
     --yuzey-2: #1a1a18;
@@ -66,7 +95,55 @@
     --seri-4: #199e70;
     --grafik-cizgi: #262624;
     --grafik-eksen: #8a8a84;
+    color-scheme: dark;
   }
+}
+
+/* Tema düğmesi */
+.tema-dugmesi {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent;
+  color: var(--metin);
+  border: 1.5px solid var(--cizgi);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.tema-dugmesi:hover {
+  border-color: var(--cizgi-kalin);
+}
+
+.tema-simge {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  display: inline-block;
+}
+
+.tema-simge.gunduz {
+  background: transparent;
+}
+
+.tema-simge.gece {
+  background: currentColor;
+}
+
+.tema-simge.otomatik {
+  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
+}
+
+.ust-menu-sag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 * {
@@ -1626,9 +1703,13 @@ textarea:focus {
     gap: 18px;
   }
 
-  .ust-menu-ic > .dugme,
-  .ust-menu-ic > .cuzdan-rozeti {
+  .ust-menu-sag {
     margin-left: auto;
+    gap: 6px;
+  }
+
+  .tema-dugmesi {
+    padding: 10px 8px;
   }
 
   .iki-sutun {

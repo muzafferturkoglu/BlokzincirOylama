@@ -40,8 +40,12 @@ function useTemaSayaci() {
   useEffect(() => {
     const sorgu = window.matchMedia("(prefers-color-scheme: dark)");
     const degisti = () => setSayac((s) => s + 1);
-    sorgu.addEventListener("change", degisti);
-    return () => sorgu.removeEventListener("change", degisti);
+    sorgu.addEventListener("change", degisti); // bilgisayarın teması değişti
+    window.addEventListener("tema-degisti", degisti); // sitedeki tema düğmesine basıldı
+    return () => {
+      sorgu.removeEventListener("change", degisti);
+      window.removeEventListener("tema-degisti", degisti);
+    };
   }, []);
   return sayac;
 }

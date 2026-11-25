@@ -1,6 +1,38 @@
 // Tüm sayfaların ortak düzeni: üst menü, sayfa içeriği ve alt bilgi.
 
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import { kayitliTema, temayiUygula, TEMALAR } from "../yardimcilar/tema.js";
+
+const TEMA_ADLARI = { otomatik: "Otomatik", gunduz: "Gündüz", gece: "Gece" };
+
+/** Tema düğmesi: her tıklamada Otomatik → Gündüz → Gece → Otomatik… */
+function TemaDugmesi() {
+  const [tema, setTema] = useState(kayitliTema);
+  // Güvence: kayıtlı tema sayfaya uygulanmış olsun (düğmenin yazısıyla renkler hep tutarlı kalsın)
+  useEffect(() => {
+    const kok = document.documentElement;
+    if (tema === "otomatik") kok.removeAttribute("data-tema");
+    else kok.setAttribute("data-tema", tema);
+  }, [tema]);
+  const sonraki = TEMALAR[(TEMALAR.indexOf(tema) + 1) % TEMALAR.length];
+  const degistir = () => {
+    temayiUygula(sonraki);
+    setTema(sonraki);
+  };
+  return (
+    <button
+      type="button"
+      className="tema-dugmesi"
+      onClick={degistir}
+      title={`Tema: ${TEMA_ADLARI[tema]} (tıklayınca: ${TEMA_ADLARI[sonraki]})`}
+      aria-label={`Tema: ${TEMA_ADLARI[tema]}. ${TEMA_ADLARI[sonraki]} temasına geçmek için tıklayın.`}
+    >
+      <span className={`tema-simge ${tema}`} aria-hidden="true" />
+      {TEMA_ADLARI[tema]}
+    </button>
+  );
+}
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
 
@@ -65,7 +97,10 @@ export default function Duzen() {
             <NavLink to="/dogrula">Oyumu doğrula</NavLink>
           </nav>
 
-          <CuzdanDugmesi />
+          <div className="ust-menu-sag">
+            <TemaDugmesi />
+            <CuzdanDugmesi />
+          </div>
         </div>
       </header>
       <CuzdanHatasi />

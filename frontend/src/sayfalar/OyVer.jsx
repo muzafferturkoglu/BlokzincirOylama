@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
-import { secmenDurumuGetir } from "../veri/kaynak.js";
+import { secmenDurumuGetir, secimleriGetir, oyVerebilecegimSecimler } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
@@ -144,6 +144,53 @@ function PusulaKarti({ pusula, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }
   );
 }
 
+/**
+ * Bağlı cüzdan bu seçimin listesinde değilse: bu bir hata değil, bilgi.
+ * Kullanıcıya bu cüzdanla oy verebileceği DİĞER seçimleri gösterir.
+ */
+function ListedeDegil({ adres, secimId }) {
+  const { veri: digerleri } = useVeri(
+    async () => (await oyVerebilecegimSecimler(adres, await secimleriGetir())).filter((s) => s.secimId !== secimId),
+    [adres, secimId],
+  );
+  return (
+    <>
+      <div className="bilgi-kutusu">
+        <strong>Bu seçimde oy hakkınız yok.</strong> Bağlı cüzdan (<Adres adres={adres} />) bu seçimin seçmen listesinde
+        kayıtlı değil. Yalnızca seçmen listesindeki cüzdanlar oy verebilir; listeyi seçimin yöneticisi veya bölge görevlisi
+        hazırlar.
+      </div>
+      {digerleri && digerleri.length > 0 && (
+        <section className="bolum bosluk-ust">
+          <div className="bolum-basligi bolum-cizgili">
+            <h2>Bu cüzdanla oy verebileceğiniz seçimler</h2>
+          </div>
+          <div className="secim-listesi">
+            {digerleri.map((s) => (
+              <Link key={s.secimId} to={`/secim/${s.secimId}/oy-ver`} className="secim-satiri">
+                <span className="secim-no">{String(s.secimId).padStart(3, "0")}</span>
+                <span className="secim-ad">{s.ad}</span>
+                <span className="secim-durum">
+                  {s.bekleyen > 0 ? (
+                    <span className="rozet rozet-oylama">{s.bekleyen} pusula bekliyor</span>
+                  ) : (
+                    <span className="rozet rozet-durum-iyi">Tüm oylar kullanıldı</span>
+                  )}
+                </span>
+                <span className="secim-zaman" />
+                <span className="secim-ok" aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {digerleri && digerleri.length === 0 && (
+        <p className="soluk bosluk-ust">Bu cüzdan, oylaması süren başka bir seçimin listesinde de yok.</p>
+      )}
+    </>
+  );
+}
+
 function CuzdanGerekli() {
   const { cuzdanVar, adres, agDogru, bekleniyor, bagla, agiDegistir } = useCuzdan();
   if (!cuzdanVar)
@@ -200,13 +247,7 @@ function OyVerIcerik({ secim }) {
   if (yukleniyor && !durum) return <Yukleniyor />;
   if (hata) return <HataKutusu>Seçmen bilgisi okunamadı: {hata.message}</HataKutusu>;
 
-  if (!durum?.bolgeId)
-    return (
-      <div className="bilgi-kutusu hata">
-        Bağlı cüzdan (<Adres adres={adres} />) bu seçimin hiçbir bölgesinin seçmen listesinde yok. MetaMask'te başka bir
-        hesaba geçebilirsiniz; sayfa otomatik güncellenir.
-      </div>
-    );
+  if (!durum?.bolgeId) return <ListedeDegil adres={adres} secimId={secim.id} />;
 
   const bolge = secim.bolgeler.find((b) => b.id === durum.bolgeId);
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));

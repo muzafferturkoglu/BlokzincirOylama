@@ -6,6 +6,13 @@
     <meta name="description" content="Blokzincir tabanlı, şeffaf ve denetlenebilir oylama platformu" />
     <link rel="icon" type="image/svg+xml" href="/sandik.svg" />
     <title>AçıkSandık – Blokzincir Tabanlı Oylama</title>
+    <script>
+      // Kayıtlı temayı sayfa çizilmeden önce uygula (açılışta yanlış renk görünüp değişmesin)
+      try {
+        var t = localStorage.getItem("aciksandik-tema");
+        if (t === "gece" || t === "gunduz") document.documentElement.setAttribute("data-tema", t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="kok"></div>
