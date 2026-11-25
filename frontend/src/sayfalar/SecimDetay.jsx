@@ -88,24 +88,27 @@ function BolgeTablosu({ secim }) {
 function PusulaListesi({ secim }) {
   if (secim.pusulalar.length === 0) return <p className="soluk">Bu seçimde pusula yok.</p>;
   const bolgeAdi = (id) => secim.bolgeler.find((b) => b.id === id)?.ad ?? `#${id}`;
-  return secim.pusulalar.map((p) => (
-    <div className="kart" key={p.id}>
-      <div className="bolum-basligi">
-        <h3 style={{ margin: 0 }}>{p.baslik}</h3>
-        <span className="rozet rozet-notr">{p.tur === "referandum" ? "Referandum" : "Aday seçimi"}</span>
-      </div>
-      <p className="soluk kucuk" style={{ marginTop: 0 }}>
-        Geçerli olduğu bölgeler: {p.bolgeler.length === 0 ? "Tüm bölgeler" : p.bolgeler.map(bolgeAdi).join(", ")}
-      </p>
-      <div className="satir">
-        {p.secenekler.map((s) => (
-          <span key={s} className="rozet rozet-notr">
-            {s}
-          </span>
-        ))}
-      </div>
+  return (
+    <div className="pusula-izgarasi">
+      {secim.pusulalar.map((p) => (
+        <div className="pusula-ozet" key={p.id}>
+          <div className="etiket-mono pusula-ozet-ust">
+            <span>Pusula {String(p.id).padStart(3, "0")}</span>
+            <span>{p.tur === "referandum" ? "Referandum" : "Aday seçimi"}</span>
+          </div>
+          <h3>{p.baslik}</h3>
+          <ol className="pusula-ozet-secenekler">
+            {p.secenekler.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+          <div className="etiket-mono soluk pusula-ozet-alt">
+            {p.bolgeler.length === 0 ? "Tüm bölgelerde geçerli" : `Geçerli: ${p.bolgeler.map(bolgeAdi).join(", ")}`}
+          </div>
+        </div>
+      ))}
     </div>
-  ));
+  );
 }
 
 export default function SecimDetay() {

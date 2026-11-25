@@ -57,7 +57,7 @@ export default function OyumuDogrula() {
       <form className="kart" onSubmit={gonder}>
         <div className="alan">
           <label htmlFor="kod">İşlem kodu (oy makbuzu)</label>
-          <input id="kod" type="text" value={kod} onChange={(e) => setKod(e.target.value)} placeholder="0x…" spellCheck={false} />
+          <input id="kod" className="buyuk-giris" type="text" value={kod} onChange={(e) => setKod(e.target.value)} placeholder="0x…" spellCheck={false} />
           <span className="aciklama">0x ile başlayan 66 karakterlik kod.</span>
         </div>
         <div className="satir">
@@ -100,28 +100,33 @@ function DogrulamaSonucu({ makbuz, secim }) {
     ["Seçim", <Link to={`/secim/${secim.id}`}>{secim.ad}</Link>],
     ["Pusula", pusula.baslik],
     ["Bölge", bolge.ad],
-    ["Verilen oy", <strong>{pusula.secenekler[makbuz.secenekNo]}</strong>],
     ["Seçmen", <Adres adres={makbuz.secmen} />],
     ["Zaman", tarihSaat(makbuz.zaman)],
-    ["Blok numarası", sayi(makbuz.blokNumarasi)],
-    ["İşlem kodu", <code className="adres">{makbuz.islemKodu}</code>],
+    ["Blok", sayi(makbuz.blokNumarasi)],
   ];
+  // Resmî bir makbuz gibi: üstte siyah şerit, ortada verilen oy dev harflerle, altında ayrıntılar
   return (
-    <div className="bosluk-ust">
-      <div className="bilgi-kutusu basari">
-        <strong>✓ Oy kaydı bulundu.</strong> Bu oy blokzincirde kayıtlıdır ve değiştirilemez.
+    <div className="pusula bosluk-ust">
+      <div className="pusula-ust">
+        <span>Oy kaydı · doğrulandı</span>
+        <span>✓ Blokzincirde kayıtlı</span>
       </div>
-      <div className="kart tablo-kabi">
-        <table>
-          <tbody>
-            {satirlar.map(([etiket, deger]) => (
-              <tr key={etiket}>
-                <th style={{ width: "30%" }}>{etiket}</th>
-                <td>{deger}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="pusula-govde">
+        <div className="etiket-mono kucuk soluk">Verilen oy</div>
+        <div className="dogrulama-oy">{pusula.secenekler[makbuz.secenekNo]}</div>
+        <dl className="dogrulama-ayrinti">
+          {satirlar.map(([etiket, deger]) => (
+            <div key={etiket}>
+              <dt>{etiket}</dt>
+              <dd>{deger}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="etiket-mono kucuk soluk" style={{ marginTop: 16 }}>İşlem kodu</div>
+        <code className="makbuz-kod">{makbuz.islemKodu}</code>
+        <p className="kucuk soluk" style={{ margin: 0 }}>
+          Bu oy blokzincirde kayıtlıdır ve değiştirilemez. Bilgiler sitenin kendisinden değil, doğrudan blokzincirden okundu.
+        </p>
       </div>
     </div>
   );

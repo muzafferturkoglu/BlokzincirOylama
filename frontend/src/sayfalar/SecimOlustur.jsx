@@ -189,7 +189,7 @@ export default function SecimOlustur() {
       <form onSubmit={gonder} noValidate>
         {/* ---------- 1. Genel bilgiler ---------- */}
         <section className="kart">
-          <h2>1. Genel bilgiler</h2>
+          <h2 className="numarali-baslik"><span>01</span>Genel bilgiler</h2>
           <div className="alan">
             <label htmlFor="ad">Seçimin adı</label>
             <input id="ad" type="text" value={ad} onChange={(e) => setAd(e.target.value)} placeholder="ör. Haziran Genel Kurulu" />
@@ -217,7 +217,7 @@ export default function SecimOlustur() {
 
         {/* ---------- 2. Bölgeler ---------- */}
         <section className="kart">
-          <h2>2. Bölgeler</h2>
+          <h2 className="numarali-baslik"><span>02</span>Bölgeler</h2>
           <p className="soluk kucuk">
             Apartman veya kulüp gibi küçük seçimlerde tek bölge yeterlidir. Ülke seçiminde her seçim çevresi bir bölgedir.
             Görevli isteğe bağlıdır; atanmazsa seçmen listesini yönetici yükler.
@@ -251,7 +251,7 @@ export default function SecimOlustur() {
 
         {/* ---------- 3. Pusulalar ---------- */}
         <section className="kart">
-          <h2>3. Pusulalar</h2>
+          <h2 className="numarali-baslik"><span>03</span>Pusulalar</h2>
           <p className="soluk kucuk">
             Her pusula ayrı bir oylamadır. Seçmen, bölgesinde geçerli her pusulaya birer oy verir.
           </p>
@@ -340,7 +340,7 @@ export default function SecimOlustur() {
 
         {/* ---------- 4. Özet ve gönder ---------- */}
         <section className="kart">
-          <h2>4. Oluştur</h2>
+          <h2 className="numarali-baslik"><span>04</span>Oluştur</h2>
           <p>
             Bu seçimi kurmak için cüzdanınızda <strong>{islemSayisi} işlemi</strong> sırayla onaylayacaksınız (seçim, bölgeler,
             görevliler ve pusulalar ayrı ayrı kaydedilir). Seçmen listeleri daha sonra Görevli panelinden yüklenir.

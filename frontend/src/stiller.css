@@ -1214,6 +1214,131 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   DİĞER SAYFALAR
+   ========================================================================== */
+
+/* Numaralı bölüm başlığı (seçim oluşturma formu): "01  Genel bilgiler" */
+.numarali-baslik {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 20px;
+}
+
+.numarali-baslik span {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vurgu);
+}
+
+/* Büyük tek satır giriş (oyumu doğrula) */
+.buyuk-giris {
+  font-family: var(--mono) !important;
+  font-size: clamp(0.95rem, 1.8vw, 1.3rem) !important;
+  padding: 18px 18px !important;
+  border-width: 2px !important;
+}
+
+/* Doğrulama sonucu: verilen oy dev harflerle */
+.dogrulama-oy {
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  margin: 8px 0 24px;
+  color: var(--vurgu);
+}
+
+.dogrulama-ayrinti {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 2px solid var(--cizgi-kalin);
+}
+
+.dogrulama-ayrinti > div {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.dogrulama-ayrinti dt {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--metin-soluk);
+  margin-bottom: 4px;
+}
+
+.dogrulama-ayrinti dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Seçim detayı: pusula özetleri ızgarası */
+.pusula-izgarasi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px;
+}
+
+.pusula-ozet {
+  border-top: 2px solid var(--cizgi-kalin);
+  padding-top: 12px;
+}
+
+.pusula-ozet-ust {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--metin-soluk);
+  margin-bottom: 14px;
+}
+
+.pusula-ozet h3 {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+}
+
+.pusula-ozet-secenekler {
+  list-style: none;
+  counter-reset: secenek;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.pusula-ozet-secenekler li {
+  counter-increment: secenek;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cizgi);
+  font-weight: 500;
+}
+
+.pusula-ozet-secenekler li::before {
+  content: counter(secenek, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--metin-soluk);
+  margin-right: 12px;
+}
+
+.pusula-ozet-alt {
+  font-size: 0.68rem;
+}
+
+@media (max-width: 640px) {
+  .dogrulama-ayrinti {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
    ANA SAYFA
    ========================================================================== */
 
