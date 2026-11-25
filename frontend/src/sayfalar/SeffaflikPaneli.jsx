@@ -6,7 +6,10 @@ import { Adres, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import { kayitNotlariGetir, ciftKayitlariBul, oyZamanSerisi } from "../veri/kaynak.js";
 import Grafik from "../bilesenler/Grafik.jsx";
 import { useVeri } from "../veri/useVeri.js";
+import { SayanSayi } from "../bilesenler/Canli.jsx";
 import { sayi, tarihSaat, yuzde } from "../yardimcilar/bicim.js";
+
+const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function OzetSayilar({ secim }) {
   const toplamOy = secim.pusulalar.reduce((t, p) => t + p.toplamOy, 0);
@@ -14,21 +17,21 @@ function OzetSayilar({ secim }) {
   return (
     <div className="ozet-sayilar">
       <div className="ozet-sayi">
-        <div className="deger">{sayi(secim.toplamSecmen)}</div>
+        <div className="deger"><SayanSayi deger={secim.toplamSecmen} /></div>
         <div className="etiket">kayıtlı seçmen</div>
       </div>
       <div className="ozet-sayi">
-        <div className="deger">{sayi(toplamOy)}</div>
+        <div className="deger"><SayanSayi deger={toplamOy} /></div>
         <div className="etiket">kullanılan oy (tüm pusulalar)</div>
       </div>
       <div className="ozet-sayi">
         <div className="deger">
-          {tamListe}/{secim.bolgeler.length}
+          <SayanSayi deger={tamListe} />/{secim.bolgeler.length}
         </div>
         <div className="etiket">bölgenin listesi tam</div>
       </div>
       <div className="ozet-sayi">
-        <div className="deger">{secim.pusulalar.length}</div>
+        <div className="deger"><SayanSayi deger={secim.pusulalar.length} /></div>
         <div className="etiket">pusula</div>
       </div>
     </div>
@@ -46,12 +49,12 @@ function BolgeKatilimi({ secim }) {
   });
   return (
     <div className="kart">
-      {satirlar.map((b) => (
-        <div key={b.id} style={{ marginBottom: 14 }}>
+      {satirlar.map((b, i) => (
+        <div key={b.id} className={`bolge-satiri seri-${(i % 4) + 1}`} style={{ marginBottom: 14 }}>
           <div className="cubuk-ust">
             <span>{b.ad}</span>
             <span className="cubuk-deger">
-              {sayi(b.oy)} / {sayi(b.secmenSayisi)} · <strong>{yuzde(b.oy, b.secmenSayisi)}</strong>
+              <SayanSayi deger={b.oy} /> / {sayi(b.secmenSayisi)} · <strong>{yuzde(b.oy, b.secmenSayisi)}</strong>
             </span>
           </div>
           <IlerlemeCubugu deger={b.oy} toplam={b.secmenSayisi} etiket={`${b.ad} katılım`} />
@@ -177,7 +180,8 @@ function OyZamanGrafigi({ secim }) {
           },
           options: {
             maintainAspectRatio: false,
-            animation: false,
+            animation: hareketAzalt() ? false : { duration: 1400, easing: "easeOutCubic" },
+            animations: hareketAzalt() ? {} : { x: { from: (c) => c.chart.chartArea?.left ?? 0, duration: 1400, easing: "easeOutCubic" } },
             interaction: { mode: "index", intersect: false },
             scales: {
               x: {

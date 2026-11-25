@@ -1894,6 +1894,51 @@ main > *:nth-child(n + 5) { animation-delay: 0.24s; }
   .blok { width: 42px; height: 42px; }
 }
 
+/* ---- Sonuçlar: kazanan bandı, dolan çubuklar, sırayla gelen satırlar ---- */
+.kazandi-bandi {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--vurgu);
+  color: #fff;
+  animation: bantGel 0.5s var(--akis) 1.2s both;
+}
+@keyframes bantGel { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+.kazanan-cubuk {
+  margin-top: 14px;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--yuzey-2);
+  overflow: hidden;
+  max-width: 420px;
+}
+.kazanan-cubuk span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--vurgu-acik), var(--vurgu));
+  animation: doldur 1.5s var(--akis) both;
+  transform-origin: left;
+  transition: width 1s var(--akis);
+}
+.sonuc-satiri { animation: belir 0.6s var(--akis) both; animation-delay: calc(0.3s + var(--sira, 0) * 0.08s); }
+.sonuc-satiri-cubuk { border-radius: 99px; overflow: hidden; }
+.sonuc-satiri-cubuk span {
+  border-radius: 99px;
+  animation: doldur 1.2s var(--akis) both;
+  animation-delay: calc(0.4s + var(--sira, 0) * 0.08s);
+  transform-origin: left;
+  transition: width 1s var(--akis);
+}
+
+/* ---- Şeffaflık: her bölge kendi renginde ---- */
+.bolge-satiri.seri-1 .ilerleme-dolu { background: var(--seri-1); }
+.bolge-satiri.seri-2 .ilerleme-dolu { background: var(--seri-2); }
+.bolge-satiri.seri-3 .ilerleme-dolu { background: var(--seri-3); }
+.bolge-satiri.seri-4 .ilerleme-dolu { background: var(--seri-4); }
+.bolge-satiri .ilerleme { height: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

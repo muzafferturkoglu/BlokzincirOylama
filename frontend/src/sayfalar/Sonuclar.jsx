@@ -4,6 +4,10 @@ import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import Grafik from "../bilesenler/Grafik.jsx";
 import { sayi, yuzde } from "../yardimcilar/bicim.js";
+import { SayanSayi } from "../bilesenler/Canli.jsx";
+
+const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const ondalik = (v) => v.toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: v % 1 ? 1 : 0 });
 
 /** Pusulanın geçerli olduğu bölgeler (boş liste = tüm bölgeler). */
 const pusulaBolgeleri = (secim, pusula) =>
@@ -41,21 +45,28 @@ function SonucTablosu({ pusula }) {
       ) : (
         <div className="kazanan">
           <div>
-            <div className="kazanan-etiket">En çok oy</div>
+            <div className="kazanan-etiket">
+              En çok oy <span className="kazandi-bandi">Önde</span>
+            </div>
             <div className="kazanan-ad">{sirali[0].ad}</div>
-            <div className="kazanan-oy">{sayi(enYuksek)} oy</div>
+            <div className="kazanan-oy">
+              <SayanSayi deger={enYuksek} /> oy
+            </div>
+            <div className="kazanan-cubuk" aria-hidden="true">
+              <span style={{ width: `${(enYuksek / pusula.toplamOy) * 100}%` }} />
+            </div>
           </div>
           <div className="kazanan-yuzde">
-            {yuzdeSayisi(enYuksek, pusula.toplamOy)}
+            <SayanSayi deger={Math.round((enYuksek / pusula.toplamOy) * 1000) / 10} bicim={(v) => ondalik(Math.round(v * 10) / 10)} sure={1500} />
             <small>%</small>
           </div>
         </div>
       )}
       <div className="sonuc-satirlari">
-        {sirali.slice(esitlik ? 0 : 1).map((s) => (
-          <div className="sonuc-satiri" key={s.ad}>
+        {sirali.slice(esitlik ? 0 : 1).map((s, i) => (
+          <div className="sonuc-satiri" key={s.ad} style={{ "--sira": i }}>
             <span className="sonuc-satiri-ad">{s.ad}</span>
-            <span className="sonuc-satiri-oy">{sayi(s.oy)} oy</span>
+            <span className="sonuc-satiri-oy"><SayanSayi deger={s.oy} /> oy</span>
             <span className="sonuc-satiri-yuzde">%{yuzdeSayisi(s.oy, pusula.toplamOy)}</span>
             <span className="sonuc-satiri-cubuk" aria-hidden="true">
               <span style={{ width: `${(s.oy / pusula.toplamOy) * 100}%` }} />
@@ -100,7 +111,7 @@ function BolgeGrafigi({ bolgeler, pusula }) {
         options: {
           indexAxis: "y",
           maintainAspectRatio: false,
-          animation: false,
+          animation: hareketAzalt() ? false : { duration: 1200, easing: "easeOutCubic", delay: (c) => c.datasetIndex * 120 },
           scales: {
             x: { stacked: true, max: 100, ticks: { callback: (d) => `%${d}` }, grid: { color: r.cizgi }, border: { color: r.eksen } },
             y: { stacked: true, grid: { display: false }, ticks: { color: r.metin } },
