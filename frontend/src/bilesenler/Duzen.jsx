@@ -1,6 +1,6 @@
 // Tüm sayfaların ortak düzeni: üst menü, sayfa içeriği ve alt bilgi.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { kayitliTema, temayiUygula, TEMALAR } from "../yardimcilar/tema.js";
 
@@ -36,6 +36,7 @@ function TemaDugmesi() {
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
 import ZincirDurumu from "./ZincirDurumu.jsx";
+import KayanCizgi from "./KayanCizgi.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
 function CuzdanDugmesi() {
@@ -83,6 +84,7 @@ function CuzdanHatasi() {
 }
 
 export default function Duzen() {
+  const menuRef = useRef(null);
   return (
     <div className="sayfa-cercevesi">
       <header className="ust-menu">
@@ -92,10 +94,11 @@ export default function Duzen() {
             <span>AçıkSandık</span>
           </Link>
 
-          <nav className="menu-baglantilari" aria-label="Ana menü">
+          <nav ref={menuRef} className="menu-baglantilari" aria-label="Ana menü">
             <NavLink to="/" end>Seçimler</NavLink>
             <NavLink to="/secim/yeni">Seçim oluştur</NavLink>
             <NavLink to="/dogrula">Oyumu doğrula</NavLink>
+            <KayanCizgi ad="ana-menu" kapRef={menuRef} />
           </nav>
 
           <div className="ust-menu-sag">

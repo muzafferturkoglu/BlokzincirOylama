@@ -4,7 +4,7 @@
 // Kullanım:
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
@@ -12,6 +12,7 @@ import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
+import KayanCizgi from "./KayanCizgi.jsx";
 
 /** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
 function zamanBilgisi(secim) {
@@ -30,6 +31,7 @@ function zamanBilgisi(secim) {
 
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
+  const sekmeRef = useRef(null);
   const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
   // 8 saniyede bir arka planda yenilenir (yeni oylar, aşama değişimi)
   const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
@@ -82,12 +84,13 @@ export default function SecimSayfasi({ children }) {
         />
       </div>
 
-      <nav className="sekmeler" aria-label="Seçim sayfaları">
+      <nav ref={sekmeRef} className="sekmeler" aria-label="Seçim sayfaları">
         <NavLink to={yol} end>Genel bakış</NavLink>
         <NavLink to={`${yol}/oy-ver`}>Oy ver</NavLink>
         <NavLink to={`${yol}/sonuclar`}>Sonuçlar</NavLink>
         <NavLink to={`${yol}/seffaflik`}>Şeffaflık paneli</NavLink>
         <NavLink to={`${yol}/gorevli`}>Görevli paneli</NavLink>
+        <KayanCizgi ad="secim-sekmeleri" kapRef={sekmeRef} />
       </nav>
 
       {children(secim, yenile)}

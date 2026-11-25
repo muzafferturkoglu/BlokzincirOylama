@@ -2385,3 +2385,23 @@ body::before {
 .secim-harf.seri-2 { background: var(--aksan-2); }
 .secim-harf.seri-3 { background: var(--aksan-3); }
 .secim-harf.seri-4 { background: var(--aksan-4); color: var(--zemin); }
+
+/* Menülerde seçili sekmenin altındaki çizgi kayarak geçer */
+.menu-baglantilari,
+.sekmeler { position: relative; }
+.menu-baglantilari a.active,
+.sekmeler a.active { border-bottom-color: transparent; }
+.kayan-cizgi {
+  position: absolute;
+  left: 0;
+  --kalinlik: 2px;
+  height: var(--kalinlik);
+  border-radius: 2px;
+  background: var(--vurgu);
+  pointer-events: none;
+  transition:
+    transform 0.45s var(--akis),
+    width 0.45s var(--akis),
+    opacity 0.2s;
+}
+.sekmeler .kayan-cizgi { --kalinlik: 4px; }
