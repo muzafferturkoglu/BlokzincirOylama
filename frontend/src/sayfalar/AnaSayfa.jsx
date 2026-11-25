@@ -5,7 +5,7 @@
 // 4) Cüzdan bağlıysa: oy verebileceğiniz seçimler
 // 5) Tüm seçimler: tipografik liste
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
 import { Link } from "react-router";
 import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstatistigi } from "../veri/kaynak.js";
@@ -182,6 +182,11 @@ function SecimSatiri({ secim, yonetici }) {
 }
 
 export default function AnaSayfa() {
+  // Ana sayfada arka plandaki dağınık ışıklar kapalı; yalnızca girişteki tek ışık görünür
+  useEffect(() => {
+    document.body.classList.add("ana-sayfa");
+    return () => document.body.classList.remove("ana-sayfa");
+  }, []);
   const [filtre, setFiltre] = useState("hepsi");
   // 10 saniyede bir arka planda yenilenir (yeni seçimler, aşama değişimleri)
   const { veri: secimler, yukleniyor, hata } = useVeri(secimleriGetir, [], 10000);
