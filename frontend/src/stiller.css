@@ -5366,3 +5366,4 @@ a.cuzdan-rozeti:hover { box-shadow: 0 4px 14px -6px rgba(10, 10, 10, 0.35); }
 .pusula-muhurlu-secenekler { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; opacity: 0.45; }
 .pusula-muhurlu-secenekler li { padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent); font-size: 0.875rem; }
 .pusula-muhurlu-alt { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+.katilim-paneli { margin-bottom: var(--b4); }
