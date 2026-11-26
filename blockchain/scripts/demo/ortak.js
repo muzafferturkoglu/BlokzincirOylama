@@ -23,6 +23,9 @@ export function siteIcinYaz(veri) {
   writeFileSync(SITE_DAGITIM_DOSYASI, JSON.stringify(veri, null, 2), "utf8");
 }
 
+/** Gizli seçimde örnek zarfların açma kodları (yalnızca bu bilgisayarda; demo:zarflari-ac kullanır). */
+export const ZARF_DOSYASI = resolve(buKlasor, "../../demo-cikti/zarflar.json");
+
 /** Tek işlemde yayınlanacak en fazla adres sayısı. */
 export const PARCA = 500;
 

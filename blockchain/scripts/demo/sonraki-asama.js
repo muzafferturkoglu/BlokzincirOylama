@@ -21,9 +21,12 @@ const adaylar = [];
 for (let id = 1; id <= adet; id++) {
   const s = await platform.secimler(id);
   if (s.iptal) continue;
+  const gizli = await platform.gizliOy(id);
+  const acmaBitisi = Number(s.bitis) + Number(await platform.acmaSuresi(id));
   for (const [an, olay] of [
     [Number(s.baslangic), "oylaması başlıyor"],
-    [Number(s.bitis), "oylaması bitiyor"],
+    [Number(s.bitis), gizli ? "oylaması bitiyor, zarflar açılmaya başlıyor" : "oylaması bitiyor"],
+    ...(gizli ? [[acmaBitisi, "zarf açma süresi bitiyor, sonuçlar kesinleşiyor"]] : []),
   ]) {
     if (an > simdi) adaylar.push({ an, metin: `Seçim ${id} (${s.ad}) ${olay}` });
   }

@@ -13,7 +13,8 @@
 // -----------------------------------------------------------------------------
 
 import { network } from "hardhat";
-import { platformaBaglan, listeyiZincirdenOku, kanit } from "./ortak.js";
+import { writeFileSync } from "node:fs";
+import { platformaBaglan, listeyiZincirdenOku, kanit, ZARF_DOSYASI } from "./ortak.js";
 
 const { ethers, networkHelpers } = await network.getOrCreate();
 const { time } = networkHelpers;
@@ -61,7 +62,31 @@ async function bolgedeOyVer(secimId, bolgeId, secmenAdresleri) {
   return verilen;
 }
 
-const { apartman, ulke } = dagitim.secimler;
+// Gizli seçim: oy yerine kapalı zarf atılır. Açma kodları (seçenek + gizli şifre) yalnızca
+// bu bilgisayarda demo-cikti/zarflar.json dosyasına yazılır; demo:zarflari-ac onları kullanır.
+const zarfKayitlari = [];
+async function bolgedeZarfAt(secimId, bolgeId, secmenAdresleri) {
+  const { agac } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);
+  const pusulalar = (await platform.secimPusulalari(secimId)).map(Number);
+  let atilan = 0;
+  for (let s = 0; s < secmenAdresleri.length - 1; s++) {
+    const secmen = hesabiBul(secmenAdresleri[s]);
+    const k = kanit(agac, secmen.address);
+    for (const pusulaId of pusulalar) {
+      if (await platform.oyKullandi(pusulaId, secmen.address)) continue;
+      const secenekSayisi = (await platform.pusulaSecenekleri(pusulaId)).length;
+      const secenekNo = tercih(s, pusulaId, secenekSayisi);
+      const sifre = ethers.hexlify(ethers.randomBytes(32));
+      const zarf = await platform.zarfKodu(pusulaId, secmen.address, secenekNo, sifre);
+      await (await platform.connect(secmen).zarfAt(pusulaId, bolgeId, zarf, k)).wait();
+      zarfKayitlari.push({ pusulaId, secmen: secmen.address, secenekNo, sifre });
+      atilan++;
+    }
+  }
+  return atilan;
+}
+
+const { apartman, ulke, kulup } = dagitim.secimler;
 const r = dagitim.roller;
 let toplam = 0;
 toplam += await bolgedeOyVer(apartman.secimId, apartman.bolgeId, r.apartmanSakinleri);
@@ -70,4 +95,9 @@ toplam += await bolgedeOyVer(ulke.secimId, ulke.bolgeler["İzmir 1"], r.izmirSec
 toplam += await bolgedeOyVer(ulke.secimId, ulke.bolgeler["İstanbul 1"], r.istanbulSecmenleri);
 
 console.log(`✅ ${toplam} örnek oy verildi.`);
+if (kulup) {
+  const zarfSayisi = await bolgedeZarfAt(kulup.secimId, kulup.bolgeId, r.apartmanSakinleri);
+  writeFileSync(ZARF_DOSYASI, JSON.stringify(zarfKayitlari, null, 2), "utf8");
+  console.log(`✉  Gizli seçimde ${zarfSayisi} kapalı zarf atıldı (açma kodları: demo-cikti/zarflar.json).`);
+}
 console.log("Her bölgenin son seçmeni (#9, #13, #16, #19) canlı demo için oy vermeden bırakıldı.");

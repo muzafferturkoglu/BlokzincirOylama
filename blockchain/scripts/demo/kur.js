@@ -4,6 +4,7 @@
 //
 //   1) "Haziran Genel Kurulu"     – küçük ölçek: apartman (tek bölge, görevli yok)
 //   2) "2028 Genel Seçimi (Demo)" – büyük ölçek: 3 bölgeli mini ülke seçimi (görevlilerle)
+//   3) "Satranç Kulübü Başkanlığı (Gizli Oy)" – GİZLİ OY (kapalı zarf), apartman sakinleri üye
 //
 // Her iki seçim de 10 dakika sonra başlar ve 1 gün sürer. Beklememek için:
 //   npm run demo:baslat   → saati oylamanın başına ileri sarar
@@ -110,6 +111,20 @@ await listeyiYukle(platform, roller.izmirGorevlisi, bolgeler["İzmir 1"], roller
 await listeyiYukle(platform, roller.istanbulGorevlisi, bolgeler["İstanbul 1"], roller.istanbulSecmenleri.map((s) => s.address));
 
 // ---------------------------------------------------------------------------
+// 3b) Gizli oylu kulüp seçimi (kapalı zarf)
+//     Oylama bitince zarflar 1 gün içinde açılır. Üyeler: apartman sakinleri (#5–#9).
+// ---------------------------------------------------------------------------
+console.log("Gizli oylu kulüp seçimi kuruluyor...");
+const ACMA_SURESI = 24 * 60 * 60;
+m = await bekle(ay.gizliSecimOlustur("Satranç Kulübü Başkanlığı (Gizli Oy)", baslangic, bitis, ACMA_SURESI));
+const kulupSecimi = olaydanNumara(platform, m, "SecimOlusturuldu");
+m = await bekle(ay.bolgeEkle(kulupSecimi, "Kulüp Üyeleri"));
+const kulupBolgesi = olaydanNumara(platform, m, "BolgeEklendi");
+await bekle(ay.pusulaEkle(kulupSecimi, "Kulüp Başkanı", ADAY_SECIMI, ["Deniz Arslan", "Can Öztürk", "Zeynep Aydın"], TUM_BOLGELER));
+await bekle(ay.pusulaEkle(kulupSecimi, "Yıllık aidat 600 TL olsun mu?", REFERANDUM, ["Evet", "Hayır"], TUM_BOLGELER));
+await listeyiYukle(platform, roller.apartmanYoneticisi, kulupBolgesi, roller.apartmanSakinleri.map((s) => s.address));
+
+// ---------------------------------------------------------------------------
 // 4) Dağıtım bilgisini kaydet (diğer betikler ve ileride web sitesi okuyacak)
 // ---------------------------------------------------------------------------
 const adresler = (liste) => liste.map((s) => s.address);
@@ -127,6 +142,7 @@ dagitimiYaz({
   secimler: {
     apartman: { secimId: apartmanSecimi, bolgeId: apartmanBolgesi },
     ulke: { secimId: ulkeSecimi, bolgeler },
+    kulup: { secimId: kulupSecimi, bolgeId: kulupBolgesi, gizli: true, acmaBitisi: bitis + ACMA_SURESI },
   },
   roller: {
     ulkeYoneticisi: { hesapNo: hesapNo(roller.ulkeYoneticisi), adres: roller.ulkeYoneticisi.address },
@@ -166,6 +182,7 @@ Oylama bitişi    : ${tarih(bitis)}
 
 Seçim ${apartmanSecimi}: Haziran Genel Kurulu – Çınar Apartmanı  (1 bölge, 3 pusula, 5 seçmen)
 Seçim ${ulkeSecimi}: 2028 Genel Seçimi (Demo)                 (3 bölge, 4 pusula, 10 seçmen)
+Seçim ${kulupSecimi}: Satranç Kulübü Başkanlığı (GİZLİ OY)      (1 bölge, 2 pusula, 5 seçmen; zarflar 1 günde açılır)
 
 Hesaplar ve rolleri (numaralar, demo ağı açılırken listelenen "Account #" numaralarıdır):
   #0       Ülke seçimi yöneticisi
@@ -183,5 +200,6 @@ Sıradaki komutlar:
   npm run demo:baslat        → oylamayı hemen başlat (saati ileri sarar)
   npm run demo:ornek-oylar   → bazı seçmenler adına örnek oylar ver
   npm run demo:bitir         → oylamayı bitir (saati ileri sarar)
+  npm run demo:zarflari-ac   → gizli seçimde örnek zarfları aç (oylama bittikten sonra)
   npm run demo:durum         → seçimlerin anlık durumunu göster
 `);

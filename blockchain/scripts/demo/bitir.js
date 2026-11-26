@@ -21,5 +21,9 @@ if (simdi >= dagitim.oylamaBitisi) {
 } else {
   await time.increaseTo(dagitim.oylamaBitisi);
   console.log(`⏩ Saat ileri sarıldı: ${tarih(simdi)} → ${tarih(await time.latest())}`);
-  console.log("🏁 Oylama BİTTİ. Artık oy verilemez; sonuçlar kesinleşti.");
+  console.log("🏁 Oylama BİTTİ. Artık oy verilemez; açık oylu seçimlerin sonuçları kesinleşti.");
+  if (dagitim.secimler.kulup) {
+    console.log("✉  Gizli seçimde zarflar açılıyor (1 gün). Örnek zarfları açmak için:  npm run demo:zarflari-ac");
+    console.log("   Açma süresini bitirip gizli seçimin sonucunu kesinleştirmek için:  npm run demo:sonraki-asama");
+  }
 }
