@@ -60,7 +60,7 @@ function Sema() {
               }}
               aria-pressed={i === aktif}
             >
-              <span className="nc-no">{String(i + 1).padStart(2, "0")}</span>
+              <span className="nc-no">{i + 1}</span>
               <span className="nc-ad">{d.ad}</span>
               <span className="etiket-mono nc-alt">{d.alt}</span>
             </button>
@@ -68,7 +68,7 @@ function Sema() {
         ))}
       </ol>
       <div key={aktif} className="nc-aciklama" aria-live="polite">
-        <span className="nc-aciklama-no">{String(aktif + 1).padStart(2, "0")}</span>
+        <span className="nc-aciklama-no">{aktif + 1}</span>
         <p>{DURAKLAR[aktif].metin}</p>
       </div>
       <div className="nc-sema-alt etiket-mono soluk">
@@ -140,7 +140,7 @@ export default function NasilCalisir() {
         <div className="nc-roller">
           {ROLLER.map(([ad, metin], i) => (
             <div key={ad} className="nc-rol kart-tabani" style={{ "--sira": i }}>
-              <span className="nc-rol-no">{String(i + 1).padStart(2, "0")}</span>
+              <span className="nc-rol-no">{i + 1}</span>
               <h3>{ad}</h3>
               <p>{metin}</p>
             </div>

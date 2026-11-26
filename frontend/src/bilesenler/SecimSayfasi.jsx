@@ -13,7 +13,7 @@ import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, Adres, Yukleniyor, HataKutusu, GizliRozet } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
-import KayanCizgi from "./KayanCizgi.jsx";
+import KayanHap from "./KayanHap.jsx";
 import SecimAfisi from "./SecimAfisi.jsx";
 
 /** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
@@ -114,7 +114,7 @@ export default function SecimSayfasi({ children }) {
         <NavLink to={`${yol}/sonuclar`}>Sonuçlar</NavLink>
         <NavLink to={`${yol}/seffaflik`}>Şeffaflık paneli</NavLink>
         <NavLink to={`${yol}/gorevli`}>Görevli paneli</NavLink>
-        <KayanCizgi ad="secim-sekmeleri" kapRef={sekmeRef} />
+        <KayanHap kapRef={sekmeRef} />
       </nav>
 
       <div key={pathname} className="sekme-gecisi">

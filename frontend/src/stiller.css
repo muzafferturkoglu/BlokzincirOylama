@@ -4728,3 +4728,43 @@ h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar 
 @media (max-width: 760px) {
   .katilim-paneli { grid-template-columns: 1fr; gap: var(--b3); }
 }
+
+/* ==========================================================================
+   SEÇİM SEKMELERİ: üst menüyle aynı dil (kayan cam hap, alt çizgi yok)
+   ========================================================================== */
+.sekmeler .kayan-cizgi { display: none; }
+.sekmeler a, .sekmeler a.active, .sekmeler a:hover { position: relative; z-index: 1; background: none; box-shadow: none; border: 0; }
+.sekmeler a { color: color-mix(in srgb, var(--metin) 72%, transparent); font-weight: 600; transition: color 0.25s; }
+.sekmeler a:hover, .sekmeler a.active { color: var(--metin); }
+.sekmeler .kayan-hap { top: 6px; bottom: 6px; }
+
+/* ==========================================================================
+   NASIL ÇALIŞIR: sade numaralar, rol kartlarında yuvarlak rozet
+   ========================================================================== */
+.nc-rol-no {
+  display: inline-grid; place-items: center;
+  width: 32px; height: 32px; margin-bottom: var(--b2);
+  border-radius: 50%;
+  background: var(--vurgu-acik); color: var(--vurgu);
+  font: 600 0.95rem var(--yazi);
+}
+
+/* ==========================================================================
+   ANA SAYFA: ölçülü renk geri geldi (tamamen siyah-beyaz değil)
+   ========================================================================== */
+.ozellik-simge { background: var(--vurgu-acik); color: var(--vurgu); }
+.ozellik.genis {
+  background:
+    radial-gradient(460px circle at 100% 0%, rgba(228, 0, 43, 0.28), transparent 70%),
+    radial-gradient(360px circle at 0% 100%, rgba(120, 110, 255, 0.16), transparent 70%),
+    #1b1b1f;
+}
+.ozellik.genis .ozellik-simge { background: rgba(228, 0, 43, 0.22); color: #ff8a9b; }
+.kapanis-bandi { background: radial-gradient(520px circle at 100% 0%, rgba(228, 0, 43, 0.28), transparent 70%), #1b1b1f; }
+.bagli-adimlar::before { background: linear-gradient(90deg, var(--grafit), var(--vurgu)); }
+.bagli-adimlar li:last-child .bagli-adim-no { background: var(--vurgu); color: #fff; }
+.guvence .guven-simge { background: var(--vurgu-acik); color: var(--vurgu); }
+.sekmeler a { font-family: var(--yazi); text-transform: none; letter-spacing: 0; font-size: 0.92rem; padding: 8px 14px; }
+/* Şeffaflık: bölge çubukları katılım paneliyle aynı dil (ince, grafit) */
+.bolge-satiri .cubuk { height: 8px; border-radius: 99px; background: var(--tas); }
+.bolge-satiri .cubuk-dolu { background: var(--grafit) !important; border-radius: 99px; }
