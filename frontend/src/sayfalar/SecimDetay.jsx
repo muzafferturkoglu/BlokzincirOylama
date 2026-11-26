@@ -6,6 +6,7 @@ import { Adres } from "../bilesenler/Ortak.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
 import { KatilimHalkasi } from "../bilesenler/Canli.jsx";
 import OyAkisi from "../bilesenler/OyAkisi.jsx";
+import KatilimPaneli from "../bilesenler/KatilimPaneli.jsx";
 import { bolgeKatilimi } from "../veri/kaynak.js";
 
 function AsamaMesaji({ secim }) {
@@ -193,8 +194,7 @@ export default function SecimDetay() {
       {(secim) => (
         <>
           <AsamaMesaji secim={secim} />
-          <KatilimOzeti secim={secim} />
-          <BolgeKarolari secim={secim} />
+          <KatilimPaneli secim={secim} />
           <OyAkisi secim={secim} />
 
           <section className="bolum bosluk-ust">
