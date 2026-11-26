@@ -4236,3 +4236,8 @@ body.kaydirildi .logo { font-size: 1.15rem; }
   .guven-seridi { grid-template-columns: 1fr; }
   .guven-grup.guvence { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
 }
+
+/* Sayfa geçişinde üst menünün eski görüntüsü gizlensin (iki menü üst üste binmesin) */
+::view-transition-old(ust-menu) { display: none; }
+::view-transition-new(ust-menu) { animation: none; }
+::view-transition-group(ust-menu) { animation: none; }
