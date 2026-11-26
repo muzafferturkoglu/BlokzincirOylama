@@ -39,7 +39,7 @@ export default function ZincirDurumu() {
           <span className="zincir-yazi">Zincire bağlı</span> <span key={blok} className="zincir-blok">#{blok}</span>
         </>
       ) : (
-        "Zincir kapalı"
+        <span className="zincir-yazi">Zincir kapalı</span>
       )}
     </span>
   );

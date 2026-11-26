@@ -2581,3 +2581,21 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 @media (prefers-reduced-motion: reduce) {
   .belirecek { opacity: 1; transform: none; }
 }
+
+/* Üst menü sağındaki kutular aynı biçimde: tema düğmesi, zincir durumu, cüzdan */
+.tema-dugmesi,
+.zincir-durumu,
+.cuzdan-rozeti {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--cizgi);
+  font-size: 0.7rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.tema-dugmesi { background: var(--yuzey); }
+.tema-dugmesi:hover { border-color: var(--metin-soluk); }
+.tema-simge { border-radius: 3px; }
+.zincir-durumu.bagli { border-color: color-mix(in srgb, var(--basari) 35%, transparent); }
+.zincir-durumu.kopuk { border-color: color-mix(in srgb, var(--hata) 35%, transparent); }
