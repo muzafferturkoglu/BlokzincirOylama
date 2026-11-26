@@ -3118,3 +3118,7 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 .nc-no { position: relative; z-index: 2; }
 .nc-oy { z-index: 1; }
 .kart-bekleyen { justify-self: start; }
+
+/* Çizgili başlıkların altında boşluk: kartlar üzerine gelince yukarı kalktığında çizgiye binmesin */
+.bolum-cizgili { margin-bottom: 22px; }
+.sekmeler { margin-bottom: 40px; }
