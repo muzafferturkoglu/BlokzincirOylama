@@ -3609,3 +3609,10 @@ input.arama-kutusu {
   .zarf-satiri { grid-template-columns: auto 1fr; }
   .zarf-satiri .dugme { grid-column: 1 / -1; }
 }
+
+/* Telefonda arama kutusu kabına sığsın */
+input.arama-kutusu { box-sizing: border-box; }
+@media (max-width: 560px) {
+  input.arama-kutusu { padding-right: 90px; font-size: 0.92rem; }
+  .arama-sonuc { right: 46px; }
+}
