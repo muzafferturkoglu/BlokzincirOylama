@@ -15,7 +15,9 @@ import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
-import { OyMakbuzu, OyYolculugu } from "../bilesenler/OyMakbuzu.jsx";
+import { OyMakbuzu, OyYolculugu, ZarfMakbuzu, ZARF_ADIMLARI } from "../bilesenler/OyMakbuzu.jsx";
+import ZarfAcma from "../bilesenler/ZarfAcma.jsx";
+import { zarfHazirla, zarfiSakla, sakliZarf } from "../veri/zarf.js";
 import Terim from "../bilesenler/Terim.jsx";
 import { SecimKarti } from "../bilesenler/SecimKartlari.jsx";
 
@@ -29,7 +31,19 @@ function PusulaUst({ pusula, sag }) {
   );
 }
 
-function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }) {
+/** Gizli seçimde, daha önce zarf atılmış pusula: saklı açma kodu varsa makbuzu yeniden gösterir. */
+function AtilmisZarf({ pusula, secimId, secimAd, adres }) {
+  const { veri: sakli } = useVeri(() => sakliZarf(pusula.id, adres), [pusula.id, adres]);
+  return sakli ? (
+    <ZarfMakbuzu acmaKodu={sakli.acmaKodu} secimId={secimId} secenek={sakli.secenek} pusulaBaslik={pusula.baslik} secimAd={secimAd} />
+  ) : (
+    <p className="soluk" style={{ margin: "8px 0 0" }}>
+      Bu pusulaya zarfınızı attınız. Açma kodu bu tarayıcıda yok; makbuzunuzdaki kodu oylama bitince kullanın.
+    </p>
+  );
+}
+
+function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }) {
   const [secilen, setSecilen] = useState(null);
   const [makbuzGorunsun, setMakbuzGorunsun] = useState(false);
   const [onayAsamasi, setOnayAsamasi] = useState(false);
@@ -38,10 +52,34 @@ function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oy
   if (oyKullanildi || makbuz) {
     return (
       <div className="pusula">
-        <PusulaUst pusula={pusula} sag="✓ Oy kullanıldı" />
+        <PusulaUst pusula={pusula} sag={gizli ? "✉ Zarf atıldı" : "✓ Oy kullanıldı"} />
         <div className="pusula-govde">
           <h3>{pusula.baslik}</h3>
-          {makbuz ? (
+          {gizli ? (
+            makbuz ? (
+              <>
+                <OyYolculugu
+                  asama={4}
+                  blokNo={makbuz.blokNo}
+                  canlandir
+                  adimlar={ZARF_ADIMLARI}
+                  onBitti={() => setMakbuzGorunsun(true)}
+                />
+                {makbuzGorunsun && (
+                  <ZarfMakbuzu
+                    acmaKodu={makbuz.acmaKodu}
+                    secimId={secimId}
+                    secenek={makbuz.secenek}
+                    pusulaBaslik={pusula.baslik}
+                    secimAd={secimAd}
+                    islemKodu={makbuz.islemKodu}
+                  />
+                )}
+              </>
+            ) : (
+              <AtilmisZarf pusula={pusula} secimId={secimId} secimAd={secimAd} adres={adres} />
+            )
+          ) : makbuz ? (
             <>
               <OyYolculugu asama={4} blokNo={makbuz.blokNo} canlandir onBitti={() => setMakbuzGorunsun(true)} />
               {makbuzGorunsun && (
@@ -71,13 +109,21 @@ function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oy
     let arayuz;
     try {
       setGonderim({ durum: "imza" });
+      // Gizli oy: zarfı tarayıcıda hazırla ve açma kodunu GÖNDERMEDEN ÖNCE sakla
+      const zarf = gizli ? zarfHazirla(pusula.id, adres, secilen) : null;
+      if (zarf) await zarfiSakla(pusula.id, adres, { acmaKodu: zarf.acmaKodu, secenek: pusula.secenekler[secilen] });
       const islem = await cuzdanlaCalistir((sozlesme) => {
         arayuz = sozlesme.interface;
-        return sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
+        return zarf ? sozlesme.zarfAt(pusula.id, bolgeId, zarf.zarf, kanit) : sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
       });
       setGonderim({ durum: "yaziliyor", islemKodu: islem.hash });
       const kayit = await islem.wait(); // blokzincire yazılmasını bekle
-      oyVerildi(pusula.id, { islemKodu: islem.hash, blokNo: kayit?.blockNumber, secenek: pusula.secenekler[secilen] });
+      oyVerildi(pusula.id, {
+        islemKodu: islem.hash,
+        blokNo: kayit?.blockNumber,
+        secenek: pusula.secenekler[secilen],
+        acmaKodu: zarf?.acmaKodu,
+      });
     } catch (hata) {
       setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
     }
@@ -113,6 +159,12 @@ function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oy
           <p style={{ marginTop: 0 }}>
             <strong>“{pusula.secenekler[secilen]}”</strong> seçeneğine oy vermek üzeresiniz. Oy verildikten sonra{" "}
             <strong>değiştirilemez.</strong>
+            {gizli && (
+              <span className="kucuk soluk">
+                {" "}
+                Gizli oy: seçiminiz kapalı bir zarfa konacak; oylama bitince zarfınızı açmanız gerekecek.
+              </span>
+            )}
           </p>
           <div className="satir">
             <button className="dugme" onClick={gonder} disabled={mesgul}>
@@ -134,7 +186,7 @@ function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oy
               MetaMask penceresinde işlemi onaylayın.
             </p>
           )}
-          {mesgul && <OyYolculugu asama={gonderim.durum === "imza" ? 0 : 2} />}
+          {mesgul && <OyYolculugu asama={gonderim.durum === "imza" ? 0 : 2} adimlar={gizli ? ZARF_ADIMLARI : undefined} />}
           {gonderim.durum === "hata" && (
             <div className="bosluk-ust">
               <HataKutusu>{gonderim.mesaj}</HataKutusu>
@@ -231,6 +283,7 @@ function OyVerIcerik({ secim }) {
 
   if (secim.asama === "hazirlik")
     return <div className="bilgi-kutusu uyari">Oylama henüz başlamadı. Seçim başladığında bu sayfadan oy verebilirsiniz.</div>;
+  if (secim.asama === "acilis") return <ZarfAcma secim={secim} />;
   if (secim.asama === "bitti")
     return (
       <div className="bilgi-kutusu">
@@ -269,7 +322,10 @@ function OyVerIcerik({ secim }) {
           <PusulaKarti
             key={p.id}
             pusula={p}
+            secimId={secim.id}
             secimAd={secim.ad}
+            gizli={secim.gizli}
+            adres={adres}
             bolgeId={bolge.id}
             kanit={durum.kanit}
             oyKullanildi={durum.oyKullandigiPusulalar.includes(p.id)}

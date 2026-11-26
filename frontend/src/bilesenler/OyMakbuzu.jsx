@@ -17,11 +17,19 @@ const ADIMLAR = [
   ["sayildi", "Sözleşme kontrolleri geçti · oy sayıldı"],
 ];
 
+// Gizli oyda son adım farklıdır: oy henüz sayılmaz, zarf kilitlenir
+export const ZARF_ADIMLARI = [
+  ["imza", "Cüzdanda imzalandı"],
+  ["gonderildi", "Kapalı zarf blokzincire gönderildi"],
+  ["blok", "Bloğa eklendi"],
+  ["sayildi", "Kontroller geçti · zarf kilitlendi (oylama bitince açılacak)"],
+];
+
 /**
  * asama: kaç adım tamamlandı (0–4). blokNo verilirse 3. adımda yazılır.
  * canlandir: true ise tamamlanan adımlar sırayla, aralıklı işaretlenir.
  */
-export function OyYolculugu({ asama, blokNo, canlandir = false, onBitti }) {
+export function OyYolculugu({ asama, blokNo, canlandir = false, onBitti, adimlar = ADIMLAR }) {
   const [gorunen, setGorunen] = useState(canlandir ? 0 : asama);
   useEffect(() => {
     if (!canlandir) {
@@ -29,16 +37,16 @@ export function OyYolculugu({ asama, blokNo, canlandir = false, onBitti }) {
       return;
     }
     if (gorunen >= asama) {
-      if (asama === ADIMLAR.length) onBitti?.();
+      if (asama === adimlar.length) onBitti?.();
       return;
     }
     const z = setTimeout(() => setGorunen((g) => g + 1), 450);
     return () => clearTimeout(z);
-  }, [asama, gorunen, canlandir, onBitti]);
+  }, [asama, gorunen, canlandir, onBitti, adimlar.length]);
 
   return (
     <ol className="oy-yolculugu" aria-label="Oyunuzun durumu">
-      {ADIMLAR.map(([anahtar, metin], i) => {
+      {adimlar.map(([anahtar, metin], i) => {
         const durum = i < gorunen ? "tamam" : i === gorunen ? "suruyor" : "bekliyor";
         return (
           <li key={anahtar} className={`yolculuk-adim ${durum}`}>
@@ -144,6 +152,100 @@ export function OyMakbuzu({ islemKodu, secenek, pusulaBaslik, secimAd, blokNo })
           aria-label="Doğrulama bağlantısının QR kodu"
           dangerouslySetInnerHTML={{ __html: qrSvg }}
         />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// GİZLİ OY: ZARF MAKBUZU
+// ---------------------------------------------------------------------------
+
+/** Açma kodunu QR'a koyan bağlantı: okutulunca oy verme sayfası kodu hazır doldurur. */
+export const zarfAcmaAdresi = (secimId, acmaKodu) =>
+  `${window.location.origin}/secim/${secimId}/oy-ver?zarf=${encodeURIComponent(acmaKodu)}`;
+
+async function zarfMakbuzunuIndir({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd }) {
+  const g = 900, y = 560, c = document.createElement("canvas");
+  c.width = g;
+  c.height = y;
+  const x = c.getContext("2d");
+  x.fillStyle = "#ffffff";
+  x.fillRect(0, 0, g, y);
+  x.fillStyle = "#0a0a0a";
+  x.fillRect(0, 0, g, 14);
+  x.font = "600 18px monospace";
+  x.fillText("AÇIKSANDIK · ZARF MAKBUZU (GİZLİ OY)", 48, 70);
+  x.font = "16px sans-serif";
+  x.fillStyle = "#5c5c57";
+  x.fillText(`${secimAd} · ${pusulaBaslik}`, 48, 108);
+  x.fillStyle = "#0a0a0a";
+  x.font = "700 40px sans-serif";
+  x.fillText(secenek, 48, 166, 520);
+  x.font = "15px monospace";
+  x.fillStyle = "#e4002b";
+  x.fillText("AÇMA KODU — KİMSEYLE PAYLAŞMAYIN, KAYBETMEYİN", 48, 232);
+  x.fillStyle = "#0a0a0a";
+  x.font = "13px monospace";
+  for (let i = 0, satir = 0; i < acmaKodu.length; i += 52, satir++) x.fillText(acmaKodu.slice(i, i + 52), 48, 260 + satir * 22);
+  x.fillStyle = "#5c5c57";
+  x.font = "14px sans-serif";
+  x.fillText("Oylama bitince bu QR kodu okutun ya da açma kodunu sitede 'Zarfımı aç' bölümüne", 48, 470);
+  x.fillText("yapıştırın. Açılmayan zarf sayılmaz.", 48, 492);
+  x.setLineDash([8, 6]);
+  x.strokeStyle = "#0a0a0a";
+  x.lineWidth = 2;
+  x.strokeRect(20, 30, g - 40, y - 50);
+  const qr = document.createElement("canvas");
+  await QRCode.toCanvas(qr, zarfAcmaAdresi(secimId, acmaKodu), { width: 240, margin: 1 });
+  x.drawImage(qr, g - 300, 60);
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = `zarf-makbuzu-${pusulaBaslik.replace(/[^a-z0-9]+/gi, "-").slice(0, 24)}.png`;
+  a.click();
+}
+
+/** Gizli oyda zarf atıldıktan sonra gösterilen makbuz: açma kodu + QR. */
+export function ZarfMakbuzu({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd, islemKodu }) {
+  const [qrSvg, setQrSvg] = useState("");
+  useEffect(() => {
+    QRCode.toString(zarfAcmaAdresi(secimId, acmaKodu), { type: "svg", margin: 0, color: { dark: "#0a0a0a", light: "#ffffff" } })
+      .then(setQrSvg)
+      .catch(() => setQrSvg(""));
+  }, [secimId, acmaKodu]);
+
+  return (
+    <div className="makbuz makbuz-canli zarf-makbuzu">
+      <div className="makbuz-govde">
+        <div className="etiket-mono kucuk soluk">✉ Zarf makbuzu · gizli oy</div>
+        {secenek && <div className="makbuz-secenek">{secenek}</div>}
+        <div className="etiket-mono kucuk zarf-uyari">Açma kodu · kimseyle paylaşmayın, kaybetmeyin</div>
+        <div className="kod-satiri">
+          <code className="makbuz-kod zarf-kodu">{acmaKodu}</code>
+          <KopyalaDugmesi metin={acmaKodu} etiket="Açma kodunu kopyala" />
+        </div>
+        <div className="satir makbuz-eylemler">
+          <button
+            className="dugme dugme-ikincil dugme-kucuk"
+            onClick={() => zarfMakbuzunuIndir({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd })}
+          >
+            ↓ Makbuzu indir
+          </button>
+        </div>
+        <p className="kucuk soluk" style={{ margin: "10px 0 0" }}>
+          Oyunuz şu an kapalı bir zarfta; kimse (yönetici dahil) göremez. Oylama bitince bu sayfaya dönüp{" "}
+          <strong>zarfınızı açın</strong>: kod bu tarayıcıda da saklandı. Başka bir cihazdan açmak için QR kodu okutun
+          ya da kodu yapıştırın.
+          {islemKodu && (
+            <>
+              {" "}
+              Zarf işlemi: <code>{islemKodu.slice(0, 12)}…</code>
+            </>
+          )}
+        </p>
+      </div>
+      {qrSvg && (
+        <div className="makbuz-qr" role="img" aria-label="Zarf açma bağlantısının QR kodu" dangerouslySetInnerHTML={{ __html: qrSvg }} />
       )}
     </div>
   );

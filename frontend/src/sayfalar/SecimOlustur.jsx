@@ -68,6 +68,8 @@ export default function SecimOlustur() {
   const [zincirSaati, setZincirSaati] = useState(null);
   const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], secimId, hata }
   const [sablon, setSablon] = useState(null); // seçilen şablonun anahtarı
+  const [gizli, setGizli] = useState(false); // gizli oy (kapalı zarf)
+  const [acmaSaat, setAcmaSaat] = useState(24); // gizli oyda zarf açma süresi (saat)
   const { adres, agDogru, cuzdanVar, bagla, agiDegistir } = useCuzdan();
 
   // Blokzincirin saatini oku (demo ağında saat ileri sarılmış olabilir) ve
@@ -125,7 +127,7 @@ export default function SecimOlustur() {
     // Yapılacak işlemlerin listesi (ekranda ilerleme olarak gösterilir)
     const gorevliler = bolgeler.map((b, i) => ({ ...b, sira: i })).filter((b) => b.gorevli.trim());
     const adimlar = [
-      { ad: `Seçim: ${ad.trim()}` },
+      { ad: `Seçim: ${ad.trim()}${gizli ? " (gizli oy)" : ""}` },
       ...bolgeler.map((b) => ({ ad: `Bölge: ${b.ad.trim()}` })),
       ...gorevliler.map((b) => ({ ad: `Görevli: ${b.ad.trim()}` })),
       ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}` })),
@@ -144,7 +146,11 @@ export default function SecimOlustur() {
     let arayuz;
     try {
       // 1) Seçim
-      const s = await calistir((c) => c.secimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis)));
+      const s = await calistir((c) =>
+        gizli
+          ? c.gizliSecimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis), acmaSaat * 3600)
+          : c.secimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis)),
+      );
       arayuz = s.arayuz;
       const secimId = olaydanNumara(arayuz, s.makbuz, "SecimOlusturuldu");
       setKurulum((k) => ({ ...k, secimId }));
@@ -191,6 +197,7 @@ export default function SecimOlustur() {
     setBolgeler(sb.bolgeler.map((b) => ({ ...b })));
     setPusulalar(sb.pusulalar.map((pu) => ({ ...pu, bolgeler: [...pu.bolgeler] })));
     setDenendi(false);
+    setGizli(Boolean(sb.gizli));
     setSablon(sb.anahtar);
   };
 
@@ -249,6 +256,48 @@ export default function SecimOlustur() {
               </>
             )}
           </p>
+
+          <fieldset className="oy-turu" disabled={Boolean(kurulum)}>
+            <legend>Oy türü</legend>
+            <div className="oy-turu-secenekler">
+              <label className={`oy-turu-kart${!gizli ? " secili" : ""}`}>
+                <input type="radio" name="oy-turu" checked={!gizli} onChange={() => setGizli(false)} />
+                <span className="oy-turu-simge" aria-hidden="true">◎</span>
+                <span>
+                  <strong>Açık oy</strong>
+                  <span className="soluk kucuk">
+                    Oy verildiği anda sayılır. En basit yol; apartman, kulüp gibi küçük seçimler için uygun.
+                  </span>
+                </span>
+              </label>
+              <label className={`oy-turu-kart${gizli ? " secili" : ""}`}>
+                <input type="radio" name="oy-turu" checked={gizli} onChange={() => setGizli(true)} />
+                <span className="oy-turu-simge" aria-hidden="true">✉</span>
+                <span>
+                  <strong>Gizli oy (kapalı zarf)</strong>
+                  <span className="soluk kucuk">
+                    Oylama sürerken oylar kapalı zarflarda durur; ara sonucu kimse göremez. Oylama bitince seçmenler
+                    zarflarını açar ve oylar o zaman sayılır.
+                  </span>
+                </span>
+              </label>
+            </div>
+            {gizli && (
+              <div className="alan oy-turu-sure">
+                <label htmlFor="acma-suresi">Zarf açma süresi</label>
+                <select id="acma-suresi" value={acmaSaat} onChange={(e) => setAcmaSaat(Number(e.target.value))}>
+                  <option value={1}>1 saat</option>
+                  <option value={6}>6 saat</option>
+                  <option value={24}>1 gün</option>
+                  <option value={72}>3 gün</option>
+                  <option value={168}>1 hafta</option>
+                </select>
+                <span className="aciklama">
+                  Oylama bittikten sonra seçmenlerin zarflarını açabileceği süre. Bu sürede açılmayan zarf sayılmaz.
+                </span>
+              </div>
+            )}
+          </fieldset>
         </section>
 
         {/* ---------- 2. Bölgeler ---------- */}
@@ -390,6 +439,11 @@ export default function SecimOlustur() {
               </span>
             </div>
             <div className="onizleme-ad">{ad.trim() || "Seçimin adı"}</div>
+            {gizli && (
+              <div className="etiket-mono soluk onizleme-tarih">
+                ✉ Gizli oy · zarflar oylama bitince {acmaSaat >= 24 ? `${acmaSaat / 24} gün` : `${acmaSaat} saat`} içinde açılır
+              </div>
+            )}
             <div className="onizleme-tarih etiket-mono soluk">
               {baslangic ? new Date(baslangic).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" }) : "—"}
               {" → "}

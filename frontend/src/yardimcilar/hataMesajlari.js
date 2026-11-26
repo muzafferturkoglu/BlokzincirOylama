@@ -34,6 +34,15 @@ const SOZLESME_HATALARI = {
   ListeTamamlanmamis: "Bu bölgenin seçmen listesi tamamen yayınlanmadığı için oy kullanılamıyor.",
   ListedeYok: "Bu cüzdan, bölgenin seçmen listesinde değil.",
   ZatenOyKullanildi: "Bu pusulada zaten oy kullandınız. Her pusulada yalnızca bir kez oy verilebilir.",
+  // Gizli oy (kapalı zarf)
+  GecersizAcmaSuresi: "Zarf açma süresi 1 saat ile 30 gün arasında olmalı.",
+  GizliSecimdeZarfKullanin: "Bu seçim gizli oylu; oy doğrudan verilmez, kapalı zarf atılır. Sayfayı yenileyip tekrar deneyin.",
+  AcikSecimdeZarfYok: "Bu seçim açık oylu; zarf işlemi yapılmaz.",
+  ZarfBosOlamaz: "Zarf hazırlanamadı. Sayfayı yenileyip tekrar deneyin.",
+  ZarfAcmaZamaniDegil: "Zarflar yalnızca oylama bittikten sonra, açma süresi içinde açılabilir.",
+  ZarfYok: "Bu seçmenin bu pusulada zarfı yok.",
+  ZarfZatenAcildi: "Bu zarf zaten açılmış; oy sayıldı.",
+  ZarfUyusmuyor: "Açma kodu bu zarfla uyuşmuyor. Kodu makbuzdan eksiksiz kopyaladığınızdan emin olun.",
 };
 
 /**
