@@ -3401,3 +3401,22 @@ input.arama-kutusu {
   background: var(--yuzey-2); color: var(--metin); font-size: 1.1rem; cursor: pointer;
 }
 .arama-temizle:hover { background: var(--vurgu); color: #fff; }
+
+/* ---- Veriyi indir ---- */
+.indir-izgarasi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.indir-karti {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 16px 18px; border: 1px solid var(--cizgi); border-radius: 14px;
+  background: var(--yuzey); color: var(--metin); font: inherit; cursor: pointer;
+  box-shadow: var(--golge); transition: transform 0.25s var(--akis), border-color 0.2s;
+}
+.indir-karti > span:last-child { display: grid; gap: 3px; }
+.indir-karti:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--metin-soluk); }
+.indir-karti:disabled { opacity: 0.55; cursor: default; }
+.indir-simge {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--yuzey-2); font-weight: 700; font-size: 1.1rem;
+  transition: background 0.2s, color 0.2s;
+}
+.indir-karti:hover:not(:disabled) .indir-simge { background: var(--vurgu); color: #fff; animation: zipla 0.5s var(--akis); }
