@@ -5,7 +5,7 @@
 
 import { Check, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { secimOylariniOku } from "../veri/kaynak.js";
+import { secimOylariniOku, secimZarflariniOku } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -19,6 +19,8 @@ export default function SayimiKendinYap({ secim }) {
   const [hata, setHata] = useState(null);
   const kare = useRef(null);
 
+  const zarfSayimi = secim.gizli && !bitti;
+  const kayitAdi = zarfSayimi ? "zarf" : "oy kaydı";
   const bos = () =>
     Object.fromEntries(secim.pusulalar.map((p) => [p.id, bitti ? p.secenekler.map(() => 0) : 0]));
 
@@ -30,7 +32,8 @@ export default function SayimiKendinYap({ secim }) {
     setOkunan(0);
     let oylar;
     try {
-      oylar = await secimOylariniOku(secim.id);
+      // Gizli oyda oylama sürerken oylar zarftadır: atılan zarflar sayılır
+      oylar = zarfSayimi ? await secimZarflariniOku(secim.id) : await secimOylariniOku(secim.id);
     } catch (e) {
       setHata(e.message);
       setDurum("hata");
@@ -60,7 +63,7 @@ export default function SayimiKendinYap({ secim }) {
 
   // Sözleşmenin tuttuğu sayılarla karşılaştırma
   const ayniMi = (p) =>
-    bitti ? p.sonuclar.every((v, i) => v === sayac[p.id]?.[i]) : p.toplamOy === sayac[p.id];
+    bitti ? p.sonuclar.every((v, i) => v === sayac[p.id]?.[i]) : (zarfSayimi ? p.toplamZarf : p.toplamOy) === sayac[p.id];
   const hepsiAyni = durum === "bitti" && secim.pusulalar.every(ayniMi);
 
   return (
@@ -74,7 +77,10 @@ export default function SayimiKendinYap({ secim }) {
           <p>
             Tarayıcınız zincirdeki <strong>bütün oy kayıtlarını tek tek okuyup kendisi sayar</strong>, sonra akıllı
             sözleşmenin açıkladığı sonuçla karşılaştırır.
-            {!bitti && " Oylama sürdüğü için şimdilik yalnızca pusula başına toplam oy sayılır."}
+            {!bitti &&
+              (zarfSayimi
+                ? " Gizli oylu seçimde oylama sürerken oylar kapalı zarftadır; şimdilik pusula başına atılan zarflar sayılır."
+                : " Oylama sürdüğü için şimdilik yalnızca pusula başına toplam oy sayılır.")}
           </p>
           <button className="dugme" onClick={basla} disabled={durum === "okunuyor" || durum === "sayiliyor"}>
             {durum === "bos" ? "Saymaya başla" : durum === "bitti" || durum === "hata" ? "Yeniden say" : "Sayılıyor…"}
@@ -85,7 +91,7 @@ export default function SayimiKendinYap({ secim }) {
           <>
             <div className="sayim-ilerleme">
               <div className="etiket-mono soluk">
-                {durum === "okunuyor" ? "Oy kayıtları zincirden okunuyor…" : `${sayi(okunan)} / ${sayi(toplamKayit)} oy kaydı sayıldı`}
+                {durum === "okunuyor" ? (zarfSayimi ? "Zarf kayıtları zincirden okunuyor…" : "Oy kayıtları zincirden okunuyor…") : `${sayi(okunan)} / ${sayi(toplamKayit)} ${kayitAdi} sayıldı`}
               </div>
               <div className="cubuk-zemin">
                 <div
@@ -130,7 +136,7 @@ export default function SayimiKendinYap({ secim }) {
                       <span>
                         Sizin sayımınız <strong className="sayim-sayi">{sayi(sayac[p.id] ?? 0)}</strong>
                       </span>
-                      <span className="soluk">Sözleşme {durum === "bitti" ? sayi(p.toplamOy) : "…"}</span>
+                      <span className="soluk">Sözleşme {durum === "bitti" ? sayi(zarfSayimi ? p.toplamZarf : p.toplamOy) : "…"}</span>
                     </div>
                   )}
                 </div>
@@ -143,7 +149,7 @@ export default function SayimiKendinYap({ secim }) {
                   {hepsiAyni ? <Check className="ikon" strokeWidth={3} /> : <X className="ikon" strokeWidth={3} />}
                 </span>
                 {hepsiAyni
-                  ? `Birebir aynı. ${sayi(toplamKayit)} oy kaydını kendiniz saydınız; sözleşmenin açıkladığı sonuçla tam olarak örtüşüyor.`
+                  ? `Birebir aynı. ${sayi(toplamKayit)} ${zarfSayimi ? "zarfı" : "oy kaydını"} kendiniz saydınız; sözleşmenin açıkladığı sonuçla tam olarak örtüşüyor.`
                   : "Fark bulundu! Sizin sayımınız sözleşmenin açıkladığı sonuçla örtüşmüyor."}
               </div>
             )}
