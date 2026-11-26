@@ -17,6 +17,7 @@ import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { OyMakbuzu, OyYolculugu } from "../bilesenler/OyMakbuzu.jsx";
 import Terim from "../bilesenler/Terim.jsx";
+import { SecimKarti } from "../bilesenler/SecimKartlari.jsx";
 
 /** Pusulanın siyah üst şeridi: "OY PUSULASI · 004" ve türü. */
 function PusulaUst({ pusula, sag }) {
@@ -152,7 +153,12 @@ function PusulaKarti({ pusula, secimAd, bolgeId, kanit, oyKullanildi, makbuz, oy
  */
 function ListedeDegil({ adres, secimId }) {
   const { veri: digerleri } = useVeri(
-    async () => (await oyVerebilecegimSecimler(adres, await secimleriGetir())).filter((s) => s.secimId !== secimId),
+    async () => {
+      const secimler = await secimleriGetir();
+      const liste = (await oyVerebilecegimSecimler(adres, secimler)).filter((s) => s.secimId !== secimId);
+      // Kart tasarımı için seçimin tüm bilgisini de ekle
+      return liste.map((s) => ({ ...s, secim: secimler.find((x) => x.id === s.secimId) })).filter((s) => s.secim);
+    },
     [adres, secimId],
   );
   return (
@@ -167,21 +173,9 @@ function ListedeDegil({ adres, secimId }) {
           <div className="bolum-basligi bolum-cizgili">
             <h2>Bu cüzdanla oy verebileceğiniz seçimler</h2>
           </div>
-          <div className="secim-listesi">
-            {digerleri.map((s) => (
-              <Link key={s.secimId} to={`/secim/${s.secimId}/oy-ver`} className="secim-satiri">
-                <span className="secim-no">{String(s.secimId).padStart(3, "0")}</span>
-                <span className="secim-ad">{s.ad}</span>
-                <span className="secim-durum">
-                  {s.bekleyen > 0 ? (
-                    <span className="rozet rozet-oylama">{s.bekleyen} pusula bekliyor</span>
-                  ) : (
-                    <span className="rozet rozet-durum-iyi">Tüm oylar kullanıldı</span>
-                  )}
-                </span>
-                <span className="secim-zaman" />
-                <span className="secim-ok" aria-hidden="true">→</span>
-              </Link>
+          <div className="secim-kartlari">
+            {digerleri.map((s, i) => (
+              <SecimKarti key={s.secimId} secim={s.secim} sira={i} bekleyen={s.bekleyen} />
             ))}
           </div>
         </section>
