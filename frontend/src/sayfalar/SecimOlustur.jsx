@@ -12,7 +12,7 @@ import { simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
-import { tarihSaat } from "../yardimcilar/bicim.js";
+import { tarihSaat, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_NO = { aday: 0, referandum: 1 }; // sözleşmedeki PusulaTuru sırası
 
@@ -381,6 +381,53 @@ export default function SecimOlustur() {
             Bu seçimi kurmak için cüzdanınızda <strong>{islemSayisi} işlemi</strong> sırayla onaylayacaksınız (seçim, bölgeler,
             görevliler ve pusulalar ayrı ayrı kaydedilir). Seçmen listeleri daha sonra Görevli panelinden yüklenir.
           </p>
+          {/* Canlı önizleme: form değiştikçe güncellenir */}
+          <div className="onizleme">
+            <div className="onizleme-ust">
+              <span className="etiket-mono">Önizleme · blokzincire böyle kaydedilecek</span>
+              <span className={`rozet ${hatalar.length === 0 ? "rozet-durum-iyi" : "rozet-hazirlik"}`}>
+                {hatalar.length === 0 ? "✓ Kurallara uygun" : `${hatalar.length} eksik`}
+              </span>
+            </div>
+            <div className="onizleme-ad">{ad.trim() || "Seçimin adı"}</div>
+            <div className="onizleme-tarih etiket-mono soluk">
+              {baslangic ? new Date(baslangic).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" }) : "—"}
+              {" → "}
+              {bitis ? new Date(bitis).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" }) : "—"}
+              {baslangic && bitis && saniyeye(bitis) > saniyeye(baslangic) && (
+                <> · {sureMetni(saniyeye(bitis) - saniyeye(baslangic))} sürecek</>
+              )}
+            </div>
+            <div className="onizleme-bolgeler">
+              {bolgeler.map((b, i) => (
+                <span key={i} className="onizleme-cip">
+                  {b.ad.trim() || `Bölge ${i + 1}`}
+                  {b.gorevli.trim() && <span className="soluk"> · görevli atanacak</span>}
+                </span>
+              ))}
+            </div>
+            <div className="onizleme-pusulalar">
+              {pusulalar.map((pu, i) => (
+                <div key={i} className="onizleme-pusula">
+                  <div className="onizleme-pusula-ust">
+                    <strong>{pu.baslik.trim() || `Pusula ${i + 1}`}</strong>
+                    <span className="etiket-mono soluk">{pu.tur === "referandum" ? "Referandum" : "Aday seçimi"}</span>
+                  </div>
+                  <ol>
+                    {pusulaSecenekleri(pu).map((sec) => (
+                      <li key={sec}>{sec}</li>
+                    ))}
+                  </ol>
+                  <div className="etiket-mono soluk onizleme-gecerli">
+                    {pu.tumBolgeler
+                      ? "Tüm bölgelerde"
+                      : pu.bolgeler.map((bi) => bolgeler[bi]?.ad.trim() || `Bölge ${bi + 1}`).join(", ") || "Bölge seçilmedi"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {denendi && hatalar.length > 0 && (
             <HataKutusu>
               <strong>Lütfen şunları düzeltin:</strong>
