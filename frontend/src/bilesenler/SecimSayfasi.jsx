@@ -76,7 +76,7 @@ export default function SecimSayfasi({ children }) {
           )}
         </div>
         {afisAcik && <SecimAfisi secim={secim} kapat={() => setAfisAcik(false)} />}
-        <h1>{secim.ad}</h1>
+        <h1 style={{ viewTransitionName: `secim-ad-${secim.id}` }}>{secim.ad}</h1>
         <div className="secim-canli">
           {secim.asama === "hazirlik" || secim.asama === "oylama" || secim.asama === "acilis" ? (
             <GeriSayim

@@ -52,21 +52,39 @@ export function SayanSayi({ deger, bicim = sayiBicimi, sure = 1200 }) {
   return <span className={`sayan-sayi${parla ? " parla" : ""}`}>{bicim(yuvarlak)}</span>;
 }
 
-/** Tek hane kutusu: değeri değişince kısa bir zıplama yapar. */
-function Hane({ deger }) {
-  const ref = useRef(null);
-  const onceki = useRef(deger);
-  useEffect(() => {
-    if (onceki.current !== deger && ref.current) {
-      ref.current.classList.remove("zipla");
-      void ref.current.offsetWidth;
-      ref.current.classList.add("zipla");
-    }
-    onceki.current = deger;
-  }, [deger]);
+/**
+ * Kayan rakamlar: her rakam 0–9'luk dikey bir şerit; değer değişince şerit yukarı/aşağı
+ * kayarak yeni rakama gelir (eski kilometre sayaçları gibi). Rakam olmayan karakterler aynen yazılır.
+ */
+export function KayanRakam({ metin }) {
   return (
-    <span ref={ref} className="hane">
-      {deger}
+    <span className="kayan-rakam" aria-label={metin}>
+      {String(metin)
+        .split("")
+        .map((k, i) =>
+          /\d/.test(k) ? (
+            <span key={i} className="rakam-sutun" aria-hidden="true">
+              <span className="rakam-serit" style={{ transform: `translateY(${-Number(k) * 10}%)` }}>
+                {"0123456789".split("").map((r) => (
+                  <span key={r}>{r}</span>
+                ))}
+              </span>
+            </span>
+          ) : (
+            <span key={i} aria-hidden="true">
+              {k}
+            </span>
+          ),
+        )}
+    </span>
+  );
+}
+
+/** Tek hane kutusu (geri sayım): rakamlar yuvarlanarak değişir. */
+function Hane({ deger }) {
+  return (
+    <span className="hane">
+      <KayanRakam metin={deger} />
     </span>
   );
 }

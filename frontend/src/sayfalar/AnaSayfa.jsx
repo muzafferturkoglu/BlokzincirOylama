@@ -28,10 +28,18 @@ function Giris() {
     <section className="giris giris-iki-sutun">
       <div className="giris-sol">
       <div className="etiket-mono giris-ust">Blokzincir tabanlı oylama platformu</div>
-      <h1 className="giris-baslik">
-        Oylar silinmez.
-        <br />
-        Sonuçlar <span className="vurgu-metin">herkesindir.</span>
+      <h1 className="giris-baslik" aria-label="Oylar silinmez. Sonuçlar herkesindir.">
+        {[["Oylar", "silinmez."], ["Sonuçlar", "herkesindir."]].map((satir, s) => (
+          <span key={s} className="giris-satir" aria-hidden="true">
+            {satir.map((kelime, k) => (
+              <span key={kelime} className="kelime-maske">
+                <span className={`kelime${s === 1 && k === 1 ? " vurgu-metin" : ""}`} style={{ "--k": s * 2 + k }}>
+                  {kelime}
+                </span>
+              </span>
+            ))}
+          </span>
+        ))}
       </h1>
       <p className="giris-metin">
         Apartman toplantısından ülke seçimine kadar her seçimi blokzincir üzerinde kurun. Kurallar değiştirilemez,
@@ -194,7 +202,7 @@ export default function AnaSayfa() {
               {gorunum === "kart" ? (
                 <div className="secim-kartlari">
                   {digerleri.map((s, i) => (
-                    <SecimKarti key={s.id} secim={s} sira={i + 1} yonetici={ayni(adres, s.yonetici)} />
+                    <SecimKarti key={s.id} secim={s} sira={i + 1} yonetici={ayni(adres, s.yonetici)} gecisAdi />
                   ))}
                 </div>
               ) : (

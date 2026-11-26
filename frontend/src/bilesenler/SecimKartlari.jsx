@@ -4,7 +4,8 @@
 // Ziyaretçinin seçtiği görünüm tarayıcıda hatırlanır.
 
 import { Link } from "react-router";
-import { useSaniye } from "./Canli.jsx";
+import { GecisLink } from "./GecisLink.jsx";
+import { useSaniye, KayanRakam } from "./Canli.jsx";
 import { AsamaRozeti, GizliRozet } from "./Ortak.jsx";
 import { katilimHesapla } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
@@ -28,7 +29,7 @@ function KisaSayac({ hedef }) {
       {parcalar.map((p, i) => (
         <span key={i} className="kisa-sayac-parca">
           {i > 0 && <b>:</b>}
-          <span className="kisa-sayac-hane">{p}</span>
+          <span className="kisa-sayac-hane"><KayanRakam metin={p} /></span>
         </span>
       ))}
     </span>
@@ -71,9 +72,9 @@ function Eylemler({ secim, bekleyen }) {
   return (
     <div className="kart-eylemler">
       {secim.asama === "oylama" && bekleyen !== 0 && (
-        <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
+        <GecisLink to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
           Oy ver →
-        </Link>
+        </GecisLink>
       )}
       {secim.asama === "acilis" && bekleyen !== 0 && (
         <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
@@ -85,9 +86,9 @@ function Eylemler({ secim, bekleyen }) {
           Sonuçlar →
         </Link>
       )}
-      <Link to={yol} className="dugme dugme-ikincil dugme-kucuk">
+      <GecisLink to={yol} className="dugme dugme-ikincil dugme-kucuk">
         Ayrıntı
-      </Link>
+      </GecisLink>
     </div>
   );
 }
@@ -105,7 +106,7 @@ function Olcu({ secim }) {
 // ---------------------------------------------------------------------------
 
 /** Öne çıkan seçim: büyük pano, geri sayım ve katılım halkası. */
-export function OneCikanSecim({ secim, yonetici }) {
+export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
   const k = katilimHesapla(secim);
   const [etiket, hedef] = zaman(secim);
   const r = 46;
@@ -120,9 +121,9 @@ export function OneCikanSecim({ secim, yonetici }) {
           {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         </div>
         <h3 className="one-cikan-ad">
-          <Link to={`/secim/${secim.id}`} className="kart-baglanti">
+          <GecisLink to={`/secim/${secim.id}`} className="kart-baglanti" style={gecisAdi ? { viewTransitionName: `secim-ad-${secim.id}` } : undefined}>
             {secim.ad}
-          </Link>
+          </GecisLink>
         </h3>
         {pusulaAdlari(secim) && <div className="etiket-mono soluk one-cikan-pusulalar">{pusulaAdlari(secim)}</div>}
         <Olcu secim={secim} />
@@ -170,7 +171,7 @@ export function OneCikanSecim({ secim, yonetici }) {
  * Kart görünümündeki tek seçim.
  * bekleyen verilirse (cüzdana göre oy verilmemiş pusula sayısı) kartta rozet olarak gösterilir.
  */
-export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
+export function SecimKarti({ secim, yonetici, sira, bekleyen, gecisAdi = false }) {
   const [etiket, hedef] = zaman(secim);
   return (
     <article className="secim-karti kart-tabani" style={{ "--sira": sira, "--renk": renk(secim) }}>
@@ -182,9 +183,9 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
           {secim.gizli && <GizliRozet />}
         </div>
         <h3 className="secim-karti-ad">
-          <Link to={`/secim/${secim.id}`} className="kart-baglanti">
+          <GecisLink to={`/secim/${secim.id}`} className="kart-baglanti" style={gecisAdi ? { viewTransitionName: `secim-ad-${secim.id}` } : undefined}>
             {secim.ad}
-          </Link>
+          </GecisLink>
         </h3>
         {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         {bekleyen != null && (
@@ -212,7 +213,7 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
 const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
 /** Liste görünümündeki zengin satır. */
-export function SecimSatiriZengin({ secim, yonetici, sira }) {
+export function SecimSatiriZengin({ secim, yonetici, sira, gecisAdi = true }) {
   const [etiket, hedef] = zaman(secim);
   const tarih = new Date((secim.asama === "hazirlik" ? secim.baslangic : secim.bitis) * 1000);
   return (
@@ -224,9 +225,9 @@ export function SecimSatiriZengin({ secim, yonetici, sira }) {
       <div className="zengin-orta">
         <div className="zengin-baslik">
           <h3>
-            <Link to={`/secim/${secim.id}`} className="kart-baglanti">
+            <GecisLink to={`/secim/${secim.id}`} className="kart-baglanti" style={gecisAdi ? { viewTransitionName: `secim-ad-${secim.id}` } : undefined}>
               {secim.ad}
-            </Link>
+            </GecisLink>
           </h3>
           <AsamaRozeti asama={secim.asama} />
           {secim.gizli && <GizliRozet />}

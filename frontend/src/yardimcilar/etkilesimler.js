@@ -77,7 +77,42 @@ function yukariDugmesiKur() {
   guncelle();
 }
 
+// ---- 5) Kaydırınca: menü incelir, üstte okuma çizgisi; başlık çizgileri ekrana girince çizilir ----
+function kaydirmaKur() {
+  const kok = document.documentElement;
+  let kare = 0;
+  const guncelle = () => {
+    kare = 0;
+    const toplam = kok.scrollHeight - kok.clientHeight;
+    kok.style.setProperty("--okuma", toplam > 0 ? String(Math.min(1, window.scrollY / toplam)) : "0");
+    document.body.classList.toggle("kaydirildi", window.scrollY > 24);
+  };
+  window.addEventListener("scroll", () => kare || (kare = requestAnimationFrame(guncelle)), { passive: true });
+  window.addEventListener("resize", guncelle);
+  guncelle();
+
+  if (!("IntersectionObserver" in window)) return;
+  const gozcu = new IntersectionObserver(
+    (girisler) =>
+      girisler.forEach((g) => {
+        if (g.isIntersecting) {
+          g.target.classList.add("cizildi");
+          gozcu.unobserve(g.target);
+        }
+      }),
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+  const tara = () =>
+    document.querySelectorAll(".bolum-cizgili:not([data-cizgi])").forEach((el) => {
+      el.dataset.cizgi = "1";
+      gozcu.observe(el);
+    });
+  new MutationObserver(tara).observe(document.getElementById("kok"), { childList: true, subtree: true });
+  tara();
+}
+
 export function etkilesimleriKur() {
+  kaydirmaKur();
   dalgaKur();
   kartIsigiKur();
   belirmeKur();

@@ -39,6 +39,7 @@ import ZincirDurumu from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
 import Logo from "./Logo.jsx";
 import KayanCizgi from "./KayanCizgi.jsx";
+import { GecisNavLink } from "./GecisLink.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
 function CuzdanDugmesi() {
@@ -112,10 +113,10 @@ export default function Duzen() {
           </Link>
 
           <nav ref={menuRef} className="menu-baglantilari" aria-label="Ana menü">
-            <NavLink to="/" end>Seçimler</NavLink>
-            <NavLink to="/secim/yeni">Seçim oluştur</NavLink>
-            <NavLink to="/dogrula">Oyumu doğrula</NavLink>
-            <NavLink to="/nasil-calisir">Nasıl çalışır</NavLink>
+            <GecisNavLink to="/" end>Seçimler</GecisNavLink>
+            <GecisNavLink to="/secim/yeni">Seçim oluştur</GecisNavLink>
+            <GecisNavLink to="/dogrula">Oyumu doğrula</GecisNavLink>
+            <GecisNavLink to="/nasil-calisir">Nasıl çalışır</GecisNavLink>
             <KayanCizgi ad="ana-menu" kapRef={menuRef} />
           </nav>
 
