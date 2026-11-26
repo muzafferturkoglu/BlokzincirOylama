@@ -3377,3 +3377,27 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   .afis { box-shadow: none; border-radius: 0; }
   .afis, .afis * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---- Arama kutusu ---- */
+.arama {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.arama-simge { position: absolute; left: 16px; font-size: 1.3rem; color: var(--metin-soluk); pointer-events: none; }
+input.arama-kutusu {
+  padding: 14px 120px 14px 46px;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+}
+.arama-kutusu::-webkit-search-cancel-button { display: none; }
+.arama-sonuc { position: absolute; right: 52px; font-size: 0.64rem; }
+.arama-temizle {
+  position: absolute; right: 10px;
+  width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: var(--yuzey-2); color: var(--metin); font-size: 1.1rem; cursor: pointer;
+}
+.arama-temizle:hover { background: var(--vurgu); color: #fff; }

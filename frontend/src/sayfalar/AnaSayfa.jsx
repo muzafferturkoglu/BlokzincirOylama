@@ -144,6 +144,7 @@ export default function AnaSayfa() {
     return () => document.body.classList.remove("ana-sayfa");
   }, []);
   const [filtre, setFiltre] = useState("hepsi");
+  const [arama, setArama] = useState("");
   // Kart / liste görünümü: ziyaretçinin seçimi tarayıcıda hatırlanır
   const [gorunum, setGorunum] = useState(() => {
     try {
@@ -165,6 +166,12 @@ export default function AnaSayfa() {
   const { adres } = useCuzdan();
   const gosterilen = secimler
     ?.filter((s) => filtre === "hepsi" || s.asama === filtre)
+    .filter((s) => {
+      // Arama: seçimin adında ya da pusula adlarında geçiyor mu (Türkçe büyük/küçük harf duyarsız)
+      const q = arama.trim().toLocaleLowerCase("tr-TR");
+      if (!q) return true;
+      return [s.ad, ...s.pusulalar.map((p) => p.baslik ?? "")].some((m) => m.toLocaleLowerCase("tr-TR").includes(q));
+    })
     .sort((a, b) => SIRA[a.asama] - SIRA[b.asama] || b.id - a.id);
   // Öne çıkan: oylaması süren seçimlerden en çok seçmenlisi (kart görünümünde en üstte büyük pano)
   const oneCikan =
@@ -202,11 +209,32 @@ export default function AnaSayfa() {
           </div>
         </div>
 
+        {secimler && secimler.length > 0 && (
+          <div className="arama">
+            <span className="arama-simge" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              className="arama-kutusu"
+              value={arama}
+              onChange={(e) => setArama(e.target.value)}
+              placeholder="Seçim ya da pusula ara… (ör. apartman, milletvekili)"
+              aria-label="Seçimlerde ara"
+            />
+            {arama && (
+              <>
+                <span className="etiket-mono soluk arama-sonuc">{gosterilen.length} sonuç</span>
+                <button type="button" className="arama-temizle" onClick={() => setArama("")} aria-label="Aramayı temizle">
+                  ×
+                </button>
+              </>
+            )}
+          </div>
+        )}
         {yukleniyor && !secimler && <Yukleniyor />}
         {hata && <HataKutusu>Seçimler yüklenemedi: {hata.message}</HataKutusu>}
         {gosterilen &&
           (gosterilen.length === 0 ? (
-            <p className="soluk">Bu filtreye uyan seçim yok.</p>
+            <p className="soluk">{arama ? `“${arama}” ile eşleşen seçim yok.` : "Bu filtreye uyan seçim yok."}</p>
           ) : (
             <div key={`${filtre}-${gorunum}`} className={`secim-gorunumu gorunum-${gorunum}`}>
               {oneCikan && <OneCikanSecim secim={oneCikan} yonetici={ayni(adres, oneCikan.yonetici)} />}
