@@ -5289,3 +5289,39 @@ a.cuzdan-rozeti:hover { box-shadow: 0 4px 14px -6px rgba(10, 10, 10, 0.35); }
 .oynat-son { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--metin-soluk); }
 .oynat-son i { width: 8px; height: 8px; border-radius: 2px; background: var(--vurgu); }
 @media (max-width: 640px) { .oynat-kontrol { flex-wrap: wrap; } .oynat-zaman { flex-basis: 100%; order: 3; } }
+
+/* ==========================================================================
+   TELEFON DÜZELTMELERİ
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Seçim başlığı: eylem düğmeleri ayrı satırda, yatay */
+  .secim-basligi-ust { flex-wrap: wrap; }
+  .secim-basligi-eylemler { margin-left: 0; flex-basis: 100%; order: 3; }
+  .secim-basligi-eylemler .afis-dugmesi { padding: 6px 10px; }
+  .takvim-menu { left: 0; right: auto; width: min(280px, calc(100vw - 32px)); }
+
+  /* Yetki tablosu: her iş bir kart, yetkili roller etiket olarak */
+  .yetki-kabi { overflow: visible; padding: var(--b1) var(--b2); }
+  .yetki-tablosu { min-width: 0; }
+  .yetki-tablosu thead { display: none; }
+  .yetki-tablosu tbody tr { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+  .yetki-tablosu tbody th { flex-basis: 100%; padding: 0 0 4px; border: 0; }
+  .yetki-tablosu tbody td { padding: 0; border: 0; }
+  .yetki-tablosu tbody td.yok { display: none; }
+  .yetki-tablosu tbody td.var { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 0.8125rem; background: color-mix(in srgb, var(--vurgu) 9%, transparent); color: var(--metin); }
+  .yetki-tablosu tbody td.var::after { content: attr(data-rol); }
+  .yetki-tablosu tbody td.var .yetki-var { width: 8px; height: 8px; }
+  .yetki-tablosu tr.kimse::after { content: "Hiçbir rol"; font-size: 0.8125rem; color: var(--vurgu); font-weight: 600; }
+  .yetki-cuzdan td { display: inline-flex; gap: 4px; font-size: 0.8125rem; padding: 4px 10px !important; border-radius: 99px; background: color-mix(in srgb, var(--metin) 5%, transparent); }
+  .yetki-cuzdan td::before { content: attr(data-rol) ":"; color: var(--metin-soluk); }
+}
+@media (max-width: 480px) {
+  /* Üst menü: dört bağlantı da telefonda sığsın ("Nasıl çalışır" kesilmesin) */
+  .menu-baglantilari { justify-content: center; max-width: 100%; }
+  .menu-baglantilari a { padding: 7px 8px !important; font-size: 0.8rem !important; white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .menu-baglantilari { gap: 0 !important; padding: 4px !important; }
+  .menu-baglantilari a { padding: 7px 7px !important; font-size: 0.78rem !important; }
+}
+@media (max-width: 480px) { .menu-baglantilari a { padding: 7px 6px !important; letter-spacing: -0.01em; } }

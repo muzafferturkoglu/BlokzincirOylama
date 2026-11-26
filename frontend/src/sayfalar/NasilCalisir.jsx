@@ -199,7 +199,7 @@ function YetkiTablosu() {
             <tr key={is} style={{ "--sira": i }} className={izin.every((x) => !x) ? "kimse" : ""}>
               <th scope="row">{is}</th>
               {izin.map((x, j) => (
-                <td key={j} aria-label={`${ROLLER[j]}: ${x ? "evet" : "hayır"}`}>
+                <td key={j} data-rol={ROLLER[j]} className={x ? "var" : "yok"} aria-label={`${ROLLER[j]}: ${x ? "evet" : "hayır"}`}>
                   {x ? <span className="yetki-var" /> : <span className="yetki-yok">–</span>}
                 </td>
               ))}
@@ -207,10 +207,10 @@ function YetkiTablosu() {
           ))}
           <tr className="yetki-cuzdan">
             <th scope="row">Cüzdan gerekir mi?</th>
-            <td>Evet</td>
-            <td>Evet</td>
-            <td>Evet</td>
-            <td className="hayir">Hayır</td>
+            <td data-rol={ROLLER[0]}>Evet</td>
+            <td data-rol={ROLLER[1]}>Evet</td>
+            <td data-rol={ROLLER[2]}>Evet</td>
+            <td data-rol={ROLLER[3]} className="hayir">Hayır</td>
           </tr>
         </tbody>
       </table>
