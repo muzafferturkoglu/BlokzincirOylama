@@ -131,6 +131,46 @@ await olc("Oy verme", "Oy verme – henüz oy almamış adaya ilk oy", platform.
 await olc("Oy verme", "Oy verme – aynı seçmen ikinci pusulada", platform.connect(secmenler[0]).oyVer(1, ANKARA, 0, kanit(ankaraAgaci, secmenler[0].address)), "o pusulanın da ilk oyu olduğu için ilk oy maliyetinde");
 
 // ---------------------------------------------------------------------------
+// 7) Gizli oy (kapalı zarf): aynı 1000 kişilik liste, aynı kanıt uzunluğu
+// ---------------------------------------------------------------------------
+const simdi2 = await time.latest();
+const gBaslangic = simdi2 + GUN;
+const gBitis = gBaslangic + GUN;
+await olc("Gizli oy", "Gizli oylu seçim oluşturma", platform.gizliSecimOlustur("Gizli Seçim", gBaslangic, gBitis, GUN), "açık seçim oluşturmaya göre fark: zarf açma süresi kaydı");
+const gizliSecim = Number(await platform.secimSayisi());
+await (await platform.bolgeEkle(gizliSecim, "Gizli Bölge")).wait();
+const gBolge = Number((await platform.secimBolgeleri(gizliSecim))[0]);
+await (await platform.pusulaEkle(gizliSecim, "Başkan", 0, secenekler(5), [])).wait();
+const gPusula = Number((await platform.secimPusulalari(gizliSecim))[0]);
+await (await platform.secmenListesiBaslat(gBolge, ankaraAgaci.root, ankaraListesi.length)).wait();
+for (let i = 0; i < ankaraListesi.length; i += 500) {
+  await (await platform.secmenleriYayinla(gBolge, ankaraListesi.slice(i, i + 500))).wait();
+}
+await time.increaseTo(gBaslangic);
+const zarflar = [];
+for (let i = 0; i < 3; i++) {
+  const sifre = ethers.id(`sifre-${i}`);
+  const secenekNo = i === 2 ? 3 : 0;
+  const zarf = await platform.zarfKodu(gPusula, secmenler[i].address, secenekNo, sifre);
+  zarflar.push({ secmen: secmenler[i].address, secenekNo, sifre });
+  await olc(
+    "Gizli oy",
+    i === 0 ? "Zarf atma – pusuladaki İLK zarf" : "Zarf atma – sonraki zarf",
+    platform.connect(secmenler[i]).zarfAt(gPusula, gBolge, zarf, kanit(ankaraAgaci, secmenler[i].address)),
+    i === 0 ? `1000 kişilik liste, kanıt ${kanitUzunlugu} adım` : "tipik zarf",
+  );
+}
+await time.increaseTo(gBitis);
+for (const [i, z] of zarflar.entries()) {
+  await olc(
+    "Gizli oy",
+    ["Zarf açma – pusuladaki İLK açılış", "Zarf açma – aynı adaya sonraki", "Zarf açma – henüz oy almamış adaya ilk"][i],
+    platform.zarfAc(gPusula, z.secmen, z.secenekNo, z.sifre),
+    i === 1 ? "tipik açılış; kanıt gerekmez (zarf zaten listedeki seçmene ait)" : "",
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Raporu yaz
 // ---------------------------------------------------------------------------
 const bicim = (n) => Number(n).toLocaleString("tr-TR");
@@ -165,7 +205,8 @@ md += `
 - **Sözleşmenin yüklenmesi** platform başına bir kez yapılır; sonraki tüm seçimler aynı sözleşmeyi kullanır.
 - **İlk oy neden daha pahalı?** Ethereum'da boş bir kayıt alanına ilk kez değer yazmak, dolu bir alanı güncellemekten çok daha pahalıdır. Bir pusuladaki ilk oy, sayaçları sıfırdan başlattığı için daha fazla gas harcar.
 - **Adres yayınlama** maliyeti adres sayısıyla doğru orantılıdır; parça büyüdükçe işlem başına sabit maliyet paylaşıldığı için adres başına maliyet düşer ve büyük parçalarda **adres başına yaklaşık 1.000 gas**'a iner. Listenin ilk parçası, "yayınlanan adres sayısı" sayacını sıfırdan yazdığı için (yukarıdaki "ilk oy" ile aynı nedenle) ek maliyet taşır; bu yüzden 1 adreslik ilk parça 10 adreslik ikinci parçadan pahalı görünür.
-- **Tipik bir oy** (sayaçları zaten başlamış bir pusulada) yaklaşık **96.500 gas** harcar. Pusula başına yalnızca ilk birkaç oy daha pahalıdır.
+- **Tipik bir oy** (sayaçları zaten başlamış bir pusulada) yaklaşık **98.800 gas** harcar. Pusula başına yalnızca ilk birkaç oy daha pahalıdır. (Sürüm 0.2.0 ile oy başına ≈2.300 gas arttı: sözleşme her oyda seçimin gizli oylu olup olmadığına bakar.)
+- **Gizli oy** iki işlemden oluşur: oylama sırasında *zarf atma* (liste kanıtı burada kontrol edilir) ve oylama bitince *zarf açma* (sayım burada yapılır). Seçmen başına toplam maliyet açık oydan yüksektir; karşılığında oylama sürerken ara sonuç hiç kimse tarafından görülemez. Tipik değerlerle seçmen başına gizli oy ≈ 130.900 (zarf) + 84.800 (açma) ≈ **215.700 gas**, açık oyun (≈98.800) yaklaşık **2,2 katı**.
 - **Oy verme** maliyeti seçmen listesinin büyüklüğünden neredeyse bağımsızdır: liste 2 katına çıktığında kanıta yalnızca 1 adım eklenir. Bunun ayrıntılı ölçümü ölçeklenebilirlik analizinde yapılmıştır.
 `;
 

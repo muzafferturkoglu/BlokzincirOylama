@@ -13,6 +13,7 @@ Ayrıntılar ve demo hesapları: [docs/DEMO.md](docs/DEMO.md)
 
 - **Genel amaçlı:** apartman toplantısından ülke seçimine; bölgeler, bölgeye özel pusulalar, aday seçimi ve referandum.
 - **Değiştirilemez kurallar:** oylama başlayınca her şey kilitlenir; her seçmen her pusulada bir kez oy verir.
+- **İsteğe bağlı gizli oy (kapalı zarf):** oylama sürerken oylar zarflarda durur, ara sonucu yönetici dahil kimse göremez; oylama bitince seçmenler zarflarını açar.
 - **Gizli liste, açık denetim:** seçmen listesi blokzincirde parmak izi (Merkle kökü) olarak tutulur; herkes listeyi yeniden hesaplayıp karşılaştırabilir.
 - **Kendin doğrula:** QR kodlu oy makbuzu, "Oyumu doğrula" ekranı ve tüm oyları tarayıcıda yeniden sayan "Sayımı kendin yap".
 - **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar, katılım halkaları ve bölge haritası.

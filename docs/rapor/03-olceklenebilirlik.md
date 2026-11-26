@@ -2,12 +2,12 @@
 
 > Bu dosya `blockchain/scripts/olceklenebilirlik.js` tarafından otomatik üretilmiştir. Yeniden üretmek için `blockchain` klasöründe `npm run olcek` çalıştırın.
 >
-> Ölçüm tarihi: 21.11.2026 · Sözleşme sürümü: 0.1.0 · Solidity 0.8.28 (optimizasyon açık) · Hardhat yerel ağı · Parça büyüklüğü: 500 adres/işlem
+> Ölçüm tarihi: 26.11.2026 · Sözleşme sürümü: 0.2.0 · Solidity 0.8.28 (optimizasyon açık) · Hardhat yerel ağı · Parça büyüklüğü: 500 adres/işlem
 
 ## Sonuç
 
 - **Bizim yöntemimiz (B), seçmen listesini klasik yönteme (A) göre yaklaşık 23,9 kat daha ucuza kaydeder** ve listeyi yine de herkese açık tutar.
-- **Oy verme maliyeti liste büyüklüğünden neredeyse bağımsızdır:** liste 2 kişiden 65.536 kişiye (32.768 kat) büyüdüğünde bir oyun maliyeti yalnızca %12,6 artmıştır.
+- **Oy verme maliyeti liste büyüklüğünden neredeyse bağımsızdır:** liste 2 kişiden 65.536 kişiye (32.768 kat) büyüdüğünde bir oyun maliyeti yalnızca %12,3 artmıştır.
 
 ## 1. Seçmen listesini kaydetmenin maliyeti (gas)
 
@@ -19,7 +19,7 @@
 
 | Seçmen sayısı | A) Klasik | B) Bizim yöntem | C) Yalnız parmak izi | A / B | Nasıl elde edildi |
 |---|---:|---:|---:|---:|---|
-| 10 | 251.253 | 167.186 | 100.823 | 1,5 kat | ölçüldü |
+| 10 | 251.253 | 167.164 | 100.823 | 1,5 kat | ölçüldü |
 | 1.000 | 22.979.962 | 1.063.065 | 100.835 | 21,6 kat | ölçüldü |
 | 1.000.000 | 22.979.974.000 | 961.640.835 | 100.835 | 23,9 kat | ölçülen ${PARCA}'lük parça maliyetinden hesaplandı |
 
@@ -41,19 +41,19 @@ Her satırda, o büyüklükteki listeye kayıtlı bir seçmenin **tipik oyu** (b
 
 | Listedeki seçmen | Kanıt uzunluğu (adım) | Bir oyun maliyeti (gas) |
 |---:|---:|---:|
-| 2 | 1 | 89.704 |
-| 16 | 4 | 91.965 |
-| 256 | 8 | 94.997 |
-| 1.024 | 10 | 96.499 |
-| 4.096 | 12 | 97.998 |
-| 16.384 | 14 | 99.525 |
-| 65.536 | 16 | 101.025 |
-| 1.000.000 *(hesaplanan)* | 20 | ≈ 104.047 |
-| 10.000.000 *(hesaplanan)* | 24 | ≈ 107.067 |
+| 2 | 1 | 92.003 |
+| 16 | 4 | 94.264 |
+| 256 | 8 | 97.296 |
+| 1.024 | 10 | 98.798 |
+| 4.096 | 12 | 100.297 |
+| 16.384 | 14 | 101.824 |
+| 65.536 | 16 | 103.324 |
+| 1.000.000 *(hesaplanan)* | 20 | ≈ 106.346 |
+| 10.000.000 *(hesaplanan)* | 24 | ≈ 109.366 |
 
 - Kanıtın her adımı oy maliyetine yaklaşık **755 gas** ekler (ölçümlere uydurulan doğrunun eğimi).
 - Liste **2 katına** çıktığında kanıta yalnızca **1 adım** eklenir. Bu yüzden maliyet seçmen sayısıyla değil, onun **logaritmasıyla** artar.
-- Hesaplanan satırlar, ölçülen değerlere uydurulan doğrudan (oy maliyeti ≈ 88.949 + 755 × adım) elde edilmiştir.
+- Hesaplanan satırlar, ölçülen değerlere uydurulan doğrudan (oy maliyeti ≈ 91.248 + 755 × adım) elde edilmiştir.
 
 ## Sınırlar
 

@@ -1,6 +1,6 @@
 # Tehdit Modeli
 
-> Hazırlanma tarihi: 21.11.2026 · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.1.0) · Testler: `blockchain/test/OylamaPlatformu.test.js` (78 test)
+> Hazırlanma tarihi: 21.11.2026 · Güncelleme: 26.11.2026 (gizli oy) · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.2.0) · Testler: `blockchain/test/OylamaPlatformu.test.js` (95 test)
 
 Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bunlara nasıl karşılık verdiğini ve bunun hangi otomatik testle kanıtlandığını listeler.
 
@@ -10,9 +10,11 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 
 | Sonuç | Anlamı | Tehdit sayısı |
 |---|---|---:|
-| ✅ **Engellenir** | Sözleşme işlemi reddeder (21'i otomatik testle kanıtlanmıştır; 3'ü — T-28, T-30, T-31 — tasarım gereği uygulanamaz) | 24 |
-| 🔍 **Tespit edilir** | Sözleşme engelleyemez, ancak her şey zincirde açık olduğu için gözlemciler fark edebilir (T-14 kısmen) | 6 |
-| ⚠️ **Kapsam dışı** | Bilinen sınır; raporda tartışılır, gelecek çalışma önerisi vardır (T-16 ve K-01…K-06) | 7 |
+| ✅ **Engellenir** | Sözleşme işlemi reddeder (25'i otomatik testle kanıtlanmıştır; 4'ü — T-28, T-30, T-31, G-05 — tasarım gereği uygulanamaz) | 29 |
+| 🔍 **Tespit edilir** | Sözleşme engelleyemez, ancak her şey zincirde açık olduğu için gözlemciler fark edebilir (T-14 kısmen) | 8 |
+| ⚠️ **Kapsam dışı** | Bilinen sınır; raporda tartışılır, gelecek çalışma önerisi vardır (T-16, K-01…K-06 ve G-07) | 8 |
+
+Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayrı tehditler [bölüm 5b](#5b-gizli-oy-kapalı-zarf)'dedir (G-01…G-08).
 
 ## Roller
 
@@ -80,14 +82,31 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 | T-30 | Sayaçlarda **taşma** (çok büyük sayılar) | ✅ | Solidity 0.8 tüm aritmetik işlemleri otomatik olarak taşma kontrolünden geçirir. |
 | T-31 | **Yeniden giriş (reentrancy)** saldırısı | ✅ | Sözleşme para (ETH) göndermez ve dış sözleşme çağırmaz; bu saldırı türü uygulanamaz. |
 
+## 5b. Gizli oy (kapalı zarf)
+
+Gizli oylu seçimde seçmen oylama sırasında yalnızca **zarfını** (seçimin parmak izi: `keccak256(pusula, seçmen, seçenek, 256 bit rastgele gizli şifre)`) zincire yazar. Oylama bitince zarf, seçenek ve gizli şifreyle açılır; oy ancak o anda sayılır. Açık oydaki tüm kurallar (zaman, liste, bölge, tek oy) zarf atarken aynen uygulanır.
+
+| # | Tehdit | Sonuç | Nasıl | Kanıtlayan test |
+|---|---|:---:|---|---|
+| G-01 | Oylama sürerken **ara sonucu** öğrenmek (seçmen, yönetici ya da zinciri okuyan biri) | ✅ | Oylama sırasında sözleşmede hiç sayım yapılmaz; zarflar oylama bitmeden açılamaz | *zarf atılınca seçim GÖRÜNMEMELİ*; *zarflar oylama sürerken AÇILAMAZ* |
+| G-02 | Zarfı **başka bir seçenekle** açarak oyu sonradan değiştirmek | ✅ | Parmak izi yalnızca ilk seçilen seçenek ve şifreyle tutar | *HİLE: zarf başka bir seçenekle ya da yanlış şifreyle açılamaz* |
+| G-03 | Başkasının zarfını **kopyalayıp** kendi oyu gibi kullanmak | ✅ | Zarfın içine seçmenin adresi de katılır; kopya zarf açılamaz | *HİLE: başkasının zarfını kopyalayan seçmen onu kendi oyu olarak açamaz* |
+| G-04 | Aynı zarfı **iki kez açıp** iki oy saydırmak | ✅ | Her zarf yalnızca bir kez açılır | *aynı zarf iki kez açılamaz* |
+| G-05 | Zarfın içeriğini **tahmin etmek** (seçenekleri tek tek deneyerek) | ✅ | 256 bitlik rastgele şifre yüzünden deneme yoluyla bulmak pratikte imkânsızdır (tasarım gereği) | — |
+| G-06 | **Seçici açma:** açılan zarflara bakıp sonucu beğenmeyen bir grubun kendi zarflarını açmaması | 🔍 | Sözleşme açmaya zorlayamaz; ancak atılan ve açılan zarf sayıları herkese açıktır (sitede "X zarf açıldı" olarak görünür) | — |
+| G-07 | **Açma kodunun kaybolması:** seçmen kodu kaybederse oyu sayılmaz | ⚠️ | Kod iki yerde saklanır: tarayıcıda ve makbuzda (metin + QR). Yine de kaybolursa kurtarılamaz — gizliliğin bedeli | Gelecek çalışma: eşik şifreleme ile seçmen katılımı gerektirmeyen otomatik açma |
+| G-08 | **Açma kodunun çalınması** | 🔍 | Kodu ele geçiren zarfı açabilir ama oyu **değiştiremez** (yalnızca gerçek seçimle açılır); ancak seçmenin seçimini erken öğrenmiş olur | — |
+
+**Not:** Gizli oy, oylama **süresince** gizlilik sağlar (K-02'yi gizli seçimlerde çözer). Zarf açıldıktan sonra o cüzdanın neye oy verdiği zincirde görülebilir; "kimin kime oy verdiği sonsuza kadar bilinmesin" düzeyi (K-01) sıfır bilgi ispatı gerektirir ve kapsam dışıdır.
+
 ## 6. Kapsam dışı tehditler (bilinen sınırlar)
 
 Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun "Sınırlar ve Gelecek Çalışmalar" bölümünde tartışılır.
 
 | # | Tehdit | Neden kapsam dışı | Gelecek çalışma önerisi |
 |---|---|---|---|
-| K-01 | **Oy gizliliği:** Kimin kime oy verdiği zincirde görülebilir | Tam gizli oy ileri düzey kriptografi gerektirir | Taahhüt-açıklama (commit-reveal) ile oylama süresince gizlilik; sıfır bilgi ispatları ile tam gizlilik |
-| K-02 | **Ara sonuçların görülmesi:** Veri herkese açık olduğu için oylama sürerken sonuçlar hesaplanabilir | K-01 ile aynı neden. Web sitesi sonuçları yalnızca seçim bitince gösterir, ama veri zincirde okunabilir | Taahhüt-açıklama |
+| K-01 | **Oy gizliliği:** Kimin kime oy verdiği zincirde görülebilir (gizli oyda da zarf açıldıktan sonra) | Tam gizli oy ileri düzey kriptografi gerektirir | Sıfır bilgi ispatları ile tam gizlilik |
+| K-02 | **Ara sonuçların görülmesi** (yalnızca **açık oylu** seçimlerde): veri herkese açık olduğu için oylama sürerken sonuçlar hesaplanabilir | Web sitesi sonuçları yalnızca seçim bitince gösterir, ama veri zincirde okunabilir | **Sürüm 0.2.0'da çözüldü:** seçim "gizli oy (kapalı zarf)" olarak kurulursa ara sonuç hesaplanamaz (bkz. G-01) |
 | K-03 | **Baskı ve oy satın alma:** Oy açık olduğu için seçmen oyunu kanıtlayabilir | Gizli oy olmadan çözülemez | Gizli oy + yeniden oy verme hakkı |
 | K-04 | **Kimlik doğrulama:** "Bu cüzdan gerçekten bu kişinin mi?" (bkz. T-16) | Blokzincirin dışında, resmi bir kimlik sistemi gerektirir | e-Devlet vb. ile entegrasyon |
 | K-05 | **Cüzdan anahtarının çalınması** | Kullanıcının kendi cihaz güvenliği | Donanım cüzdanı, sosyal kurtarma |
@@ -107,6 +126,7 @@ Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun 
 
 ## Değerlendirme
 
-- Sözleşmenin **kendisinin** engellediği 24 tehdidin 21'i otomatik testlerle kanıtlanmıştır; kalan 3'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş) tasarım ve dil özellikleri gereği uygulanamaz.
+- Sözleşmenin **kendisinin** engellediği 29 tehdidin 25'i otomatik testlerle kanıtlanmıştır; kalan 4'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş, zarf içeriğinin tahmin edilmesi) tasarım ve dil özellikleri gereği uygulanamaz.
+- Gizli oy, açık oyun en önemli sınırı olan **ara sonuçların görülmesini** (K-02) gizli seçimlerde ortadan kaldırır; bedeli seçmenin oylama bitince zarfını açması gerekmesidir (G-07) ve oy başına yaklaşık 2,2 kat gas harcanmasıdır (bkz. işlem maliyetleri).
 - Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için şeffaflık panelindeki liste doğrulama ve çift kayıt taraması ile oy doğrulama sayfası arayüzde hazırdır. Çift kayıt senaryosu `npm run demo:cift-kayit` ile canlı gösterilebilir.
 - Kapsam dışı tehditler (⚠️) blokzincir tabanlı oylamanın genel ve bilinen sorunlarıdır; proje bunları gizlemek yerine açıkça tartışır.

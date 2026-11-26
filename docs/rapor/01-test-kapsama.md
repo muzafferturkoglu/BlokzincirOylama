@@ -1,6 +1,6 @@
 # Test Kapsama Sonuçları
 
-> Ölçüm tarihi: 21.11.2026 · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.1.0) · Araç: Hardhat 3.22.0 yerleşik kapsama ölçümü
+> Ölçüm tarihi: 26.11.2026 · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.2.0, gizli oy eklendi) · Araç: Hardhat 3.22.0 yerleşik kapsama ölçümü
 
 ## Özet
 
@@ -8,12 +8,12 @@
 |---|---|
 | Satır kapsama (line coverage) | **%100** |
 | İfade kapsama (statement coverage) | **%100** |
-| Toplam otomatik test | **78** |
-| Bunlardan kural ihlali / saldırı testi (işlemin reddedildiğini kanıtlayan) | **52** |
-| Sözleşmedeki hata türü sayısı | 26 |
-| En az bir testte tetiklenen hata türü | **26 / 26** |
+| Toplam otomatik test | **95** |
+| Bunlardan kural ihlali / saldırı testi (işlemin reddedildiğini kanıtlayan) | **64** |
+| Sözleşmedeki hata türü sayısı | 34 |
+| En az bir testte tetiklenen hata türü | **34 / 34** |
 
-Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. (Ölçeklenebilirlik analizinde karşılaştırma için kullanılan `olcum/KlasikListe.sol` sözleşmesi de %100 kapsanmaktadır; bu sözleşme platformun parçası değildir.) Ayrıca sözleşmenin tanımladığı 26 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
+Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. (Ölçeklenebilirlik analizinde karşılaştırma için kullanılan `olcum/KlasikListe.sol` sözleşmesi de %100 kapsanmaktadır; bu sözleşme platformun parçası değildir.) Ayrıca sözleşmenin tanımladığı 34 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
 
 ## Testlerin dağılımı
 
@@ -28,7 +28,8 @@ Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. 
 | Seçmen listesi kaydı | 13 | 8 |
 | Pusulalar | 15 | 11 |
 | Oy verme | 17 | 14 |
-| **Toplam** | **78** | **52** |
+| Gizli oy (kapalı zarf) | 17 | 12 |
+| **Toplam** | **95** | **64** |
 
 ## Test adlarındaki etiketler
 

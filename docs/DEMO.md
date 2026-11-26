@@ -9,6 +9,9 @@ Tüm komutlar `blockchain` klasöründe çalıştırılır.
 |---|---|---|---|---|
 | **Haziran Genel Kurulu – Çınar Apartmanı** | Küçük | 1 (Apartman Sakinleri), görevli yok | Yönetici seçimi · "Asansör yapılsın mı?" (Evet/Hayır/Çekimser) · "Aidat 750 TL'ye çıkarılsın mı?" (Evet/Hayır) | 5 |
 | **2028 Genel Seçimi (Demo)** | Büyük | 3 (Ankara 1, İzmir 1, İstanbul 1), her birinin görevlisi var | Cumhurbaşkanlığı (tüm bölgeler) · Milletvekili – Ankara 1 · Milletvekili – İzmir 1 · Milletvekili – İstanbul 1 | 10 |
+| **Satranç Kulübü Başkanlığı (Gizli Oy)** | Küçük, **gizli oy** | 1 (Kulüp Üyeleri = apartman sakinleri #5–#9) | Kulüp Başkanı · "Yıllık aidat 600 TL olsun mu?" (Evet/Hayır) | 5 |
+
+Gizli oylu seçimde oylama sürerken oylar kapalı zarftadır; oylama bitince zarflar **1 gün** içinde açılır, kesin sonuç bu süre dolunca çıkar.
 
 Aday ve parti adları hayalidir.
 
@@ -73,6 +76,7 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:bitir` | Saati oylamanın sonuna ileri sarar → **Bitti** aşaması, sonuçlar görünür |
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
 | `npm run demo:cift-kayit` | Görevli hatasıyla bir seçmenin iki bölgeye kaydedildiği örnek seçim kurar; şeffaflık paneli bunu yakalar (tehdit modeli T-14) |
+| `npm run demo:zarflari-ac` | Gizli seçimde örnek zarfları açar (oylama bittikten sonra); sonuncusunu canlı açmak için kapalı bırakır. Açma kodları yalnızca `blockchain/demo-cikti/zarflar.json` dosyasındadır |
 | `npm run demo:sayac` | Demo hesaplarının işlem sayacını MetaMask'in hatırladığından büyük bir değere çıkarır ("nonce" hatasını önler; `Demoyu-Baslat.cmd` bunu kendisi yapar) |
 
 Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv](ornek-secmen-listesi.csv) (#10–#13 hesapları).
@@ -83,7 +87,8 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 2. `demo:baslat` → oylama başlar, ayarlar **kilitlenir**.
 3. `demo:ornek-oylar` → sonuç ekranları dolsun.
 4. Web sitesinden kalan seçmenlerle (#9, #13, #16, #19) canlı oy verilir.
-5. `demo:bitir` → sonuçlar açıklanır; sonuç sayfası ilk açılışta kazanan anonsunu oynatır.
+5. `demo:bitir` → açık oylu seçimlerin sonuçları açıklanır; sonuç sayfası ilk açılışta kazanan anonsunu oynatır. Gizli seçim **"Zarflar açılıyor"** aşamasına geçer.
+6. *(Gizli oy)* Oylama sırasında #9 hesabıyla kulüp seçiminde **zarf atın** (makbuzda açma kodu ve QR çıkar). `demo:bitir`'den sonra aynı hesapla "Oy ver" sayfasında **"Zarfı aç"** deyin; `demo:zarflari-ac` diğer zarfları açar. `demo:sonraki-asama` açma süresini bitirir, kesin sonuç ve anons görünür.
 
 ### Sitede gösterilecek yerler
 
@@ -95,6 +100,7 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 | Hazır şablonlar (apartman, kulüp, öğrenci temsilciliği, genel seçim), canlı önizleme | Seçim oluştur |
 | Geri sayım, katılım halkaları, **bölge haritası**, **canlı oy akışı**, **afiş ve QR kodu** | Seçim → Genel bakış |
 | Mühür animasyonu, 4 adımlı oy yolculuğu, **QR kodlu ve indirilebilir makbuz** | Seçim → Oy ver |
+| **Gizli oy:** oy türü seçimi (Seçim oluştur), kapalı zarf, zarf makbuzu (açma kodu + QR), "Zarfı aç" ve "Kodla aç" | Satranç Kulübü seçimi → Oy ver |
 | **Sayımı kendin yap** (bağımsız sayım), **CSV indir**, kazanan anonsu | Seçim → Sonuçlar |
 | Liste doğrulaması, çift kayıt kontrolü, oyların zaman içindeki birikimi, kayıt notları | Seçim → Şeffaflık paneli |
 | Adım adım kontroller ve canlı onay sayısı | Oyumu doğrula |

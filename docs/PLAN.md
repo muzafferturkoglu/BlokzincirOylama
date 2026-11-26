@@ -104,7 +104,7 @@ Oy değiştirme hakkı · seçmenin ücret ödememesi · sandalye hesabı/baraj 
 
 ## 11. Bilinen sınırlar (raporda yazılacak)
 
-Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy riski · seçmenin işlem ücreti · erişilebilirlik · hukuki altyapı · görevlinin açıkça sahte adres eklemesi · çok büyük listelerde tarayıcının yavaşlaması
+Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açılınca görünür) · kimlik doğrulama zincir dışında · baskı altında oy riski · seçmenin işlem ücreti · erişilebilirlik · hukuki altyapı · görevlinin açıkça sahte adres eklemesi · çok büyük listelerde tarayıcının yavaşlaması
 
 ## 12. Yol haritası
 
@@ -120,7 +120,8 @@ Oylar gizli değil · kimlik doğrulama zincir dışında · baskı altında oy 
 | 7. Özgünlük katmanı | CSV, görevli paneli, doğrulama, şeffaflık paneli, grafikler | ✅ |
 | 8. Cilalama | Tasarım, Türkçe hata mesajları, telefonda görünüm | ✅ |
 | 9. Rapor ve sunum | Diyagramlar, tablolar, jüri soru-cevap | ⏳ |
-| 10. (İsteğe bağlı) | Gizli oy, yayınlama | ⏳ |
+| 10. Gizli oy | Kapalı zarf (commit-reveal), isteğe bağlı; zarf atma/açma ekranları, demo | ✅ (95 test, sürüm 0.2.0) |
+| 11. (İsteğe bağlı) | İnternette yayınlama | ⏳ |
 
 ## 13. Değişiklik kuralı
 
