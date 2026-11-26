@@ -2922,3 +2922,193 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   .zengin-sag .kart-eylemler { grid-column: 1 / -1; }
   .gorunum-dugmesi { margin-left: 0; }
 }
+
+/* ==========================================================================
+   NASIL ÇALIŞIR sayfası
+   ========================================================================== */
+.nc-sema {
+  position: relative;
+  padding: 32px 28px 24px;
+  border: 1px solid var(--cizgi);
+  border-radius: 16px;
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+  margin-bottom: 48px;
+}
+.nc-hat {
+  position: relative;
+  height: 4px;
+  margin: 26px 12.5% 0;
+  border-radius: 4px;
+  background: var(--yuzey-2);
+}
+.nc-hat-dolu {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--vurgu-acik), var(--vurgu));
+  transition: width 0.9s var(--akis);
+}
+.nc-oy {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 6px;
+  background: var(--vurgu);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--vurgu) 20%, transparent);
+  transition: left 0.9s var(--akis);
+  animation: oyDon 2.6s var(--akis) infinite;
+}
+@keyframes oyDon {
+  0% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(90deg) scale(1.15); }
+  100% { transform: rotate(90deg) scale(1); }
+}
+.nc-duraklar {
+  list-style: none;
+  margin: -16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.nc-duraklar button {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--metin-soluk);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.3s, background 0.3s;
+}
+.nc-duraklar button:hover { background: var(--yuzey-2); }
+.nc-no {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  width: 34px;
+  height: 34px;
+  margin-top: -50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--cizgi);
+  background: var(--yuzey);
+  transition: all 0.4s var(--akis);
+}
+.nc-ad { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+.nc-alt { font-size: 0.62rem; }
+.nc-duraklar .gecti button { color: var(--metin); }
+.nc-duraklar .gecti .nc-no { border-color: var(--basari); background: var(--basari); color: #fff; }
+.nc-duraklar .aktif button { color: var(--metin); }
+.nc-duraklar .aktif .nc-no {
+  border-color: var(--vurgu);
+  background: var(--vurgu);
+  color: #fff;
+  transform: scale(1.15);
+  animation: halka 1.6s ease-out infinite;
+}
+.nc-aciklama {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--yuzey-2);
+  animation: sayfaGel 0.5s var(--akis) both;
+}
+.nc-aciklama-no { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--vurgu); letter-spacing: -0.04em; }
+.nc-aciklama p { margin: 0; font-size: 1.08rem; line-height: 1.55; max-width: 62ch; }
+.nc-sema-alt { margin-top: 14px; font-size: 0.64rem; text-align: center; }
+.nc-oynat { border: 0; background: none; color: var(--vurgu); font: inherit; cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.nc-roller { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.nc-rol { padding: 20px; }
+.nc-rol-no { font-family: var(--mono); font-size: 0.7rem; color: var(--vurgu); font-weight: 600; }
+.nc-rol h3 { margin: 8px 0 6px; font-size: 1.2rem; }
+.nc-rol p { margin: 0; color: var(--metin-soluk); font-size: 0.95rem; }
+
+.nc-sorular { display: grid; gap: 10px; }
+.nc-soru {
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--yuzey);
+  transition: box-shadow 0.25s;
+}
+.nc-soru[open] { box-shadow: var(--golge); }
+.nc-soru summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.nc-soru summary::-webkit-details-marker { display: none; }
+.nc-soru summary::after {
+  content: "+";
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--yuzey-2);
+  font-size: 1.2rem;
+  transition: transform 0.3s var(--akis), background 0.2s, color 0.2s;
+}
+.nc-soru[open] summary::after { transform: rotate(45deg); background: var(--vurgu); color: #fff; }
+.nc-cevap { padding: 0 20px 18px; color: var(--metin-soluk); line-height: 1.6; animation: sayfaGel 0.4s var(--akis) both; }
+
+.nc-cagri {
+  margin-top: 48px;
+  padding: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: radial-gradient(500px circle at 100% 0%, var(--vurgu-acik), transparent 70%), var(--yuzey);
+}
+.nc-cagri h2 { margin: 0; }
+
+@media (max-width: 700px) {
+  .nc-sema { padding: 24px 12px 18px; }
+  .nc-ad { font-size: 0.95rem; }
+  .nc-alt { display: none; }
+  .nc-aciklama { grid-template-columns: 1fr; gap: 8px; padding: 16px; }
+  .nc-aciklama-no { font-size: 1.6rem; }
+}
+
+/* Dört menü bağlantısı orta genişlikte de tek satırda kalsın */
+.menu-baglantilari { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .menu-baglantilari { gap: 18px; font-size: 0.95rem; }
+  .tema-yazi { display: none; }
+  .tema-dugmesi { padding: 0 11px; }
+}
+@media (max-width: 860px) {
+  .menu-baglantilari { overflow-x: auto; scrollbar-width: none; }
+}
+@media (max-width: 1100px) {
+  .ust-menu-ic { gap: 18px; }
+  .menu-baglantilari { gap: 14px; font-size: 0.9rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
+@media (min-width: 861px) {
+  .ust-menu-ic { flex-wrap: nowrap; }
+}
+.nasil-baglanti { grid-column: 1 / -1; justify-self: start; color: var(--vurgu); text-decoration: none; font-size: 0.72rem; margin-top: 4px; }
+.nasil-baglanti:hover { text-decoration: underline; }

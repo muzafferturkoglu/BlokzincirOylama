@@ -8,6 +8,7 @@
 //   /secim/:secimId/seffaflik      Şeffaflık paneli
 //   /secim/:secimId/gorevli        Görevli paneli
 //   /dogrula                       Oyumu doğrula
+//   /nasil-calisir                 Nasıl çalışır (anlatım)
 
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
@@ -24,6 +25,7 @@ const Sonuclar = lazy(() => import("./sayfalar/Sonuclar.jsx"));
 const SeffaflikPaneli = lazy(() => import("./sayfalar/SeffaflikPaneli.jsx"));
 const GorevliPaneli = lazy(() => import("./sayfalar/GorevliPaneli.jsx"));
 const OyumuDogrula = lazy(() => import("./sayfalar/OyumuDogrula.jsx"));
+const NasilCalisir = lazy(() => import("./sayfalar/NasilCalisir.jsx"));
 const Bulunamadi = lazy(() => import("./sayfalar/Bulunamadi.jsx"));
 
 export default function Uygulama() {
@@ -40,6 +42,7 @@ export default function Uygulama() {
         <Route path="secim/:secimId/seffaflik" element={<SeffaflikPaneli />} />
         <Route path="secim/:secimId/gorevli" element={<GorevliPaneli />} />
         <Route path="dogrula" element={<OyumuDogrula />} />
+        <Route path="nasil-calisir" element={<NasilCalisir />} />
         <Route path="*" element={<Bulunamadi />} />
       </Route>
     </Routes>

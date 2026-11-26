@@ -31,6 +31,7 @@ export default function AltBilgi() {
           <Link to="/">Seçimler</Link>
           <Link to="/secim/yeni">Seçim oluştur</Link>
           <Link to="/dogrula">Oyumu doğrula</Link>
+          <Link to="/nasil-calisir">Nasıl çalışır</Link>
         </nav>
 
         <div className="alt-bilgi-sutun">

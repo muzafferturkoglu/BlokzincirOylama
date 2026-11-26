@@ -29,7 +29,7 @@ function TemaDugmesi() {
       aria-label={`Tema: ${TEMA_ADLARI[tema]}. ${TEMA_ADLARI[sonraki]} temasına geçmek için tıklayın.`}
     >
       <span className={`tema-simge ${tema}`} aria-hidden="true" />
-      {TEMA_ADLARI[tema]}
+      <span className="tema-yazi">{TEMA_ADLARI[tema]}</span>
     </button>
   );
 }
@@ -92,7 +92,7 @@ function gecisAnahtari(yol) {
   return m ? `/secim/${m[1]}` : yol;
 }
 
-const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula" };
+const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır" };
 
 export default function Duzen() {
   const menuRef = useRef(null);
@@ -115,6 +115,7 @@ export default function Duzen() {
             <NavLink to="/" end>Seçimler</NavLink>
             <NavLink to="/secim/yeni">Seçim oluştur</NavLink>
             <NavLink to="/dogrula">Oyumu doğrula</NavLink>
+            <NavLink to="/nasil-calisir">Nasıl çalışır</NavLink>
             <KayanCizgi ad="ana-menu" kapRef={menuRef} />
           </nav>
 

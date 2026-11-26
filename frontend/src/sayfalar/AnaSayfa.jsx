@@ -90,6 +90,9 @@ function NasilCalisir() {
           <p>{metin}</p>
         </div>
       ))}
+      <Link to="/nasil-calisir" className="nasil-baglanti etiket-mono">
+        Adım adım anlatım →
+      </Link>
     </section>
   );
 }
