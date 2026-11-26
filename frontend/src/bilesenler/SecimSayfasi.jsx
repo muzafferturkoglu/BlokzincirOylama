@@ -90,6 +90,13 @@ export default function SecimSayfasi({ children }) {
               <div className="geri-sayim-metin">{zamanDegeri}</div>
             </div>
           )}
+          <ZamanCizelgesi
+            baslangic={secim.baslangic}
+            bitis={secim.bitis}
+            asama={secim.asama}
+            basEtiket={tarihSaat(secim.baslangic)}
+            bitEtiket={tarihSaat(secim.bitis)}
+          />
           <dl className="secim-mini-meta">
             <div>
               <dt className="etiket-mono">Yönetici</dt>
@@ -99,13 +106,6 @@ export default function SecimSayfasi({ children }) {
             </div>
           </dl>
         </div>
-        <ZamanCizelgesi
-          baslangic={secim.baslangic}
-          bitis={secim.bitis}
-          asama={secim.asama}
-          basEtiket={`Başlangıç · ${tarihSaat(secim.baslangic)}`}
-          bitEtiket={`Bitiş · ${tarihSaat(secim.bitis)}`}
-        />
       </div>
 
       <nav ref={sekmeRef} className="sekmeler" aria-label="Seçim sayfaları">

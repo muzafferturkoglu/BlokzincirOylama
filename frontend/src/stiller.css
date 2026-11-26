@@ -4948,3 +4948,39 @@ div.zaman-cizelgesi { border-left: 0; padding: 0; }
 .arama-kutusu { border: 1px solid var(--cam-kart-kenar) !important; outline: none; }
 .arama-kutusu:focus { border-color: color-mix(in srgb, var(--metin) 25%, transparent) !important; }
 ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
+
+/* ==========================================================================
+   GERİ SAYIM (A): açık gri kutular, süre ortada, çubuk kartın içinde
+   ========================================================================== */
+.secim-basligi .secim-canli {
+  display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center;
+  padding: var(--b3);
+}
+.secim-canli .geri-sayim { display: flex; flex-direction: column; align-items: center; }
+.secim-canli .geri-sayim-etiket { font-size: 0.875rem; margin-bottom: 12px; }
+.secim-canli .hane {
+  background: color-mix(in srgb, var(--metin) 5%, var(--yuzey)) !important;
+  color: var(--metin) !important;
+  border: 1px solid color-mix(in srgb, var(--metin) 9%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.secim-canli .geri-sayim-ayrac { color: color-mix(in srgb, var(--metin) 30%, transparent); font-weight: 500; }
+.secim-canli .geri-sayim-birim { font-size: 0.75rem; }
+.secim-canli .zaman-cizelgesi { width: 100%; max-width: 640px; margin-top: var(--b3); }
+.zaman-ray { height: 6px !important; background: color-mix(in srgb, var(--metin) 8%, transparent) !important; overflow: visible; }
+.zaman-oylama .zaman-dolu, .zaman-acilis .zaman-dolu { background: var(--vurgu) !important; border-radius: 99px; }
+.zaman-simdi {
+  top: 50% !important; bottom: auto !important; width: 14px !important; height: 14px !important;
+  margin: -7px 0 0 -7px !important; border-radius: 50% !important;
+  background: var(--yuzey) !important; border: 2px solid var(--vurgu) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vurgu) 14%, transparent) !important;
+}
+.zaman-simdi::before, .zaman-simdi::after { display: none !important; }
+.secim-canli .zaman-etiketler { font-size: 0.8125rem; }
+.secim-canli .secim-mini-meta { text-align: center; margin-top: var(--b2); }
+.secim-canli .secim-mini-meta > div { display: inline-flex; align-items: center; gap: 8px; }
+.secim-canli .secim-mini-meta dd { margin: 0; }
+:root[data-tema="gece"] .secim-canli .hane { box-shadow: none !important; }
+.afis-dugmesi { font-family: var(--yazi); text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; }
