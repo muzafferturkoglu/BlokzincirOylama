@@ -7,10 +7,14 @@ import { useLocation } from "react-router";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export default function KayanHap({ kapRef }) {
+// Yeniden kurulan menüler (seçim sekmeleri her sekmede yeniden çizilir) için son konum burada saklanır;
+// böylece hap yeni sekmede birden belirmez, eski yerinden kayarak gelir.
+const sonKonumlar = new Map();
+
+export default function KayanHap({ kapRef, ad }) {
   const { pathname } = useLocation();
-  const [konum, setKonum] = useState(null); // { sol, genislik, uzuyor }
-  const onceki = useRef(null);
+  const [konum, setKonum] = useState(() => (ad && sonKonumlar.get(ad) ? { ...sonKonumlar.get(ad), uzuyor: false } : null)); // { sol, genislik, uzuyor }
+  const onceki = useRef(ad ? (sonKonumlar.get(ad) ?? null) : null);
 
   useLayoutEffect(() => {
     let zaman;
@@ -23,6 +27,7 @@ export default function KayanHap({ kapRef }) {
       const yeni = { sol: secili.offsetLeft, genislik: secili.offsetWidth };
       const eski = onceki.current;
       onceki.current = yeni;
+      if (ad) sonKonumlar.set(ad, yeni);
       if (ilk !== true || !eski || hareketAzalt() || eski.sol === yeni.sol) {
         setKonum({ ...yeni, uzuyor: false });
         return;
@@ -43,7 +48,7 @@ export default function KayanHap({ kapRef }) {
       clearTimeout(zaman);
       window.removeEventListener("resize", yeniden);
     };
-  }, [pathname, kapRef]);
+  }, [pathname, kapRef, ad]);
 
   return (
     <span

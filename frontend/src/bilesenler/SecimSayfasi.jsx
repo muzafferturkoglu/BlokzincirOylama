@@ -149,7 +149,7 @@ export default function SecimSayfasi({ children }) {
         <NavLink to={`${yol}/sonuclar`}>Sonuçlar</NavLink>
         <NavLink to={`${yol}/seffaflik`}>Şeffaflık paneli</NavLink>
         <NavLink to={`${yol}/gorevli`}>Görevli paneli</NavLink>
-        <KayanHap kapRef={sekmeRef} />
+        <KayanHap ad="secim-sekmeleri" kapRef={sekmeRef} />
       </nav>
 
       <div key={pathname} className="sekme-gecisi">
