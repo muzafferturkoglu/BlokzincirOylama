@@ -1,6 +1,7 @@
 // SONUÇLAR: oylama sürerken yalnızca katılım, seçim bitince tam sonuçlar.
 
 import { Star } from "lucide-react";
+import YenidenOynat from "../bilesenler/YenidenOynat.jsx";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import Grafik from "../bilesenler/Grafik.jsx";
@@ -273,6 +274,7 @@ function SonuclarIcerik({ secim }) {
         })}
       </section>}
 
+      {bitti && <YenidenOynat secim={secim} />}
       {bitti && <SecimGeneliToplam secim={secim} />}
       <SayimiKendinYap secim={secim} />
       <VeriIndir secim={secim} />
