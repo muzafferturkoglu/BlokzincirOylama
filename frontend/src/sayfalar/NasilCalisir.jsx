@@ -1,84 +1,140 @@
 // NASIL ÇALIŞIR: bir oyun cüzdandan blokzincire yolculuğu, animasyonlu şemayla.
 // Projeyi hiç bilmeyen birine anlatmak için: teknik terimler sade dille açıklanır.
 
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, BarChart3, Box, Check, Lock, Play, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import Terim from "../bilesenler/Terim.jsx";
 
 const DURAKLAR = [
   {
-    ad: "Seçmen",
-    alt: "Cüzdanla imzalar",
+    ad: "İmzala",
+    alt: "Seçmen cüzdanla onaylar",
     metin:
       "Seçmen pusulada bir seçenek işaretler ve cüzdanında (MetaMask) onaylar. Bu onay, kimsenin taklit edemeyeceği dijital bir imzadır.",
   },
   {
-    ad: "Kontroller",
-    alt: "Akıllı sözleşme",
+    ad: "Kontrol",
+    alt: "Akıllı sözleşme denetler",
     metin:
       "Blokzincirdeki program üç şeyi kontrol eder: oylama şu an açık mı, bu cüzdan seçmen listesinde mi, bu pusulada daha önce oy vermiş mi. Biri bile tutmazsa oy reddedilir.",
   },
   {
-    ad: "Blok",
-    alt: "Kalıcı kayıt",
+    ad: "Bloğa yaz",
+    alt: "Kalıcı, silinemez kayıt",
     metin:
       "Kontrolleri geçen oy, birkaç saniye içinde yeni bir bloğa yazılır. Bu kayıt sonradan silinemez, değiştirilemez; seçim yöneticisi bile dokunamaz.",
   },
   {
-    ad: "Sonuç",
-    alt: "Herkes sayabilir",
+    ad: "Say",
+    alt: "Herkes kendisi sayabilir",
     metin:
       "Sayım, oylar geldikçe sözleşmenin içinde yapılır. Sonuçları ve tüm oy kayıtlarını herkes, hiçbir izin gerekmeden kendisi kontrol edebilir.",
   },
 ];
 
-/** Dört duraklı şema: kırmızı oy soldan sağa akar, sıradaki durak yanar. */
+const SIMGELER = [Wallet, ShieldCheck, Box, BarChart3];
+
+/** Her durağın sağda gösterilen küçük canlı örneği. */
+function Ornek({ adim }) {
+  if (adim === 0)
+    return (
+      <div className="nc-ornek nc-ornek-cuzdan">
+        <div className="nc-ornek-baslik">MetaMask · imza isteği</div>
+        <div className="nc-ornek-satir"><span>Pusula</span><strong>Cumhurbaşkanlığı</strong></div>
+        <div className="nc-ornek-satir"><span>Seçim</span><strong>Aday B</strong></div>
+        <div className="nc-ornek-onay">Onayla</div>
+      </div>
+    );
+  if (adim === 1)
+    return (
+      <div className="nc-ornek nc-ornek-kontrol">
+        {["Oylama şu an açık", "Cüzdan seçmen listesinde", "Bu pusulada ilk oy"].map((m, i) => (
+          <div key={m} className="nc-tik" style={{ "--sira": i }}>
+            <Check className="ikon" aria-hidden="true" strokeWidth={3} /> {m}
+          </div>
+        ))}
+      </div>
+    );
+  if (adim === 2)
+    return (
+      <div className="nc-ornek nc-ornek-blok">
+        <div className="nc-blok-eski">#1285</div>
+        <div className="nc-blok-yeni">
+          <strong>Blok #1286</strong>
+          <span>Oy: Aday B · pusula 1</span>
+          <span className="nc-kalici"><Lock className="ikon" aria-hidden="true" /> Kalıcı olarak kaydedildi</span>
+        </div>
+      </div>
+    );
+  return (
+    <div className="nc-ornek nc-ornek-sayim">
+      {[["Aday A", 34], ["Aday B", 48], ["Aday C", 18]].map(([ad, y], i) => (
+        <div key={ad} className={`nc-sayim-satir${i === 1 ? " onde" : ""}`} style={{ "--sira": i }}>
+          <span>{ad}</span>
+          <span className="nc-sayim-cubuk"><i style={{ width: `${y}%` }} /></span>
+          <strong>%{y}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Dört duraklı sahne: oy soldan sağa ilerler, geçtiği durak yanar, sağda o adımın canlı örneği görünür. */
 function Sema() {
   const [aktif, setAktif] = useState(0);
   const [durdu, setDurdu] = useState(false);
   useEffect(() => {
     if (durdu) return;
-    const z = setInterval(() => setAktif((a) => (a + 1) % DURAKLAR.length), 2600);
+    const z = setInterval(() => setAktif((a) => (a + 1) % DURAKLAR.length), 3600);
     return () => clearInterval(z);
   }, [durdu]);
+  const oran = (aktif / (DURAKLAR.length - 1)) * 100;
 
   return (
-    <section className="nc-sema" aria-label="Bir oyun yolculuğu">
-      <div className="nc-hat" aria-hidden="true">
-        <div className="nc-hat-dolu" style={{ width: `${(aktif / (DURAKLAR.length - 1)) * 100}%` }} />
-        <div className="nc-oy" style={{ left: `${(aktif / (DURAKLAR.length - 1)) * 100}%` }} />
+    <section className="nc-sahne" aria-label="Bir oyun yolculuğu">
+      <div className="nc-yol">
+        <div className="nc-yol-hat" aria-hidden="true">
+          <div className="nc-yol-dolu" style={{ width: `${oran}%` }} />
+          <div className="nc-yol-oy" style={{ left: `${oran}%` }} />
+        </div>
+        <ol className="nc-yol-duraklar">
+          {DURAKLAR.map((d, i) => {
+            const Simge = SIMGELER[i];
+            return (
+              <li key={d.ad} className={i < aktif ? "gecti" : i === aktif ? "aktif" : ""}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAktif(i);
+                    setDurdu(true);
+                  }}
+                  aria-pressed={i === aktif}
+                >
+                  <span className="nc-yol-simge"><Simge className="ikon" aria-hidden="true" /></span>
+                  <span className="nc-yol-ad">{i + 1}. {d.ad}</span>
+                  <span className="nc-yol-alt">{d.alt}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      <ol className="nc-duraklar">
-        {DURAKLAR.map((d, i) => (
-          <li key={d.ad} className={i < aktif ? "gecti" : i === aktif ? "aktif" : ""}>
-            <button
-              type="button"
-              onClick={() => {
-                setAktif(i);
-                setDurdu(true);
-              }}
-              aria-pressed={i === aktif}
-            >
-              <span className="nc-no">{i + 1}</span>
-              <span className="nc-ad">{d.ad}</span>
-              <span className="etiket-mono nc-alt">{d.alt}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div key={aktif} className="nc-aciklama" aria-live="polite">
-        <span className="nc-aciklama-no">{aktif + 1}</span>
-        <p>{DURAKLAR[aktif].metin}</p>
-      </div>
-      <div className="nc-sema-alt etiket-mono soluk">
-        {durdu ? (
-          <button type="button" className="nc-oynat" onClick={() => setDurdu(false)}>
-            <Play className="ikon" aria-hidden="true" /> Otomatik oynat
-          </button>
-        ) : (
-          "Bir durağa tıklayarak durdurabilirsiniz"
-        )}
+      <div key={aktif} className="nc-sahne-govde" aria-live="polite">
+        <div className="nc-sahne-metin">
+          <h3>{aktif + 1}. {DURAKLAR[aktif].ad}</h3>
+          <p>{DURAKLAR[aktif].metin}</p>
+          <div className="nc-sahne-alt">
+            {durdu ? (
+              <button type="button" className="nc-oynat" onClick={() => setDurdu(false)}>
+                <Play className="ikon" aria-hidden="true" /> Otomatik oynat
+              </button>
+            ) : (
+              <span className="nc-ilerleme" aria-hidden="true"><i /></span>
+            )}
+          </div>
+        </div>
+        <Ornek adim={aktif} />
       </div>
     </section>
   );
@@ -139,7 +195,7 @@ export default function NasilCalisir() {
         </div>
         <div className="nc-roller">
           {ROLLER.map(([ad, metin], i) => (
-            <div key={ad} className="nc-rol kart-tabani" style={{ "--sira": i }}>
+            <div key={ad} className="nc-rol kart-tabani nc-belir" style={{ "--sira": i }}>
               <span className="nc-rol-no">{i + 1}</span>
               <h3>{ad}</h3>
               <p>{metin}</p>
@@ -154,7 +210,7 @@ export default function NasilCalisir() {
         </div>
         <div className="nc-sorular">
           {SORULAR.map(([soru, cevap]) => (
-            <details key={soru} className="nc-soru">
+            <details key={soru} className="nc-soru nc-belir">
               <summary>{soru}</summary>
               <div className="nc-cevap">{cevap}</div>
             </details>

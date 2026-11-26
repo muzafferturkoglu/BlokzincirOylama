@@ -12,6 +12,20 @@ import { sayi, tarihSaat, yuzde } from "../yardimcilar/bicim.js";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** Kullanılan oyların zaman içindeki birikimini gösteren küçük eğilim çizgisi. */
+function OyEgilimi({ secim, toplam }) {
+  const { veri: seri } = useVeri(() => oyZamanSerisi(secim.id), [secim.id, toplam]);
+  if (!seri || seri.length < 2) return null;
+  const bas = seri[0].zaman;
+  const son = Math.max(bas + 1, seri[seri.length - 1].zaman);
+  const noktalar = seri.map((o, i) => `${(((o.zaman - bas) / (son - bas)) * 100).toFixed(1)},${(22 - ((i + 1) / seri.length) * 20).toFixed(1)}`);
+  return (
+    <svg className="ozet-egilim" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={`0,22 ${noktalar.join(" ")}`} />
+    </svg>
+  );
+}
+
 function OzetSayilar({ secim }) {
   const toplamOy = secim.pusulalar.reduce((t, p) => t + p.katilim, 0);
   const tamListe = secim.bolgeler.filter((b) => b.listeTamam).length;
@@ -19,21 +33,27 @@ function OzetSayilar({ secim }) {
     <div className="ozet-sayilar">
       <div className="ozet-sayi">
         <div className="deger"><SayanSayi deger={secim.toplamSecmen} /></div>
-        <div className="etiket">kayıtlı seçmen</div>
+        <div className="etiket">Kayıtlı seçmen</div>
       </div>
       <div className="ozet-sayi">
         <div className="deger"><SayanSayi deger={toplamOy} /></div>
-        <div className="etiket">{secim.gizli ? "atılan zarf (tüm pusulalar)" : "kullanılan oy (tüm pusulalar)"}</div>
+        <div className="etiket">{secim.gizli ? "Atılan zarf · tüm pusulalar" : "Kullanılan oy · tüm pusulalar"}</div>
+        <OyEgilimi secim={secim} toplam={toplamOy} />
       </div>
       <div className="ozet-sayi">
         <div className="deger">
           <SayanSayi deger={tamListe} />/{secim.bolgeler.length}
         </div>
-        <div className="etiket">bölgenin listesi tam</div>
+        <div className="etiket">Bölgenin listesi tam</div>
+        <div className="ozet-parcalar" aria-hidden="true">
+          {secim.bolgeler.map((b) => (
+            <i key={b.id} className={b.listeTamam ? "tam" : ""} />
+          ))}
+        </div>
       </div>
       <div className="ozet-sayi">
         <div className="deger"><SayanSayi deger={secim.pusulalar.length} /></div>
-        <div className="etiket">pusula</div>
+        <div className="etiket">Pusula</div>
       </div>
     </div>
   );
@@ -43,12 +63,13 @@ function BolgeKatilimi({ secim }) {
   // Her bölge için, o bölgede geçerli pusulalardaki en yüksek oy sayısı ≈ bölgede oy kullanan seçmen
   const satirlar = secim.bolgeler.map((b) => {
     const oy = bolgeKatilimi(secim, b.id);
-    return { ...b, oy };
+    return { ...b, oy, oran: b.secmenSayisi ? oy / b.secmenSayisi : 0 };
   });
+  const enYuksek = Math.max(0, ...satirlar.map((b) => b.oran));
   return (
     <div className="kart">
       {satirlar.map((b, i) => (
-        <div key={b.id} className={`bolge-satiri seri-${(i % 4) + 1}`} style={{ marginBottom: 14 }}>
+        <div key={b.id} className={`bolge-satiri${b.oran === enYuksek && enYuksek > 0 ? " onde" : ""}`} style={{ marginBottom: 14 }}>
           <div className="cubuk-ust">
             <span>{b.ad}</span>
             <span className="cubuk-deger">

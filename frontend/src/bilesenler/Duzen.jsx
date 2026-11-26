@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Moon, Sun, SunMoon } from "lucide-react";
 import { kayitliTema, temayiUygula, TEMALAR } from "../yardimcilar/tema.js";
 
 const TEMA_ADLARI = { otomatik: "Otomatik", gunduz: "Gündüz", gece: "Gece" };
@@ -28,8 +29,7 @@ function TemaDugmesi() {
       title={`Tema: ${TEMA_ADLARI[tema]} (tıklayınca: ${TEMA_ADLARI[sonraki]})`}
       aria-label={`Tema: ${TEMA_ADLARI[tema]}. ${TEMA_ADLARI[sonraki]} temasına geçmek için tıklayın.`}
     >
-      <span className={`tema-simge ${tema}`} aria-hidden="true" />
-      <span className="tema-yazi">{TEMA_ADLARI[tema]}</span>
+      {tema === "gece" ? <Moon className="ikon" aria-hidden="true" /> : tema === "gunduz" ? <Sun className="ikon" aria-hidden="true" /> : <SunMoon className="ikon" aria-hidden="true" />}
     </button>
   );
 }
@@ -64,7 +64,11 @@ function CuzdanDugmesi() {
     );
   return (
     <span className="cuzdan-rozeti" title={adres}>
-      <span className="cuzdan-noktasi" aria-hidden="true" />
+      <span
+        className="cuzdan-avatar"
+        aria-hidden="true"
+        style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
+      />
       {kisaAdres(adres)}
     </span>
   );

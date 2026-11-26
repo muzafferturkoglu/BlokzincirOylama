@@ -36,7 +36,7 @@ export default function ZincirDurumu() {
       <span className="zincir-nokta" aria-hidden="true" />
       {bagli ? (
         <>
-          <span className="zincir-yazi">Zincire bağlı</span> <span key={blok} className="zincir-blok">#{blok}</span>
+          <span className="zincir-yazi">Blok</span> <span key={blok} className="zincir-blok">{blok.toLocaleString("tr-TR")}</span>
         </>
       ) : (
         <span className="zincir-yazi">Zincir kapalı</span>

@@ -246,7 +246,9 @@ function SonuclarIcerik({ secim }) {
         </div>
       )}
 
-      <section className="bolum bosluk-ust">
+      {!bitti && <KatilimListesi secim={secim} />}
+
+      {bitti && <section className="bolum bosluk-ust">
         {secim.pusulalar.map((p) => {
           const hak = hakSahibi(secim, p);
           return (
@@ -269,12 +271,39 @@ function SonuclarIcerik({ secim }) {
             </div>
           );
         })}
-      </section>
+      </section>}
 
       {bitti && <SecimGeneliToplam secim={secim} />}
       <SayimiKendinYap secim={secim} />
       <VeriIndir secim={secim} />
     </>
+  );
+}
+
+/** Oylama sürerken: her pusulanın katılımı tek kartta, ince çubuklarla; en yüksek katılım vurgulu. */
+function KatilimListesi({ secim }) {
+  const satirlar = secim.pusulalar.map((p) => {
+    const hak = hakSahibi(secim, p);
+    return { p, hak, oran: hak ? p.katilim / hak : 0 };
+  });
+  const enYuksek = Math.max(0, ...satirlar.map((s) => s.oran));
+  return (
+    <section className="bolum bosluk-ust">
+      <div className="kart katilim-listesi">
+        {satirlar.map(({ p, hak, oran }, i) => (
+          <div key={p.id} className={`katilim-satiri${oran === enYuksek && enYuksek > 0 ? " onde" : ""}`} style={{ "--sira": i }}>
+            <div className="katilim-satiri-ust">
+              <span className="katilim-satiri-ad">{p.baslik}</span>
+              <span className="katilim-satiri-deger">
+                {sayi(p.katilim)} / {sayi(hak)} · <strong>{yuzde(p.katilim, hak)}</strong>
+                {secim.gizli && <> · {sayi(p.toplamOy)} zarf açıldı</>}
+              </span>
+            </div>
+            <div className="katilim-cubuk"><i style={{ width: `${oran * 100}%` }} /></div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

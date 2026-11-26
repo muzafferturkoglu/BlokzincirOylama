@@ -151,7 +151,7 @@ export function CanliBlokSeridi({ adet = 16 }) {
     <section className="blok-seridi" aria-label="Canlı blokzincir">
       <div className="blok-seridi-ust">
         <span className="etiket-mono">
-          <span className="canli-nokta-kucuk" /> Canlı blokzincir · son blok #{sirali[0]?.no}
+          <span className="canli-nokta-kucuk" /> Canlı blokzincir · son blok {sirali[0]?.no.toLocaleString("tr-TR")}
         </span>
         <span className="etiket-mono blok-aciklama">
           <i className="blok-renk blok-oy" /> oy <i className="blok-renk blok-islem" /> işlem <i className="blok-renk blok-bos" /> boş
@@ -167,7 +167,10 @@ export function CanliBlokSeridi({ adet = 16 }) {
               aria-label={`Blok ${b.no}, ${b.islemSayisi} işlem. Ayrıntıyı aç`}
               onClick={() => setSecili(b.no)}
             >
-              <span className="blok-no">{b.no}</span>
+              <span className="blok-no">#{b.no}</span>
+              <span className="blok-icerik">
+                {b.tur === "bos" ? "Boş" : b.tur === "oy" ? `${b.islemSayisi} oy` : `${b.islemSayisi} işlem`}
+              </span>
             </button>
           </li>
         ))}
