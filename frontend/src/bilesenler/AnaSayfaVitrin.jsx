@@ -65,27 +65,53 @@ export function PusulaGorseli() {
   );
 }
 
-/** Canlı sayılar ve projenin güvence sayıları tek şeritte. */
+/** Canlı sayılar ve projenin güvence sayıları: iki gruplu cam şerit. */
 export function GuvenSeridi({ secimler }) {
   const { veri: oy } = useVeri(platformOyIstatistigi, [secimler?.length], 10000);
   const oylamada = secimler.filter((s) => s.asama === "oylama").length;
-  const hucreler = [
-    { deger: <SayanSayi deger={secimler.length} />, etiket: "Seçim" },
-    { deger: <SayanSayi deger={oylamada} />, etiket: "Oylaması süren", canli: oylamada > 0 },
-    { deger: oy ? <SayanSayi deger={oy.toplamOy} /> : "–", etiket: "Kullanılan oy", canli: true },
-    { deger: "95", etiket: "Otomatik test" },
-    { deger: "%100", etiket: "Kod kapsamı" },
-    { deger: "0", etiket: "Sunucu · veritabanı" },
+  const gruplar = [
+    {
+      ad: "Canlı · doğrudan blokzincirden",
+      canli: true,
+      hucreler: [
+        { simge: "▣", deger: <SayanSayi deger={secimler.length} />, etiket: "Seçim" },
+        { simge: "◉", deger: <SayanSayi deger={oylamada} />, etiket: "Oylaması süren", nabiz: oylamada > 0 },
+        { simge: "✓", deger: oy ? <SayanSayi deger={oy.toplamOy} /> : "–", etiket: "Kullanılan oy", nabiz: true },
+      ],
+    },
+    {
+      ad: "Güvence",
+      hucreler: [
+        { simge: "⚙", deger: "95", etiket: "Otomatik test" },
+        { simge: "◎", deger: "%100", etiket: "Kod kapsamı" },
+        { simge: "⌁", deger: "0", etiket: "Sunucu · veritabanı" },
+      ],
+    },
   ];
   return (
     <section className="guven-seridi" aria-label="Platformun sayıları">
-      {hucreler.map((h) => (
-        <div key={h.etiket} className="guven-hucre">
-          <div className="guven-deger">
-            {h.deger}
-            {h.canli && <span className="canli-nokta-kucuk" aria-label="canlı" />}
+      {gruplar.map((g) => (
+        <div key={g.ad} className={`guven-grup${g.canli ? " canli" : " guvence"}`}>
+          <div className="etiket-mono guven-grup-ad">
+            {g.canli && <span className="canli-nokta-kucuk" />}
+            {g.ad}
           </div>
-          <div className="etiket-mono guven-etiket">{h.etiket}</div>
+          <div className="guven-hucreler">
+            {g.hucreler.map((h) => (
+              <div key={h.etiket} className="guven-hucre">
+                <span className="guven-simge" aria-hidden="true">
+                  {h.simge}
+                </span>
+                <div className="guven-metin">
+                  <div className="guven-deger">
+                    {h.deger}
+                    {h.nabiz && <span className="guven-nabiz" aria-label="canlı" />}
+                  </div>
+                  <div className="etiket-mono guven-etiket">{h.etiket}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </section>

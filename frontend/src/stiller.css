@@ -4125,3 +4125,114 @@ body.kaydirildi .logo { font-size: 1.15rem; }
   backdrop-filter: blur(14px);
   box-shadow: 0 6px 16px -10px rgba(10, 10, 10, 0.35), var(--cam-isik);
 }
+
+/* ==========================================================================
+   GÜVEN ŞERİDİ ve BLOK ŞERİDİ: cam (liquid glass) yeniden tasarım
+   ========================================================================== */
+.guven-seridi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+  border-radius: 22px;
+  border: 1px solid var(--cam-kenar);
+  background:
+    radial-gradient(600px circle at 0% 0%, color-mix(in srgb, var(--vurgu) 8%, transparent), transparent 60%),
+    var(--cam-zemin);
+  box-shadow: 0 24px 50px -30px rgba(10, 10, 10, 0.45), var(--cam-isik);
+  overflow: hidden;
+}
+.guven-grup { padding: 18px 20px 20px; min-width: 0; }
+.guven-grup.guvence {
+  border-left: 1px solid color-mix(in srgb, var(--metin) 8%, transparent);
+  background: color-mix(in srgb, var(--yuzey) 35%, transparent);
+}
+.guven-grup-ad { display: flex; align-items: center; gap: 8px; font-size: 0.6rem; color: var(--metin-soluk); margin-bottom: 12px; }
+.guven-grup-ad .canli-nokta-kucuk { margin-right: 0; }
+.guven-hucreler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.guven-seridi .guven-hucre {
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--metin) 7%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--yuzey) 60%, transparent);
+  box-shadow: var(--cam-isik);
+  min-width: 0;
+  transition: transform 0.25s var(--akis), box-shadow 0.25s;
+}
+.guven-seridi .guven-hucre:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(10, 10, 10, 0.4), var(--cam-isik); }
+.guven-metin { min-width: 0; }
+.guven-simge {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+  background: var(--metin); color: var(--zemin);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.guvence .guven-simge { background: var(--vurgu-acik); color: var(--vurgu); }
+.guven-seridi .guven-deger { font-size: clamp(1.35rem, 2.1vw, 1.8rem); gap: 6px; color: var(--metin); }
+.guven-seridi .guvence .guven-deger { color: var(--vurgu); }
+.guven-seridi .guven-etiket { margin-top: 4px; font-size: 0.56rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guven-nabiz { width: 7px; height: 7px; border-radius: 50%; background: var(--vurgu); animation: halka 1.6s ease-out infinite; }
+.guven-seridi::before { border-radius: 22px; opacity: 0.4; }
+
+/* ---- Blok şeridi: zincire bağlı cam karolar ---- */
+.blok-seridi {
+  border-radius: 22px;
+  border: 1px solid var(--cam-kenar);
+  background: var(--cam-zemin);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 24px 50px -30px rgba(10, 10, 10, 0.45), var(--cam-isik);
+  padding: 18px 22px 16px;
+}
+.blok-listesi { position: relative; gap: 14px; padding: 8px 4px 6px; }
+.blok {
+  position: relative;
+  width: 58px; height: 58px; border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--yuzey) 95%, transparent), color-mix(in srgb, var(--yuzey-2) 85%, transparent));
+  border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent);
+  box-shadow: 0 8px 18px -14px rgba(10, 10, 10, 0.5), var(--cam-isik);
+  color: var(--metin-soluk);
+}
+/* Zincir halkası: her blok bir öncekine kısa bir çizgiyle bağlı */
+.blok + .blok::before {
+  content: ""; position: absolute; right: 100%; top: 50%;
+  width: 14px; height: 2px; margin-top: -1px;
+  background: color-mix(in srgb, var(--metin) 18%, transparent);
+}
+.blok.blok-oy {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--vurgu) 75%, #fff 25%), var(--vurgu));
+  border-color: color-mix(in srgb, var(--vurgu) 60%, transparent);
+  color: #fff;
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--vurgu) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.blok.blok-islem {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--metin) 78%, #fff 22%), var(--metin));
+  border-color: transparent;
+  color: var(--zemin);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.blok-oy + .blok::before, .blok + .blok-oy::before { background: color-mix(in srgb, var(--vurgu) 45%, transparent); }
+.blok:first-child { animation: blokGelIlk 0.7s var(--akis) both, yeniBlok 2.4s ease-out 0.7s infinite; }
+@keyframes yeniBlok {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vurgu) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+  100% { box-shadow: 0 0 0 10px transparent, inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+}
+.blok-dugme { padding: 7px; }
+.blok-no { font-size: 0.62rem; }
+.blok-aciklama .blok-renk { width: 12px; height: 12px; border-radius: 4px; }
+.blok-aciklama .blok-renk.blok-bos { background: var(--yuzey-2); border: 1px solid var(--cizgi); }
+.blok-ipucu { margin-top: 12px; }
+
+@media (max-width: 860px) {
+  .guven-seridi { grid-template-columns: 1fr; }
+  .guven-grup.guvence { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+}
+@media (max-width: 560px) {
+  .guven-hucreler { grid-template-columns: 1fr; }
+  .blok { width: 46px; height: 46px; border-radius: 12px; }
+}
+
+@media (max-width: 1180px) {
+  .guven-seridi { grid-template-columns: 1fr; }
+  .guven-grup.guvence { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+}
