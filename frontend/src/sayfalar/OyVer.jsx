@@ -50,6 +50,37 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
   const [onayAsamasi, setOnayAsamasi] = useState(false);
   const [gonderim, setGonderim] = useState({ durum: "bos" }); // bos | imza | yaziliyor | hata
 
+  // Daha önce kullanılmış pusula: soluk görünür, köşesinde yeşil mühür (içeriğin üstüne binmez)
+  if (oyKullanildi && !makbuz) {
+    return (
+      <div className="pusula pusula-muhurlu">
+        <div className="pusula-muhurlu-ust">
+          <span className="soluk kucuk">Oy pusulası · {String(pusula.id).padStart(3, "0")}</span>
+          <span className="pusula-muhur">
+            {gizli ? <Lock className="ikon" aria-hidden="true" /> : <Check className="ikon" aria-hidden="true" />}
+            {gizli ? "Zarf atıldı" : "Oy kullanıldı"}
+          </span>
+        </div>
+        <h3>{pusula.baslik}</h3>
+        <ul className="pusula-muhurlu-secenekler" aria-hidden="true">
+          {pusula.secenekler.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+        {gizli ? (
+          <AtilmisZarf pusula={pusula} secimId={secimId} secimAd={secimAd} adres={adres} />
+        ) : (
+          <div className="pusula-muhurlu-alt">
+            <span className="soluk kucuk">Her pusulada yalnızca bir kez oy verilebilir.</span>
+            <Link to="/cuzdanim" className="ikonlu">
+              Makbuzu gör <ArrowRight className="ikon" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (oyKullanildi || makbuz) {
     return (
       <div className="pusula">
@@ -303,6 +334,10 @@ function OyVerIcerik({ secim }) {
 
   const bolge = secim.bolgeler.find((b) => b.id === durum.bolgeId);
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));
+  const kullanildiMi = (id) => durum.oyKullandigiPusulalar.includes(id) || Boolean(makbuzlar[id]);
+  const kullanilan = gecerliPusulalar.filter((p) => kullanildiMi(p.id)).length;
+  // Bekleyen pusulalar üstte, kullanılanlar altta
+  const sirali = [...gecerliPusulalar].sort((a, b) => Number(durum.oyKullandigiPusulalar.includes(a.id)) - Number(durum.oyKullandigiPusulalar.includes(b.id)));
   const oyVerildi = (pusulaId, makbuz) => {
     setMakbuzlar((m) => ({ ...m, [pusulaId]: makbuz }));
     setYenile((y) => y + 1); // seçmen durumunu zincirden yeniden oku
@@ -310,18 +345,44 @@ function OyVerIcerik({ secim }) {
 
   return (
     <>
-      <div className="bilgi-kutusu basari">
-        Cüzdan <Adres adres={adres} /> · <strong>{bolge.ad}</strong> bölgesinin seçmen listesinde kayıtlı. Bölgenizde{" "}
-        <strong>{gecerliPusulalar.length} pusula</strong> geçerli.
-        <div className="kucuk soluk">
-          Listede olduğunuzu gösteren <Terim ad="merkle">Merkle kanıtı</Terim>, zincirdeki listeden otomatik üretildi ({durum.kanit.length} adım).
+      <div className="secmen-ozet">
+        <div className="secmen-ozet-ust">
+          <span
+            className="cuzdan-avatar secmen-ozet-avatar"
+            aria-hidden="true"
+            style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
+          />
+          <div className="secmen-ozet-kim">
+            <strong>{bolge.ad} seçmeni</strong>
+            <span>
+              <Adres adres={adres} /> · listede olduğunuz <Terim ad="merkle">Merkle kanıtıyla</Terim> doğrulandı
+            </span>
+          </div>
+          {kullanilan >= gecerliPusulalar.length ? (
+            <span className="secmen-ozet-durum tamam"><Check className="ikon" aria-hidden="true" /> Tüm oylar kullanıldı</span>
+          ) : (
+            <span className="secmen-ozet-durum">{gecerliPusulalar.length - kullanilan} pusula sizi bekliyor</span>
+          )}
+        </div>
+        <div className="secmen-ozet-ilerleme">
+          <div className="secmen-ozet-ilerleme-ust">
+            <span>Pusulalar</span>
+            <strong>
+              {kullanilan} / {gecerliPusulalar.length}
+            </strong>
+          </div>
+          <div className="secmen-ozet-parcalar" aria-hidden="true">
+            {gecerliPusulalar.map((p) => (
+              <i key={p.id} className={kullanildiMi(p.id) ? "dolu" : ""} />
+            ))}
+          </div>
         </div>
       </div>
       {!bolge.listeTamam && (
         <div className="bilgi-kutusu hata">Bu bölgenin seçmen listesi tamamen yayınlanmadığı için şu an oy kullanılamıyor.</div>
       )}
       <div className="bosluk-ust">
-        {gecerliPusulalar.map((p) => (
+        {sirali.map((p) => (
           <PusulaKarti
             key={p.id}
             pusula={p}

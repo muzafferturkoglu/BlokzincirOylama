@@ -5325,3 +5325,44 @@ a.cuzdan-rozeti:hover { box-shadow: 0 4px 14px -6px rgba(10, 10, 10, 0.35); }
   .menu-baglantilari a { padding: 7px 7px !important; font-size: 0.78rem !important; }
 }
 @media (max-width: 480px) { .menu-baglantilari a { padding: 7px 6px !important; letter-spacing: -0.01em; } }
+
+/* ==========================================================================
+   OY VER: seçmen özet kartı ve mühürlü (kullanılmış) pusulalar
+   ========================================================================== */
+.secmen-ozet {
+  display: grid; gap: var(--b2); padding: var(--b3); border-radius: 20px;
+  background: var(--cam-kart); border: 1px solid var(--cam-kart-kenar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 18px 40px -26px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.secmen-ozet-ust { display: flex; align-items: center; gap: var(--b2); flex-wrap: wrap; }
+.secmen-ozet-avatar { width: 44px; height: 44px; flex-shrink: 0; }
+.secmen-ozet-kim { flex: 1; min-width: 220px; display: grid; gap: 2px; }
+.secmen-ozet-kim strong { font-size: 1.0625rem; }
+.secmen-ozet-kim > span { font-size: 0.8125rem; color: var(--metin-soluk); }
+.secmen-ozet-durum { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; background: color-mix(in srgb, var(--vurgu) 9%, transparent); color: var(--vurgu); }
+.secmen-ozet-durum.tamam { background: color-mix(in srgb, var(--basari) 12%, transparent); color: var(--basari); }
+.secmen-ozet-durum .ikon { width: 14px; height: 14px; }
+.secmen-ozet-ilerleme-ust { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--metin-soluk); margin-bottom: 6px; }
+.secmen-ozet-ilerleme-ust strong { color: var(--metin); }
+.secmen-ozet-parcalar { display: flex; gap: 4px; }
+.secmen-ozet-parcalar i { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--metin) 10%, transparent); transition: background 0.4s; }
+.secmen-ozet-parcalar i.dolu { background: var(--basari); }
+
+.pusula.pusula-muhurlu {
+  padding: var(--b3); display: grid; gap: 10px;
+  background: color-mix(in srgb, var(--yuzey) 70%, transparent);
+  border: 1px solid var(--cam-kart-kenar); box-shadow: 0 10px 28px -22px rgba(10, 10, 10, 0.35);
+}
+.pusula-muhurlu-ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pusula-muhur {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 10px;
+  border: 1.5px solid var(--basari); color: var(--basari);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.pusula-muhur .ikon { width: 14px; height: 14px; }
+.pusula-muhurlu h3 { margin: 0; color: color-mix(in srgb, var(--metin) 75%, transparent); }
+.pusula-muhurlu-secenekler { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; opacity: 0.45; }
+.pusula-muhurlu-secenekler li { padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent); font-size: 0.875rem; }
+.pusula-muhurlu-alt { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
