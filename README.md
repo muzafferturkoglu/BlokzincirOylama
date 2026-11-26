@@ -9,6 +9,17 @@ Bitirme projesi.
 
 Ayrıntılar ve demo hesapları: [docs/DEMO.md](docs/DEMO.md)
 
+## Öne çıkanlar
+
+- **Genel amaçlı:** apartman toplantısından ülke seçimine; bölgeler, bölgeye özel pusulalar, aday seçimi ve referandum.
+- **Değiştirilemez kurallar:** oylama başlayınca her şey kilitlenir; her seçmen her pusulada bir kez oy verir.
+- **Gizli liste, açık denetim:** seçmen listesi blokzincirde parmak izi (Merkle kökü) olarak tutulur; herkes listeyi yeniden hesaplayıp karşılaştırabilir.
+- **Kendin doğrula:** QR kodlu oy makbuzu, "Oyumu doğrula" ekranı ve tüm oyları tarayıcıda yeniden sayan "Sayımı kendin yap".
+- **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar, katılım halkaları ve bölge haritası.
+- **Sunucu ve veritabanı yok:** site tüm veriyi doğrudan blokzincirden okur; ücretli hizmet kullanılmaz.
+
+Hangi özelliğin sitede nerede olduğu: [docs/DEMO.md → Sitede gösterilecek yerler](docs/DEMO.md#sitede-gösterilecek-yerler)
+
 ## Belgeler
 
 - Projeyi anlatan belge (PDF): [docs/AcikSandik-Proje-Anlatimi.pdf](docs/AcikSandik-Proje-Anlatimi.pdf)

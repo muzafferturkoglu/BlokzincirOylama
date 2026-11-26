@@ -73,6 +73,7 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:bitir` | Saati oylamanın sonuna ileri sarar → **Bitti** aşaması, sonuçlar görünür |
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
 | `npm run demo:cift-kayit` | Görevli hatasıyla bir seçmenin iki bölgeye kaydedildiği örnek seçim kurar; şeffaflık paneli bunu yakalar (tehdit modeli T-14) |
+| `npm run demo:sayac` | Demo hesaplarının işlem sayacını MetaMask'in hatırladığından büyük bir değere çıkarır ("nonce" hatasını önler; `Demoyu-Baslat.cmd` bunu kendisi yapar) |
 
 Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv](ornek-secmen-listesi.csv) (#10–#13 hesapları).
 
@@ -81,8 +82,22 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 1. `demo:kur` → seçimler Hazırlık aşamasında, ayarlar değiştirilebilir.
 2. `demo:baslat` → oylama başlar, ayarlar **kilitlenir**.
 3. `demo:ornek-oylar` → sonuç ekranları dolsun.
-4. *(Aşama 6'dan sonra)* Web sitesinden kalan seçmenlerle canlı oy verilir.
-5. `demo:bitir` → sonuçlar açıklanır.
+4. Web sitesinden kalan seçmenlerle (#9, #13, #16, #19) canlı oy verilir.
+5. `demo:bitir` → sonuçlar açıklanır; sonuç sayfası ilk açılışta kazanan anonsunu oynatır.
+
+### Sitede gösterilecek yerler
+
+| Ne | Nerede |
+|---|---|
+| Canlı sayılar, canlı blok şeridi, **blok gezgini** (bir bloğa tıklayın) | Ana sayfa |
+| Öne çıkan seçim, kart / liste görünümü, arama | Ana sayfa → Tüm seçimler |
+| Oyun cüzdandan zincire yolculuğu (animasyonlu şema), sık sorulanlar | Nasıl çalışır |
+| Hazır şablonlar (apartman, kulüp, öğrenci temsilciliği, genel seçim), canlı önizleme | Seçim oluştur |
+| Geri sayım, katılım halkaları, **bölge haritası**, **canlı oy akışı**, **afiş ve QR kodu** | Seçim → Genel bakış |
+| Mühür animasyonu, 4 adımlı oy yolculuğu, **QR kodlu ve indirilebilir makbuz** | Seçim → Oy ver |
+| **Sayımı kendin yap** (bağımsız sayım), **CSV indir**, kazanan anonsu | Seçim → Sonuçlar |
+| Liste doğrulaması, çift kayıt kontrolü, oyların zaman içindeki birikimi, kayıt notları | Seçim → Şeffaflık paneli |
+| Adım adım kontroller ve canlı onay sayısı | Oyumu doğrula |
 
 ### Baştan başlamak
 
