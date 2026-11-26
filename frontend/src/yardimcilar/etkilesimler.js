@@ -23,7 +23,12 @@ function dalgaKur() {
 }
 
 // ---- 2) Kartlarda fareyi takip eden ışık ----
-const ISIKLI_KARTLAR = ".secim-satiri, .canli-sayi, .ozet-sayi, .pusula-ozet, .katilim-ozeti, .blok-seridi";
+const ISIKLI_KARTLAR = [
+  ".secim-satiri", ".canli-sayi", ".ozet-sayi", ".pusula-ozet", ".katilim-ozeti", ".blok-seridi",
+  ".kart-tabani", ".secim-karti", ".one-cikan", ".zengin-satir", ".ozellik:not(.genis)", ".nc-sema", ".nc-rol",
+  ".nc-soru", ".sablon-karti", ".oy-turu-kart", ".indir-karti", ".zarf-satiri", ".oy-akisi-satir", ".kart",
+  ".sonuc-blok", ".guven-hucre", ".alt-kart", ".onizleme", ".kodla-ac", ".makbuz", ".bilgi-kutusu",
+].join(", ");
 function kartIsigiKur() {
   document.addEventListener("pointermove", (e) => {
     const kart = e.target.closest?.(ISIKLI_KARTLAR);
