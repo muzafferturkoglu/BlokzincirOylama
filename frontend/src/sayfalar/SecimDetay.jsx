@@ -125,11 +125,51 @@ function KatilimOzeti({ secim }) {
     <section className="katilim-ozeti bosluk-ust" aria-label="Katılım">
       <KatilimHalkasi oran={toplamOy / secim.toplamSecmen} etiket="Genel" alt={`${sayi(toplamOy)} / ${sayi(secim.toplamSecmen)} seçmen`} />
       {bolgeler.length > 1 &&
+        bolgeler.length <= 4 &&
         bolgeler.map((b, i) => (
           <div key={b.id} className={`seri-${(i % 4) + 1}`}>
             <KatilimHalkasi oran={b.secmenSayisi ? b.oy / b.secmenSayisi : 0} etiket={b.ad} alt={`${sayi(b.oy)} / ${sayi(b.secmenSayisi)}`} />
           </div>
         ))}
+    </section>
+  );
+}
+
+/**
+ * Bölge karoları: her bölge bir karo; katılım arttıkça karo koyulaşır (küçük bir ısı haritası).
+ * Ülke seçiminde onlarca bölge bile tek bakışta okunur.
+ */
+function BolgeKarolari({ secim }) {
+  if (secim.asama === "hazirlik" || secim.bolgeler.length < 2) return null;
+  const karolar = secim.bolgeler.map((b) => {
+    const oy = Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((t, x) => t + x, 0)));
+    return { ...b, oy, oran: b.secmenSayisi ? oy / b.secmenSayisi : 0 };
+  });
+  const yuzdeMetni = (o) => `%${(o * 100).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}`;
+  return (
+    <section className="bolum">
+      <div className="bolum-basligi bolum-cizgili">
+        <h2>Bölge haritası</h2>
+        <span className="karo-lejant etiket-mono soluk">
+          %0 <span className="karo-lejant-serit" aria-hidden="true" /> %100 katılım
+        </span>
+      </div>
+      <div className="karolar">
+        {karolar.map((k, i) => (
+          <div
+            key={k.id}
+            className={`karo${k.oran >= 0.55 ? " koyu" : ""}`}
+            style={{ "--oran": k.oran, "--sira": i }}
+            title={`${k.ad}: ${k.oy} / ${k.secmenSayisi} seçmen oy kullandı`}
+          >
+            <span className="karo-ad">{k.ad}</span>
+            <span className="karo-yuzde">{yuzdeMetni(k.oran)}</span>
+            <span className="karo-alt">
+              {sayi(k.oy)}/{sayi(k.secmenSayisi)}
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -141,6 +181,7 @@ export default function SecimDetay() {
         <>
           <AsamaMesaji secim={secim} />
           <KatilimOzeti secim={secim} />
+          <BolgeKarolari secim={secim} />
           <OyAkisi secim={secim} />
 
           <section className="bolum bosluk-ust">
