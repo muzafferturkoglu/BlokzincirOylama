@@ -13,6 +13,7 @@ import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
 import KayanCizgi from "./KayanCizgi.jsx";
+import SecimAfisi from "./SecimAfisi.jsx";
 
 /** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
 function zamanBilgisi(secim) {
@@ -32,6 +33,7 @@ function zamanBilgisi(secim) {
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
   const sekmeRef = useRef(null);
+  const [afisAcik, setAfisAcik] = useState(false);
   const { pathname } = useLocation();
   const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
   // 8 saniyede bir arka planda yenilenir (yeni oylar, aşama değişimi)
@@ -64,7 +66,13 @@ export default function SecimSayfasi({ children }) {
         <div className="secim-basligi-ust">
           <span className="soluk">Seçim {String(secim.id).padStart(3, "0")}</span>
           <AsamaRozeti asama={secim.asama} />
+          {(secim.asama === "hazirlik" || secim.asama === "oylama") && (
+            <button type="button" className="afis-dugmesi" onClick={() => setAfisAcik(true)}>
+              ▣ Afiş ve QR kodu
+            </button>
+          )}
         </div>
+        {afisAcik && <SecimAfisi secim={secim} kapat={() => setAfisAcik(false)} />}
         <h1>{secim.ad}</h1>
         <div className="secim-canli">
           {secim.asama === "hazirlik" || secim.asama === "oylama" ? (

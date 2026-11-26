@@ -3303,3 +3303,77 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   background: var(--vurgu); color: #fff; font-size: 0.75rem;
   animation: muhur 0.4s var(--akis);
 }
+
+/* ---- Seçim afişi ---- */
+.afis-dugmesi {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--yuzey);
+  color: var(--metin);
+  font: 600 0.68rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.afis-dugmesi:hover { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+.afis-arka {
+  position: fixed; inset: 0; z-index: 90; overflow-y: auto;
+  padding: 24px 16px; display: flex; justify-content: center; align-items: flex-start;
+  background: rgba(10, 10, 10, 0.55); backdrop-filter: blur(3px);
+  animation: arkaGel 0.25s ease both;
+}
+.afis-kabi { width: min(560px, 100%); display: grid; gap: 12px; animation: makbuzCik 0.45s var(--akis) both; }
+.afis-eylemler { display: flex; align-items: center; gap: 10px; }
+.afis-baglanti { color: #fff; }
+.afis-baglanti .soluk { color: rgba(255, 255, 255, 0.75); }
+.afis-eylemler .blok-paneli-kapat { margin-left: auto; }
+
+/* Afişin kendisi: kâğıt gibi, temadan bağımsız açık renk */
+.afis {
+  --a-metin: #0a0a0a; --a-soluk: #5c5c57; --a-cizgi: #e6e1d6; --a-kirmizi: #e4002b;
+  color: var(--a-metin);
+  background: #fffdf8;
+  border-radius: 16px;
+  padding: 36px 36px 28px;
+  display: grid;
+  gap: 18px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  border-top: 10px solid var(--a-kirmizi);
+}
+.afis .logo-isaret { color: var(--a-metin); }
+.afis .logo-oy { fill: var(--a-kirmizi); }
+.afis-ust { display: flex; justify-content: space-between; align-items: center; }
+.afis-marka { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; }
+.afis-etiket, .afis-tarih span, .afis-alt { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.66rem; color: var(--a-soluk); }
+.afis-cagri { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; font-weight: 600; color: var(--a-kirmizi); }
+.afis-ad { margin: -8px 0 0; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.02; letter-spacing: -0.04em; color: var(--a-metin); }
+.afis-tarih { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0; border-top: 2px solid var(--a-metin); border-bottom: 1px solid var(--a-cizgi); }
+.afis-tarih div { display: grid; gap: 4px; }
+.afis-tarih strong { font-size: 1.1rem; }
+.afis-pusulalar { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.afis-pusulalar li { padding: 5px 10px; border-radius: 99px; background: #f1ede4; font-size: 0.85rem; font-weight: 600; }
+.afis-qr-alani { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding: 18px; border-radius: 14px; border: 2px dashed var(--a-metin); }
+.afis-qr { width: 170px; height: 170px; }
+.afis-qr svg { display: block; width: 100%; height: 100%; }
+.afis-adimlar { display: grid; gap: 8px; font-size: 0.92rem; }
+.afis-adimlar ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.afis-url { font-size: 0.72rem; color: var(--a-soluk); overflow-wrap: anywhere; }
+.afis-alt { line-height: 1.6; }
+@media (max-width: 520px) {
+  .afis { padding: 24px 20px; }
+  .afis-qr-alani { grid-template-columns: 1fr; justify-items: center; }
+}
+
+/* Yazdırırken yalnızca afiş basılır */
+@media print {
+  body.afis-acik > *:not(.afis-arka) { display: none !important; }
+  body.afis-acik::before { display: none !important; }
+  body.afis-acik { background: #fff !important; }
+  .afis-arka { position: static; padding: 0; background: none; backdrop-filter: none; }
+  .afis-eylemler { display: none; }
+  .afis { box-shadow: none; border-radius: 0; }
+  .afis, .afis * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
