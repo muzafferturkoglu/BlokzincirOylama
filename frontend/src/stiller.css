@@ -4713,3 +4713,4 @@ h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar 
 }
 .ozellik.genis { background: radial-gradient(420px circle at 100% 0%, color-mix(in srgb, var(--vurgu) 20%, transparent), transparent 70%), #141214; }
 .ozellik-simge, .guvence .guven-simge { background: color-mix(in srgb, var(--vurgu) 8%, var(--yuzey)); }
+.one-cikan-sol { background: radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--vurgu) 4%, transparent), transparent 70%); }
