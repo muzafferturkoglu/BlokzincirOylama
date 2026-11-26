@@ -2,6 +2,7 @@
 // Ayrı dosyadadır ve sonradan yüklenir; ilk açılışı yavaşlatmaz.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { platformOyIstatistigi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { sayi as sayiBicimi } from "../yardimcilar/bicim.js";
@@ -21,7 +22,8 @@ export default function YeniOyBildirimi() {
     const z = setTimeout(() => setBildirim(null), 4000);
     return () => clearTimeout(z);
   }, [veri]);
-  return (
+  // Sayfanın en üst katmanına çizilir (animasyonlu bölümlerin içinde kaymasın)
+  return createPortal(
     <div className="bildirim-alani" role="status" aria-live="polite">
       {bildirim && (
         <div key={bildirim.id} className="bildirim">
@@ -30,6 +32,7 @@ export default function YeniOyBildirimi() {
           <span className="etiket-mono bildirim-toplam">toplam {sayiBicimi(veri.toplamOy)}</span>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

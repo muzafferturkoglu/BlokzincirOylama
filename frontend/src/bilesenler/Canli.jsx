@@ -2,7 +2,7 @@
 // Sayarak artan sayılar, saniye saniye geri sayım, zaman çizelgesi ve canlı blok şeridi.
 // Bilgisayarında "hareketi azalt" ayarı açık olanlar için animasyonlar kapanır.
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { simdikiZaman, sonBloklar } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { sayi as sayiBicimi } from "../yardimcilar/bicim.js";
@@ -121,8 +121,12 @@ export function ZamanCizelgesi({ baslangic, bitis, asama, basEtiket, bitEtiket }
 }
 
 /** Zincirdeki son blokları renkli kareler olarak gösterir; yeni blok kayarak eklenir. */
+// Blok gezgini paneli yalnızca bir bloğa tıklanınca yüklenir
+const BlokPaneli = lazy(() => import("./BlokPaneli.jsx"));
+
 export function CanliBlokSeridi({ adet = 16 }) {
   const { veri: bloklar } = useVeri(() => sonBloklar(adet), [adet], 3000);
+  const [secili, setSecili] = useState(null);
   if (!bloklar) return null;
   const sirali = [...bloklar].reverse();
   return (
@@ -137,11 +141,25 @@ export function CanliBlokSeridi({ adet = 16 }) {
       </div>
       <ol className="blok-listesi">
         {sirali.map((b) => (
-          <li key={b.no} className={`blok blok-${b.tur}`} title={`Blok #${b.no} · ${b.islemSayisi} işlem`}>
-            <span className="blok-no">{b.no}</span>
+          <li key={b.no} className={`blok blok-${b.tur}${secili === b.no ? " secili" : ""}`}>
+            <button
+              type="button"
+              className="blok-dugme"
+              title={`Blok #${b.no} · ${b.islemSayisi} işlem · ayrıntı için tıklayın`}
+              aria-label={`Blok ${b.no}, ${b.islemSayisi} işlem. Ayrıntıyı aç`}
+              onClick={() => setSecili(b.no)}
+            >
+              <span className="blok-no">{b.no}</span>
+            </button>
           </li>
         ))}
       </ol>
+      <div className="etiket-mono soluk blok-ipucu">Bir bloğa tıklayarak içine bakabilirsiniz</div>
+      {secili != null && (
+        <Suspense fallback={null}>
+          <BlokPaneli blokNo={secili} kapat={() => setSecili(null)} degistir={(n) => setSecili(Math.max(0, n))} />
+        </Suspense>
+      )}
     </section>
   );
 }
