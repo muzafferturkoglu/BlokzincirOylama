@@ -16,6 +16,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { OyMakbuzu, OyYolculugu } from "../bilesenler/OyMakbuzu.jsx";
+import Terim from "../bilesenler/Terim.jsx";
 
 /** Pusulanın siyah üst şeridi: "OY PUSULASI · 004" ve türü. */
 function PusulaUst({ pusula, sag }) {
@@ -263,7 +264,7 @@ function OyVerIcerik({ secim }) {
         Cüzdan <Adres adres={adres} /> · <strong>{bolge.ad}</strong> bölgesinin seçmen listesinde kayıtlı. Bölgenizde{" "}
         <strong>{gecerliPusulalar.length} pusula</strong> geçerli.
         <div className="kucuk soluk">
-          Listede olduğunuzu gösteren Merkle kanıtı, zincirdeki listeden otomatik üretildi ({durum.kanit.length} adım).
+          Listede olduğunuzu gösteren <Terim ad="merkle">Merkle kanıtı</Terim>, zincirdeki listeden otomatik üretildi ({durum.kanit.length} adım).
         </div>
       </div>
       {!bolge.listeTamam && (

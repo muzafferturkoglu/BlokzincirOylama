@@ -7,6 +7,7 @@ import { Adres, HataKutusu, KopyalaDugmesi } from "../bilesenler/Ortak.jsx";
 import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu, sonBlokNumarasi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
+import Terim from "../bilesenler/Terim.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 export default function OyumuDogrula() {
@@ -105,9 +106,9 @@ function DogrulamaAkisi({ makbuz, secim }) {
   const onay = sonBlok != null ? Math.max(0, sonBlok - makbuz.blokNumarasi) : null;
   const adimlar = [
     ["İşlem kodu blokzincirde bulundu", `blok #${sayi(makbuz.blokNumarasi)}`],
-    ["İşlem bu platformun akıllı sözleşmesine ait", "sahte bir sözleşme değil"],
+    [<>İşlem bu platformun <Terim ad="akilliSozlesme">akıllı sözleşmesine</Terim> ait</>, "sahte bir sözleşme değil"],
     ["Kayıtta bir oy notu var", "OyVerildi kaydı okundu"],
-    ["Kayıt değiştirilemez durumda", onay != null ? <><SayanSayi deger={onay} /> blok üstüne eklendi</> : "kontrol ediliyor"],
+    ["Kayıt değiştirilemez durumda", onay != null ? <><SayanSayi deger={onay} /> <Terim ad="onay">blok üstüne eklendi</Terim></> : "kontrol ediliyor"],
   ];
   useEffect(() => {
     if (gorunen >= adimlar.length) return;
@@ -123,7 +124,7 @@ function DogrulamaAkisi({ makbuz, secim }) {
           {adimlar.map(([metin, ayrinti], i) => {
             const durum = i < gorunen ? "tamam" : i === gorunen ? "suruyor" : "bekliyor";
             return (
-              <li key={metin} className={`yolculuk-adim ${durum}`}>
+              <li key={i} className={`yolculuk-adim ${durum}`}>
                 <span className="yolculuk-nokta" aria-hidden="true">{durum === "tamam" ? "✓" : i + 1}</span>
                 <span>
                   {metin} <span className="soluk kucuk">· {ayrinti}</span>

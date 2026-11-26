@@ -36,6 +36,7 @@ function TemaDugmesi() {
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
 import ZincirDurumu from "./ZincirDurumu.jsx";
+import AltBilgi from "./AltBilgi.jsx";
 import KayanCizgi from "./KayanCizgi.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
@@ -94,9 +95,16 @@ function gecisAnahtari(yol) {
   return m ? `/secim/${m[1]}` : yol;
 }
 
+const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula" };
+
 export default function Duzen() {
   const menuRef = useRef(null);
   const { pathname } = useLocation();
+  // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi koyar)
+  useEffect(() => {
+    if (/^\/secim\/\d+/.test(pathname)) return;
+    document.title = `${SABIT_BASLIKLAR[pathname] ?? "Sayfa bulunamadı"} — AçıkSandık`;
+  }, [pathname]);
   return (
     <div className="sayfa-cercevesi">
       <header className="ust-menu">
@@ -130,12 +138,7 @@ export default function Duzen() {
         </div>
       </main>
 
-      <footer className="alt-bilgi">
-        <div className="kapsayici alt-bilgi-ic">
-          <span>AÇIKSANDIK — BLOKZİNCİR TABANLI, ŞEFFAF VE DENETLENEBİLİR OYLAMA</span>
-          <span>BİTİRME PROJESİ · TÜM VERİ DOĞRUDAN BLOKZİNCİRDEN OKUNUR</span>
-        </div>
-      </footer>
+      <AltBilgi />
     </div>
   );
 }

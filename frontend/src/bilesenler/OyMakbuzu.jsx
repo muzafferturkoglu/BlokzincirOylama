@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { KopyalaDugmesi } from "./Ortak.jsx";
+import Terim from "./Terim.jsx";
 import QRCode from "qrcode";
 
 const ADIMLAR = [
@@ -117,7 +118,7 @@ export function OyMakbuzu({ islemKodu, secenek, pusulaBaslik, secimAd, blokNo })
       <div className="makbuz-govde">
         <div className="etiket-mono kucuk soluk">Oy makbuzu</div>
         {secenek && <div className="makbuz-secenek">{secenek}</div>}
-        <div className="etiket-mono kucuk soluk">İşlem kodu{blokNo != null && ` · blok #${blokNo}`}</div>
+        <div className="etiket-mono kucuk soluk"><Terim ad="islemKodu">İşlem kodu</Terim>{blokNo != null && ` · blok #${blokNo}`}</div>
         <div className="kod-satiri">
           <code className="makbuz-kod">{islemKodu}</code>
           <KopyalaDugmesi metin={islemKodu} etiket="İşlem kodunu kopyala" />

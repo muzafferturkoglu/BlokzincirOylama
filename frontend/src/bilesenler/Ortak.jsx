@@ -59,8 +59,16 @@ export function Adres({ adres }) {
   );
 }
 
-export function Yukleniyor() {
-  return <p className="soluk">Yükleniyor…</p>;
+/** Yüklenirken içeriğin yerinde hafifçe parlayan gri kutular (iskelet). */
+export function Yukleniyor({ satir = 3 }) {
+  return (
+    <div className="iskelet" role="status" aria-label="Yükleniyor">
+      <div className="iskelet-kutu iskelet-baslik" />
+      {Array.from({ length: satir }, (_, i) => (
+        <div key={i} className="iskelet-kutu iskelet-satir" style={{ width: `${92 - i * 14}%` }} />
+      ))}
+    </div>
+  );
 }
 
 export function HataKutusu({ children }) {

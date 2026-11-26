@@ -2599,3 +2599,139 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 .tema-simge { border-radius: 3px; }
 .zincir-durumu.bagli { border-color: color-mix(in srgb, var(--basari) 35%, transparent); }
 .zincir-durumu.kopuk { border-color: color-mix(in srgb, var(--hata) 35%, transparent); }
+
+/* ---- İskelet yükleme: içerik yerinde hafifçe parlayan gri kutular ---- */
+.iskelet { display: grid; gap: 12px; padding: 8px 0 24px; }
+.iskelet-kutu {
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--yuzey-2) 25%, color-mix(in srgb, var(--yuzey-2) 40%, var(--yuzey)) 45%, var(--yuzey-2) 65%);
+  background-size: 300% 100%;
+  animation: parilti 1.4s ease-in-out infinite;
+}
+.iskelet-baslik { height: 34px; width: 55%; margin-bottom: 8px; }
+@keyframes parilti {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* ---- Terim açıklaması ---- */
+.terim {
+  position: relative;
+  text-decoration: underline dotted color-mix(in srgb, var(--vurgu) 70%, transparent);
+  text-underline-offset: 3px;
+  cursor: help;
+  outline: none;
+}
+.terim-kutu {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: min(300px, 80vw);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--metin);
+  color: var(--zemin);
+  font-family: var(--yazi);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 6px);
+  transition: opacity 0.2s, transform 0.2s var(--akis);
+}
+.terim-kutu::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--metin);
+}
+.terim:hover .terim-kutu,
+.terim:focus .terim-kutu {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- Zengin alt bilgi ---- */
+.alt-bilgi { border-top: 1px solid var(--cizgi); background: var(--yuzey); margin-top: 64px; }
+.alt-bilgi-izgara {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr;
+  gap: 32px;
+  padding-top: 36px;
+  padding-bottom: 28px;
+}
+.alt-bilgi-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
+.alt-bilgi-kare { width: 14px; height: 14px; border-radius: 3px; background: var(--vurgu); }
+.alt-bilgi-marka p { color: var(--metin-soluk); font-size: 0.9rem; max-width: 360px; margin: 10px 0 0; }
+.alt-bilgi-sutun { display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
+.alt-bilgi-sutun .etiket-mono { font-size: 0.66rem; color: var(--metin-soluk); margin-bottom: 4px; }
+.alt-bilgi-sutun a { color: var(--metin); text-decoration: none; width: fit-content; }
+.alt-bilgi-sutun a:hover { color: var(--vurgu); }
+.alt-bilgi-alt {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  padding-bottom: 20px;
+  border-top: 1px solid var(--cizgi);
+  font-size: 0.62rem;
+  color: var(--metin-soluk);
+}
+@media (max-width: 760px) {
+  .alt-bilgi-izgara { grid-template-columns: 1fr; gap: 22px; }
+}
+
+/* ---- CSV sürükle-bırak alanı ---- */
+.birakma-alani {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0;
+  padding: 22px 18px;
+  border: 2px dashed var(--cizgi);
+  border-radius: var(--yumusak);
+  background: var(--yuzey);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s var(--akis);
+}
+.birakma-alani:hover { border-color: var(--metin-soluk); }
+.birakma-alani.uzerinde {
+  border-color: var(--vurgu);
+  background: var(--vurgu-acik);
+  transform: scale(1.01);
+}
+.birakma-alani.dolu { border-style: solid; border-color: color-mix(in srgb, var(--basari) 50%, transparent); }
+.birakma-simge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--yuzey-2);
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s;
+}
+.uzerinde .birakma-simge { background: var(--vurgu); color: #fff; animation: zipla 0.5s var(--akis) infinite alternate; }
+.dolu .birakma-simge { background: var(--basari); color: #fff; }
+.birakma-alani:has(input:focus-visible) { outline: 3px solid var(--vurgu); outline-offset: 2px; }
+.alt-bilgi { font-family: var(--yazi); font-size: 0.9rem; letter-spacing: 0; padding: 0; color: var(--metin); }
+@media (max-width: 960px) {
+  .menu-baglantilari { gap: 16px; }
+  .zincir-blok { display: none; }
+}

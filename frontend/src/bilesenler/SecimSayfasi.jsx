@@ -4,7 +4,7 @@
 // Kullanım:
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link, useLocation } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
@@ -38,6 +38,14 @@ export default function SecimSayfasi({ children }) {
   const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
   // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
   const yenile = () => setYenilemeSayaci((s) => s + 1);
+  // Tarayıcı sekmesindeki başlık: "2028 Genel Seçimi · Sonuçlar — AçıkSandık"
+  useEffect(() => {
+    if (!secim) return;
+    const sekme = { "oy-ver": "Oy ver", sonuclar: "Sonuçlar", seffaflik: "Şeffaflık paneli", gorevli: "Görevli paneli" }[
+      pathname.split("/")[3]
+    ];
+    document.title = `${secim.ad}${sekme ? ` · ${sekme}` : ""} — AçıkSandık`;
+  }, [secim, pathname]);
 
   if (yukleniyor && !secim) return <Yukleniyor />;
   if (hata) return <HataKutusu>Seçim yüklenemedi: {hata.message}</HataKutusu>;

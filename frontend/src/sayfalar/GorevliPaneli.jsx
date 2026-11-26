@@ -24,9 +24,14 @@ function ListeYukleyici({ secim, bolge, yenile }) {
   const [onizleme, setOnizleme] = useState(null); // listeyiAyikla sonucu + çakışmalar
   const [yukleme, setYukleme] = useState(null); // { yapilan, toplam, hata, bitti }
 
+  const [surukleniyor, setSurukleniyor] = useState(false);
+  const [dosyaAdi, setDosyaAdi] = useState(null);
   const dosyaSecildi = async (e) => {
     const dosya = e.target.files?.[0];
-    if (dosya) setMetin(await dosya.text());
+    if (dosya) {
+      setDosyaAdi(dosya.name);
+      setMetin(await dosya.text());
+    }
   };
 
   const kontrolEt = async () => {
@@ -85,10 +90,39 @@ function ListeYukleyici({ secim, bolge, yenile }) {
         bilgiler blokzincire <strong>yazılmaz</strong>. Yeni liste öncekinin yerine geçer.
       </p>
 
-      <div className="alan">
-        <label htmlFor={`dosya-${bolge.id}`}>CSV dosyası seçin…</label>
-        <input id={`dosya-${bolge.id}`} type="file" accept=".csv,.txt,text/csv,text/plain" onChange={dosyaSecildi} disabled={yukleniyor} />
-      </div>
+      <label
+        htmlFor={`dosya-${bolge.id}`}
+        className={`birakma-alani${surukleniyor ? " uzerinde" : ""}${dosyaAdi ? " dolu" : ""}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setSurukleniyor(true);
+        }}
+        onDragLeave={() => setSurukleniyor(false)}
+        onDrop={async (e) => {
+          e.preventDefault();
+          setSurukleniyor(false);
+          const dosya = e.dataTransfer.files?.[0];
+          if (dosya && !yukleniyor) {
+            setDosyaAdi(dosya.name);
+            setMetin(await dosya.text());
+            setOnizleme(null);
+          }
+        }}
+      >
+        <span className="birakma-simge" aria-hidden="true">{dosyaAdi ? "✓" : "↑"}</span>
+        <span>
+          <strong>{dosyaAdi ?? "CSV dosyasını buraya sürükleyin"}</strong>
+          <span className="soluk kucuk"> {dosyaAdi ? "· başka dosya için tekrar bırakın ya da tıklayın" : "ya da tıklayıp seçin"}</span>
+        </span>
+        <input
+          id={`dosya-${bolge.id}`}
+          className="sr-only"
+          type="file"
+          accept=".csv,.txt,text/csv,text/plain"
+          onChange={dosyaSecildi}
+          disabled={yukleniyor}
+        />
+      </label>
       <div className="alan">
         <label htmlFor={`metin-${bolge.id}`}>…veya adresleri buraya yapıştırın</label>
         <textarea

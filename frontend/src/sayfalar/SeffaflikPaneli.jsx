@@ -7,6 +7,7 @@ import { kayitNotlariGetir, ciftKayitlariBul, oyZamanSerisi } from "../veri/kayn
 import Grafik from "../bilesenler/Grafik.jsx";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
+import Terim from "../bilesenler/Terim.jsx";
 import { sayi, tarihSaat, yuzde } from "../yardimcilar/bicim.js";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -101,7 +102,7 @@ function ListeDogrulama({ secim }) {
         </tbody>
       </table>
       <p className="soluk kucuk">
-        Site, zincirdeki seçmen notlarını okuyup listenin parmak izini <strong>kendisi yeniden hesaplar</strong> ve görevlinin
+        Site, zincirdeki seçmen notlarını okuyup listenin <Terim ad="parmakIzi">parmak izini</Terim> <strong>kendisi yeniden hesaplar</strong> ve görevlinin
         kaydettiği parmak iziyle karşılaştırır. Uyuşmazlık, listeye gizlice seçmen eklendiğini gösterir.
       </p>
       <CiftKayitKontrolu secimId={secim.id} bolgeSayisi={secim.bolgeler.length} />
