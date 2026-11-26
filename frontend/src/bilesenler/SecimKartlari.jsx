@@ -64,11 +64,11 @@ function KatilimCubugu({ secim }) {
   );
 }
 
-function Eylemler({ secim }) {
+function Eylemler({ secim, bekleyen }) {
   const yol = `/secim/${secim.id}`;
   return (
     <div className="kart-eylemler">
-      {secim.asama === "oylama" && (
+      {secim.asama === "oylama" && bekleyen !== 0 && (
         <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
           Oy ver →
         </Link>
@@ -157,7 +157,11 @@ export function OneCikanSecim({ secim, yonetici }) {
 }
 
 /** Kart görünümündeki tek seçim. */
-export function SecimKarti({ secim, yonetici, sira }) {
+/**
+ * Kart görünümündeki tek seçim.
+ * bekleyen verilirse (cüzdana göre oy verilmemiş pusula sayısı) kartta rozet olarak gösterilir.
+ */
+export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
   const [etiket, hedef] = zaman(secim);
   return (
     <article className="secim-karti kart-tabani" style={{ "--sira": sira, "--renk": renk(secim) }}>
@@ -173,6 +177,11 @@ export function SecimKarti({ secim, yonetici, sira }) {
           </Link>
         </h3>
         {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
+        {bekleyen != null && (
+          <span className={`rozet ${bekleyen > 0 ? "rozet-oylama" : "rozet-durum-iyi"} kart-bekleyen`}>
+            {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "✓ Tüm oylarınızı kullandınız"}
+          </span>
+        )}
         <div>
           <div className="etiket-mono soluk">{etiket}</div>
           {hedef && (
@@ -183,7 +192,7 @@ export function SecimKarti({ secim, yonetici, sira }) {
         </div>
         <KatilimCubugu secim={secim} />
         <Olcu secim={secim} />
-        <Eylemler secim={secim} />
+        <Eylemler secim={secim} bekleyen={bekleyen} />
       </div>
     </article>
   );
@@ -247,7 +256,7 @@ export function GorunumDugmesi({ gorunum, degistir }) {
           <span aria-hidden="true">{simge}</span> {anahtar === "kart" ? "Kart" : "Liste"}
         </button>
       ))}
-      <span className={`gorunum-kayan ${gorunum}`} aria-hidden="true" />
+      <span className={`gorunum-kayan gorunum-kayan-${gorunum}`} aria-hidden="true" />
     </div>
   );
 }

@@ -109,29 +109,17 @@ function OyVerebileceklerim({ secimler }) {
   );
   if (!baglandi || !liste || liste.length === 0) return null;
 
-  const simdi = simdikiZaman();
   return (
     <section className="bolum">
       <div className="bolum-basligi bolum-cizgili">
         <h2>Oy verebileceğiniz seçimler</h2>
         <span className="etiket-mono soluk">Cüzdanınıza göre</span>
       </div>
-      <div className="secim-listesi">
-        {liste.map((s) => (
-          <Link key={s.secimId} to={`/secim/${s.secimId}/oy-ver`} className="secim-satiri">
-            <span className="secim-no">{String(s.secimId).padStart(3, "0")}</span>
-            <span className="secim-ad">{s.ad}</span>
-            <span className="secim-durum">
-              {s.bekleyen > 0 ? (
-                <span className="rozet rozet-oylama">{s.bekleyen} pusula bekliyor</span>
-              ) : (
-                <span className="rozet rozet-durum-iyi">Tüm oylar kullanıldı</span>
-              )}
-            </span>
-            <span className="secim-zaman">Bitmesine {sureMetni(s.bitis - simdi)}</span>
-            <span className="secim-ok" aria-hidden="true">→</span>
-          </Link>
-        ))}
+      <div className="secim-kartlari">
+        {liste.map((s, i) => {
+          const secim = secimler.find((x) => x.id === s.secimId);
+          return secim ? <SecimKarti key={s.secimId} secim={secim} sira={i} bekleyen={s.bekleyen} /> : null;
+        })}
       </div>
     </section>
   );

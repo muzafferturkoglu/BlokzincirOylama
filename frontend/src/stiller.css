@@ -2910,7 +2910,7 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   transition: transform 0.35s var(--akis);
 }
-.gorunum-kayan.liste { transform: translateX(100%); }
+.gorunum-kayan-liste { transform: translateX(100%); }
 
 @media (max-width: 760px) {
   .one-cikan { grid-template-columns: 1fr; }
@@ -3112,3 +3112,9 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 }
 .nasil-baglanti { grid-column: 1 / -1; justify-self: start; color: var(--vurgu); text-decoration: none; font-size: 0.72rem; margin-top: 4px; }
 .nasil-baglanti:hover { text-decoration: underline; }
+
+/* Nasıl çalışır: çizgi dairelerin tam ortasından ve arkalarından geçsin */
+.nc-hat { transform: translateY(-7px); }
+.nc-no { position: relative; z-index: 2; }
+.nc-oy { z-index: 1; }
+.kart-bekleyen { justify-self: start; }
