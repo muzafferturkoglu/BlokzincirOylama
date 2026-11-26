@@ -4241,3 +4241,102 @@ body.kaydirildi .logo { font-size: 1.15rem; }
 ::view-transition-old(ust-menu) { display: none; }
 ::view-transition-new(ust-menu) { animation: none; }
 ::view-transition-group(ust-menu) { animation: none; }
+
+/* ==========================================================================
+   APPLE TARZI SAYDAMLIK
+   Arkada yavaşça süzülen yumuşak renk ışıkları (kırmızı · şeftali · lila),
+   önde buzlu cam kartlar: arkadaki renkler bulanık biçimde içlerinden görünür.
+   ========================================================================== */
+:root {
+  --cam-kart: rgba(255, 255, 255, 0.46);
+  --cam-kart-kenar: rgba(255, 255, 255, 0.72);
+  --isik-1: rgba(255, 90, 110, 0.32);
+  --isik-2: rgba(255, 179, 138, 0.34);
+  --isik-3: rgba(201, 182, 255, 0.3);
+}
+:root[data-tema="gece"] {
+  --cam-kart: rgba(26, 31, 42, 0.5);
+  --cam-kart-kenar: rgba(255, 255, 255, 0.1);
+  --isik-1: rgba(255, 59, 78, 0.22);
+  --isik-2: rgba(255, 140, 90, 0.14);
+  --isik-3: rgba(150, 120, 255, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="gunduz"]) {
+    --cam-kart: rgba(26, 31, 42, 0.5);
+    --cam-kart-kenar: rgba(255, 255, 255, 0.1);
+    --isik-1: rgba(255, 59, 78, 0.22);
+    --isik-2: rgba(255, 140, 90, 0.14);
+    --isik-3: rgba(150, 120, 255, 0.16);
+  }
+}
+
+/* Arka plan ışıkları: ekrana sabit, tüm sayfalarda (ana sayfa dahil) */
+body::before,
+body.ana-sayfa::before {
+  display: block;
+  content: "";
+  position: fixed;
+  inset: -15%;
+  height: auto;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    radial-gradient(30% 34% at 14% 22%, var(--isik-1), transparent 70%),
+    radial-gradient(28% 32% at 86% 46%, var(--isik-2), transparent 70%),
+    radial-gradient(30% 34% at 40% 88%, var(--isik-3), transparent 70%),
+    radial-gradient(22% 26% at 72% 10%, var(--isik-1), transparent 70%);
+  filter: blur(10px);
+  animation: isiklarSuz2 22s ease-in-out infinite alternate;
+}
+@keyframes isiklarSuz2 {
+  50% { transform: translate(3%, -2%) scale(1.04); }
+  100% { transform: translate(-3%, 3%) scale(1); }
+}
+/* Girişteki tek kırmızı ışık, yeni ışıklarla çakışmasın diye yumuşatıldı */
+.giris::after { opacity: 0.6; }
+
+/* Buzlu cam kartlar */
+.kart-tabani,
+.secim-karti,
+.one-cikan,
+.zengin-satir,
+.ozellik:not(.genis),
+.pusula-ozet,
+.katilim-ozeti,
+.canli-sayi,
+.ozet-sayi,
+.nc-sema,
+.nc-rol,
+.nc-soru,
+.sablon-karti,
+.oy-turu-kart,
+.onizleme,
+.indir-karti,
+.zarf-satiri,
+.kodla-ac,
+.oy-akisi-satir,
+.alt-bilgi {
+  background: var(--cam-kart);
+  border-color: var(--cam-kart-kenar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 16px 40px -22px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+:root[data-tema="gece"] :is(.kart-tabani, .secim-karti, .one-cikan, .zengin-satir, .ozellik:not(.genis), .pusula-ozet, .katilim-ozeti, .canli-sayi, .ozet-sayi, .nc-sema, .nc-rol, .nc-soru, .sablon-karti, .oy-turu-kart, .onizleme, .indir-karti, .zarf-satiri, .kodla-ac, .oy-akisi-satir) {
+  box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* Öne çıkan panonun sol yarısındaki ışık camla birlikte kalsın */
+.one-cikan-sol { background: radial-gradient(520px circle at 0% 0%, color-mix(in srgb, var(--vurgu) 12%, transparent), transparent 70%); }
+.one-cikan-sag { border-left-color: var(--cam-kart-kenar); }
+/* Fare ışığı (kart üzerine gelince) camın üstüne binsin */
+.secim-satiri:hover, .canli-sayi:hover, .ozet-sayi:hover, .pusula-ozet:hover, .katilim-ozeti:hover {
+  background: radial-gradient(260px circle at var(--fx, 50%) var(--fy, 50%), color-mix(in srgb, var(--vurgu) 10%, transparent), transparent 70%), var(--cam-kart);
+}
+.alt-bilgi { border-top: 1px solid var(--cam-kart-kenar); }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body.ana-sayfa::before { animation: none; }
+}
