@@ -437,3 +437,70 @@ export function katilimHesapla(secim) {
   );
   return { oran: oyKullanan / secim.toplamSecmen, oyKullanan };
 }
+
+// ---------------------------------------------------------------------------
+// HAM OY KAYITLARI ve BLOK AYRINTISI (bağımsız sayım, oy akışı, CSV, blok gezgini)
+// ---------------------------------------------------------------------------
+
+/**
+ * Bir seçimin zincirdeki tüm oy notlarını sırasıyla okur.
+ * zamanlar=true ise her oyun bloğunun saati de eklenir (daha yavaş).
+ * @returns {Promise<{pusulaId:number,bolgeId:number,secenekNo:number,secmen:string,blokNo:number,islemKodu:string,zaman?:number}[]>}
+ */
+export async function secimOylariniOku(secimId, { zamanlar = false } = {}) {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const olaylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(null, secimId), dagitim.yuklemeBlogu);
+  const oylar = olaylar
+    .map((o) => ({
+      pusulaId: n(o.args.pusulaId),
+      bolgeId: n(o.args.bolgeId),
+      secenekNo: n(o.args.secenekNo),
+      secmen: o.args.secmen,
+      blokNo: o.blockNumber,
+      islemKodu: o.transactionHash,
+      sira: o.blockNumber * 1e6 + o.index,
+    }))
+    .sort((a, b) => a.sira - b.sira);
+  if (zamanlar) {
+    const saatler = new Map();
+    await Promise.all(
+      [...new Set(oylar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, (await saglayici.getBlock(b)).timestamp)),
+    );
+    oylar.forEach((o) => (o.zaman = saatler.get(o.blokNo)));
+  }
+  return oylar;
+}
+
+/** Tek bir bloğun ayrıntısı: saat, önceki bloğun kodu ve içindeki işlemler (oy olanlar işaretli). */
+export async function blokAyrintisi(blokNo) {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const blok = await saglayici.getBlock(blokNo, true);
+  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), blokNo, blokNo);
+  const oyIslemleri = new Map(oylar.map((o) => [o.transactionHash, o]));
+  const islemler = blok.prefetchedTransactions.map((t) => {
+    const oy = oyIslemleri.get(t.hash);
+    const sozlesmeye = t.to && t.to.toLowerCase() === dagitim.sozlesmeAdresi.toLowerCase();
+    let islev = null;
+    if (sozlesmeye) {
+      try {
+        islev = sozlesme.interface.parseTransaction({ data: t.data })?.name ?? null;
+      } catch {
+        islev = null;
+      }
+    }
+    return {
+      kod: t.hash,
+      kimden: t.from,
+      tur: oy ? "oy" : sozlesmeye ? "sozlesme" : "diger",
+      islev,
+      oy: oy ? { secimId: n(oy.args.secimId), pusulaId: n(oy.args.pusulaId), bolgeId: n(oy.args.bolgeId) } : null,
+    };
+  });
+  return {
+    no: blok.number,
+    zaman: blok.timestamp,
+    kod: blok.hash,
+    oncekiKod: blok.parentHash,
+    islemler,
+  };
+}

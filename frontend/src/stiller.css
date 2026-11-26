@@ -3143,3 +3143,34 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 
 /* Işık efekti olan her kutu köşelerini kırpsın (ışık kenardan taşmasın) */
 .canli-sayi, .ozet-sayi, .katilim-ozeti, .blok-seridi, .secim-satiri { overflow: hidden; }
+
+/* ---- Sayımı kendin yap ---- */
+.sayim-kart { padding: 22px; display: grid; gap: 18px; animation: none; }
+.sayim-kart:hover { transform: none; }
+.sayim-ust { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.sayim-ust p { margin: 0; max-width: 60ch; color: var(--metin-soluk); }
+.sayim-ilerleme { display: grid; gap: 8px; }
+.sayim-dolu { background: var(--vurgu); transition: width 0.1s linear; animation: none; }
+.sayim-pusulalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.sayim-pusula { border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px; transition: border-color 0.4s, background 0.4s; }
+.sayim-pusula.ayni { border-color: color-mix(in srgb, var(--basari) 45%, transparent); background: var(--basari-acik); }
+.sayim-pusula.farkli { border-color: var(--hata); background: var(--hata-acik); }
+.sayim-pusula-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sayim-pusula-ust .rozet { animation: muhur 0.4s var(--akis); }
+.sayim-tablo { width: 100%; font-size: 0.9rem; }
+.sayim-tablo th, .sayim-tablo td { padding: 5px 0; }
+.sayim-sayi { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sayim-toplam { display: flex; justify-content: space-between; gap: 10px; }
+.sayim-sonuc {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px; border-radius: 12px; font-weight: 600;
+  animation: makbuzCik 0.6s var(--akis) both;
+}
+.sayim-sonuc.ayni { background: var(--basari); color: #fff; }
+.sayim-sonuc.farkli { background: var(--hata); color: #fff; }
+.sayim-sonuc-simge {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.22); font-size: 1.2rem;
+  animation: muhur 0.5s var(--akis) 0.2s both;
+}

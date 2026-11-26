@@ -5,6 +5,7 @@ import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import Grafik from "../bilesenler/Grafik.jsx";
 import { sayi, yuzde } from "../yardimcilar/bicim.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
+import SayimiKendinYap from "../bilesenler/SayimiKendinYap.jsx";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const ondalik = (v) => v.toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: v % 1 ? 1 : 0 });
@@ -252,6 +253,7 @@ function SonuclarIcerik({ secim }) {
       </section>
 
       {bitti && <SecimGeneliToplam secim={secim} />}
+      <SayimiKendinYap secim={secim} />
     </>
   );
 }
