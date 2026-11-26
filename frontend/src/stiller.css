@@ -4600,75 +4600,10 @@ h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar 
   .sayfa-basligi h1, .secim-basligi h1 { font-size: 1.75rem; }
 }
 
-/* ==========================================================================
-   RENK DENGESİ: nötr tonlar taşır, kırmızı yalnızca vurgu (canlı, önde olan, ana uyarı)
-   ========================================================================== */
-:root {
-  --grafit: #3a3a3c;
-  --gri-orta: #8e8b85;
-  --tas: #ebe8e3;
-  /* Kart şeritleri, harf kutuları, tarih kutuları: nötr tonlar */
-  --aksan-1: #3a3a3c;
-  --aksan-2: #5e5c58;
-  --aksan-3: #8e8b85;
-  --aksan-4: #b5b1a9;
-  /* Grafik serileri: grafit tonları; dördüncü renk vurgu kırmızısı */
-  --seri-1: #3a3a3c;
-  --seri-2: #8e8b85;
-  --seri-3: #c4bfb6;
-  --seri-4: #e4002b;
-  /* Arka plan ışıkları: kırmızı azaltıldı, sıcak nötr tonlar */
-  --isik-1: rgba(255, 140, 140, 0.16);
-  --isik-2: rgba(255, 196, 160, 0.24);
-  --isik-3: rgba(196, 186, 255, 0.24);
-}
-:root[data-tema="gece"] {
-  --grafit: #d9d6cf;
-  --gri-orta: #8f8c86;
-  --tas: #2a2f38;
-  --aksan-1: #d9d6cf;
-  --aksan-2: #a9a59e;
-  --aksan-3: #7d7a74;
-  --aksan-4: #56544f;
-  --seri-1: #d9d6cf;
-  --seri-2: #8f8c86;
-  --seri-3: #56544f;
-  --seri-4: #ff3b4e;
-  --isik-1: rgba(255, 90, 100, 0.1);
-  --isik-2: rgba(255, 150, 110, 0.08);
-  --isik-3: rgba(150, 130, 255, 0.12);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="gunduz"]) {
-    --grafit: #d9d6cf; --gri-orta: #8f8c86; --tas: #2a2f38;
-    --aksan-1: #d9d6cf; --aksan-2: #a9a59e; --aksan-3: #7d7a74; --aksan-4: #56544f;
-    --seri-1: #d9d6cf; --seri-2: #8f8c86; --seri-3: #56544f; --seri-4: #ff3b4e;
-    --isik-1: rgba(255, 90, 100, 0.1); --isik-2: rgba(255, 150, 110, 0.08); --isik-3: rgba(150, 130, 255, 0.12);
-  }
-}
-/* Harf ve tarih kutularındaki beyaz yazı koyu temada okunur kalsın */
-:root[data-tema="gece"] :is(.secim-harf, .zengin-tarih) { color: #0d1016; }
-/* Kırmızı yüzeyler nötrleşti */
-.giris::after { opacity: 0.35; }
-.zaman-dolu { background: var(--grafit); }
-.zaman-hazirlik .zaman-dolu { background: var(--amber); }
-.kayan-hap { background-color: transparent; }
-.ozellik-simge, .guvence .guven-simge { background: var(--tas); color: var(--grafit); }
-.guven-seridi .guvence .guven-deger { color: var(--metin); }
-.guven-seridi { background: var(--cam-zemin); }
-.one-cikan-sol { background: none; }
-.one-cikan-etiket { color: var(--metin-soluk); }
-.halka-dolu { stroke: var(--grafit); }
-.nc-hat-dolu { background: var(--grafit); }
-.bagli-adimlar::before { background: linear-gradient(90deg, var(--grafit), var(--tas)); }
-.bagli-adim-no { background: var(--metin); color: var(--zemin); }
-.onizleme { background: var(--cam-kart); }
-.onizleme-ust .etiket-mono { color: var(--metin-soluk); }
-.onizleme-pusula { border-top-color: var(--grafit); }
-.kart-katilim .cubuk-dolu { background: var(--grafit) !important; }
-.ozellik.genis { background: radial-gradient(420px circle at 100% 0%, rgba(255, 255, 255, 0.08), transparent 70%), #141416; }
-.kapanis-bandi { background: radial-gradient(520px circle at 100% 0%, rgba(255, 255, 255, 0.08), transparent 70%), #141416; }
-.ozellik.genis .ozellik-simge { background: rgba(255, 255, 255, 0.12); color: #fff; }
+/* Katılım paneli için nötr tonlar (genel renkler eski haline döndü) */
+:root { --grafit: #8e8b85; --tas: #ebe8e3; }
+:root[data-tema="gece"] { --grafit: #a9a59e; --tas: #2a2f38; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="gunduz"]) { --grafit: #a9a59e; --tas: #2a2f38; } }
 
 /* ==========================================================================
    KATILIM PANELİ
@@ -4749,22 +4684,7 @@ h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar 
   font: 600 0.95rem var(--yazi);
 }
 
-/* ==========================================================================
-   ANA SAYFA: ölçülü renk geri geldi (tamamen siyah-beyaz değil)
-   ========================================================================== */
-.ozellik-simge { background: var(--vurgu-acik); color: var(--vurgu); }
-.ozellik.genis {
-  background:
-    radial-gradient(460px circle at 100% 0%, rgba(228, 0, 43, 0.28), transparent 70%),
-    radial-gradient(360px circle at 0% 100%, rgba(120, 110, 255, 0.16), transparent 70%),
-    #1b1b1f;
-}
-.ozellik.genis .ozellik-simge { background: rgba(228, 0, 43, 0.22); color: #ff8a9b; }
-.kapanis-bandi { background: radial-gradient(520px circle at 100% 0%, rgba(228, 0, 43, 0.28), transparent 70%), #1b1b1f; }
-.bagli-adimlar::before { background: linear-gradient(90deg, var(--grafit), var(--vurgu)); }
-.bagli-adimlar li:last-child .bagli-adim-no { background: var(--vurgu); color: #fff; }
-.guvence .guven-simge { background: var(--vurgu-acik); color: var(--vurgu); }
 .sekmeler a { font-family: var(--yazi); text-transform: none; letter-spacing: 0; font-size: 0.92rem; padding: 8px 14px; }
 /* Şeffaflık: bölge çubukları katılım paneliyle aynı dil (ince, grafit) */
 .bolge-satiri .cubuk { height: 8px; border-radius: 99px; background: var(--tas); }
-.bolge-satiri .cubuk-dolu { background: var(--grafit) !important; border-radius: 99px; }
+.bolge-satiri .cubuk-dolu { border-radius: 99px; }
