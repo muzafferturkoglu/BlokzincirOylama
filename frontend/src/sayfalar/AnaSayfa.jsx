@@ -14,6 +14,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
+import { OneCikanSecim, SecimKarti, SecimSatiriZengin, GorunumDugmesi } from "../bilesenler/SecimKartlari.jsx";
 import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -144,44 +145,6 @@ const FILTRELER = [
 // Aşamalar bu sırayla gösterilir: önce oylaması sürenler
 const SIRA = { oylama: 0, hazirlik: 1, bitti: 2, iptal: 3 };
 
-function SecimSatiri({ secim, yonetici, sira = 0 }) {
-  const simdi = simdikiZaman();
-  const zaman = {
-    hazirlik: `${sureMetni(secim.baslangic - simdi)} sonra başlıyor`,
-    oylama: `Bitmesine ${sureMetni(secim.bitis - simdi)}`,
-    bitti: `${sureMetni(simdi - secim.bitis)} önce bitti`,
-    iptal: "İptal edildi",
-  }[secim.asama];
-
-  return (
-    <Link to={`/secim/${secim.id}`} className={`secim-satiri asama-${secim.asama}`} style={{ "--sira": sira }}>
-      {secim.asama === "oylama" && (
-        <span className="secim-ilerleme" aria-hidden="true">
-          <i style={{ width: `${Math.min(100, ((simdi - secim.baslangic) / (secim.bitis - secim.baslangic)) * 100)}%` }} />
-        </span>
-      )}
-      <span className={`secim-harf seri-${((secim.id - 1) % 4) + 1}`} aria-hidden="true">
-        {secim.ad.trim().charAt(0).toLocaleUpperCase("tr-TR")}
-      </span>
-      <span className="secim-ad">
-        <span className="secim-no">Seçim {String(secim.id).padStart(3, "0")}</span>
-        {secim.ad}
-        {yonetici && <span className="etiket-mono secim-yonetici">Yöneticisiniz</span>}
-      </span>
-      <span className="secim-durum">
-        <AsamaRozeti asama={secim.asama} />
-      </span>
-      <span className="secim-zaman">
-        {zaman}
-        <span className="secim-olcu">
-          {secim.bolgeler.length} bölge · {secim.pusulalar.length} pusula · {sayi(secim.toplamSecmen)} seçmen
-        </span>
-      </span>
-      <span className="secim-ok" aria-hidden="true">→</span>
-    </Link>
-  );
-}
-
 export default function AnaSayfa() {
   const filtreRef = useRef(null);
   // Ana sayfada arka plandaki dağınık ışıklar kapalı; yalnızca girişteki tek ışık görünür
@@ -190,12 +153,34 @@ export default function AnaSayfa() {
     return () => document.body.classList.remove("ana-sayfa");
   }, []);
   const [filtre, setFiltre] = useState("hepsi");
+  // Kart / liste görünümü: ziyaretçinin seçimi tarayıcıda hatırlanır
+  const [gorunum, setGorunum] = useState(() => {
+    try {
+      return localStorage.getItem("aciksandik-gorunum") === "liste" ? "liste" : "kart";
+    } catch {
+      return "kart";
+    }
+  });
+  const gorunumDegistir = (g) => {
+    setGorunum(g);
+    try {
+      localStorage.setItem("aciksandik-gorunum", g);
+    } catch {
+      /* gizli sekme: hatırlanmaz ama çalışır */
+    }
+  };
   // 10 saniyede bir arka planda yenilenir (yeni seçimler, aşama değişimleri)
   const { veri: secimler, yukleniyor, hata } = useVeri(secimleriGetir, [], 10000);
   const { adres } = useCuzdan();
   const gosterilen = secimler
     ?.filter((s) => filtre === "hepsi" || s.asama === filtre)
     .sort((a, b) => SIRA[a.asama] - SIRA[b.asama] || b.id - a.id);
+  // Öne çıkan: oylaması süren seçimlerden en çok seçmenlisi (kart görünümünde en üstte büyük pano)
+  const oneCikan =
+    gorunum === "kart"
+      ? gosterilen?.filter((s) => s.asama === "oylama").sort((a, b) => b.toplamSecmen - a.toplamSecmen)[0]
+      : null;
+  const digerleri = gosterilen?.filter((s) => s !== oneCikan);
 
   return (
     <>
@@ -210,6 +195,7 @@ export default function AnaSayfa() {
       <section className="bolum">
         <div className="bolum-basligi bolum-cizgili">
           <h2>Tüm seçimler</h2>
+          <GorunumDugmesi gorunum={gorunum} degistir={gorunumDegistir} />
           <div ref={filtreRef} className="filtreler" role="group" aria-label="Aşamaya göre filtrele" style={{ marginBottom: 0 }}>
             {FILTRELER.map((f) => (
               <button
@@ -231,10 +217,21 @@ export default function AnaSayfa() {
           (gosterilen.length === 0 ? (
             <p className="soluk">Bu filtreye uyan seçim yok.</p>
           ) : (
-            <div key={filtre} className="secim-listesi sirali-gelis">
-              {gosterilen.map((s, i) => (
-                <SecimSatiri key={s.id} secim={s} sira={i} yonetici={ayni(adres, s.yonetici)} />
-              ))}
+            <div key={`${filtre}-${gorunum}`} className={`secim-gorunumu gorunum-${gorunum}`}>
+              {oneCikan && <OneCikanSecim secim={oneCikan} yonetici={ayni(adres, oneCikan.yonetici)} />}
+              {gorunum === "kart" ? (
+                <div className="secim-kartlari">
+                  {digerleri.map((s, i) => (
+                    <SecimKarti key={s.id} secim={s} sira={i + 1} yonetici={ayni(adres, s.yonetici)} />
+                  ))}
+                </div>
+              ) : (
+                <div className="zengin-liste">
+                  {digerleri.map((s, i) => (
+                    <SecimSatiriZengin key={s.id} secim={s} sira={i} yonetici={ayni(adres, s.yonetici)} />
+                  ))}
+                </div>
+              )}
             </div>
           ))}
       </section>

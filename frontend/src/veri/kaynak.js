@@ -123,7 +123,7 @@ async function pusulaOku(sozlesme, pusulaId, tumBolgeler) {
   };
 }
 
-async function secimOku(secimId, { ayrinti }) {
+async function secimOku(secimId, { ayrinti, pusulaBilgisi = ayrinti }) {
   const { sozlesme, saglayici } = await baglan();
   const s = await sozlesme.secimler(secimId);
   if (s.yonetici === "0x0000000000000000000000000000000000000000") return null; // böyle bir seçim yok
@@ -132,7 +132,9 @@ async function secimOku(secimId, { ayrinti }) {
   const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
   const [bolgeler, pusulalar] = await Promise.all([
     Promise.all(bolgeIdleri.map((id) => bolgeOku(sozlesme, id, ayrinti))),
-    ayrinti ? Promise.all(pusulaIdleri.map((id) => pusulaOku(sozlesme, id, bolgeIdleri))) : pusulaIdleri.map((id) => ({ id })),
+    pusulaBilgisi
+      ? Promise.all(pusulaIdleri.map((id) => pusulaOku(sozlesme, id, bolgeIdleri)))
+      : pusulaIdleri.map((id) => ({ id })),
   ]);
   await zincirSaatiniGuncelle(saglayici);
 
@@ -156,7 +158,8 @@ export async function secimleriGetir() {
   const { sozlesme } = await baglan();
   const adet = n(await sozlesme.secimSayisi());
   const idler = Array.from({ length: adet }, (_, i) => i + 1);
-  return Promise.all(idler.map((id) => secimOku(id, { ayrinti: false })));
+  // Pusula adları ve oy sayıları da okunur (seçim kartlarında katılım için); liste doğrulaması yapılmaz
+  return Promise.all(idler.map((id) => secimOku(id, { ayrinti: false, pusulaBilgisi: true })));
 }
 
 /**
@@ -420,4 +423,17 @@ export async function sonBloklar(adet = 14) {
 export async function sonBlokNumarasi() {
   const { saglayici } = await baglan();
   return saglayici.getBlockNumber();
+}
+
+/**
+ * Seçimin katılım oranı (0–1): her bölgede en çok oy kullanılan pusuladaki oy sayısı
+ * o bölgede oy kullanan seçmen sayısı kabul edilir. Pusula bilgisi yoksa null.
+ */
+export function katilimHesapla(secim) {
+  if (!secim.toplamSecmen || !secim.pusulalar.every((p) => p.bolgeSonuclari)) return null;
+  const oyKullanan = secim.bolgeler.reduce(
+    (t, b) => t + Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((a, x) => a + x, 0))),
+    0,
+  );
+  return { oran: oyKullanan / secim.toplamSecmen, oyKullanan };
 }
