@@ -169,24 +169,58 @@ export function OzellikIzgarasi() {
 }
 
 const ADIMLAR = [
-  ["Kur", "Seçimi, bölgeleri ve pusulaları oluşturun. Hazır şablonlarla bir dakika."],
-  ["Listeyi yükle", "Seçmenlerin cüzdan adreslerini CSV ile yükleyin. Kişisel bilgi yazılmaz."],
-  ["Oy ver, doğrula", "Oylama başlayınca her şey kilitlenir. Her oy bir makbuz bırakır."],
+  ["Kur", "Hazır şablonla bölgeleri ve pusulaları bir dakikada oluşturun."],
+  ["Listeyi yükle", "Seçmenlerin cüzdan adreslerini CSV ile yükleyin; kişisel bilgi yazılmaz."],
+  ["Oy ver, doğrula", "Oylama başlayınca her şey kilitlenir; her oy bir makbuz bırakır."],
 ];
 
-/** Kırmızı çizgiyle birbirine bağlı üç adım. */
+/** Her adımın küçük ekran önizlemesi. */
+function AdimOnizleme({ i }) {
+  if (i === 0)
+    return (
+      <div className="adim-onizleme">
+        <div className="adim-sablonlar">
+          <span>Apartman</span>
+          <span className="secili">Kulüp</span>
+          <span>Okul</span>
+        </div>
+        <i className="adim-satir" style={{ width: "82%" }} />
+        <i className="adim-satir" style={{ width: "56%" }} />
+      </div>
+    );
+  if (i === 1)
+    return (
+      <div className="adim-onizleme adim-mono">
+        <span>0x3C44…93BC</span>
+        <span>0x90F7…b906</span>
+        <span className="adim-tamam"><Check className="ikon" aria-hidden="true" /> 10 adres yüklendi</span>
+      </div>
+    );
+  return (
+    <div className="adim-onizleme">
+      <span className="adim-oy">Aday B <i /></span>
+      <span className="adim-oy">Makbuz <code>0x8a…f2</code></span>
+      <span className="adim-tamam"><Check className="ikon" aria-hidden="true" /> Zincire kaydedildi</span>
+    </div>
+  );
+}
+
+/** Üç adım: her biri küçük bir ekran önizlemesiyle cam kart. */
 export function BagliAdimlar() {
   return (
     <section className="bolum">
       <div className="bolum-basligi bolum-cizgili">
         <h2>Üç adımda seçim</h2>
       </div>
-      <ol className="bagli-adimlar">
+      <ol className="adim-kartlari">
         {ADIMLAR.map(([baslik, metin], i) => (
-          <li key={baslik} style={{ "--sira": i }}>
-            <span className="bagli-adim-no">{i + 1}</span>
-            <h3>{baslik}</h3>
-            <p>{metin}</p>
+          <li key={baslik} className="adim-karti kart-tabani" style={{ "--sira": i }}>
+            <AdimOnizleme i={i} />
+            <div>
+              <div className="soluk kucuk">Adım {i + 1}</div>
+              <h3>{baslik}</h3>
+              <p>{metin}</p>
+            </div>
           </li>
         ))}
       </ol>
