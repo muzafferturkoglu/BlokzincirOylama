@@ -4,8 +4,8 @@
 // Kullanım:
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
-import { QrCode } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Maximize2, QrCode } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link, useLocation } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
@@ -15,6 +15,8 @@ import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
 import KayanHap from "./KayanHap.jsx";
 import SecimAfisi from "./SecimAfisi.jsx";
+import TakvimeEkle from "./TakvimeEkle.jsx";
+import BuyukEkran from "./BuyukEkran.jsx";
 
 /** Aşamaya göre öne çıkan zaman bilgisi: [etiket, değer]. */
 function zamanBilgisi(secim) {
@@ -43,6 +45,8 @@ export default function SecimSayfasi({ children }) {
   const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
   // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
   const yenile = () => setYenilemeSayaci((s) => s + 1);
+  const [buyukEkran, setBuyukEkran] = useState(false);
+  const buyukEkraniKapat = useCallback(() => setBuyukEkran(false), []);
   // Tarayıcı sekmesindeki başlık: "2028 Genel Seçimi · Sonuçlar — AçıkSandık"
   useEffect(() => {
     if (!secim) return;
@@ -70,12 +74,21 @@ export default function SecimSayfasi({ children }) {
           <span className="soluk">Seçim {String(secim.id).padStart(3, "0")}</span>
           <AsamaRozeti asama={secim.asama} />
           {secim.gizli && <GizliRozet />}
-          {(secim.asama === "hazirlik" || secim.asama === "oylama") && (
-            <button type="button" className="afis-dugmesi" onClick={() => setAfisAcik(true)}>
-              <QrCode className="ikon" aria-hidden="true" /> Afiş ve QR kodu
-            </button>
+          {secim.asama !== "iptal" && (
+            <span className="secim-basligi-eylemler">
+              <TakvimeEkle secim={secim} />
+              <button type="button" className="afis-dugmesi" onClick={() => setBuyukEkran(true)}>
+                <Maximize2 className="ikon" aria-hidden="true" /> Büyük ekran
+              </button>
+              {(secim.asama === "hazirlik" || secim.asama === "oylama") && (
+                <button type="button" className="afis-dugmesi" onClick={() => setAfisAcik(true)}>
+                  <QrCode className="ikon" aria-hidden="true" /> Afiş ve QR kodu
+                </button>
+              )}
+            </span>
           )}
         </div>
+        {buyukEkran && <BuyukEkran secim={secim} kapat={buyukEkraniKapat} />}
         {afisAcik && <SecimAfisi secim={secim} kapat={() => setAfisAcik(false)} />}
         <h1 style={{ viewTransitionName: `secim-ad-${secim.id}` }}>{secim.ad}</h1>
         <div className="secim-canli">
