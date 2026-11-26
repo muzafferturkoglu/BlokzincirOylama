@@ -3234,3 +3234,32 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 .blok-islemi-tur { font-weight: 700; }
 .blok-islemi-baglanti { font-size: 0.85rem; color: var(--vurgu); text-decoration: none; }
 .blok-islemi-baglanti:hover { text-decoration: underline; }
+
+/* ---- Canlı oy akışı ---- */
+.oy-akisi { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.oy-akisi-satir {
+  display: grid;
+  grid-template-columns: 12px minmax(130px, auto) minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--yuzey);
+  animation: akisGel 0.6s var(--akis) both;
+}
+.oy-akisi-satir:first-child { border-color: color-mix(in srgb, var(--vurgu) 40%, var(--cizgi)); }
+@keyframes akisGel {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); background: var(--vurgu-acik); }
+}
+.oy-akisi-simge { width: 10px; height: 10px; border-radius: 3px; background: var(--vurgu); }
+.oy-akisi-satir:not(:first-child) .oy-akisi-simge { background: var(--metin-soluk); opacity: 0.5; }
+.oy-akisi-nerede { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oy-akisi-zaman { font-size: 0.64rem; white-space: nowrap; }
+.oy-akisi-baglanti { font-size: 0.85rem; color: var(--vurgu); text-decoration: none; white-space: nowrap; }
+.oy-akisi-baglanti:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  .oy-akisi-satir { grid-template-columns: 12px minmax(0, 1fr) auto; }
+  .oy-akisi-nerede { grid-column: 2 / -1; grid-row: 2; }
+  .oy-akisi-zaman { display: none; }
+}

@@ -1,0 +1,60 @@
+// CANLI OY AKIŞI: seçimde son kullanılan oylar, yenisi geldikçe en üste kayarak eklenir.
+// Seçmenleri etkilememek için hangi seçeneğe oy verildiği GÖSTERİLMEZ; yalnızca kim (kısaltılmış
+// cüzdan), hangi bölge ve pusula, ne zaman. Her satırdan oyun makbuzu doğrulanabilir.
+
+import { Link } from "react-router";
+import { secimOylariniOku } from "../veri/kaynak.js";
+import { useVeri } from "../veri/useVeri.js";
+import { useSaniye } from "./Canli.jsx";
+import { kisaAdres } from "../yardimcilar/bicim.js";
+
+function onceMetni(saniye) {
+  if (saniye < 60) return `${Math.max(1, saniye)} sn önce`;
+  if (saniye < 3600) return `${Math.floor(saniye / 60)} dk önce`;
+  if (saniye < 86400) return `${Math.floor(saniye / 3600)} sa önce`;
+  return `${Math.floor(saniye / 86400)} gün önce`;
+}
+
+export default function OyAkisi({ secim, adet = 8 }) {
+  const { veri: oylar } = useVeri(() => secimOylariniOku(secim.id, { zamanlar: true }), [secim.id], 5000);
+  const simdi = useSaniye();
+  if (!oylar || secim.asama === "hazirlik") return null;
+
+  const bolgeAdi = Object.fromEntries(secim.bolgeler.map((b) => [b.id, b.ad]));
+  const pusulaAdi = Object.fromEntries(secim.pusulalar.map((p) => [p.id, p.baslik]));
+  const son = oylar.slice(-adet).reverse();
+
+  return (
+    <section className="bolum">
+      <div className="bolum-basligi bolum-cizgili">
+        <h2>Canlı oy akışı</h2>
+        <span className="etiket-mono soluk">
+          {secim.asama === "oylama" && <span className="canli-nokta-kucuk" />} Toplam {oylar.length} oy · seçenekler gizli
+        </span>
+      </div>
+      {son.length === 0 ? (
+        <p className="soluk">Henüz oy kullanılmadı. İlk oy geldiğinde burada görünecek.</p>
+      ) : (
+        <ol className="oy-akisi">
+          {son.map((o) => (
+            <li key={o.islemKodu + o.pusulaId} className="oy-akisi-satir">
+              <span className="oy-akisi-simge" aria-hidden="true" />
+              <span className="oy-akisi-kim">
+                <code>{kisaAdres(o.secmen)}</code>
+                <span className="soluk kucuk"> oy verdi</span>
+              </span>
+              <span className="oy-akisi-nerede">
+                {pusulaAdi[o.pusulaId] ?? `Pusula ${o.pusulaId}`}
+                <span className="soluk"> · {bolgeAdi[o.bolgeId] ?? `Bölge ${o.bolgeId}`}</span>
+              </span>
+              <span className="etiket-mono soluk oy-akisi-zaman">{onceMetni(simdi - o.zaman)}</span>
+              <Link to={`/dogrula?kod=${o.islemKodu}`} className="oy-akisi-baglanti" title="Bu oyun makbuzunu doğrula">
+                Doğrula →
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

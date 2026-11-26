@@ -5,6 +5,7 @@ import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres } from "../bilesenler/Ortak.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
 import { KatilimHalkasi } from "../bilesenler/Canli.jsx";
+import OyAkisi from "../bilesenler/OyAkisi.jsx";
 
 function AsamaMesaji({ secim }) {
   const yol = `/secim/${secim.id}`;
@@ -140,6 +141,7 @@ export default function SecimDetay() {
         <>
           <AsamaMesaji secim={secim} />
           <KatilimOzeti secim={secim} />
+          <OyAkisi secim={secim} />
 
           <section className="bolum bosluk-ust">
             <div className="bolum-basligi">
