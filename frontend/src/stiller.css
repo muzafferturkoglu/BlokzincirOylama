@@ -4688,3 +4688,28 @@ h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar 
 /* Şeffaflık: bölge çubukları katılım paneliyle aynı dil (ince, grafit) */
 .bolge-satiri .cubuk { height: 8px; border-radius: 99px; background: var(--tas); }
 .bolge-satiri .cubuk-dolu { border-radius: 99px; }
+
+/* ==========================================================================
+   ORTA YOL: kırmızı vurgu kalır ama yüzeyleri kaplamaz
+   ========================================================================== */
+:root {
+  --aksan-1: #e4002b;
+  --aksan-2: #4a5568;
+  --aksan-3: #b08968;
+  --aksan-4: #2b2b2b;
+  --isik-1: rgba(255, 90, 110, 0.18);
+  --isik-2: rgba(255, 179, 138, 0.24);
+  --isik-3: rgba(170, 182, 255, 0.24);
+}
+:root[data-tema="gece"] {
+  --aksan-2: #8b9ab3; --aksan-3: #c9a27e; --aksan-4: #d9d4ca;
+  --isik-1: rgba(255, 59, 78, 0.12); --isik-2: rgba(255, 140, 90, 0.08); --isik-3: rgba(150, 140, 255, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="gunduz"]) {
+    --aksan-2: #8b9ab3; --aksan-3: #c9a27e; --aksan-4: #d9d4ca;
+    --isik-1: rgba(255, 59, 78, 0.12); --isik-2: rgba(255, 140, 90, 0.08); --isik-3: rgba(150, 140, 255, 0.14);
+  }
+}
+.ozellik.genis { background: radial-gradient(420px circle at 100% 0%, color-mix(in srgb, var(--vurgu) 20%, transparent), transparent 70%), #141214; }
+.ozellik-simge, .guvence .guven-simge { background: color-mix(in srgb, var(--vurgu) 8%, var(--yuzey)); }
