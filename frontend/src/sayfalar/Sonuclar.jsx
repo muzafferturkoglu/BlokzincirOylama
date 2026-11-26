@@ -7,6 +7,7 @@ import { sayi, yuzde } from "../yardimcilar/bicim.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
 import SayimiKendinYap from "../bilesenler/SayimiKendinYap.jsx";
 import VeriIndir from "../bilesenler/VeriIndir.jsx";
+import KazananAnonsu, { useAnons } from "../bilesenler/KazananAnonsu.jsx";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const ondalik = (v) => v.toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: v % 1 ? 1 : 0 });
@@ -215,6 +216,7 @@ function SecimGeneliToplam({ secim }) {
 }
 
 function SonuclarIcerik({ secim }) {
+  const anons = useAnons(secim);
   if (secim.asama === "iptal") return <div className="bilgi-kutusu">Bu seçim iptal edildi.</div>;
   if (secim.asama === "hazirlik")
     return <div className="bilgi-kutusu uyari">Oylama henüz başlamadı. Sonuçlar seçim bittiğinde burada yayınlanacak.</div>;
@@ -222,6 +224,12 @@ function SonuclarIcerik({ secim }) {
   const bitti = secim.asama === "bitti";
   return (
     <>
+      {anons.acik && <KazananAnonsu secim={secim} kapat={anons.kapat} />}
+      {bitti && (
+        <button type="button" className="anons-tekrar etiket-mono" onClick={anons.ac}>
+          ★ Kazanan anonsunu oynat
+        </button>
+      )}
       {!bitti && (
         <div className="bilgi-kutusu uyari">
           <strong>Oylama sürüyor.</strong> Seçmenleri etkilememek için sonuçlar seçim bitince gösterilecek; şimdilik yalnızca
