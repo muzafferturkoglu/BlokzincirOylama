@@ -4340,3 +4340,69 @@ body.ana-sayfa::before {
 @media (prefers-reduced-motion: reduce) {
   body::before, body.ana-sayfa::before { animation: none; }
 }
+
+/* ==========================================================================
+   SAYDAMLIK HER SAYFADA: bölüm kartları, sonuçlar, tablolar, pusula, makbuz, sekmeler, form
+   ========================================================================== */
+.kart,
+.kart + .kart,
+.alt-kart,
+.sonuc-blok,
+.sonuc-blok + .sonuc-blok,
+.makbuz,
+.pusula,
+.dogrulama-kaydi,
+.zarf-acildi,
+.secim-basligi .secim-canli {
+  background: var(--cam-kart);
+  border: 1px solid var(--cam-kart-kenar);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 16px 40px -22px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.kart, .kart + .kart { padding: 22px 24px 26px; margin-top: 16px; }
+.kart.tablo-kabi { padding: 8px 18px 16px; }
+.sonuc-blok, .sonuc-blok + .sonuc-blok { padding: 22px 24px 30px; margin-top: 16px; }
+.alt-kart { border-radius: 16px; }
+.makbuz { border-style: dashed; border-color: color-mix(in srgb, var(--metin) 30%, transparent); }
+/* Pusula okunur kalsın: biraz daha dolu cam */
+.pusula { background: color-mix(in srgb, var(--yuzey) 78%, transparent); overflow: hidden; }
+.pusula-ust { border-radius: 0; }
+/* Seçim başlığındaki geri sayım alanı cam kartta */
+.secim-basligi .secim-canli { padding: 20px 22px; border-top: 1px solid var(--cam-kart-kenar); }
+
+/* Sekmeler: cam şerit */
+.sekmeler {
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--cam-kart-kenar);
+  border-radius: 16px;
+  background: var(--cam-kart);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 12px 30px -20px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.sekmeler a { padding: 10px 14px; border-radius: 11px; margin-bottom: 0; border-bottom: 0; transition: background 0.2s, color 0.2s; }
+.sekmeler a:hover { background: color-mix(in srgb, var(--yuzey) 60%, transparent); }
+.sekmeler a.active { background: var(--yuzey); box-shadow: 0 4px 12px -6px rgba(10, 10, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.sekmeler .kayan-cizgi { --kalinlik: 3px; border-radius: 3px; }
+
+/* Form alanları: yarı saydam */
+input[type="text"],
+input[type="datetime-local"],
+input[type="search"],
+select,
+textarea {
+  background: color-mix(in srgb, var(--yuzey) 70%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Tablolar: satır çizgileri cama uysun */
+.tablo-kabi table th, .tablo-kabi table td { border-color: color-mix(in srgb, var(--metin) 9%, transparent); }
+
+:root[data-tema="gece"] :is(.kart, .alt-kart, .sonuc-blok, .makbuz, .pusula, .dogrulama-kaydi, .zarf-acildi, .sekmeler, .secim-basligi .secim-canli) {
+  box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-tema="gece"] .sekmeler a.active { background: color-mix(in srgb, var(--yuzey-2) 90%, transparent); }
