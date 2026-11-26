@@ -21,7 +21,7 @@
 |---|---:|---:|---:|---:|---|
 | 10 | 251.253 | 167.164 | 100.823 | 1,5 kat | ölçüldü |
 | 1.000 | 22.979.962 | 1.063.065 | 100.835 | 21,6 kat | ölçüldü |
-| 1.000.000 | 22.979.974.000 | 961.640.835 | 100.835 | 23,9 kat | ölçülen ${PARCA}'lük parça maliyetinden hesaplandı |
+| 1.000.000 | 22.979.974.000 | 961.640.835 | 100.835 | 23,9 kat | ölçülen 500'lük parça maliyetinden hesaplandı |
 
 **Birim maliyetler** (tam dolu 500'lük parçalardan ölçülmüştür):
 

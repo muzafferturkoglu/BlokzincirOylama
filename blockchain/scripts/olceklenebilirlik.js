@@ -174,7 +174,7 @@ const md = `# Ölçeklenebilirlik Analizi ve Seçmen Listesi Yöntemlerinin Kar�
 |---|---:|---:|---:|---:|---|
 ${satir("10", olculenler[10], "ölçüldü")}
 ${satir("1.000", olculenler[1000], "ölçüldü")}
-${satir("1.000.000", hesaplanan, "ölçülen ${PARCA}'lük parça maliyetinden hesaplandı")}
+${satir("1.000.000", hesaplanan, `ölçülen ${PARCA}'lük parça maliyetinden hesaplandı`)}
 
 **Birim maliyetler** (tam dolu ${PARCA}'lük parçalardan ölçülmüştür):
 
