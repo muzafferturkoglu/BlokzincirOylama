@@ -48,6 +48,18 @@ const sekmeKodlari = () =>
     import("../sayfalar/GorevliPaneli.jsx"),
   ]).catch(() => {});
 
+/**
+ * Sekme değişirken sayfa yüksekliğini kısa süre sabitler: yeni sekmenin içeriği yüklenirken
+ * sayfa kısalıp tarayıcı en üste atlamasın, okuyucu bulunduğu yerde kalsın.
+ */
+function yerindeKal() {
+  const ana = document.querySelector("main");
+  if (!ana) return;
+  ana.style.minHeight = `${ana.offsetHeight}px`;
+  clearTimeout(yerindeKal.z);
+  yerindeKal.z = setTimeout(() => (ana.style.minHeight = ""), 1500);
+}
+
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
   const sekmeRef = useRef(null);
@@ -144,11 +156,11 @@ export default function SecimSayfasi({ children }) {
       </div>
 
       <nav ref={sekmeRef} className="sekmeler" aria-label="Seçim sayfaları">
-        <NavLink to={yol} end>Genel bakış</NavLink>
-        <NavLink to={`${yol}/oy-ver`}>Oy ver</NavLink>
-        <NavLink to={`${yol}/sonuclar`}>Sonuçlar</NavLink>
-        <NavLink to={`${yol}/seffaflik`}>Şeffaflık paneli</NavLink>
-        <NavLink to={`${yol}/gorevli`}>Görevli paneli</NavLink>
+        <NavLink to={yol} end onClick={yerindeKal}>Genel bakış</NavLink>
+        <NavLink to={`${yol}/oy-ver`} onClick={yerindeKal}>Oy ver</NavLink>
+        <NavLink to={`${yol}/sonuclar`} onClick={yerindeKal}>Sonuçlar</NavLink>
+        <NavLink to={`${yol}/seffaflik`} onClick={yerindeKal}>Şeffaflık paneli</NavLink>
+        <NavLink to={`${yol}/gorevli`} onClick={yerindeKal}>Görevli paneli</NavLink>
         <KayanHap ad="secim-sekmeleri" kapRef={sekmeRef} />
       </nav>
 
