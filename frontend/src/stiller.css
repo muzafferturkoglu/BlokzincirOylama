@@ -3122,3 +3122,24 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
 /* Çizgili başlıkların altında boşluk: kartlar üzerine gelince yukarı kalktığında çizgiye binmesin */
 .bolum-cizgili { margin-bottom: 22px; }
 .sekmeler { margin-bottom: 40px; }
+
+/* Pusula özetleri de kart: yuvarlak köşe ve çerçeve; fareyi takip eden ışık kartın içinde kalır */
+.pusula-izgarasi { gap: 14px; }
+.pusula-ozet {
+  padding: 18px 20px 16px;
+  border: 1px solid var(--cizgi);
+  border-top: 4px solid var(--aksan-1);
+  border-radius: 14px;
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+  overflow: hidden;
+  transition: transform 0.25s var(--akis), box-shadow 0.25s;
+}
+.pusula-ozet:nth-child(4n + 2) { border-top-color: var(--aksan-2); }
+.pusula-ozet:nth-child(4n + 3) { border-top-color: var(--aksan-3); }
+.pusula-ozet:nth-child(4n + 4) { border-top-color: var(--aksan-4); }
+.pusula-ozet:hover { transform: translateY(-4px); box-shadow: 0 20px 36px -20px rgba(10, 10, 10, 0.45); }
+.pusula-ozet-secenekler li:last-child { border-bottom: 0; }
+
+/* Işık efekti olan her kutu köşelerini kırpsın (ışık kenardan taşmasın) */
+.canli-sayi, .ozet-sayi, .katilim-ozeti, .blok-seridi, .secim-satiri { overflow: hidden; }
