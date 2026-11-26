@@ -12,13 +12,16 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 ///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
 ///      bölge görevlileri, seçmen listesi (parmak izi + not olarak adresler)
 ///      ve oy verirken Merkle kanıtıyla liste kontrolü.
+///      Sürüm 0.2.0: isteğe bağlı GİZLİ OY (kapalı zarf / commit-reveal). Gizli seçimde
+///      seçmen oylama sırasında yalnızca seçiminin parmak izini (zarf) yazar; oylama bitince
+///      zarfı açar ve oy ancak o zaman sayılır. Böylece oylama sürerken ara sonucu kimse göremez.
 contract OylamaPlatformu {
     // =====================================================================
     //  SÜRÜM
     // =====================================================================
 
     /// Sözleşmenin sürümü. Herkes okuyabilir, kimse değiştiremez.
-    string public constant SURUM = "0.1.0";
+    string public constant SURUM = "0.2.0";
 
     // =====================================================================
     //  VERİ YAPILARI
@@ -137,6 +140,33 @@ contract OylamaPlatformu {
     /// Pusula → bölge → o bölgede kullanılan oy (bölge katılımı).
     mapping(uint256 => mapping(uint256 => uint256)) public bolgeToplamOy;
 
+    // ---- Gizli oy (kapalı zarf) ----
+
+    /// Zarf açma süresinin alt ve üst sınırı.
+    uint64 public constant EN_AZ_ACMA_SURESI = 1 hours;
+    uint64 public constant EN_FAZLA_ACMA_SURESI = 30 days;
+
+    /// Seçim → gizli oylu mu? (false = açık oy, varsayılan)
+    mapping(uint256 => bool) public gizliOy;
+
+    /// Seçim → zarf açma süresi (saniye). Açma penceresi: [bitiş, bitiş + süre)
+    mapping(uint256 => uint64) public acmaSuresi;
+
+    /// Pusula → seçmen → zarf (seçimin parmak izi). 0 = zarf atılmamış.
+    mapping(uint256 => mapping(address => bytes32)) public zarflar;
+
+    /// Pusula → seçmen → zarfı attığı bölge (zarf açılınca oy bu bölgeye sayılır).
+    mapping(uint256 => mapping(address => uint256)) private _zarfBolgesi;
+
+    /// Pusula → seçmen → zarf açıldı mı?
+    mapping(uint256 => mapping(address => bool)) public zarfAcildi;
+
+    /// Pusula → atılan zarf sayısı (gizli seçimde katılım).
+    mapping(uint256 => uint256) public toplamZarf;
+
+    /// Pusula → bölge → o bölgede atılan zarf sayısı.
+    mapping(uint256 => mapping(uint256 => uint256)) public bolgeToplamZarf;
+
     // =====================================================================
     //  OLAYLAR (event) — zincire düşülen, herkesin görebileceği "kayıt notları"
     // =====================================================================
@@ -208,6 +238,18 @@ contract OylamaPlatformu {
         uint256 secenekNo
     );
 
+    /// Bir seçim gizli oylu olarak kurulduğunda yayınlanır.
+    event GizliSecimAyarlandi(uint256 indexed secimId, uint64 acmaSuresi);
+
+    /// Gizli seçimde bir zarf atıldığında yayınlanır. Seçim GÖRÜNMEZ; yalnızca parmak izi.
+    event ZarfAtildi(
+        uint256 indexed pusulaId,
+        uint256 indexed secimId,
+        address indexed secmen,
+        uint256 bolgeId,
+        bytes32 zarf
+    );
+
     // =====================================================================
     //  HATALAR — bir kural çiğnenince işlem bu hatalarla reddedilir
     // =====================================================================
@@ -248,6 +290,16 @@ contract OylamaPlatformu {
     error ListedeYok();                     // Seçmen bu bölgenin listesinde değil (kanıt geçersiz)
     error ZatenOyKullanildi();              // Bu adres bu pusulada zaten oy kullandı (TEK OY)
 
+    // ---- Gizli oy (kapalı zarf) ----
+    error GecersizAcmaSuresi();             // Zarf açma süresi 1 saat – 30 gün arasında olmalı
+    error GizliSecimdeZarfKullanin();       // Gizli seçimde oy doğrudan verilmez; zarf atılır
+    error AcikSecimdeZarfYok();             // Açık oylu seçimde zarf işlemi yapılmaz
+    error ZarfBosOlamaz();                  // Zarf (parmak izi) boş olamaz
+    error ZarfAcmaZamaniDegil();            // Zarflar yalnızca oylama bitince, açma süresi içinde açılır
+    error ZarfYok();                        // Bu seçmenin bu pusulada zarfı yok
+    error ZarfZatenAcildi();                // Bu zarf zaten açıldı
+    error ZarfUyusmuyor();                  // Seçenek ve gizli şifre zarfla uyuşmuyor
+
     // =====================================================================
     //  SEÇİM İŞLEVLERİ
     // =====================================================================
@@ -262,6 +314,32 @@ contract OylamaPlatformu {
         uint64 baslangic,
         uint64 bitis
     ) external returns (uint256 secimId) {
+        secimId = _secimOlustur(ad, baslangic, bitis);
+    }
+
+    /// @notice GİZLİ OYLU (kapalı zarf) bir seçim oluşturur.
+    /// @dev Oylama sırasında seçmenler zarf atar (zarfAt); oylama bitince
+    ///      [bitiş, bitiş + acmaSuresi) aralığında zarflar açılır (zarfAc) ve oylar o zaman sayılır.
+    /// @param acmaSuresi_  Oylama bittikten sonra zarfların açılabileceği süre (saniye)
+    function gizliSecimOlustur(
+        string calldata ad,
+        uint64 baslangic,
+        uint64 bitis,
+        uint64 acmaSuresi_
+    ) external returns (uint256 secimId) {
+        if (acmaSuresi_ < EN_AZ_ACMA_SURESI || acmaSuresi_ > EN_FAZLA_ACMA_SURESI) revert GecersizAcmaSuresi();
+        secimId = _secimOlustur(ad, baslangic, bitis);
+        gizliOy[secimId] = true;
+        acmaSuresi[secimId] = acmaSuresi_;
+        emit GizliSecimAyarlandi(secimId, acmaSuresi_);
+    }
+
+    /// Seçimi kaydeder (açık ve gizli seçim için ortak).
+    function _secimOlustur(
+        string calldata ad,
+        uint64 baslangic,
+        uint64 bitis
+    ) private returns (uint256 secimId) {
         if (bytes(ad).length == 0) revert AdBosOlamaz();
         _saatleriKontrolEt(baslangic, bitis);
 
@@ -452,30 +530,9 @@ contract OylamaPlatformu {
         uint256 secenekNo,
         bytes32[] calldata kanit
     ) external {
-        Pusula storage pusula = pusulalar[pusulaId];
-        if (pusula.secimId == 0) revert PusulaBulunamadi();
-        uint256 secimId = pusula.secimId;
-
-        // --- Seçim ve zaman kontrolleri ---
-        Secim storage secim = secimler[secimId];
-        if (secim.iptal) revert SecimIptalEdilmis();
-        // Oylama penceresi: başlangıç dahil, bitiş hariç → [başlangıç, bitiş)
-        if (block.timestamp < secim.baslangic) revert OylamaHenuzBaslamadi();
-        if (block.timestamp >= secim.bitis) revert OylamaBitti();
-
-        // --- Bölge kontrolleri ---
-        _bolgeBuSecimdeMi(bolgeId, secimId);
-        if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
-
-        // --- Seçmen listesi kontrolleri ---
-        // Kural: Listesi herkese açık ve TAM yayınlanmamış bölgede oy kullanılamaz.
-        if (!listeTamamMi(bolgeId)) revert ListeTamamlanmamis();
-        // Kural: Yalnızca bölge listesindeki seçmen oy verebilir.
-        if (!_listedeMi(bolgeler[bolgeId].merkleKoku, msg.sender, kanit)) revert ListedeYok();
-
-        // --- Seçenek ve tek oy kontrolleri ---
-        if (secenekNo >= pusula.secenekler.length) revert GecersizSecenek();
-        if (oyKullandi[pusulaId][msg.sender]) revert ZatenOyKullanildi();
+        uint256 secimId = _oyHakkiniKontrolEt(pusulaId, bolgeId, kanit);
+        if (gizliOy[secimId]) revert GizliSecimdeZarfKullanin();
+        if (secenekNo >= pusulalar[pusulaId].secenekler.length) revert GecersizSecenek();
 
         // --- Oyu kaydet: önce "kullandı" işareti, sonra sayım ---
         oyKullandi[pusulaId][msg.sender] = true;
@@ -485,6 +542,80 @@ contract OylamaPlatformu {
         bolgeToplamOy[pusulaId][bolgeId] += 1;
 
         emit OyVerildi(pusulaId, secimId, msg.sender, bolgeId, secenekNo);
+    }
+
+    // =====================================================================
+    //  GİZLİ OY (KAPALI ZARF)
+    // =====================================================================
+
+    /// @notice Gizli seçimde, kayıtlı olduğu bölgeden kapalı zarf atar.
+    /// @dev Zarf = zarfKodu(pusulaId, seçmen, seçenekNo, gizliŞifre). Seçim zincirde GÖRÜNMEZ.
+    ///      Açık oydaki tüm kurallar (zaman, liste, bölge, TEK OY) aynen uygulanır.
+    /// @param zarf  Seçmenin tarayıcısında hesaplanan parmak izi
+    function zarfAt(
+        uint256 pusulaId,
+        uint256 bolgeId,
+        bytes32 zarf,
+        bytes32[] calldata kanit
+    ) external {
+        uint256 secimId = _oyHakkiniKontrolEt(pusulaId, bolgeId, kanit);
+        if (!gizliOy[secimId]) revert AcikSecimdeZarfYok();
+        if (zarf == bytes32(0)) revert ZarfBosOlamaz();
+
+        oyKullandi[pusulaId][msg.sender] = true;
+        zarflar[pusulaId][msg.sender] = zarf;
+        _zarfBolgesi[pusulaId][msg.sender] = bolgeId;
+        toplamZarf[pusulaId] += 1;
+        bolgeToplamZarf[pusulaId][bolgeId] += 1;
+
+        emit ZarfAtildi(pusulaId, secimId, msg.sender, bolgeId, zarf);
+    }
+
+    /// @notice Oylama bittikten sonra bir zarfı açar; oy ancak bu anda sayılır.
+    /// @dev Seçenek ve gizli şifreyi bilen HERKES açabilir (seçmen makbuzunu başkasına
+    ///      verip açtırabilir). Yanlış seçenek söylenirse parmak izi tutmaz ve işlem reddedilir.
+    ///      Açılınca açık oydakiyle aynı OyVerildi notu düşülür.
+    function zarfAc(
+        uint256 pusulaId,
+        address secmen,
+        uint256 secenekNo,
+        bytes32 gizliSifre
+    ) external {
+        Pusula storage pusula = pusulalar[pusulaId];
+        if (pusula.secimId == 0) revert PusulaBulunamadi();
+        uint256 secimId = pusula.secimId;
+        if (!gizliOy[secimId]) revert AcikSecimdeZarfYok();
+
+        Secim storage secim = secimler[secimId];
+        if (block.timestamp < secim.bitis || block.timestamp >= secim.bitis + acmaSuresi[secimId]) {
+            revert ZarfAcmaZamaniDegil();
+        }
+
+        bytes32 zarf = zarflar[pusulaId][secmen];
+        if (zarf == bytes32(0)) revert ZarfYok();
+        if (zarfAcildi[pusulaId][secmen]) revert ZarfZatenAcildi();
+        if (secenekNo >= pusula.secenekler.length) revert GecersizSecenek();
+        if (zarfKodu(pusulaId, secmen, secenekNo, gizliSifre) != zarf) revert ZarfUyusmuyor();
+
+        uint256 bolgeId = _zarfBolgesi[pusulaId][secmen];
+        zarfAcildi[pusulaId][secmen] = true;
+        _toplamSecenekOyu[pusulaId][secenekNo] += 1;
+        _bolgeSecenekOyu[pusulaId][bolgeId][secenekNo] += 1;
+        toplamOy[pusulaId] += 1;
+        bolgeToplamOy[pusulaId][bolgeId] += 1;
+
+        emit OyVerildi(pusulaId, secimId, secmen, bolgeId, secenekNo);
+    }
+
+    /// @notice Zarfın (parmak izinin) nasıl hesaplandığı. Web sitesi aynısını tarayıcıda hesaplar.
+    /// @dev Pusula ve seçmen de içine katılır: başkasının zarfını kopyalayıp kullanmak işe yaramaz.
+    function zarfKodu(
+        uint256 pusulaId,
+        address secmen,
+        uint256 secenekNo,
+        bytes32 gizliSifre
+    ) public pure returns (bytes32) {
+        return keccak256(abi.encode(pusulaId, secmen, secenekNo, gizliSifre));
     }
 
     // =====================================================================
@@ -553,6 +684,39 @@ contract OylamaPlatformu {
     // =====================================================================
     //  İÇ YARDIMCILAR (yalnızca sözleşmenin kendisi kullanır)
     // =====================================================================
+
+    /// Oy hakkını kontrol eder (açık oy ve zarf için ortak): pusula var, seçim iptal değil,
+    /// oylama penceresi açık, bölge doğru, pusula bölgede geçerli, liste tam, seçmen listede,
+    /// daha önce oy/zarf kullanılmamış. Seçimin numarasını döndürür.
+    function _oyHakkiniKontrolEt(
+        uint256 pusulaId,
+        uint256 bolgeId,
+        bytes32[] calldata kanit
+    ) private view returns (uint256 secimId) {
+        Pusula storage pusula = pusulalar[pusulaId];
+        if (pusula.secimId == 0) revert PusulaBulunamadi();
+        secimId = pusula.secimId;
+
+        // --- Seçim ve zaman kontrolleri ---
+        Secim storage secim = secimler[secimId];
+        if (secim.iptal) revert SecimIptalEdilmis();
+        // Oylama penceresi: başlangıç dahil, bitiş hariç → [başlangıç, bitiş)
+        if (block.timestamp < secim.baslangic) revert OylamaHenuzBaslamadi();
+        if (block.timestamp >= secim.bitis) revert OylamaBitti();
+
+        // --- Bölge kontrolleri ---
+        _bolgeBuSecimdeMi(bolgeId, secimId);
+        if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
+
+        // --- Seçmen listesi kontrolleri ---
+        // Kural: Listesi herkese açık ve TAM yayınlanmamış bölgede oy kullanılamaz.
+        if (!listeTamamMi(bolgeId)) revert ListeTamamlanmamis();
+        // Kural: Yalnızca bölge listesindeki seçmen oy verebilir.
+        if (!_listedeMi(bolgeler[bolgeId].merkleKoku, msg.sender, kanit)) revert ListedeYok();
+
+        // --- Tek oy kontrolü (açık oy ya da zarf, fark etmez) ---
+        if (oyKullandi[pusulaId][msg.sender]) revert ZatenOyKullanildi();
+    }
 
     /// Saat kurallarını kontrol eder: başlangıç gelecekte, bitiş başlangıçtan sonra.
     function _saatleriKontrolEt(uint64 baslangic, uint64 bitis) private view {

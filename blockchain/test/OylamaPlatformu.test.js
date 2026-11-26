@@ -68,7 +68,7 @@ describe("OylamaPlatformu", function () {
 
   it("yüklenebilmeli ve sürümünü göstermeli", async function () {
     const { platform } = await kurulum();
-    expect(await platform.SURUM()).to.equal("0.1.0");
+    expect(await platform.SURUM()).to.equal("0.2.0");
   });
 
   // Ölçeklenebilirlik analizindeki karşılaştırma sözleşmesinin doğru çalıştığını doğrular
@@ -884,5 +884,240 @@ describe("OylamaPlatformu", function () {
       await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address)))
         .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
     });
+  });
+
+  // ---------------------------------------------------------------------
+  //  GİZLİ OY (KAPALI ZARF / commit-reveal)
+  // ---------------------------------------------------------------------
+
+  describe("Gizli oy (kapalı zarf)", function () {
+    const ACMA_SURESI = GUN;
+
+    // Web sitesinin tarayıcıda yaptığı hesaplamanın aynısı:
+    //   zarf = keccak256( abi.encode(pusulaId, seçmen, seçenekNo, gizliŞifre) )
+    function zarfHesapla(pusulaId, secmen, secenekNo, sifre) {
+      return ethers.keccak256(
+        ethers.AbiCoder.defaultAbiCoder().encode(
+          ["uint256", "address", "uint256", "bytes32"],
+          [pusulaId, secmen, secenekNo, sifre],
+        ),
+      );
+    }
+    const rastgeleSifre = () => ethers.hexlify(ethers.randomBytes(32));
+
+    // Gizli oylu küçük seçim: Ankara 1 bölgesi, Cumhurbaşkanlığı pusulası (Aday A / Aday B).
+    // Liste: Mehmet, S0, S1. Yabancı listede değil.
+    async function gizliKurulum() {
+      const temel = await kurulum();
+      const { platform, ayse, mehmet, simdi } = temel;
+      const baslangic = simdi + GUN;
+      const bitis = baslangic + 8 * SAAT;
+      await platform.connect(ayse).gizliSecimOlustur("Gizli Kulüp Seçimi", baslangic, bitis, ACMA_SURESI);
+      await platform.connect(ayse).bolgeEkle(1, "Üyeler");
+      await platform.connect(ayse).pusulaEkle(1, "Başkan", ADAY_SECIMI, ["Aday A", "Aday B"], TUM_BOLGELER);
+      const imzalar = await ethers.getSigners();
+      const [s0, s1] = imzalar.slice(2, 4);
+      const yabanci = imzalar[12];
+      const agac = await listeyiKaydet(platform, ayse, 1, [mehmet, s0, s1].map((x) => x.address));
+      return { ...temel, baslangic, bitis, secimId: 1, BOLGE: 1, PUSULA: 1, s0, s1, yabanci, agac };
+    }
+
+    // Seçmen adına zarf atar; açarken gerekecek şifreyi döndürür.
+    async function zarfAt(k, secmen, secenekNo) {
+      const sifre = rastgeleSifre();
+      const zarf = zarfHesapla(k.PUSULA, secmen.address, secenekNo, sifre);
+      await k.platform.connect(secmen).zarfAt(k.PUSULA, k.BOLGE, zarf, kanit(k.agac, secmen.address));
+      return sifre;
+    }
+
+    it("gizli oylu seçim kurulabilmeli; açık seçimler açık kalmalı", async function () {
+      const { platform, ayse, simdi } = await kurulum();
+      await expect(platform.connect(ayse).gizliSecimOlustur("Gizli", simdi + GUN, simdi + 2 * GUN, ACMA_SURESI))
+        .to.emit(platform, "GizliSecimAyarlandi")
+        .withArgs(1n, BigInt(ACMA_SURESI));
+      await platform.connect(ayse).secimOlustur("Açık", simdi + GUN, simdi + 2 * GUN);
+      expect(await platform.gizliOy(1)).to.equal(true);
+      expect(await platform.acmaSuresi(1)).to.equal(BigInt(ACMA_SURESI));
+      expect(await platform.gizliOy(2)).to.equal(false);
+    });
+
+    it("açma süresi 1 saat ile 30 gün arasında olmalı", async function () {
+      const { platform, ayse, simdi } = await kurulum();
+      await expect(platform.connect(ayse).gizliSecimOlustur("G", simdi + GUN, simdi + 2 * GUN, SAAT - 1))
+        .to.be.revertedWithCustomError(platform, "GecersizAcmaSuresi");
+      await expect(platform.connect(ayse).gizliSecimOlustur("G", simdi + GUN, simdi + 2 * GUN, 30 * GUN + 1))
+        .to.be.revertedWithCustomError(platform, "GecersizAcmaSuresi");
+    });
+
+    it("zarf atılınca seçim GÖRÜNMEMELİ: katılım artar ama sonuçlar sıfır kalır", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = rastgeleSifre();
+      const zarf = zarfHesapla(k.PUSULA, k.mehmet.address, 1, sifre);
+      await expect(k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, zarf, kanit(k.agac, k.mehmet.address)))
+        .to.emit(k.platform, "ZarfAtildi")
+        .withArgs(k.PUSULA, k.secimId, k.mehmet.address, k.BOLGE, zarf);
+
+      expect(await k.platform.oyKullandi(k.PUSULA, k.mehmet.address)).to.equal(true);
+      expect(await k.platform.toplamZarf(k.PUSULA)).to.equal(1n);
+      expect(await k.platform.bolgeToplamZarf(k.PUSULA, k.BOLGE)).to.equal(1n);
+      expect(await k.platform.toplamOy(k.PUSULA)).to.equal(0n);
+      expect(await k.platform.oySonuclari(k.PUSULA)).to.deep.equal([0n, 0n]);
+    });
+
+    it("gizli seçimde doğrudan oy verilemez; açık seçimde zarf atılamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      await expect(k.platform.connect(k.mehmet).oyVer(k.PUSULA, k.BOLGE, 0, kanit(k.agac, k.mehmet.address)))
+        .to.be.revertedWithCustomError(k.platform, "GizliSecimdeZarfKullanin");
+
+      const a = await oylamaKurulumAcik();
+      await time.increaseTo(a.baslangic);
+      await expect(
+        a.platform.connect(a.mehmet).zarfAt(a.CB, a.ANKARA, ethers.id("x"), kanit(a.ankaraAgaci, a.mehmet.address)),
+      ).to.be.revertedWithCustomError(a.platform, "AcikSecimdeZarfYok");
+    });
+
+    it("boş zarf reddedilmeli", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      await expect(
+        k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, ethers.ZeroHash, kanit(k.agac, k.mehmet.address)),
+      ).to.be.revertedWithCustomError(k.platform, "ZarfBosOlamaz");
+    });
+
+    it("TEK OY: aynı pusulaya ikinci zarf atılamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      await zarfAt(k, k.mehmet, 0);
+      await expect(zarfAt(k, k.mehmet, 1)).to.be.revertedWithCustomError(k.platform, "ZatenOyKullanildi");
+    });
+
+    it("LİSTE: listede olmayan kişi zarf atamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      await expect(
+        k.platform.connect(k.yabanci).zarfAt(k.PUSULA, k.BOLGE, ethers.id("x"), kanit(k.agac, k.mehmet.address)),
+      ).to.be.revertedWithCustomError(k.platform, "ListedeYok");
+    });
+
+    it("ZAMAN: zarf oylama başlamadan ve bittikten sonra atılamaz", async function () {
+      const k = await gizliKurulum();
+      await expect(zarfAt(k, k.mehmet, 0)).to.be.revertedWithCustomError(k.platform, "OylamaHenuzBaslamadi");
+      await time.increaseTo(k.bitis);
+      await expect(zarfAt(k, k.mehmet, 0)).to.be.revertedWithCustomError(k.platform, "OylamaBitti");
+    });
+
+    it("zarflar oylama sürerken AÇILAMAZ (ara sonuç sızmaz)", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = await zarfAt(k, k.mehmet, 1);
+      await expect(k.platform.zarfAc(k.PUSULA, k.mehmet.address, 1, sifre))
+        .to.be.revertedWithCustomError(k.platform, "ZarfAcmaZamaniDegil");
+    });
+
+    it("oylama bitince zarf açılmalı ve oy ancak o zaman sayılmalı", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = await zarfAt(k, k.mehmet, 1);
+      await time.increaseTo(k.bitis);
+
+      await expect(k.platform.connect(k.mehmet).zarfAc(k.PUSULA, k.mehmet.address, 1, sifre))
+        .to.emit(k.platform, "OyVerildi")
+        .withArgs(k.PUSULA, k.secimId, k.mehmet.address, k.BOLGE, 1n);
+      expect(await k.platform.zarfAcildi(k.PUSULA, k.mehmet.address)).to.equal(true);
+      expect(await k.platform.toplamOy(k.PUSULA)).to.equal(1n);
+      expect(await k.platform.oySonuclari(k.PUSULA)).to.deep.equal([0n, 1n]);
+      expect(await k.platform.bolgeOySonuclari(k.PUSULA, k.BOLGE)).to.deep.equal([0n, 1n]);
+    });
+
+    it("HİLE: zarf başka bir seçenekle ya da yanlış şifreyle açılamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = await zarfAt(k, k.mehmet, 1);
+      await time.increaseTo(k.bitis);
+      await expect(k.platform.zarfAc(k.PUSULA, k.mehmet.address, 0, sifre))
+        .to.be.revertedWithCustomError(k.platform, "ZarfUyusmuyor");
+      await expect(k.platform.zarfAc(k.PUSULA, k.mehmet.address, 1, rastgeleSifre()))
+        .to.be.revertedWithCustomError(k.platform, "ZarfUyusmuyor");
+      await expect(k.platform.zarfAc(k.PUSULA, k.mehmet.address, 2, sifre))
+        .to.be.revertedWithCustomError(k.platform, "GecersizSecenek");
+    });
+
+    it("HİLE: başkasının zarfını kopyalayan seçmen onu kendi oyu olarak açamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      // Mehmet'in zarfı zincirde herkese açık; S0 aynı kodu kendi zarfı olarak atar
+      const sifre = rastgeleSifre();
+      const mehmetinZarfi = zarfHesapla(k.PUSULA, k.mehmet.address, 1, sifre);
+      await k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, mehmetinZarfi, kanit(k.agac, k.mehmet.address));
+      await k.platform.connect(k.s0).zarfAt(k.PUSULA, k.BOLGE, mehmetinZarfi, kanit(k.agac, k.s0.address));
+      await time.increaseTo(k.bitis);
+      // Mehmet'in seçeneği ve şifresi öğrenilse bile S0'ın kopya zarfı açılamaz (zarfa seçmen adresi gömülü)
+      await expect(k.platform.zarfAc(k.PUSULA, k.s0.address, 1, sifre))
+        .to.be.revertedWithCustomError(k.platform, "ZarfUyusmuyor");
+    });
+
+    it("aynı zarf iki kez açılamaz; zarfı olmayanınki açılamaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = await zarfAt(k, k.mehmet, 0);
+      await time.increaseTo(k.bitis);
+      await k.platform.zarfAc(k.PUSULA, k.mehmet.address, 0, sifre);
+      await expect(k.platform.zarfAc(k.PUSULA, k.mehmet.address, 0, sifre))
+        .to.be.revertedWithCustomError(k.platform, "ZarfZatenAcildi");
+      await expect(k.platform.zarfAc(k.PUSULA, k.s0.address, 0, sifre))
+        .to.be.revertedWithCustomError(k.platform, "ZarfYok");
+    });
+
+    it("şifreyi bilen herkes (ör. seçmenin makbuzu verdiği kişi) zarfı açabilmeli", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifre = await zarfAt(k, k.mehmet, 0);
+      await time.increaseTo(k.bitis);
+      await expect(k.platform.connect(k.yabanci).zarfAc(k.PUSULA, k.mehmet.address, 0, sifre))
+        .to.emit(k.platform, "OyVerildi")
+        .withArgs(k.PUSULA, k.secimId, k.mehmet.address, k.BOLGE, 0n);
+    });
+
+    it("açma süresi dolunca zarf açılamaz; açılmayan zarf sayılmaz", async function () {
+      const k = await gizliKurulum();
+      await time.increaseTo(k.baslangic);
+      const sifreM = await zarfAt(k, k.mehmet, 0);
+      const sifreS0 = await zarfAt(k, k.s0, 1);
+      await zarfAt(k, k.s1, 1); // S1 zarfını hiç açmayacak
+      await time.increaseTo(k.bitis);
+      await k.platform.zarfAc(k.PUSULA, k.mehmet.address, 0, sifreM);
+      await k.platform.zarfAc(k.PUSULA, k.s0.address, 1, sifreS0);
+      await time.increaseTo(k.bitis + ACMA_SURESI);
+      await expect(k.platform.zarfAc(k.PUSULA, k.s1.address, 1, sifreS0))
+        .to.be.revertedWithCustomError(k.platform, "ZarfAcmaZamaniDegil");
+      expect(await k.platform.toplamZarf(k.PUSULA)).to.equal(3n);
+      expect(await k.platform.toplamOy(k.PUSULA)).to.equal(2n);
+      expect(await k.platform.oySonuclari(k.PUSULA)).to.deep.equal([1n, 1n]);
+    });
+
+    it("açık seçimde ve olmayan pusulada zarf açılamaz", async function () {
+      const a = await oylamaKurulumAcik();
+      await time.increaseTo(a.bitis);
+      await expect(a.platform.zarfAc(a.CB, a.mehmet.address, 0, ethers.ZeroHash))
+        .to.be.revertedWithCustomError(a.platform, "AcikSecimdeZarfYok");
+      await expect(a.platform.zarfAc(99, a.mehmet.address, 0, ethers.ZeroHash))
+        .to.be.revertedWithCustomError(a.platform, "PusulaBulunamadi");
+    });
+
+    it("web sitesinin zarf hesabı sözleşmeninkiyle birebir aynı olmalı", async function () {
+      const { platform, mehmet } = await kurulum();
+      const sifre = rastgeleSifre();
+      expect(await platform.zarfKodu(7, mehmet.address, 3, sifre)).to.equal(zarfHesapla(7, mehmet.address, 3, sifre));
+    });
+
+    // Açık oylu ülke seçimi + listeler (gizli testlerinde karşılaştırma için)
+    async function oylamaKurulumAcik() {
+      const temel = await ulkeSecimiKurulum();
+      const { platform, ayse, mehmet, secmenler, ANKARA } = temel;
+      const ankaraAgaci = await listeyiKaydet(platform, ayse, ANKARA, [mehmet, ...secmenler.slice(0, 3)].map((s) => s.address));
+      return { ...temel, ankaraAgaci };
+    }
   });
 });
