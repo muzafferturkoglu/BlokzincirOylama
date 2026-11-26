@@ -4988,3 +4988,64 @@ ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
 /* Seçim sekmeleri ortada; Nasıl çalışır sahnesinden sonra bölüm boşluğu */
 .sekmeler { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
 .nc-sahne { margin-bottom: var(--b4); }
+
+/* ==========================================================================
+   SANDIK TUTANAĞI (ana sayfa özellikleri)
+   ========================================================================== */
+.tutanak {
+  background: color-mix(in srgb, var(--yuzey) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--metin) 22%, transparent);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--metin) 6%, transparent), 0 18px 40px -32px rgba(10, 10, 10, 0.4);
+}
+.tutanak-ust, .tutanak-alt {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px var(--b3); font-size: 0.8125rem; color: var(--metin-soluk);
+}
+.tutanak-ust span:first-child { letter-spacing: 0.04em; font-weight: 600; color: var(--metin); }
+.tutanak-alt { border-top: 1px solid color-mix(in srgb, var(--metin) 22%, transparent); }
+.tutanak-imza { font-family: var(--mono); }
+.tutanak-satir {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr) 84px; gap: var(--b3); align-items: center;
+  padding: 18px var(--b3); border-top: 1px dashed color-mix(in srgb, var(--metin) 22%, transparent);
+}
+.tutanak-satir h3 { margin: 0; font-size: 1.0625rem; }
+.tutanak-satir p { margin: 0; color: var(--metin-soluk); line-height: 1.6; }
+.tutanak-muhur {
+  justify-self: end; width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--vurgu); outline: 1px solid color-mix(in srgb, var(--vurgu) 50%, transparent); outline-offset: -6px;
+  color: var(--vurgu); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  transform: rotate(-12deg); opacity: 0.85;
+}
+@supports (animation-timeline: view()) {
+  .tutanak-muhur { animation: muhurBas linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  @keyframes muhurBas {
+    0% { opacity: 0; transform: rotate(-12deg) scale(1.8); }
+    70% { opacity: 0.9; transform: rotate(-12deg) scale(0.95); }
+    100% { opacity: 0.85; transform: rotate(-12deg) scale(1); }
+  }
+}
+@media (max-width: 700px) {
+  .tutanak-satir { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px var(--b2); }
+  .tutanak-satir h3 { grid-column: 1; }
+  .tutanak-satir p { grid-column: 1; grid-row: 2; }
+  .tutanak-muhur { grid-column: 2; grid-row: 1 / span 2; width: 56px; height: 56px; }
+}
+
+/* ==========================================================================
+   YETKİ TABLOSU (Nasıl çalışır · Kim ne yapar)
+   ========================================================================== */
+.yetki-kabi { padding: var(--b1) var(--b3) var(--b2); overflow-x: auto; }
+.yetki-tablosu { width: 100%; border-collapse: collapse; min-width: 560px; }
+.yetki-tablosu th, .yetki-tablosu td { padding: 14px 10px; border-bottom: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); text-align: center; }
+.yetki-tablosu thead th { font-weight: 600; color: var(--metin); font-size: 0.875rem; border-bottom-color: color-mix(in srgb, var(--metin) 20%, transparent); }
+.yetki-tablosu tbody th { text-align: left; font-weight: 500; color: var(--metin); font-size: var(--boyut-metin); }
+.yetki-tablosu tbody tr { animation: belir 0.5s var(--akis) both; animation-delay: calc(var(--sira) * 0.06s); transition: background 0.2s; }
+.yetki-tablosu tbody tr:hover { background: color-mix(in srgb, var(--metin) 3%, transparent); }
+.yetki-var { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--vurgu); }
+.yetki-yok { color: color-mix(in srgb, var(--metin) 25%, transparent); }
+.yetki-tablosu tr.kimse th { color: var(--metin-soluk); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--vurgu) 60%, transparent); }
+.yetki-cuzdan th, .yetki-cuzdan td { border-bottom: 0; color: var(--metin-soluk); font-size: 0.875rem; }
+.yetki-cuzdan td.hayir { color: var(--basari); font-weight: 600; }
+.yetki-not { margin: var(--b1) 0 0; }

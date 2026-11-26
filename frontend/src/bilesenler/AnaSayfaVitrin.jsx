@@ -121,16 +121,14 @@ export function GuvenSeridi({ secimler }) {
 
 const OZELLIKLER = [
   {
-    simge: <Lock className="ikon" />,
-    baslik: "Gizli oy (kapalı zarf)",
-    metin:
-      "Oylama sürerken oylar kapalı zarfta durur. Yönetici dahil kimse ara sonucu göremez; oylama bitince zarflar açılır ve oylar o zaman sayılır.",
-    genis: true,
+    baslik: "Gizli oy",
+    metin: "Oylar kapalı zarfta durur; yönetici dahil kimse ara sonucu göremez. Zarflar oylama bitince açılır ve oylar o zaman sayılır.",
+    muhur: "Gizli",
   },
-  { simge: <Link2 className="ikon" />, baslik: "Değiştirilemez", metin: "Oylama başlayınca kurallar kilitlenir; oylar silinemez." },
-  { simge: <BadgeCheck className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuz, oy doğrulama ve tüm oyları yeniden sayan bağımsız sayım." },
-  { simge: <Map className="ikon" />, baslik: "Her ölçekte", metin: "Tek bölgeli apartmandan, bölgeye özel pusulalı ülke seçimine." },
-  { simge: <Eye className="ikon" />, baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması ve tüm kayıt notları." },
+  { baslik: "Değiştirilemez", metin: "Oylama başlayınca kurallar kilitlenir; oylar silinemez.", muhur: "Kilitli" },
+  { baslik: "Kendin doğrula", metin: "QR'lı makbuz, oy doğrulama ve tüm oyları yeniden sayan bağımsız sayım.", muhur: "Onay" },
+  { baslik: "Her ölçekte", metin: "Tek bölgeli apartmandan, bölgeye özel pusulalı ülke seçimine." },
+  { baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması ve tüm kayıt notları." },
 ];
 
 /** Farklı boyutlu kutulardan oluşan özellik ızgarası. */
@@ -143,16 +141,28 @@ export function OzellikIzgarasi() {
           Nasıl çalışır <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
       </div>
-      <div className="ozellik-izgarasi">
+      <div className="tutanak">
+        <div className="tutanak-ust">
+          <span>AçıkSandık · Sandık tutanağı</span>
+          <span>Form 1 · {OZELLIKLER.length} madde</span>
+        </div>
         {OZELLIKLER.map((o, i) => (
-          <article key={o.baslik} className={`ozellik${o.genis ? " genis" : ""}`} style={{ "--sira": i }}>
-            <span className="ozellik-simge" aria-hidden="true">
-              {o.simge}
-            </span>
+          <article key={o.baslik} className="tutanak-satir" style={{ "--sira": i }}>
             <h3>{o.baslik}</h3>
             <p>{o.metin}</p>
+            {o.muhur ? (
+              <span className="tutanak-muhur" aria-hidden="true">
+                {o.muhur}
+              </span>
+            ) : (
+              <span />
+            )}
           </article>
         ))}
+        <div className="tutanak-alt">
+          <span>Sandık kurulu: blokzincir</span>
+          <span className="tutanak-imza">Herkes denetleyebilir</span>
+        </div>
       </div>
     </section>
   );

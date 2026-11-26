@@ -171,12 +171,53 @@ const SORULAR = [
   ],
 ];
 
-const ROLLER = [
-  ["Yönetici", "Seçimi kurar; bölgeleri, pusulaları ve saatleri belirler."],
-  ["Bölge görevlisi", "Kendi bölgesinin seçmen listesini yükler."],
-  ["Seçmen", "Listedeyse, bölgesinde geçerli her pusulada bir kez oy verir."],
-  ["Gözlemci", "Cüzdan bile gerekmeden her şeyi izler ve denetler."],
+const ROLLER = ["Yönetici", "Bölge görevlisi", "Seçmen", "Gözlemci"];
+// Her satır: yapılan iş ve sırasıyla dört rolün bunu yapıp yapamadığı
+const YETKILER = [
+  ["Seçimi kurar; bölge, pusula ve saatleri belirler", [1, 0, 0, 0]],
+  ["Kendi bölgesinin seçmen listesini yükler", [0, 1, 0, 0]],
+  ["Oy verir (her pusulada bir kez)", [0, 0, 1, 0]],
+  ["Sonuçları ve tüm kayıtları denetler", [1, 1, 1, 1]],
+  ["Oylama başlayınca kuralları değiştirir", [0, 0, 0, 0]],
 ];
+
+/** Kim ne yapar: roller sütunlarda, işler satırlarda. Kimsenin yapamadığı iş de görünür. */
+function YetkiTablosu() {
+  return (
+    <div className="kart yetki-kabi">
+      <table className="yetki-tablosu">
+        <thead>
+          <tr>
+            <th scope="col"><span className="sr-only">İş</span></th>
+            {ROLLER.map((r) => (
+              <th key={r} scope="col">{r}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {YETKILER.map(([is, izin], i) => (
+            <tr key={is} style={{ "--sira": i }} className={izin.every((x) => !x) ? "kimse" : ""}>
+              <th scope="row">{is}</th>
+              {izin.map((x, j) => (
+                <td key={j} aria-label={`${ROLLER[j]}: ${x ? "evet" : "hayır"}`}>
+                  {x ? <span className="yetki-var" /> : <span className="yetki-yok">–</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+          <tr className="yetki-cuzdan">
+            <th scope="row">Cüzdan gerekir mi?</th>
+            <td>Evet</td>
+            <td>Evet</td>
+            <td>Evet</td>
+            <td className="hayir">Hayır</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="soluk kucuk yetki-not">Oylama başladıktan sonra kuralları kimse değiştiremez, yönetici bile.</p>
+    </div>
+  );
+}
 
 export default function NasilCalisir() {
   return (
@@ -193,15 +234,7 @@ export default function NasilCalisir() {
         <div className="bolum-basligi bolum-cizgili">
           <h2>Kim ne yapar?</h2>
         </div>
-        <div className="nc-roller">
-          {ROLLER.map(([ad, metin], i) => (
-            <div key={ad} className="nc-rol kart-tabani nc-belir" style={{ "--sira": i }}>
-              <span className="nc-rol-no">{i + 1}</span>
-              <h3>{ad}</h3>
-              <p>{metin}</p>
-            </div>
-          ))}
-        </div>
+        <YetkiTablosu />
       </section>
 
       <section className="bolum">
