@@ -3809,3 +3809,7 @@ input.arama-kutusu { box-sizing: border-box; }
 
 .arama { width: 100%; }
 input.arama-kutusu { width: 100%; flex: 1; }
+
+/* Ana sayfada bölümler arasında nefes alanı (Tüm seçimler, özellikler, adımlar) */
+.guven-seridi ~ .bolum { margin-top: 72px; }
+.blok-seridi { margin-bottom: 0; }
