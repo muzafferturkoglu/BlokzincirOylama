@@ -9,7 +9,7 @@ import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link, useLocation } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
-import { AsamaRozeti, Adres, Yukleniyor, HataKutusu } from "./Ortak.jsx";
+import { AsamaRozeti, Adres, Yukleniyor, HataKutusu, GizliRozet } from "./Ortak.jsx";
 import { sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
 import { GeriSayim, ZamanCizelgesi } from "./Canli.jsx";
 import KayanCizgi from "./KayanCizgi.jsx";
@@ -23,8 +23,10 @@ function zamanBilgisi(secim) {
       return ["Başlamasına", sureMetni(secim.baslangic - simdi)];
     case "oylama":
       return ["Bitmesine", sureMetni(secim.bitis - simdi)];
+    case "acilis":
+      return ["Zarf açmanın bitmesine", sureMetni(secim.acmaBitis - simdi)];
     case "bitti":
-      return ["Bitti", `${sureMetni(simdi - secim.bitis)} önce`];
+      return ["Bitti", `${sureMetni(simdi - (secim.gizli ? secim.acmaBitis : secim.bitis))} önce`];
     default:
       return ["Durum", "İptal edildi"];
   }
@@ -66,6 +68,7 @@ export default function SecimSayfasi({ children }) {
         <div className="secim-basligi-ust">
           <span className="soluk">Seçim {String(secim.id).padStart(3, "0")}</span>
           <AsamaRozeti asama={secim.asama} />
+          {secim.gizli && <GizliRozet />}
           {(secim.asama === "hazirlik" || secim.asama === "oylama") && (
             <button type="button" className="afis-dugmesi" onClick={() => setAfisAcik(true)}>
               ▣ Afiş ve QR kodu
@@ -75,8 +78,11 @@ export default function SecimSayfasi({ children }) {
         {afisAcik && <SecimAfisi secim={secim} kapat={() => setAfisAcik(false)} />}
         <h1>{secim.ad}</h1>
         <div className="secim-canli">
-          {secim.asama === "hazirlik" || secim.asama === "oylama" ? (
-            <GeriSayim hedef={secim.asama === "hazirlik" ? secim.baslangic : secim.bitis} etiket={secim.asama === "hazirlik" ? "Oylamanın başlamasına" : "Oylamanın bitmesine"} />
+          {secim.asama === "hazirlik" || secim.asama === "oylama" || secim.asama === "acilis" ? (
+            <GeriSayim
+              hedef={{ hazirlik: secim.baslangic, oylama: secim.bitis, acilis: secim.acmaBitis }[secim.asama]}
+              etiket={{ hazirlik: "Oylamanın başlamasına", oylama: "Oylamanın bitmesine", acilis: "Zarf açmanın bitmesine" }[secim.asama]}
+            />
           ) : (
             <div className="geri-sayim">
               <div className="etiket-mono geri-sayim-etiket">{zamanEtiketi}</div>

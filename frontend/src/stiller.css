@@ -3539,3 +3539,7 @@ input.arama-kutusu {
 .onizleme-pusula-ust .etiket-mono { font-size: 0.6rem; }
 .onizleme-pusula ol { margin: 0 0 6px; padding-left: 20px; font-size: 0.9rem; }
 .onizleme-gecerli { font-size: 0.6rem; }
+
+/* ---- Gizli oy ---- */
+.rozet-gizli { background: var(--metin); color: var(--zemin); border-color: var(--metin); }
+.rozet-acilis { background: color-mix(in srgb, var(--amber) 22%, transparent); color: var(--metin); }

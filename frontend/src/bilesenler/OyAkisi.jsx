@@ -3,7 +3,7 @@
 // cüzdan), hangi bölge ve pusula, ne zaman. Her satırdan oyun makbuzu doğrulanabilir.
 
 import { Link } from "react-router";
-import { secimOylariniOku } from "../veri/kaynak.js";
+import { secimOylariniOku, secimZarflariniOku } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useSaniye } from "./Canli.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
@@ -16,7 +16,13 @@ function onceMetni(saniye) {
 }
 
 export default function OyAkisi({ secim, adet = 8 }) {
-  const { veri: oylar } = useVeri(() => secimOylariniOku(secim.id, { zamanlar: true }), [secim.id], 5000);
+  // Gizli seçimde oylama sürerken akışta zarflar görünür (seçim zaten kapalıdır)
+  const zarfla = secim.gizli && secim.asama === "oylama";
+  const { veri: oylar } = useVeri(
+    () => (zarfla ? secimZarflariniOku : secimOylariniOku)(secim.id, { zamanlar: true }),
+    [secim.id, zarfla],
+    5000,
+  );
   const simdi = useSaniye();
   if (!oylar || secim.asama === "hazirlik") return null;
 
@@ -29,7 +35,8 @@ export default function OyAkisi({ secim, adet = 8 }) {
       <div className="bolum-basligi bolum-cizgili">
         <h2>Canlı oy akışı</h2>
         <span className="etiket-mono soluk">
-          {secim.asama === "oylama" && <span className="canli-nokta-kucuk" />} Toplam {oylar.length} oy · seçenekler gizli
+          {(secim.asama === "oylama" || secim.asama === "acilis") && <span className="canli-nokta-kucuk" />} Toplam{" "}
+          {oylar.length} {zarfla ? "zarf" : secim.gizli ? "açılan zarf" : "oy"} · seçenekler gizli
         </span>
       </div>
       {son.length === 0 ? (
@@ -41,16 +48,20 @@ export default function OyAkisi({ secim, adet = 8 }) {
               <span className="oy-akisi-simge" aria-hidden="true" />
               <span className="oy-akisi-kim">
                 <code>{kisaAdres(o.secmen)}</code>
-                <span className="soluk kucuk"> oy verdi</span>
+                <span className="soluk kucuk"> {zarfla ? "zarf attı" : secim.gizli ? "zarfını açtı" : "oy verdi"}</span>
               </span>
               <span className="oy-akisi-nerede">
                 {pusulaAdi[o.pusulaId] ?? `Pusula ${o.pusulaId}`}
                 <span className="soluk"> · {bolgeAdi[o.bolgeId] ?? `Bölge ${o.bolgeId}`}</span>
               </span>
               <span className="etiket-mono soluk oy-akisi-zaman">{onceMetni(simdi - o.zaman)}</span>
-              <Link to={`/dogrula?kod=${o.islemKodu}`} className="oy-akisi-baglanti" title="Bu oyun makbuzunu doğrula">
-                Doğrula →
-              </Link>
+              {zarfla ? (
+                <span className="etiket-mono soluk oy-akisi-zaman">✉ kapalı</span>
+              ) : (
+                <Link to={`/dogrula?kod=${o.islemKodu}`} className="oy-akisi-baglanti" title="Bu oyun makbuzunu doğrula">
+                  Doğrula →
+                </Link>
+              )}
             </li>
           ))}
         </ol>

@@ -37,6 +37,7 @@ export function sureMetni(saniye) {
 export const ASAMA_ADLARI = {
   hazirlik: "Hazırlık",
   oylama: "Oylama sürüyor",
+  acilis: "Zarflar açılıyor",
   bitti: "Bitti",
   iptal: "İptal edildi",
 };

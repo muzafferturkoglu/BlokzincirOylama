@@ -46,6 +46,15 @@ export function AsamaRozeti({ asama }) {
   return <span className={`rozet rozet-${asama}`}>{ASAMA_ADLARI[asama]}</span>;
 }
 
+/** "Gizli oy" rozeti: kapalı zarf yöntemiyle oylanan seçimler için. */
+export function GizliRozet() {
+  return (
+    <span className="rozet rozet-gizli" title="Oylar oylama bitene kadar kapalı zarflarda; ara sonucu kimse göremez">
+      ✉ Gizli oy
+    </span>
+  );
+}
+
 /** Kısaltılmış cüzdan adresi; üzerine gelince tamamı görünür. */
 export function Adres({ adres }) {
   if (!adres) return <span className="soluk">—</span>;

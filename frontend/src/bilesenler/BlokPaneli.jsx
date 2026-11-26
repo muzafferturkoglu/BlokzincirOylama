@@ -23,6 +23,9 @@ const ISLEV_ADLARI = {
   pusulaEkle: "Pusula eklendi",
   pusulayiGuncelle: "Pusula güncellendi",
   oyVer: "Oy",
+  gizliSecimOlustur: "Gizli oylu seçim oluşturuldu",
+  zarfAt: "Kapalı zarf atıldı (gizli oy)",
+  zarfAc: "Zarf açıldı · oy sayıldı",
 };
 
 const kisaKod = (k) => `${k.slice(0, 10)}…${k.slice(-6)}`;

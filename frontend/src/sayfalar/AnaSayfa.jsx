@@ -134,7 +134,7 @@ const FILTRELER = [
 ];
 
 // Aşamalar bu sırayla gösterilir: önce oylaması sürenler
-const SIRA = { oylama: 0, hazirlik: 1, bitti: 2, iptal: 3 };
+const SIRA = { oylama: 0, acilis: 1, hazirlik: 2, bitti: 3, iptal: 4 };
 
 export default function AnaSayfa() {
   const filtreRef = useRef(null);

@@ -7,7 +7,7 @@
 
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { baglan } from "./zincir.js";
-import { kisaAdres } from "../yardimcilar/bicim.js";
+import { kisaAdres, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_ADLARI = ["aday", "referandum"]; // sözleşmedeki PusulaTuru sırası
 const n = (deger) => Number(deger); // BigInt → sayı
@@ -37,11 +37,15 @@ export function simdikiZaman() {
   return Math.floor(Date.now() / 1000 + zincirSaatFarki);
 }
 
-/** Bir seçimin aşamasını hesaplar: "iptal" | "hazirlik" | "oylama" | "bitti". */
+/**
+ * Bir seçimin aşamasını hesaplar: "iptal" | "hazirlik" | "oylama" | "acilis" | "bitti".
+ * "acilis" yalnızca gizli oylu seçimlerde vardır: oylama bitti, zarflar açılıyor.
+ */
 export function asamaHesapla(secim, simdi = simdikiZaman()) {
   if (secim.iptal) return "iptal";
   if (simdi < secim.baslangic) return "hazirlik";
   if (simdi < secim.bitis) return "oylama";
+  if (secim.gizli && simdi < secim.acmaBitis) return "acilis";
   return "bitti";
 }
 
@@ -96,19 +100,27 @@ async function bolgeOku(sozlesme, bolgeId, listeyiDogrula) {
   return bolge;
 }
 
-async function pusulaOku(sozlesme, pusulaId, tumBolgeler) {
-  const [p, secenekler, bolgeler, toplamOy, sonuclar] = await Promise.all([
+async function pusulaOku(sozlesme, pusulaId, tumBolgeler, gizli = false) {
+  const [p, secenekler, bolgeler, toplamOy, sonuclar, toplamZarf] = await Promise.all([
     sozlesme.pusulalar(pusulaId),
     sozlesme.pusulaSecenekleri(pusulaId),
     sozlesme.pusulaBolgeleri(pusulaId),
     sozlesme.toplamOy(pusulaId),
     sozlesme.oySonuclari(pusulaId),
+    gizli ? sozlesme.toplamZarf(pusulaId) : 0,
   ]);
   const gecerliBolgeler = bolgeler.length === 0 ? tumBolgeler : bolgeler.map(n);
   const bolgeSonuclari = {};
+  // Bölge katılımı: açık oyda bölgedeki oy, gizli oyda bölgede atılan zarf sayısı
+  const bolgeKatilim = {};
   await Promise.all(
     gecerliBolgeler.map(async (bolgeId) => {
-      bolgeSonuclari[bolgeId] = (await sozlesme.bolgeOySonuclari(pusulaId, bolgeId)).map(n);
+      const [sonuc, zarf] = await Promise.all([
+        sozlesme.bolgeOySonuclari(pusulaId, bolgeId),
+        gizli ? sozlesme.bolgeToplamZarf(pusulaId, bolgeId) : 0,
+      ]);
+      bolgeSonuclari[bolgeId] = sonuc.map(n);
+      bolgeKatilim[bolgeId] = gizli ? n(zarf) : bolgeSonuclari[bolgeId].reduce((a, x) => a + x, 0);
     }),
   );
   return {
@@ -118,14 +130,22 @@ async function pusulaOku(sozlesme, pusulaId, tumBolgeler) {
     secenekler: [...secenekler],
     bolgeler: bolgeler.map(n),
     toplamOy: n(toplamOy),
+    toplamZarf: n(toplamZarf),
+    // Katılım: açık oyda kullanılan oy, gizli oyda atılan zarf
+    katilim: gizli ? n(toplamZarf) : n(toplamOy),
     sonuclar: sonuclar.map(n),
     bolgeSonuclari,
+    bolgeKatilim,
   };
 }
 
 async function secimOku(secimId, { ayrinti, pusulaBilgisi = ayrinti }) {
   const { sozlesme, saglayici } = await baglan();
-  const s = await sozlesme.secimler(secimId);
+  const [s, gizli, acmaSuresi] = await Promise.all([
+    sozlesme.secimler(secimId),
+    sozlesme.gizliOy(secimId),
+    sozlesme.acmaSuresi(secimId),
+  ]);
   if (s.yonetici === "0x0000000000000000000000000000000000000000") return null; // böyle bir seçim yok
 
   const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
@@ -133,7 +153,7 @@ async function secimOku(secimId, { ayrinti, pusulaBilgisi = ayrinti }) {
   const [bolgeler, pusulalar] = await Promise.all([
     Promise.all(bolgeIdleri.map((id) => bolgeOku(sozlesme, id, ayrinti))),
     pusulaBilgisi
-      ? Promise.all(pusulaIdleri.map((id) => pusulaOku(sozlesme, id, bolgeIdleri)))
+      ? Promise.all(pusulaIdleri.map((id) => pusulaOku(sozlesme, id, bolgeIdleri, gizli)))
       : pusulaIdleri.map((id) => ({ id })),
   ]);
   await zincirSaatiniGuncelle(saglayici);
@@ -145,6 +165,8 @@ async function secimOku(secimId, { ayrinti, pusulaBilgisi = ayrinti }) {
     baslangic: n(s.baslangic),
     bitis: n(s.bitis),
     iptal: s.iptal,
+    gizli,
+    acmaBitis: n(s.bitis) + n(acmaSuresi),
     bolgeler,
     pusulalar,
     toplamSecmen: bolgeler.reduce((t, b) => t + b.secmenSayisi, 0),
@@ -168,7 +190,16 @@ export async function secimleriGetir() {
  */
 export async function platformOyIstatistigi() {
   const { sozlesme, saglayici, dagitim } = await baglan();
-  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu);
+  const [acikOylar, zarflar, gizliSecimler] = await Promise.all([
+    sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu),
+    sozlesme.queryFilter(sozlesme.filters.ZarfAtildi(), dagitim.yuklemeBlogu),
+    sozlesme.queryFilter(sozlesme.filters.GizliSecimAyarlandi(), dagitim.yuklemeBlogu),
+  ]);
+  // Gizli seçimde oy, zarf atıldığında kullanılmış sayılır; zarf açılınca düşen not iki kez sayılmasın
+  const gizli = new Set(gizliSecimler.map((o) => n(o.args.secimId)));
+  const oylar = [...acikOylar.filter((o) => !gizli.has(n(o.args.secimId))), ...zarflar].sort(
+    (a, b) => a.blockNumber - b.blockNumber || a.index - b.index,
+  );
   const son = oylar.at(-1);
   const sonOyZamani = son ? (await saglayici.getBlock(son.blockNumber)).timestamp : null;
   return { toplamOy: oylar.length, sonOyZamani };
@@ -210,14 +241,17 @@ export async function secmenDurumuGetir(secimId, adres) {
   }
 
   const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
-  const [kullanildi, pusulaBolgeleri] = await Promise.all([
+  const [kullanildi, pusulaBolgeleri, zarfAcildi] = await Promise.all([
     Promise.all(pusulaIdleri.map((p) => sozlesme.oyKullandi(p, adres))),
     Promise.all(pusulaIdleri.map(async (p) => (await sozlesme.pusulaBolgeleri(p)).map(n))),
+    Promise.all(pusulaIdleri.map((p) => sozlesme.zarfAcildi(p, adres))),
   ]);
   return {
     bolgeId,
     kanit,
     oyKullandigiPusulalar: pusulaIdleri.filter((_, i) => kullanildi[i]),
+    // Gizli seçimde: zarfı açılmış pusulalar (oy sayıldı)
+    zarfiAcilanPusulalar: pusulaIdleri.filter((_, i) => zarfAcildi[i]),
     // Seçmenin bölgesinde geçerli pusulalar (bölge listesi boş = tüm bölgeler)
     gecerliPusulalar: bolgeId ? pusulaIdleri.filter((_, i) => pusulaBolgeleri[i].length === 0 || pusulaBolgeleri[i].includes(bolgeId)) : [],
   };
@@ -255,7 +289,7 @@ export async function kayitNotlariGetir(secimId) {
     await Promise.all(bolgeIdleri.map(async (id) => [id, (await sozlesme.bolgeler(id)).ad])),
   );
 
-  const [olusturma, saat, iptal, bolge, gorevli, pusulaE, pusulaG, liste, oylar, ...yayinlar] = await Promise.all([
+  const [olusturma, saat, iptal, bolge, gorevli, pusulaE, pusulaG, liste, oylar, zarflar, gizliAyar, ...yayinlar] = await Promise.all([
     sorgu(f.SecimOlusturuldu(secimId)),
     sorgu(f.SecimSaatleriGuncellendi(secimId)),
     sorgu(f.SecimIptalEdildi(secimId)),
@@ -265,6 +299,8 @@ export async function kayitNotlariGetir(secimId) {
     sorgu(f.PusulaGuncellendi(null, secimId)),
     sorgu(f.SecmenListesiBaslatildi(null, secimId)),
     sorgu(f.OyVerildi(null, secimId)),
+    sorgu(f.ZarfAtildi(null, secimId)),
+    sorgu(f.GizliSecimAyarlandi(secimId)),
     ...bolgeIdleri.map((id) => sorgu(f.SecmenlerYayinlandi(id))),
   ]);
 
@@ -287,7 +323,12 @@ export async function kayitNotlariGetir(secimId) {
   );
   const pusulaAdlari = Object.fromEntries(pusulaE.map((o) => [n(o.args.pusulaId), o.args.baslik]));
   pusulaG.forEach((o) => (pusulaAdlari[n(o.args.pusulaId)] = o.args.baslik)); // güncel başlık
-  oylar.forEach((o) => ekle(o, "Oy kullanıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`));
+  const gizli = gizliAyar.length > 0;
+  gizliAyar.forEach((o) => ekle(o, "Gizli oy seçildi", `Kapalı zarf · açma süresi ${sureMetni(n(o.args.acmaSuresi))}`));
+  zarflar.forEach((o) => ekle(o, "Zarf atıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`));
+  oylar.forEach((o) =>
+    ekle(o, gizli ? "Zarf açıldı · oy sayıldı" : "Oy kullanıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`),
+  );
 
   // Her notun zamanını (bloğun saati) ve işlemi gönderen kişiyi ekle
   const bloklar = new Map();
@@ -324,7 +365,11 @@ export async function kayitNotlariGetir(secimId) {
  */
 export async function oyZamanSerisi(secimId) {
   const { sozlesme, saglayici, dagitim } = await baglan();
-  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(null, secimId), dagitim.yuklemeBlogu);
+  // Gizli seçimde katılım zarflarla ölçülür (oylar ancak zarflar açılınca düşer)
+  const filtre = (await sozlesme.gizliOy(secimId))
+    ? sozlesme.filters.ZarfAtildi(null, secimId)
+    : sozlesme.filters.OyVerildi(null, secimId);
+  const oylar = await sozlesme.queryFilter(filtre, dagitim.yuklemeBlogu);
   const bloklar = new Map();
   for (const o of oylar) {
     if (!bloklar.has(o.blockNumber)) bloklar.set(o.blockNumber, (await saglayici.getBlock(o.blockNumber)).timestamp);
@@ -408,7 +453,10 @@ export async function sonBloklar(adet = 14) {
   const ilk = Math.max(0, son - adet + 1);
   const [bloklar, oylar] = await Promise.all([
     Promise.all(Array.from({ length: son - ilk + 1 }, (_, i) => saglayici.getBlock(ilk + i))),
-    sozlesme.queryFilter(sozlesme.filters.OyVerildi(), ilk, son),
+    Promise.all([
+      sozlesme.queryFilter(sozlesme.filters.OyVerildi(), ilk, son),
+      sozlesme.queryFilter(sozlesme.filters.ZarfAtildi(), ilk, son),
+    ]).then((x) => x.flat()),
   ]);
   const oyluBloklar = new Set(oylar.map((o) => o.blockNumber));
   return bloklar.map((b) => ({
@@ -430,11 +478,8 @@ export async function sonBlokNumarasi() {
  * o bölgede oy kullanan seçmen sayısı kabul edilir. Pusula bilgisi yoksa null.
  */
 export function katilimHesapla(secim) {
-  if (!secim.toplamSecmen || !secim.pusulalar.every((p) => p.bolgeSonuclari)) return null;
-  const oyKullanan = secim.bolgeler.reduce(
-    (t, b) => t + Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((a, x) => a + x, 0))),
-    0,
-  );
+  if (!secim.toplamSecmen || !secim.pusulalar.every((p) => p.bolgeKatilim)) return null;
+  const oyKullanan = secim.bolgeler.reduce((t, b) => t + bolgeKatilimi(secim, b.id), 0);
   return { oran: oyKullanan / secim.toplamSecmen, oyKullanan };
 }
 
@@ -503,4 +548,39 @@ export async function blokAyrintisi(blokNo) {
     oncekiKod: blok.parentHash,
     islemler,
   };
+}
+
+/**
+ * Bir bölgede oy kullanan seçmen sayısı (yaklaşık): bölgede en çok katılım olan pusuladaki
+ * oy (açık oy) ya da zarf (gizli oy) sayısı.
+ */
+export function bolgeKatilimi(secim, bolgeId) {
+  return Math.max(0, ...secim.pusulalar.map((p) => p.bolgeKatilim?.[bolgeId] ?? 0));
+}
+
+/**
+ * Gizli seçimde atılan zarfları sırasıyla okur (seçim görünmez).
+ * @returns {Promise<{pusulaId:number,bolgeId:number,secmen:string,blokNo:number,islemKodu:string,zaman?:number}[]>}
+ */
+export async function secimZarflariniOku(secimId, { zamanlar = false } = {}) {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const olaylar = await sozlesme.queryFilter(sozlesme.filters.ZarfAtildi(null, secimId), dagitim.yuklemeBlogu);
+  const zarflar = olaylar
+    .map((o) => ({
+      pusulaId: n(o.args.pusulaId),
+      bolgeId: n(o.args.bolgeId),
+      secmen: o.args.secmen,
+      blokNo: o.blockNumber,
+      islemKodu: o.transactionHash,
+      sira: o.blockNumber * 1e6 + o.index,
+    }))
+    .sort((a, b) => a.sira - b.sira);
+  if (zamanlar) {
+    const saatler = new Map();
+    await Promise.all(
+      [...new Set(zarflar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, (await saglayici.getBlock(b)).timestamp)),
+    );
+    zarflar.forEach((o) => (o.zaman = saatler.get(o.blokNo)));
+  }
+  return zarflar;
 }

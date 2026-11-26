@@ -5,7 +5,7 @@
 
 import { Link } from "react-router";
 import { useSaniye } from "./Canli.jsx";
-import { AsamaRozeti } from "./Ortak.jsx";
+import { AsamaRozeti, GizliRozet } from "./Ortak.jsx";
 import { katilimHesapla } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
 import OyGrafigiMini from "./OyGrafigiMini.jsx";
@@ -39,6 +39,7 @@ function KisaSayac({ hedef }) {
 function zaman(secim) {
   if (secim.asama === "oylama") return ["Bitmesine", secim.bitis];
   if (secim.asama === "hazirlik") return ["Başlamasına", secim.baslangic];
+  if (secim.asama === "acilis") return ["Zarf açmanın bitmesine", secim.acmaBitis];
   if (secim.asama === "bitti") return ["Oylama bitti", null];
   return ["İptal edildi", null];
 }
@@ -72,6 +73,11 @@ function Eylemler({ secim, bekleyen }) {
       {secim.asama === "oylama" && bekleyen !== 0 && (
         <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
           Oy ver →
+        </Link>
+      )}
+      {secim.asama === "acilis" && bekleyen !== 0 && (
+        <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
+          Zarfımı aç →
         </Link>
       )}
       {secim.asama === "bitti" && (
@@ -110,6 +116,7 @@ export function OneCikanSecim({ secim, yonetici }) {
         <div className="one-cikan-ust">
           <span className="etiket-mono one-cikan-etiket">★ Öne çıkan · Seçim {no(secim.id)}</span>
           <AsamaRozeti asama={secim.asama} />
+          {secim.gizli && <GizliRozet />}
           {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         </div>
         <h3 className="one-cikan-ad">
@@ -172,6 +179,7 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
         <div className="secim-karti-ust">
           <span className="etiket-mono soluk">Seçim {no(secim.id)}</span>
           <AsamaRozeti asama={secim.asama} />
+          {secim.gizli && <GizliRozet />}
         </div>
         <h3 className="secim-karti-ad">
           <Link to={`/secim/${secim.id}`} className="kart-baglanti">
@@ -221,6 +229,7 @@ export function SecimSatiriZengin({ secim, yonetici, sira }) {
             </Link>
           </h3>
           <AsamaRozeti asama={secim.asama} />
+          {secim.gizli && <GizliRozet />}
           {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         </div>
         {pusulaAdlari(secim) && <div className="etiket-mono soluk zengin-pusulalar">{pusulaAdlari(secim)}</div>}

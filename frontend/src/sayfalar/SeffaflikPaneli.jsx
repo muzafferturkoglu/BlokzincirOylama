@@ -3,7 +3,7 @@
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
-import { kayitNotlariGetir, ciftKayitlariBul, oyZamanSerisi } from "../veri/kaynak.js";
+import { kayitNotlariGetir, ciftKayitlariBul, oyZamanSerisi, bolgeKatilimi } from "../veri/kaynak.js";
 import Grafik from "../bilesenler/Grafik.jsx";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
@@ -13,7 +13,7 @@ import { sayi, tarihSaat, yuzde } from "../yardimcilar/bicim.js";
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function OzetSayilar({ secim }) {
-  const toplamOy = secim.pusulalar.reduce((t, p) => t + p.toplamOy, 0);
+  const toplamOy = secim.pusulalar.reduce((t, p) => t + p.katilim, 0);
   const tamListe = secim.bolgeler.filter((b) => b.listeTamam).length;
   return (
     <div className="ozet-sayilar">
@@ -23,7 +23,7 @@ function OzetSayilar({ secim }) {
       </div>
       <div className="ozet-sayi">
         <div className="deger"><SayanSayi deger={toplamOy} /></div>
-        <div className="etiket">kullanılan oy (tüm pusulalar)</div>
+        <div className="etiket">{secim.gizli ? "atılan zarf (tüm pusulalar)" : "kullanılan oy (tüm pusulalar)"}</div>
       </div>
       <div className="ozet-sayi">
         <div className="deger">
@@ -42,10 +42,7 @@ function OzetSayilar({ secim }) {
 function BolgeKatilimi({ secim }) {
   // Her bölge için, o bölgede geçerli pusulalardaki en yüksek oy sayısı ≈ bölgede oy kullanan seçmen
   const satirlar = secim.bolgeler.map((b) => {
-    const oy = Math.max(
-      0,
-      ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((t, x) => t + x, 0)),
-    );
+    const oy = bolgeKatilimi(secim, b.id);
     return { ...b, oy };
   });
   return (
@@ -139,7 +136,7 @@ function CiftKayitKontrolu({ secimId, bolgeSayisi }) {
 
 /** Kullanılan oyların zaman içindeki birikimi (tek seri: legend yok, başlık adlandırır). */
 function OyZamanGrafigi({ secim }) {
-  const toplamOy = secim.pusulalar.reduce((t, p) => t + p.toplamOy, 0);
+  const toplamOy = secim.pusulalar.reduce((t, p) => t + p.katilim, 0);
   const { veri: seri } = useVeri(() => oyZamanSerisi(secim.id), [secim.id, toplamOy]);
   if (!seri) return null;
   if (seri.length === 0) return <p className="soluk">Henüz oy kullanılmadı.</p>;

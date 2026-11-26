@@ -2,15 +2,19 @@
 // Yatay eksen blok numarasıdır (demo ağında her ~3 saniyede bir blok, yani zamanla orantılı).
 // Grafik kendini soldan sağa çizerek açılır.
 
-import { secimOylariniOku } from "../veri/kaynak.js";
+import { secimOylariniOku, secimZarflariniOku } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 
 const G = 160;
 const Y = 40;
 
 export default function OyGrafigiMini({ secim }) {
-  const toplamOy = secim.pusulalar.reduce((t, p) => t + (p.toplamOy ?? 0), 0);
-  const { veri: oylar } = useVeri(() => secimOylariniOku(secim.id), [secim.id, toplamOy]);
+  const toplamOy = secim.pusulalar.reduce((t, p) => t + (p.katilim ?? 0), 0);
+  // Gizli seçimde katılım zarflarla ölçülür
+  const { veri: oylar } = useVeri(
+    () => (secim.gizli ? secimZarflariniOku : secimOylariniOku)(secim.id),
+    [secim.id, toplamOy, secim.gizli],
+  );
   if (!oylar || oylar.length < 2) return null;
 
   // Her işlem bir kez sayılır (bir işlem = bir seçmenin bir pusuladaki oyu)

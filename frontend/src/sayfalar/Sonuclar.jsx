@@ -3,7 +3,7 @@
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import Grafik from "../bilesenler/Grafik.jsx";
-import { sayi, yuzde } from "../yardimcilar/bicim.js";
+import { sayi, yuzde, tarihSaat } from "../yardimcilar/bicim.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
 import SayimiKendinYap from "../bilesenler/SayimiKendinYap.jsx";
 import VeriIndir from "../bilesenler/VeriIndir.jsx";
@@ -230,10 +230,18 @@ function SonuclarIcerik({ secim }) {
           ★ Kazanan anonsunu oynat
         </button>
       )}
-      {!bitti && (
+      {!bitti && secim.asama === "oylama" && (
         <div className="bilgi-kutusu uyari">
-          <strong>Oylama sürüyor.</strong> Seçmenleri etkilememek için sonuçlar seçim bitince gösterilecek; şimdilik yalnızca
-          katılım görünüyor.
+          <strong>Oylama sürüyor.</strong>{" "}
+          {secim.gizli
+            ? "Bu seçim gizli oyludur: oylar kapalı zarflarda, kimse (yönetici dahil) ara sonucu göremez. Sonuçlar zarflar açılınca belli olur."
+            : "Seçmenleri etkilememek için sonuçlar seçim bitince gösterilecek; şimdilik yalnızca katılım görünüyor."}
+        </div>
+      )}
+      {secim.asama === "acilis" && (
+        <div className="bilgi-kutusu uyari">
+          <strong>Zarflar açılıyor.</strong> Oylar seçmenler zarflarını açtıkça sayılıyor. Kesin sonuçlar açma süresi
+          bitince ({tarihSaat(secim.acmaBitis)}) gösterilecek.
         </div>
       )}
 
@@ -245,7 +253,8 @@ function SonuclarIcerik({ secim }) {
               <div className="sonuc-blok-ust">
                 <h3>{p.baslik}</h3>
                 <span className="sonuc-katilim">
-                  {sayi(p.toplamOy)} / {sayi(hak)} seçmen · katılım {yuzde(p.toplamOy, hak)}
+                  {sayi(p.katilim)} / {sayi(hak)} seçmen · katılım {yuzde(p.katilim, hak)}
+                  {secim.gizli && !bitti && <> · {sayi(p.toplamOy)} zarf açıldı</>}
                 </span>
               </div>
               {bitti ? (
@@ -254,7 +263,7 @@ function SonuclarIcerik({ secim }) {
                   <BolgeKirilimi secim={secim} pusula={p} />
                 </>
               ) : (
-                <IlerlemeCubugu deger={p.toplamOy} toplam={hak} etiket={`${p.baslik} katılım`} />
+                <IlerlemeCubugu deger={p.katilim} toplam={hak} etiket={`${p.baslik} katılım`} />
               )}
             </div>
           );

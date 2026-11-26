@@ -6,10 +6,23 @@ import { Adres } from "../bilesenler/Ortak.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
 import { KatilimHalkasi } from "../bilesenler/Canli.jsx";
 import OyAkisi from "../bilesenler/OyAkisi.jsx";
+import { bolgeKatilimi } from "../veri/kaynak.js";
 
 function AsamaMesaji({ secim }) {
   const yol = `/secim/${secim.id}`;
   switch (secim.asama) {
+    case "acilis":
+      return (
+        <div className="bilgi-kutusu uyari satir">
+          <span>
+            <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim gizli oyludur: oylar, seçmenler zarflarını açtıkça
+            sayılır. Zarf atıp henüz açmadıysanız şimdi açın; açılmayan zarf sayılmaz.
+          </span>
+          <Link to={`${yol}/oy-ver`} className="dugme">
+            Zarfımı aç
+          </Link>
+        </div>
+      );
     case "hazirlik":
       return (
         <div className="bilgi-kutusu uyari">
@@ -118,7 +131,7 @@ function KatilimOzeti({ secim }) {
   if (secim.asama === "hazirlik" || secim.toplamSecmen === 0) return null;
   const bolgeler = secim.bolgeler.map((b) => ({
     ...b,
-    oy: Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((t, x) => t + x, 0))),
+    oy: bolgeKatilimi(secim, b.id),
   }));
   const toplamOy = bolgeler.reduce((t, b) => t + b.oy, 0);
   return (
@@ -142,7 +155,7 @@ function KatilimOzeti({ secim }) {
 function BolgeKarolari({ secim }) {
   if (secim.asama === "hazirlik" || secim.bolgeler.length < 2) return null;
   const karolar = secim.bolgeler.map((b) => {
-    const oy = Math.max(0, ...secim.pusulalar.map((p) => (p.bolgeSonuclari[b.id] ?? []).reduce((t, x) => t + x, 0)));
+    const oy = bolgeKatilimi(secim, b.id);
     return { ...b, oy, oran: b.secmenSayisi ? oy / b.secmenSayisi : 0 };
   });
   const yuzdeMetni = (o) => `%${(o * 100).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}`;
