@@ -5108,3 +5108,14 @@ ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
 .secim-karti .mini-grafik-cizgi { stroke: var(--cubuk-dolgu) !important; }
 .mini-grafik-uc { fill: var(--vurgu) !important; }
 .secim-karti .mini-grafik-uc { fill: var(--cubuk-dolgu) !important; }
+
+/* Seçim kartları: renkli çubuklar geri, sayaç ortada, daha ferah boşluk */
+.secim-karti-govde { gap: var(--b3) !important; padding: 28px !important; }
+.secim-karti-zaman {
+  display: grid; justify-items: center; gap: 10px; padding: var(--b2) 0;
+  border-radius: 14px; background: color-mix(in srgb, var(--metin) 3%, transparent);
+}
+.secim-karti-zaman .kisa-sayac { font-size: 1.25rem; }
+.kart-katilim .cubuk-dolu { background: var(--renk, var(--vurgu)) !important; }
+.secim-karti .mini-grafik-cizgi { stroke: var(--renk, var(--vurgu)) !important; }
+.secim-karti .mini-grafik-uc { fill: var(--renk, var(--vurgu)) !important; }

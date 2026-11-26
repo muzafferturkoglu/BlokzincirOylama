@@ -181,7 +181,7 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen, gecisAdi = false }
             {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "Tüm oylarınızı kullandınız"}
           </span>
         )}
-        <div>
+        <div className="secim-karti-zaman">
           <div className="etiket-mono soluk">{etiket}</div>
           {hedef && (
             <div className="secim-karti-sayac">
