@@ -1,9 +1,10 @@
 // ANA SAYFA
-// 1) Giriş: platformun tek cümlelik iddiası ve iki ana eylem
-// 2) Canlı sayılar: doğrudan blokzincirden (seçim, oy, seçmen, oylaması süren)
-// 3) Nasıl çalışır: üç adım
+// 1) Giriş: iki sütun — solda iddia ve eylemler, sağda canlı pusula görseli
+// 2) Güven şeridi: canlı sayılar + test/kapsam/sunucu sayıları
+// 3) Canlı blok şeridi (blok gezgini)
 // 4) Cüzdan bağlıysa: oy verebileceğiniz seçimler
-// 5) Tüm seçimler: tipografik liste
+// 5) Tüm seçimler: öne çıkan pano + kartlar / liste
+// 6) Özellik ızgarası · 7) Üç adım · 8) Kapanış bandı
 
 import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
@@ -16,6 +17,7 @@ import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
 import { OneCikanSecim, SecimKarti, SecimSatiriZengin, GorunumDugmesi } from "../bilesenler/SecimKartlari.jsx";
 import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
+import { PusulaGorseli, GuvenSeridi, OzellikIzgarasi, BagliAdimlar, KapanisBandi } from "../bilesenler/AnaSayfaVitrin.jsx";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
@@ -23,7 +25,8 @@ const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
 function Giris() {
   return (
-    <section className="giris">
+    <section className="giris giris-iki-sutun">
+      <div className="giris-sol">
       <div className="etiket-mono giris-ust">Blokzincir tabanlı oylama platformu</div>
       <h1 className="giris-baslik">
         Oylar silinmez.
@@ -32,7 +35,7 @@ function Giris() {
       </h1>
       <p className="giris-metin">
         Apartman toplantısından ülke seçimine kadar her seçimi blokzincir üzerinde kurun. Kurallar değiştirilemez,
-        oylar silinemez ve sonuçları herkes kendisi denetleyebilir.
+        oylar silinemez, istenirse oylar kapalı zarfta saklanır ve sonuçları herkes kendisi denetleyebilir.
       </p>
       <div className="satir giris-eylemler">
         <Link to="/secim/yeni" className="dugme">
@@ -42,57 +45,8 @@ function Giris() {
           Oyumu doğrula
         </Link>
       </div>
-    </section>
-  );
-}
-
-function CanliSayilar({ secimler }) {
-  const { veri: oy } = useVeri(platformOyIstatistigi, [secimler?.length], 10000);
-  const oylamada = secimler.filter((s) => s.asama === "oylama").length;
-  const secmen = secimler.reduce((t, s) => t + s.toplamSecmen, 0);
-  const kutular = [
-    { deger: secimler.length, etiket: "Seçim" },
-    { deger: oylamada, etiket: "Oylaması süren", canli: oylamada > 0 },
-    { deger: oy ? oy.toplamOy : "–", etiket: "Kullanılan oy" },
-    { deger: secmen, etiket: "Kayıtlı seçmen" },
-  ];
-  return (
-    <section className="canli-sayilar" aria-label="Platformun canlı sayıları">
-      {kutular.map((k) => (
-        <div key={k.etiket} className="canli-sayi">
-          <div className="canli-deger">
-            {typeof k.deger === "number" ? <SayanSayi deger={k.deger} /> : k.deger}
-            {k.canli && <span className="canli-nokta" aria-label="canlı" />}
-          </div>
-          <div className="etiket-mono canli-etiket">{k.etiket}</div>
-        </div>
-      ))}
-      <div className="etiket-mono canli-kaynak">
-        Doğrudan blokzincirden · 10 saniyede bir güncellenir
-        {oy?.sonOyZamani && <> · Son oy {tarihSaat(oy.sonOyZamani)}</>}
       </div>
-    </section>
-  );
-}
-
-function NasilCalisir() {
-  const adimlar = [
-    ["Kur", "Seçimi, bölgeleri ve pusulaları oluşturun. Seçimi kuran kişi yöneticisi olur."],
-    ["Listeyi yükle", "Seçmenlerin cüzdan adreslerini yükleyin. Liste herkese açıktır, kişisel bilgi içermez."],
-    ["Oy ver, doğrula", "Oylama başlayınca her şey kilitlenir. Her oy bir makbuz bırakır; herkes kendisi kontrol eder."],
-  ];
-  return (
-    <section className="nasil">
-      {adimlar.map(([baslik, metin], i) => (
-        <div key={baslik} className="nasil-adim">
-          <div className="nasil-no">{String(i + 1).padStart(2, "0")}</div>
-          <h3>{baslik}</h3>
-          <p>{metin}</p>
-        </div>
-      ))}
-      <Link to="/nasil-calisir" className="nasil-baglanti etiket-mono">
-        Adım adım anlatım →
-      </Link>
+      <PusulaGorseli />
     </section>
   );
 }
@@ -184,9 +138,8 @@ export default function AnaSayfa() {
     <>
       <Giris />
       <YeniOyBildirimi />
-      {secimler && <CanliSayilar secimler={secimler} />}
+      {secimler && <GuvenSeridi secimler={secimler} />}
       {secimler && <CanliBlokSeridi />}
-      <NasilCalisir />
 
       {secimler && <OyVerebileceklerim secimler={secimler} />}
 
@@ -254,6 +207,10 @@ export default function AnaSayfa() {
             </div>
           ))}
       </section>
+
+      <OzellikIzgarasi />
+      <BagliAdimlar />
+      <KapanisBandi />
     </>
   );
 }
