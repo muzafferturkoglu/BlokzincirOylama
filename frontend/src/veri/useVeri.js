@@ -8,8 +8,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function useVeri(getir, bagimliliklar = [], yenilemeAraligi = 0) {
-  const [durum, setDurum] = useState({ veri: null, yukleniyor: true, hata: null });
+// Dördüncü değer (isteğe bağlı): elde önceden okunmuş bir veri varsa ilk anda o gösterilir,
+// taze veri arka planda okunur (sekme geçişlerinde sayfa boş "yükleniyor" ekranına düşmez).
+export function useVeri(getir, bagimliliklar = [], yenilemeAraligi = 0, ilkVeri = null) {
+  const [durum, setDurum] = useState({ veri: ilkVeri, yukleniyor: true, hata: null });
   const getirRef = useRef(getir);
   getirRef.current = getir;
 

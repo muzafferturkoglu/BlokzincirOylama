@@ -35,6 +35,19 @@ function zamanBilgisi(secim) {
   }
 }
 
+// Son okunan seçimler: sekmeler arasında geçerken sayfa bunu hemen gösterir, tazesini arka planda okur
+const sonOkunan = new Map();
+
+// Seçim sekmelerinin kodu: sayfa açılınca arka planda indirilir, sekmeye basınca beklemeden açılır
+const sekmeKodlari = () =>
+  Promise.all([
+    import("../sayfalar/SecimDetay.jsx"),
+    import("../sayfalar/OyVer.jsx"),
+    import("../sayfalar/Sonuclar.jsx"),
+    import("../sayfalar/SeffaflikPaneli.jsx"),
+    import("../sayfalar/GorevliPaneli.jsx"),
+  ]).catch(() => {});
+
 export default function SecimSayfasi({ children }) {
   const { secimId } = useParams();
   const sekmeRef = useRef(null);
@@ -42,7 +55,16 @@ export default function SecimSayfasi({ children }) {
   const { pathname } = useLocation();
   const [yenilemeSayaci, setYenilemeSayaci] = useState(0);
   // 8 saniyede bir arka planda yenilenir (yeni oylar, aşama değişimi)
-  const { veri: secim, yukleniyor, hata } = useVeri(() => secimGetir(secimId), [secimId, yenilemeSayaci], 8000);
+  const { veri: secim, yukleniyor, hata } = useVeri(
+    () => secimGetir(secimId).then((s) => (sonOkunan.set(secimId, s), s)),
+    [secimId, yenilemeSayaci],
+    8000,
+    sonOkunan.get(secimId) ?? null,
+  );
+  useEffect(() => {
+    const z = setTimeout(sekmeKodlari, 600);
+    return () => clearTimeout(z);
+  }, []);
   // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
   const yenile = () => setYenilemeSayaci((s) => s + 1);
   const [buyukEkran, setBuyukEkran] = useState(false);
