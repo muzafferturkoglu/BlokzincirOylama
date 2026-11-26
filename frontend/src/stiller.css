@@ -5049,3 +5049,62 @@ ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
 .yetki-cuzdan th, .yetki-cuzdan td { border-bottom: 0; color: var(--metin-soluk); font-size: 0.875rem; }
 .yetki-cuzdan td.hayir { color: var(--basari); font-weight: 600; }
 .yetki-not { margin: var(--b1) 0 0; }
+
+/* ==========================================================================
+   NEDEN AÇIKSANDIK (1B): solda öne çıkan madde, sağda kısa liste
+   ========================================================================== */
+.neden-izgara { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--b2); }
+.neden-one {
+  display: grid; align-content: space-between; gap: var(--b4); padding: var(--b3);
+  border-radius: 20px; background: var(--cam-kart); border: 1px solid var(--cam-kart-kenar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 18px 40px -26px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.neden-one-ust { display: flex; justify-content: space-between; align-items: flex-start; }
+.neden-one h3 { font-size: 1.75rem; margin: 0 0 var(--b1); letter-spacing: -0.02em; }
+.neden-one p { margin: 0; color: var(--metin-soluk); line-height: 1.65; max-width: 44ch; }
+.neden-muhur {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px solid var(--vurgu); color: var(--vurgu); transform: rotate(-12deg);
+}
+.neden-muhur .ikon { width: 20px; height: 20px; }
+.neden-liste {
+  list-style: none; margin: 0; padding: 0; overflow: hidden;
+  border-radius: 20px; background: var(--cam-kart); border: 1px solid var(--cam-kart-kenar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 18px 40px -26px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.neden-liste li {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--b2);
+  padding: var(--b2) var(--b3); animation: belir 0.5s var(--akis) both; animation-delay: calc(var(--sira) * 0.06s);
+}
+.neden-liste li + li { border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+.neden-liste h3 { font-size: 1rem; margin: 0 0 2px; }
+.neden-liste p { margin: 0; font-size: 0.875rem; color: var(--metin-soluk); }
+.neden-simge { color: color-mix(in srgb, var(--metin) 35%, transparent); flex-shrink: 0; }
+.neden-simge.vurgulu { color: var(--vurgu); }
+.neden-simge .ikon { width: 20px; height: 20px; }
+@media (max-width: 760px) { .neden-izgara { grid-template-columns: 1fr; } .neden-one { gap: var(--b3); } }
+
+/* ==========================================================================
+   SEÇİM KARTLARI: açık gri sayaç, halka yerine yüzde + ince çubuk, tek renk
+   ========================================================================== */
+.kisa-sayac-hane {
+  background: color-mix(in srgb, var(--metin) 5%, var(--yuzey)) !important;
+  color: var(--metin) !important;
+  border: 1px solid color-mix(in srgb, var(--metin) 9%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+:root[data-tema="gece"] .kisa-sayac-hane { box-shadow: none !important; }
+.one-cikan-halka { display: block !important; }
+.one-cikan-yuzde { font-size: 2.25rem !important; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.one-cikan-halka .etiket-mono { margin-top: 4px; }
+.one-cikan-cubuk { height: 6px; border-radius: 99px; margin-top: 10px; background: color-mix(in srgb, var(--metin) 8%, transparent); overflow: hidden; }
+.one-cikan-cubuk i { display: block; height: 100%; border-radius: 99px; background: var(--vurgu); transform-origin: left; animation: doldur 1s var(--akis) both; }
+.kart-katilim .cubuk-zemin { height: 6px; border-radius: 99px; }
+.kart-katilim .cubuk-dolu { background: var(--cubuk-dolgu) !important; border-radius: 99px; }
+.mini-grafik-alan { fill: none !important; opacity: 0; }
+.mini-grafik-cizgi { stroke: var(--vurgu) !important; stroke-width: 1.5 !important; }
+.secim-karti .mini-grafik-cizgi { stroke: var(--cubuk-dolgu) !important; }
+.mini-grafik-uc { fill: var(--vurgu) !important; }
+.secim-karti .mini-grafik-uc { fill: var(--cubuk-dolgu) !important; }

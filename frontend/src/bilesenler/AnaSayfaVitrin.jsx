@@ -5,7 +5,7 @@
 // - BagliAdimlar:  "Kur → Listeyi yükle → Oy ver, doğrula" (kırmızı çizgiyle bağlı)
 // - KapanisBandi:  sayfa sonunda siyah çağrı bandı
 
-import { ArrowRight, BadgeCheck, Check, CheckCheck, Eye, FlaskConical, Link2, Lock, Map, Radio, ServerOff, ShieldCheck, Vote, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, CheckCheck, Eye, FlaskConical, Link2, Lock, Mail, Map, Radio, ServerOff, ShieldCheck, Vote, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { platformOyIstatistigi } from "../veri/kaynak.js";
@@ -121,14 +121,14 @@ export function GuvenSeridi({ secimler }) {
 
 const OZELLIKLER = [
   {
+    simge: <Mail className="ikon" />,
     baslik: "Gizli oy",
-    metin: "Oylar kapalı zarfta durur; yönetici dahil kimse ara sonucu göremez. Zarflar oylama bitince açılır ve oylar o zaman sayılır.",
-    muhur: "Gizli",
+    metin: "Oylar kapalı zarfta durur. Yönetici dahil kimse ara sonucu göremez; zarflar oylama bitince açılır ve oylar o zaman sayılır.",
   },
-  { baslik: "Değiştirilemez", metin: "Oylama başlayınca kurallar kilitlenir; oylar silinemez.", muhur: "Kilitli" },
-  { baslik: "Kendin doğrula", metin: "QR'lı makbuz, oy doğrulama ve tüm oyları yeniden sayan bağımsız sayım.", muhur: "Onay" },
-  { baslik: "Her ölçekte", metin: "Tek bölgeli apartmandan, bölgeye özel pusulalı ülke seçimine." },
-  { baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması ve tüm kayıt notları." },
+  { simge: <Lock className="ikon" />, baslik: "Değiştirilemez", metin: "Kurallar kilitlenir, oylar silinemez.", vurgu: true },
+  { simge: <Check className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuz ve bağımsız yeniden sayım.", vurgu: true },
+  { simge: <Map className="ikon" />, baslik: "Her ölçekte", metin: "Apartmandan ülke seçimine." },
+  { simge: <Eye className="ikon" />, baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması, kayıt notları." },
 ];
 
 /** Farklı boyutlu kutulardan oluşan özellik ızgarası. */
@@ -141,28 +141,28 @@ export function OzellikIzgarasi() {
           Nasıl çalışır <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
       </div>
-      <div className="tutanak">
-        <div className="tutanak-ust">
-          <span>AçıkSandık · Sandık tutanağı</span>
-          <span>Form 1 · {OZELLIKLER.length} madde</span>
-        </div>
-        {OZELLIKLER.map((o, i) => (
-          <article key={o.baslik} className="tutanak-satir" style={{ "--sira": i }}>
-            <h3>{o.baslik}</h3>
-            <p>{o.metin}</p>
-            {o.muhur ? (
-              <span className="tutanak-muhur" aria-hidden="true">
-                {o.muhur}
-              </span>
-            ) : (
-              <span />
-            )}
-          </article>
-        ))}
-        <div className="tutanak-alt">
-          <span>Sandık kurulu: blokzincir</span>
-          <span className="tutanak-imza">Herkes denetleyebilir</span>
-        </div>
+      <div className="neden-izgara">
+        <article className="neden-one kart-tabani">
+          <div className="neden-one-ust">
+            <span className="soluk kucuk">Öne çıkan</span>
+            <span className="neden-muhur" aria-hidden="true">{OZELLIKLER[0].simge}</span>
+          </div>
+          <div>
+            <h3>{OZELLIKLER[0].baslik}</h3>
+            <p>{OZELLIKLER[0].metin}</p>
+          </div>
+        </article>
+        <ul className="neden-liste kart-tabani">
+          {OZELLIKLER.slice(1).map((o, i) => (
+            <li key={o.baslik} style={{ "--sira": i }}>
+              <div>
+                <h3>{o.baslik}</h3>
+                <p>{o.metin}</p>
+              </div>
+              <span className={`neden-simge${o.vurgu ? " vurgulu" : ""}`} aria-hidden="true">{o.simge}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

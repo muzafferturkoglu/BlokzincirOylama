@@ -62,7 +62,7 @@ function KatilimCubugu({ secim }) {
         <strong>%{(k.oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</strong>
       </div>
       <div className="cubuk-zemin">
-        <div className="cubuk-dolu" style={{ width: `${k.oran * 100}%`, background: renk(secim) }} />
+        <div className="cubuk-dolu" style={{ width: `${k.oran * 100}%` }} />
       </div>
     </div>
   );
@@ -110,8 +110,6 @@ function Olcu({ secim }) {
 export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
   const k = katilimHesapla(secim);
   const [etiket, hedef] = zaman(secim);
-  const r = 46;
-  const cevre = 2 * Math.PI * r;
   return (
     <article className="one-cikan kart-tabani">
       <div className="one-cikan-sol">
@@ -141,23 +139,12 @@ export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
         </div>
         {k && (
           <div className="one-cikan-halka">
-            <svg viewBox="0 0 110 110" aria-hidden="true">
-              <circle cx="55" cy="55" r={r} className="halka-zemin" />
-              <circle
-                cx="55"
-                cy="55"
-                r={r}
-                className="halka-dolu"
-                strokeDasharray={cevre}
-                strokeDashoffset={cevre * (1 - k.oran)}
-                transform="rotate(-90 55 55)"
-              />
-            </svg>
             <div>
               <div className="one-cikan-yuzde">%{(k.oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</div>
               <div className="etiket-mono soluk">
                 katılım · {sayi(k.oyKullanan)}/{sayi(secim.toplamSecmen)} seçmen
               </div>
+              <div className="one-cikan-cubuk"><i style={{ width: `${k.oran * 100}%` }} /></div>
             </div>
           </div>
         )}
