@@ -7,8 +7,12 @@
    Renkler değişken (--isim) olarak tanımlıdır; koyu tema otomatik uygulanır.
    ========================================================================== */
 
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
 
 :root {
   --zemin: #ffffff;
@@ -37,8 +41,8 @@
   --grafik-cizgi: #e6e6e2;
   --grafik-eksen: #8a8a84;
 
-  --yazi: "Space Grotesk Variable", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --yazi: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
   color-scheme: light;
 }
@@ -4514,3 +4518,15 @@ textarea {
 /* Menü yazıları daha okunur */
 .menu-baglantilari a { color: color-mix(in srgb, var(--metin) 88%, transparent); }
 @media (max-width: 1100px) { .menu-baglantilari a { font-size: 0.9rem; padding: 7px 11px; } }
+
+/* IBM Plex Sans: Space Grotesk için ayarlanmış çok sıkı harf aralıklarını yumuşat */
+h1, h2, h3, .giris-baslik, .one-cikan-ad, .secim-karti-ad, .kazanan-ad, .afis-ad, .anons-kazanan { letter-spacing: -0.02em; }
+.giris-baslik { font-weight: 700; }
+
+/* Fareyi takip eden ışık: daha az kırmızı */
+:is(.secim-satiri, .canli-sayi, .ozet-sayi, .pusula-ozet, .katilim-ozeti, .blok-seridi, .kart-tabani, .secim-karti,
+    .one-cikan, .zengin-satir, .ozellik:not(.genis), .nc-sema, .nc-rol, .nc-soru, .sablon-karti, .oy-turu-kart,
+    .indir-karti, .zarf-satiri, .oy-akisi-satir, .kart, .sonuc-blok, .guven-hucre, .alt-kart, .onizleme, .kodla-ac,
+    .makbuz, .bilgi-kutusu):hover {
+  background-image: radial-gradient(280px circle at var(--fx, 50%) var(--fy, 50%), color-mix(in srgb, var(--vurgu) 5%, transparent), transparent 70%);
+}
