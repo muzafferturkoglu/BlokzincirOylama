@@ -8,6 +8,7 @@ import { useSaniye } from "./Canli.jsx";
 import { AsamaRozeti } from "./Ortak.jsx";
 import { katilimHesapla } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
+import OyGrafigiMini from "./OyGrafigiMini.jsx";
 
 const RENKLER = ["var(--aksan-1)", "var(--aksan-2)", "var(--aksan-3)", "var(--aksan-4)"];
 const renk = (secim) => (secim.asama === "hazirlik" ? "var(--amber)" : RENKLER[(secim.id - 1) % 4]);
@@ -151,6 +152,7 @@ export function OneCikanSecim({ secim, yonetici }) {
             </div>
           </div>
         )}
+        <OyGrafigiMini secim={secim} />
       </div>
     </article>
   );
@@ -191,6 +193,7 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen }) {
           )}
         </div>
         <KatilimCubugu secim={secim} />
+        <OyGrafigiMini secim={secim} />
         <Olcu secim={secim} />
         <Eylemler secim={secim} bekleyen={bekleyen} />
       </div>

@@ -3499,3 +3499,24 @@ input.arama-kutusu {
 .karo-alt { font-family: var(--mono); font-size: 0.62rem; opacity: 0.75; }
 .karo-lejant { display: inline-flex; align-items: center; gap: 8px; font-size: 0.62rem; }
 .karo-lejant-serit { width: 90px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--yuzey), var(--vurgu)); border: 1px solid var(--cizgi); }
+
+/* ---- Küçük oy grafiği ---- */
+.mini-grafik { display: grid; gap: 6px; }
+.mini-grafik-etiket { font-size: 0.62rem; }
+.mini-grafik svg { width: 100%; height: 44px; overflow: visible; }
+.mini-grafik-alan { fill: color-mix(in srgb, var(--renk, var(--vurgu)) 14%, transparent); animation: arkaGel 1.2s ease 0.6s both; }
+.mini-grafik-cizgi {
+  fill: none;
+  stroke: var(--renk, var(--vurgu));
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cizgiCiz 1.4s var(--akis) 0.2s forwards;
+}
+@keyframes cizgiCiz { to { stroke-dashoffset: 0; } }
+.mini-grafik-uc { fill: var(--renk, var(--vurgu)); animation: arkaGel 0.4s ease 1.4s both; }
+@media (prefers-reduced-motion: reduce) {
+  .mini-grafik-cizgi { stroke-dashoffset: 0; }
+}
