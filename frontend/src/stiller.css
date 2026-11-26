@@ -3973,3 +3973,39 @@ body.kaydirildi .logo { font-size: 1.15rem; }
   .bolum-cizgili::after { transform: scaleX(1); transition: none; }
   .rakam-serit { transition: none; }
 }
+
+/* ==========================================================================
+   CAM DÜĞMELER (girişteki "Zincire kaydedildi" etiketinin dili)
+   İkincil düğmeler: yarı saydam beyaz cam, yumuşak gölge, üst kenarda ışık çizgisi.
+   Ana (siyah) düğmeler: siyah kalır; aynı yumuşak köşe, gölge ve ışık çizgisini alır.
+   ========================================================================== */
+.dugme {
+  border-radius: 12px;
+  box-shadow: 0 10px 24px -14px rgba(10, 10, 10, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s var(--akis), box-shadow 0.2s, background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.dugme:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -14px rgba(10, 10, 10, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.dugme:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+
+.dugme-ikincil {
+  background: var(--cam-zemin);
+  color: var(--metin);
+  border: 1px solid var(--cam-kenar);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--cam-golge), var(--cam-isik);
+}
+.dugme-ikincil:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--yuzey) 88%, transparent);
+  border-color: var(--cam-kenar);
+  color: var(--metin);
+  box-shadow: 0 18px 34px -16px rgba(10, 10, 10, 0.4), var(--cam-isik);
+}
+.dugme-kucuk { border-radius: 10px; }
+/* Koyu zeminli bantlarda (kapanış bandı) beyaz düğme olduğu gibi kalsın */
+.kapanis-dugme { box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+/* Beyaz kartların içinde de seçilsin: cam düğmeye ince çerçeve */
+.dugme-ikincil, .dugme-ikincil:hover:not(:disabled) { border-color: color-mix(in srgb, var(--metin) 14%, transparent); }
