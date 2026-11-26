@@ -26,6 +26,7 @@ const SeffaflikPaneli = lazy(() => import("./sayfalar/SeffaflikPaneli.jsx"));
 const GorevliPaneli = lazy(() => import("./sayfalar/GorevliPaneli.jsx"));
 const OyumuDogrula = lazy(() => import("./sayfalar/OyumuDogrula.jsx"));
 const NasilCalisir = lazy(() => import("./sayfalar/NasilCalisir.jsx"));
+const Cuzdanim = lazy(() => import("./sayfalar/Cuzdanim.jsx"));
 const Bulunamadi = lazy(() => import("./sayfalar/Bulunamadi.jsx"));
 
 export default function Uygulama() {
@@ -43,6 +44,7 @@ export default function Uygulama() {
         <Route path="secim/:secimId/gorevli" element={<GorevliPaneli />} />
         <Route path="dogrula" element={<OyumuDogrula />} />
         <Route path="nasil-calisir" element={<NasilCalisir />} />
+        <Route path="cuzdanim" element={<Cuzdanim />} />
         <Route path="*" element={<Bulunamadi />} />
       </Route>
     </Routes>

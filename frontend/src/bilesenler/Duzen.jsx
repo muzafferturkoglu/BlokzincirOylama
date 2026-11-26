@@ -63,14 +63,14 @@ function CuzdanDugmesi() {
       </button>
     );
   return (
-    <span className="cuzdan-rozeti" title={adres}>
+    <Link to="/cuzdanim" className="cuzdan-rozeti" title={`${adres} · Cüzdanım`}>
       <span
         className="cuzdan-avatar"
         aria-hidden="true"
         style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
       />
       {kisaAdres(adres)}
-    </span>
+    </Link>
   );
 }
 
@@ -97,7 +97,7 @@ function gecisAnahtari(yol) {
   return m ? `/secim/${m[1]}` : yol;
 }
 
-const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır" };
+const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır", "/cuzdanim": "Cüzdanım" };
 
 export default function Duzen() {
   const menuRef = useRef(null);
