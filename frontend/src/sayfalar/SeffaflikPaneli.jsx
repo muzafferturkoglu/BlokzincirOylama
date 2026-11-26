@@ -1,5 +1,6 @@
 // ŞEFFAFLIK PANELİ: gözlemcilerin seçimi kendilerinin denetlediği sayfa.
 
+import { useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
@@ -229,12 +230,13 @@ function OyZamanGrafigi({ secim }) {
 
 function KayitNotlari({ secimId }) {
   const { veri: notlar } = useVeri(() => kayitNotlariGetir(secimId), [secimId]);
+  const [hepsi, setHepsi] = useState(false);
   if (!notlar) return null;
   if (notlar.length === 0) return <p className="soluk">Bu seçim için kayıt notu yok.</p>;
   return (
     <div className="kart">
       <ol className="zaman-cizelgesi">
-        {notlar.map((n, i) => (
+        {(hepsi ? notlar : notlar.slice(0, 8)).map((n, i) => (
           <li key={i}>
             <div className="not-baslik">{n.tur}</div>
             <div>{n.ayrinti}</div>
@@ -256,6 +258,11 @@ function KayitNotlari({ secimId }) {
           </li>
         ))}
       </ol>
+      {notlar.length > 8 && (
+        <button type="button" className="katilim-tumu" onClick={() => setHepsi((h) => !h)}>
+          {hepsi ? "Daha az göster" : `Hepsini göster (${notlar.length} not)`}
+        </button>
+      )}
     </div>
   );
 }

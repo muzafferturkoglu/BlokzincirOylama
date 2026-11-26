@@ -4942,3 +4942,9 @@ th { font-size: 0.8125rem; font-weight: 600; color: var(--metin-soluk); }
 @media (prefers-reduced-motion: reduce) {
   .nc-yol-oy, .nc-ornek-onay { animation: none; }
 }
+
+/* Hata düzeltmeleri: süre çizelgesine kayıt notlarının sol çizgisi karışıyordu; arama kutusunda tarayıcının siyah kenarı */
+div.zaman-cizelgesi { border-left: 0; padding: 0; }
+.arama-kutusu { border: 1px solid var(--cam-kart-kenar) !important; outline: none; }
+.arama-kutusu:focus { border-color: color-mix(in srgb, var(--metin) 25%, transparent) !important; }
+ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
