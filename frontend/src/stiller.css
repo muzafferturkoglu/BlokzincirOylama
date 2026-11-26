@@ -3263,3 +3263,43 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   .oy-akisi-nerede { grid-column: 2 / -1; grid-row: 2; }
   .oy-akisi-zaman { display: none; }
 }
+
+/* ---- Seçim şablonları ---- */
+.sablonlar { display: grid; gap: 12px; margin-bottom: 36px; }
+.sablonlar > .etiket-mono { font-size: 0.66rem; }
+.sablon-izgarasi { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.sablon-karti {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  text-align: left;
+  padding: 18px;
+  border: 1.5px solid var(--cizgi);
+  border-radius: 14px;
+  background: var(--yuzey);
+  color: var(--metin);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--golge);
+  transition: transform 0.25s var(--akis), border-color 0.2s, box-shadow 0.25s;
+}
+.sablon-karti:hover:not(:disabled) { transform: translateY(-4px); border-color: var(--metin-soluk); }
+.sablon-karti:disabled { opacity: 0.5; cursor: default; }
+.sablon-karti.secili { border-color: var(--vurgu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--vurgu) 15%, transparent); }
+.sablon-simge {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--yuzey-2); font-size: 1.1rem; margin-bottom: 4px;
+  transition: background 0.25s, color 0.25s;
+}
+.sablon-karti.secili .sablon-simge, .sablon-karti:hover .sablon-simge { background: var(--vurgu); color: #fff; }
+.sablon-ad { font-weight: 700; font-size: 1.05rem; }
+.sablon-aciklama { font-size: 0.82rem; color: var(--metin-soluk); }
+.sablon-tik {
+  position: absolute; top: 12px; right: 12px;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--vurgu); color: #fff; font-size: 0.75rem;
+  animation: muhur 0.4s var(--akis);
+}

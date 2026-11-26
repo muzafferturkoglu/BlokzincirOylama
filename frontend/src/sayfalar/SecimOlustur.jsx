@@ -4,6 +4,7 @@
 // ayrı bir işlemdir ve cüzdanda ayrı ayrı onaylanır.
 
 import { useEffect, useState } from "react";
+import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
 import { HataKutusu } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
@@ -66,6 +67,7 @@ export default function SecimOlustur() {
   const [denendi, setDenendi] = useState(false);
   const [zincirSaati, setZincirSaati] = useState(null);
   const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], secimId, hata }
+  const [sablon, setSablon] = useState(null); // seçilen şablonun anahtarı
   const { adres, agDogru, cuzdanVar, bagla, agiDegistir } = useCuzdan();
 
   // Blokzincirin saatini oku (demo ağında saat ileri sarılmış olabilir) ve
@@ -179,6 +181,19 @@ export default function SecimOlustur() {
   const kurulumSuruyor = kurulum && !kurulum.hata && kurulum.adimlar.some((a) => a.durum !== "tamam");
   const kurulumBitti = kurulum && kurulum.adimlar.every((a) => a.durum === "tamam");
 
+  // Şablon: formu örnek bir seçimle doldurur (saatler zincir saatine göre "yarın")
+  const sablonUygula = (sb) => {
+    const s = zincirSaati ?? simdikiZaman();
+    const ertesi = s + 24 * 3600 - ((s + 24 * 3600) % 3600);
+    setAd(sb.secimAdi);
+    setBaslangic(kutuBicimi(ertesi));
+    setBitis(kutuBicimi(ertesi + sb.sureSaat * 3600));
+    setBolgeler(sb.bolgeler.map((b) => ({ ...b })));
+    setPusulalar(sb.pusulalar.map((pu) => ({ ...pu, bolgeler: [...pu.bolgeler] })));
+    setDenendi(false);
+    setSablon(sb.anahtar);
+  };
+
   return (
     <>
       <div className="sayfa-basligi">
@@ -186,7 +201,28 @@ export default function SecimOlustur() {
         <p>Seçimi kuran kişi o seçimin yöneticisi olur. Oylama başladığında tüm ayarlar kilitlenir.</p>
       </div>
 
-      <form onSubmit={gonder} noValidate>
+      <section className="sablonlar" aria-label="Hazır şablonlar">
+        <div className="etiket-mono soluk">Hızlı başlangıç · bir şablon seçin, sonra istediğiniz gibi düzenleyin</div>
+        <div className="sablon-izgarasi">
+          {SABLONLAR.map((sb) => (
+            <button
+              key={sb.anahtar}
+              type="button"
+              className={`sablon-karti${sablon === sb.anahtar ? " secili" : ""}`}
+              onClick={() => sablonUygula(sb)}
+              disabled={Boolean(kurulum)}
+              aria-pressed={sablon === sb.anahtar}
+            >
+              <span className="sablon-simge" aria-hidden="true">{sb.simge}</span>
+              <span className="sablon-ad">{sb.ad}</span>
+              <span className="sablon-aciklama">{sb.aciklama}</span>
+              {sablon === sb.anahtar && <span className="sablon-tik" aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <form key={sablon ?? "bos"} onSubmit={gonder} noValidate>
         {/* ---------- 1. Genel bilgiler ---------- */}
         <section className="kart">
           <h2 className="numarali-baslik"><span>01</span>Genel bilgiler</h2>
