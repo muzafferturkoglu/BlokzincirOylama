@@ -9,8 +9,10 @@ import { secimOylariniOku } from "../veri/kaynak.js";
 
 function csvIndir(dosyaAdi, satirlar) {
   const kacir = (v) => {
-    const m = String(v ?? "");
-    return /[;"\n]/.test(m) ? `"${m.replace(/"/g, '""')}"` : m;
+    let m = String(v ?? "");
+    // Excel'de formül olarak çalışmasın (CSV enjeksiyonu): =, +, -, @ ile başlayan metnin önüne ' eklenir
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(m)) m = `'${m}`;
+    return /[;"\r\n]/.test(m) ? `"${m.replace(/"/g, '""')}"` : m;
   };
   const metin = "﻿" + satirlar.map((s) => s.map(kacir).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([metin], { type: "text/csv;charset=utf-8" }));

@@ -94,7 +94,7 @@ function ZarfSatiri({ secim, pusula, adres, acildi, yenile }) {
 }
 
 /** Açma koduyla (yapıştırılan ya da QR'dan gelen) zarf açma. */
-function KodlaAc({ secim }) {
+function KodlaAc({ secim, yenile }) {
   const [parametreler] = useSearchParams();
   const [kod, setKod] = useState(parametreler.get("zarf") ?? "");
   const [durum, setDurum] = useState({ ad: "bos" });
@@ -118,6 +118,7 @@ function KodlaAc({ secim }) {
     try {
       const sonuc = await zarfiAc(cozulen);
       setDurum({ ad: "acildi", makbuz: { ...sonuc, secenek: pusula.secenekler[cozulen.secenekNo] } });
+      yenile?.(); // üstteki zarf listesi de "açıldı" olarak güncellensin
     } catch (e) {
       setDurum({ ad: "hata", mesaj: e.message });
     }
@@ -205,7 +206,7 @@ export default function ZarfAcma({ secim }) {
         )
       )}
 
-      {baglandi && <KodlaAc secim={secim} />}
+      {baglandi && <KodlaAc secim={secim} yenile={() => setYenileme((y) => y + 1)} />}
     </section>
   );
 }
