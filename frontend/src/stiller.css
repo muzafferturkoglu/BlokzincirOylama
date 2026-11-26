@@ -4009,3 +4009,119 @@ body.kaydirildi .logo { font-size: 1.15rem; }
 .kapanis-dugme { box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
 /* Beyaz kartların içinde de seçilsin: cam düğmeye ince çerçeve */
 .dugme-ikincil, .dugme-ikincil:hover:not(:disabled) { border-color: color-mix(in srgb, var(--metin) 14%, transparent); }
+
+/* ==========================================================================
+   CAM DİLİ HER YERDE
+   ========================================================================== */
+
+/* ---- Cam etiket ("Zincire kaydedildi" etiketinin aynısı) ---- */
+.cam-etiket {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 14px;
+  background: var(--cam-zemin);
+  border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--cam-golge), var(--cam-isik);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--metin);
+  line-height: 1.3;
+  animation: camGel 0.55s cubic-bezier(0.3, 1.3, 0.4, 1) both;
+}
+.cam-etiket.buyuk { font-size: 0.98rem; padding: 10px 16px 10px 10px; }
+@keyframes camGel { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+.cam-etiket-simge {
+  width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; color: #fff;
+  background: var(--basari);
+  animation: muhur 0.45s var(--akis) 0.15s both;
+}
+.cam-etiket.buyuk .cam-etiket-simge { width: 26px; height: 26px; font-size: 0.8rem; }
+.cam-bilgi .cam-etiket-simge { background: var(--metin); }
+.cam-uyari .cam-etiket-simge { background: var(--amber); }
+.cam-hata .cam-etiket-simge { background: var(--hata); }
+.pusula-kullanildi { margin: 6px 0 4px; }
+.vitrin-makbuz { border-radius: 14px; }
+
+/* ---- Rozetler: renkli noktalı cam haplar ---- */
+.rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent);
+  background: var(--cam-zemin);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: 0 6px 16px -10px rgba(10, 10, 10, 0.35), var(--cam-isik);
+  color: var(--metin);
+  font-size: 0.64rem;
+}
+.rozet::before {
+  content: "";
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: var(--metin-soluk);
+}
+.rozet-oylama, .rozet-hazirlik, .rozet-bitti, .rozet-acilis, .rozet-gizli, .rozet-durum-iyi, .rozet-durum-kotu, .rozet-notr {
+  background: var(--cam-zemin);
+  border-color: color-mix(in srgb, var(--metin) 10%, transparent);
+  color: var(--metin);
+}
+.rozet-oylama { color: var(--vurgu); }
+.rozet-oylama::before { background: var(--vurgu); animation: halka 1.6s ease-out infinite; }
+.rozet-hazirlik::before, .rozet-acilis::before { background: var(--amber); }
+.rozet-bitti::before { background: var(--metin); }
+.rozet-iptal::before { background: var(--metin-soluk); }
+.rozet-durum-iyi { color: var(--basari); }
+.rozet-durum-iyi::before { background: var(--basari); }
+.rozet-durum-kotu { color: var(--hata); }
+.rozet-durum-kotu::before { background: var(--hata); }
+.rozet-gizli::before { display: none; }
+.rozet-gizli { background: color-mix(in srgb, var(--metin) 85%, transparent); color: var(--zemin); border-color: transparent; }
+.kart-bekleyen.rozet-oylama { background: color-mix(in srgb, var(--vurgu) 12%, var(--cam-zemin)); }
+
+/* ---- Bilgi kutuları: cam ---- */
+.bilgi-kutusu {
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--metin) 9%, transparent);
+  border-left-width: 1px;
+  background: var(--cam-zemin);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: var(--cam-golge), var(--cam-isik), inset 4px 0 0 var(--metin-soluk);
+  padding: 16px 20px 16px 22px;
+}
+.bilgi-kutusu.uyari { background: color-mix(in srgb, var(--amber) 9%, var(--cam-zemin)); box-shadow: var(--cam-golge), var(--cam-isik), inset 4px 0 0 var(--amber); }
+.bilgi-kutusu.hata { background: color-mix(in srgb, var(--hata) 7%, var(--cam-zemin)); box-shadow: var(--cam-golge), var(--cam-isik), inset 4px 0 0 var(--hata); }
+.bilgi-kutusu.basari { background: color-mix(in srgb, var(--basari) 8%, var(--cam-zemin)); box-shadow: var(--cam-golge), var(--cam-isik), inset 4px 0 0 var(--basari); }
+
+/* ---- Kartlardaki küçük etiketler ---- */
+.kart-olcu span {
+  border-radius: 99px;
+  padding: 4px 10px;
+  background: var(--cam-zemin);
+  border: 1px solid color-mix(in srgb, var(--metin) 8%, transparent);
+  box-shadow: var(--cam-isik);
+}
+/* Kopyalandı balonu ve terim kutusu da aynı aileden */
+.kopyala-balon, .terim-kutu {
+  background: color-mix(in srgb, var(--metin) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.kopyala-balon { border-radius: 10px; }
+.terim-kutu { border-radius: 14px; }
+.afis-dugmesi {
+  border-radius: 99px;
+  background: var(--cam-zemin);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 16px -10px rgba(10, 10, 10, 0.35), var(--cam-isik);
+}

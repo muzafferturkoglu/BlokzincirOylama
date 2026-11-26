@@ -9,7 +9,7 @@
 
 import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, IlerlemeCubugu, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { bolgeListesiniOku } from "../veri/kaynak.js";
@@ -195,7 +195,11 @@ function ListeYukleyici({ secim, bolge, yenile }) {
           </div>
           <IlerlemeCubugu deger={yukleme.yapilan} toplam={yukleme.toplam} etiket="Liste yükleme ilerlemesi" />
           {yukleniyor && <p className="soluk kucuk">Cüzdanınızda sıradaki işlemi onaylayın.</p>}
-          {yukleme.bitti && <div className="bilgi-kutusu basari bosluk-ust">✓ Liste blokzincire yüklendi ve tamamlandı.</div>}
+          {yukleme.bitti && (
+            <div className="bosluk-ust">
+              <CamEtiket buyuk>Liste blokzincire yüklendi ve tamamlandı</CamEtiket>
+            </div>
+          )}
           {yukleme.hata && (
             <div className="bosluk-ust">
               <HataKutusu>

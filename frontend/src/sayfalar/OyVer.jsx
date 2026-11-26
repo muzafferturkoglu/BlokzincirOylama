@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
+import { Adres, Yukleniyor, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { secmenDurumuGetir, secimleriGetir, oyVerebilecegimSecimler } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -84,7 +84,9 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
               <OyYolculugu asama={4} blokNo={makbuz.blokNo} canlandir onBitti={() => setMakbuzGorunsun(true)} />
               {makbuzGorunsun && (
                 <>
-                  <p className="pusula-kullanildi">Oyunuz blokzincire kaydedildi. Artık değiştirilemez.</p>
+                  <p className="pusula-kullanildi">
+                    <CamEtiket buyuk>Oyunuz blokzincire kaydedildi · artık değiştirilemez</CamEtiket>
+                  </p>
                   <OyMakbuzu
                     islemKodu={makbuz.islemKodu}
                     blokNo={makbuz.blokNo}

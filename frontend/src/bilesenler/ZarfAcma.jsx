@@ -13,7 +13,7 @@ import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { acmaKodunuCoz, sakliZarf } from "../veri/zarf.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { kisaAdres } from "../yardimcilar/bicim.js";
-import { HataKutusu } from "./Ortak.jsx";
+import { HataKutusu, CamEtiket } from "./Ortak.jsx";
 import { OyMakbuzu } from "./OyMakbuzu.jsx";
 
 /** Zarfı zincirde açar; açılınca OyVerildi notunun işlem kodu ve bloğu döner. */
@@ -36,10 +36,8 @@ function AcilanOy({ secim, pusula, makbuz }) {
     <div className="zarf-acildi">
       <div className="zarf-acildi-ust">
         <span className="zarf-zarf acik" aria-hidden="true" />
-        <span>
-          <strong>Zarf açıldı · oyunuz sayıldı.</strong>
-          <span className="soluk kucuk"> {pusula.baslik}</span>
-        </span>
+        <CamEtiket buyuk>Zarf açıldı · oyunuz sayıldı</CamEtiket>
+        <span className="soluk kucuk">{pusula.baslik}</span>
       </div>
       {makbuz && (
         <OyMakbuzu

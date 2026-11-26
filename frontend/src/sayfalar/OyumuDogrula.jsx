@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Adres, HataKutusu, KopyalaDugmesi } from "../bilesenler/Ortak.jsx";
+import { Adres, HataKutusu, KopyalaDugmesi, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu, sonBlokNumarasi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
@@ -160,6 +160,9 @@ function DogrulamaSonucu({ makbuz, secim }) {
       <div className="pusula-govde">
         <div className="etiket-mono kucuk soluk">Verilen oy</div>
         <div className="dogrulama-oy">{pusula.secenekler[makbuz.secenekNo]}</div>
+        <div style={{ margin: "4px 0 8px" }}>
+          <CamEtiket buyuk>Blokzincirde kayıtlı · değiştirilemez</CamEtiket>
+        </div>
         <dl className="dogrulama-ayrinti">
           {satirlar.map(([etiket, deger]) => (
             <div key={etiket}>

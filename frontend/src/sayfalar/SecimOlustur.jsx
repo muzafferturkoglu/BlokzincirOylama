@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
-import { HataKutusu } from "../bilesenler/Ortak.jsx";
+import { HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
 import { simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -535,7 +535,9 @@ export default function SecimOlustur() {
               )}
               {kurulumBitti && (
                 <div className="bilgi-kutusu basari">
-                  ✓ Seçim blokzincire kaydedildi. Siz bu seçimin yöneticisisiniz.{" "}
+                  <CamEtiket buyuk>Seçim blokzincire kaydedildi</CamEtiket>
+                  <div style={{ marginTop: 10 }} />
+                  Siz bu seçimin yöneticisisiniz.{" "}
                   <Link to={`/secim/${kurulum.secimId}`}>Seçime git →</Link>
                   <div className="kucuk">
                     Sıradaki adım: <Link to={`/secim/${kurulum.secimId}/gorevli`}>Görevli panelinden</Link> seçmen listelerini yükleyin.

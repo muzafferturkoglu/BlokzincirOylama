@@ -46,6 +46,22 @@ export function AsamaRozeti({ asama }) {
   return <span className={`rozet rozet-${asama}`}>{ASAMA_ADLARI[asama]}</span>;
 }
 
+/**
+ * Cam etiket: girişteki "Zincire kaydedildi" etiketinin dili. Başarı anlarında ve
+ * önemli durum bildirimlerinde kullanılır. tur: "basari" | "bilgi" | "uyari" | "hata"
+ */
+export function CamEtiket({ tur = "basari", simge, children, buyuk = false }) {
+  const varsayilan = { basari: "✓", bilgi: "i", uyari: "!", hata: "✕" }[tur];
+  return (
+    <span className={`cam-etiket cam-${tur}${buyuk ? " buyuk" : ""}`} role="status">
+      <span className="cam-etiket-simge" aria-hidden="true">
+        {simge ?? varsayilan}
+      </span>
+      <span>{children}</span>
+    </span>
+  );
+}
+
 /** "Gizli oy" rozeti: kapalı zarf yöntemiyle oylanan seçimler için. */
 export function GizliRozet() {
   return (
