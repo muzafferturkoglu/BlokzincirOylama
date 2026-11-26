@@ -2,6 +2,7 @@
 // her pusulanın kazananı sırayla belirir ve konfeti düşer. Bir kez gösterilir (tarayıcı hatırlar);
 // "Anonsu tekrar oynat" ile yeniden izlenebilir.
 
+import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -115,7 +116,7 @@ export default function KazananAnonsu({ secim, kapat }) {
           </ul>
         )}
         <button type="button" className="dugme anons-dugme" onClick={kapat} autoFocus>
-          Ayrıntılı sonuçları gör →
+          Ayrıntılı sonuçları gör <ArrowRight className="ikon" aria-hidden="true" />
         </button>
       </div>
     </div>,

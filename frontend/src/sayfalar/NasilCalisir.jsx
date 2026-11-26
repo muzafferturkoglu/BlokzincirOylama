@@ -1,6 +1,7 @@
 // NASIL ÇALIŞIR: bir oyun cüzdandan blokzincire yolculuğu, animasyonlu şemayla.
 // Projeyi hiç bilmeyen birine anlatmak için: teknik terimler sade dille açıklanır.
 
+import { ArrowRight, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import Terim from "../bilesenler/Terim.jsx";
@@ -73,7 +74,7 @@ function Sema() {
       <div className="nc-sema-alt etiket-mono soluk">
         {durdu ? (
           <button type="button" className="nc-oynat" onClick={() => setDurdu(false)}>
-            ▶ Otomatik oynat
+            <Play className="ikon" aria-hidden="true" /> Otomatik oynat
           </button>
         ) : (
           "Bir durağa tıklayarak durdurabilirsiniz"
@@ -165,7 +166,7 @@ export default function NasilCalisir() {
         <h2>Denemeye hazır mısınız?</h2>
         <div className="satir">
           <Link to="/" className="dugme">
-            Seçimlere göz at →
+            Seçimlere göz at <ArrowRight className="ikon" aria-hidden="true" />
           </Link>
           <Link to="/secim/yeni" className="dugme dugme-ikincil">
             Seçim oluştur

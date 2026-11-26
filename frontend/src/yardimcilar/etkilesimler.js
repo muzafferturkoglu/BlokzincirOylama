@@ -74,7 +74,7 @@ function yukariDugmesiKur() {
   d.className = "yukari-dugmesi";
   d.type = "button";
   d.setAttribute("aria-label", "Sayfanın başına dön");
-  d.textContent = "↑";
+  d.innerHTML = '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
   d.addEventListener("click", () => window.scrollTo({ top: 0, behavior: hareketAzalt() ? "auto" : "smooth" }));
   document.body.appendChild(d);
   const guncelle = () => d.classList.toggle("gorunur", window.scrollY > window.innerHeight * 0.9);

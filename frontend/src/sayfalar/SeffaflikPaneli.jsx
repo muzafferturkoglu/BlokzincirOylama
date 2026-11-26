@@ -89,7 +89,7 @@ function ListeDogrulama({ secim }) {
                 ) : b.listeTutarli === null ? (
                   <span className="rozet rozet-notr">Kontrol edilemedi</span>
                 ) : b.listeTutarli ? (
-                  <span className="rozet rozet-durum-iyi">✓ Tutarlı</span>
+                  <span className="rozet rozet-durum-iyi">Tutarlı</span>
                 ) : (
                   <span className="rozet rozet-durum-kotu">✗ Uyuşmazlık</span>
                 )}
@@ -116,7 +116,7 @@ function CiftKayitKontrolu({ secimId, bolgeSayisi }) {
   if (ciftler.length === 0)
     return (
       <div className="bilgi-kutusu basari">
-        <strong>✓ Çift kayıt yok.</strong> Hiçbir cüzdan adresi birden fazla bölgenin listesinde değil.
+        <strong>Çift kayıt yok.</strong> Hiçbir cüzdan adresi birden fazla bölgenin listesinde değil.
       </div>
     );
   return (

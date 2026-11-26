@@ -2,6 +2,7 @@
 // Seçimin adı, tarihleri, pusulaları ve oy verme sayfasının QR kodu. Telefonla okutulunca
 // doğrudan oy verme sayfası açılır. QR kodu tarayıcıda üretilir, hiçbir yere gönderilmez.
 
+import { Printer, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
@@ -34,14 +35,14 @@ export default function SecimAfisi({ secim, kapat }) {
       <div className="afis-kabi" role="dialog" aria-modal="true" aria-label="Seçim afişi" onClick={(e) => e.stopPropagation()}>
         <div className="afis-eylemler">
           <button type="button" className="dugme dugme-kucuk" onClick={() => window.print()}>
-            ⎙ Yazdır
+            <Printer className="ikon" aria-hidden="true" /> Yazdır
           </button>
           <span className="adres-kabi afis-baglanti">
             <span className="soluk kucuk">Bağlantı</span>
             <KopyalaDugmesi metin={adres} etiket="Oy verme bağlantısını kopyala" />
           </span>
           <button type="button" className="blok-paneli-kapat" onClick={kapat} aria-label="Afişi kapat">
-            ×
+            <X className="ikon" aria-hidden="true" />
           </button>
         </div>
 

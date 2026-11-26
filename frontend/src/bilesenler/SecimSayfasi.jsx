@@ -4,6 +4,7 @@
 // Kullanım:
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
+import { QrCode } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link, useLocation } from "react-router";
@@ -71,7 +72,7 @@ export default function SecimSayfasi({ children }) {
           {secim.gizli && <GizliRozet />}
           {(secim.asama === "hazirlik" || secim.asama === "oylama") && (
             <button type="button" className="afis-dugmesi" onClick={() => setAfisAcik(true)}>
-              ▣ Afiş ve QR kodu
+              <QrCode className="ikon" aria-hidden="true" /> Afiş ve QR kodu
             </button>
           )}
         </div>

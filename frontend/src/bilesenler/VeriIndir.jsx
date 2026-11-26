@@ -3,6 +3,7 @@
 // Türkçe Excel'de düzgün açılsın diye ";" ayırıcı ve UTF-8 imi (BOM) kullanılır.
 // Oylama sürerken seçmenleri etkilememek için seçenek bilgisi dosyaya yazılmaz.
 
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { secimOylariniOku } from "../veri/kaynak.js";
 
@@ -76,7 +77,7 @@ export default function VeriIndir({ secim }) {
       </div>
       <div className="indir-izgarasi">
         <button type="button" className="indir-karti" onClick={sonuclariIndir} disabled={!bitti}>
-          <span className="indir-simge" aria-hidden="true">↓</span>
+          <span className="indir-simge" aria-hidden="true"><Download className="ikon" /></span>
           <span>
             <strong>Sonuç tablosu</strong>
             <span className="soluk kucuk">
@@ -85,7 +86,7 @@ export default function VeriIndir({ secim }) {
           </span>
         </button>
         <button type="button" className="indir-karti" onClick={oylariIndir} disabled={mesgul}>
-          <span className="indir-simge" aria-hidden="true">↓</span>
+          <span className="indir-simge" aria-hidden="true"><Download className="ikon" /></span>
           <span>
             <strong>{mesgul ? "Hazırlanıyor…" : "Tüm oy kayıtları"}</strong>
             <span className="soluk kucuk">

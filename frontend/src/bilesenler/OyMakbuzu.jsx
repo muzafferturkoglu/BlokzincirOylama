@@ -4,6 +4,7 @@
 //   "İndir" ile makbuz PNG resmi olarak kaydedilir.
 // QR kodu tarayıcıda üretilir (qrcode kütüphanesi, MIT lisanslı); hiçbir sunucuya gönderilmez.
 
+import { ArrowRight, Check, Download, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { KopyalaDugmesi } from "./Ortak.jsx";
@@ -51,7 +52,7 @@ export function OyYolculugu({ asama, blokNo, canlandir = false, onBitti, adimlar
         return (
           <li key={anahtar} className={`yolculuk-adim ${durum}`}>
             <span className="yolculuk-nokta" aria-hidden="true">
-              {durum === "tamam" ? "✓" : i + 1}
+              {durum === "tamam" ? <Check className="ikon" aria-hidden="true" strokeWidth={3} /> : i + 1}
             </span>
             <span>
               {metin}
@@ -134,11 +135,11 @@ export function OyMakbuzu({ islemKodu, secenek, pusulaBaslik, secimAd, blokNo })
         <div className="satir makbuz-eylemler">
           {secenek && (
             <button className="dugme dugme-ikincil dugme-kucuk" onClick={() => makbuzuIndir({ islemKodu, secenek, pusulaBaslik, secimAd, blokNo })}>
-              ↓ Makbuzu indir
+              <Download className="ikon" aria-hidden="true" /> Makbuzu indir
             </button>
           )}
           <Link className="dugme dugme-ikincil dugme-kucuk" to={`/dogrula?kod=${islemKodu}`}>
-            Doğrula →
+            Doğrula <ArrowRight className="ikon" aria-hidden="true" />
           </Link>
         </div>
         <p className="kucuk soluk" style={{ margin: "10px 0 0" }}>
@@ -217,7 +218,7 @@ export function ZarfMakbuzu({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd,
   return (
     <div className="makbuz makbuz-canli zarf-makbuzu">
       <div className="makbuz-govde">
-        <div className="etiket-mono kucuk soluk">✉ Zarf makbuzu · gizli oy</div>
+        <div className="etiket-mono kucuk soluk"><Lock className="ikon" aria-hidden="true" /> Zarf makbuzu · gizli oy</div>
         {secenek && <div className="makbuz-secenek">{secenek}</div>}
         <div className="etiket-mono kucuk zarf-uyari">Açma kodu · kimseyle paylaşmayın, kaybetmeyin</div>
         <div className="kod-satiri">
@@ -229,7 +230,7 @@ export function ZarfMakbuzu({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd,
             className="dugme dugme-ikincil dugme-kucuk"
             onClick={() => zarfMakbuzunuIndir({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd })}
           >
-            ↓ Makbuzu indir
+            <Download className="ikon" aria-hidden="true" /> Makbuzu indir
           </button>
         </div>
         <p className="kucuk soluk" style={{ margin: "10px 0 0" }}>

@@ -6,6 +6,7 @@
 //   2) Seçmen bir seçenek işaretler → onay ekranı → cüzdanda imzalar.
 //   3) İşlem blokzincire yazılınca "oy makbuzu" (işlem kodu) gösterilir.
 
+import { ArrowRight, Check, Lock, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
@@ -52,7 +53,7 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
   if (oyKullanildi || makbuz) {
     return (
       <div className="pusula">
-        <PusulaUst pusula={pusula} sag={gizli ? "✉ Zarf atıldı" : "✓ Oy kullanıldı"} />
+        <PusulaUst pusula={pusula} sag={gizli ? <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Zarf atıldı</span> : <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Oy kullanıldı</span>} />
         <div className="pusula-govde">
           <h3>{pusula.baslik}</h3>
           {gizli ? (
@@ -147,7 +148,7 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
             <input type="radio" name={`pusula-${pusula.id}`} checked={secilen === i} onChange={() => setSecilen(i)} />
             <span className="secenek-no">{String(i + 1).padStart(2, "0")}</span>
             <span>{s}</span>
-            <span key={secilen === i ? "secili" : "bos"} className="secenek-isaret" aria-hidden="true">{secilen === i ? "✕" : ""}</span>
+            <span key={secilen === i ? "secili" : "bos"} className="secenek-isaret" aria-hidden="true">{secilen === i ? <X className="ikon" strokeWidth={3} /> : ""}</span>
           </label>
         ))}
       </fieldset>
@@ -289,7 +290,7 @@ function OyVerIcerik({ secim }) {
   if (secim.asama === "bitti")
     return (
       <div className="bilgi-kutusu">
-        Oylama bitti; artık oy verilemez. <Link to={`/secim/${secim.id}/sonuclar`}>Sonuçları görün →</Link>
+        Oylama bitti; artık oy verilemez. <Link to={`/secim/${secim.id}/sonuclar`}>Sonuçları görün <ArrowRight className="ikon" aria-hidden="true" /></Link>
       </div>
     );
   if (secim.asama === "iptal") return <div className="bilgi-kutusu">Bu seçim iptal edildi.</div>;

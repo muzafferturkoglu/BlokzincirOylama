@@ -2,6 +2,8 @@
 // Kullanıcı sonra istediği gibi düzenler. Saatler, şablonun süresine göre ayarlanır.
 // Pusula alanları SecimOlustur formundaki biçimle aynıdır.
 
+import { Building2, GraduationCap, Landmark, Trophy } from "lucide-react";
+
 const pusula = (baslik, tur, secenekler, bolgeler = null) => ({
   baslik,
   tur,
@@ -15,7 +17,7 @@ export const SABLONLAR = [
   {
     anahtar: "apartman",
     ad: "Apartman yönetimi",
-    simge: "▥",
+    simge: Building2,
     aciklama: "Tek bölge · yönetici seçimi + aidat referandumu",
     secimAdi: "Çınar Apartmanı Yıllık Genel Kurul",
     sureSaat: 8,
@@ -28,7 +30,7 @@ export const SABLONLAR = [
   {
     anahtar: "kulup",
     ad: "Kulüp başkanlığı",
-    simge: "◆",
+    simge: Trophy,
     aciklama: "Tek bölge · başkan + yönetim kurulu",
     secimAdi: "Satranç Kulübü Başkanlık Seçimi",
     sureSaat: 24,
@@ -41,7 +43,7 @@ export const SABLONLAR = [
   {
     anahtar: "okul",
     ad: "Öğrenci temsilciliği",
-    simge: "▲",
+    simge: GraduationCap,
     aciklama: "Bölüm bölüm · her bölüme ayrı temsilci",
     secimAdi: "Mühendislik Fakültesi Öğrenci Temsilciliği",
     sureSaat: 48,
@@ -58,7 +60,7 @@ export const SABLONLAR = [
   {
     anahtar: "genel",
     ad: "Genel seçim",
-    simge: "●",
+    simge: Landmark,
     aciklama: "Seçim çevreleri · ortak + bölgeye özel pusulalar",
     secimAdi: "Genel Seçim",
     sureSaat: 10,

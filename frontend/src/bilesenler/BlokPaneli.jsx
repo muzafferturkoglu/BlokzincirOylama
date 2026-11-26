@@ -2,6 +2,7 @@
 // Bloğun saatini, kendi kodunu, bağlandığı önceki bloğun kodunu ve içindeki işlemleri gösterir.
 // "← önceki blok" ile zincirde geriye doğru gezilebilir: blokların birbirine nasıl bağlandığı görülür.
 
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
@@ -57,7 +58,7 @@ export default function BlokPaneli({ blokNo, kapat, degistir }) {
             <div className="blok-paneli-no">#{blokNo}</div>
           </div>
           <button type="button" className="blok-paneli-kapat" onClick={kapat} aria-label="Paneli kapat">
-            ×
+            <X className="ikon" aria-hidden="true" />
           </button>
         </div>
 
@@ -83,7 +84,7 @@ export default function BlokPaneli({ blokNo, kapat, degistir }) {
             {blok.no > 0 && (
               <div className="zincir-bagi">
                 <button type="button" className="zincir-bagi-dugme" onClick={() => degistir(blok.no - 1)}>
-                  ← #{blok.no - 1}
+                  <ArrowLeft className="ikon" aria-hidden="true" /> #{blok.no - 1}
                 </button>
                 <div className="zincir-bagi-metin">
                   <span className="etiket-mono soluk">Önceki bloğa bağlı</span>
@@ -111,14 +112,14 @@ export default function BlokPaneli({ blokNo, kapat, degistir }) {
                   </span>
                   {t.oy && (
                     <Link to={`/dogrula?kod=${t.kod}`} className="blok-islemi-baglanti" onClick={kapat}>
-                      Oyu doğrula →
+                      Oyu doğrula <ArrowRight className="ikon" aria-hidden="true" />
                     </Link>
                   )}
                 </li>
               ))}
             </ul>
             <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => degistir(blok.no + 1)}>
-              Sonraki blok #{blok.no + 1} →
+              Sonraki blok #{blok.no + 1} <ArrowRight className="ikon" aria-hidden="true" />
             </button>
           </div>
         )}

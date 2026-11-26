@@ -1,6 +1,7 @@
 // OYUMU DOĞRULA: oy makbuzundaki işlem koduyla oyun zincirdeki kaydını gösterir.
 // Adreste ?kod=0x… varsa (ör. şeffaflık panelindeki bağlantıdan gelindiyse) otomatik arar.
 
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Adres, HataKutusu, KopyalaDugmesi, CamEtiket } from "../bilesenler/Ortak.jsx";
@@ -125,7 +126,7 @@ function DogrulamaAkisi({ makbuz, secim }) {
             const durum = i < gorunen ? "tamam" : i === gorunen ? "suruyor" : "bekliyor";
             return (
               <li key={i} className={`yolculuk-adim ${durum}`}>
-                <span className="yolculuk-nokta" aria-hidden="true">{durum === "tamam" ? "✓" : i + 1}</span>
+                <span className="yolculuk-nokta" aria-hidden="true">{durum === "tamam" ? <Check className="ikon" strokeWidth={3} /> : i + 1}</span>
                 <span>
                   {metin} <span className="soluk kucuk">· {ayrinti}</span>
                 </span>
@@ -155,7 +156,7 @@ function DogrulamaSonucu({ makbuz, secim }) {
     <div className="pusula bosluk-ust dogrulama-kaydi">
       <div className="pusula-ust">
         <span>Oy kaydı · doğrulandı</span>
-        <span>✓ Blokzincirde kayıtlı</span>
+        <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Blokzincirde kayıtlı</span>
       </div>
       <div className="pusula-govde">
         <div className="etiket-mono kucuk soluk">Verilen oy</div>

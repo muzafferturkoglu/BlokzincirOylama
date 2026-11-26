@@ -3,6 +3,7 @@
 //  - "liste": zengin satırlar (solda tarih kutusu, ortada katılım, sağda geri sayım)
 // Ziyaretçinin seçtiği görünüm tarayıcıda hatırlanır.
 
+import { ArrowRight, LayoutGrid, List, Star } from "lucide-react";
 import { Link } from "react-router";
 import { GecisLink } from "./GecisLink.jsx";
 import { useSaniye, KayanRakam } from "./Canli.jsx";
@@ -73,17 +74,17 @@ function Eylemler({ secim, bekleyen }) {
     <div className="kart-eylemler">
       {secim.asama === "oylama" && bekleyen !== 0 && (
         <GecisLink to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
-          Oy ver →
+          Oy ver <ArrowRight className="ikon" aria-hidden="true" />
         </GecisLink>
       )}
       {secim.asama === "acilis" && bekleyen !== 0 && (
         <Link to={`${yol}/oy-ver`} className="dugme dugme-kucuk">
-          Zarfımı aç →
+          Zarfımı aç <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
       )}
       {secim.asama === "bitti" && (
         <Link to={`${yol}/sonuclar`} className="dugme dugme-kucuk">
-          Sonuçlar →
+          Sonuçlar <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
       )}
       <GecisLink to={yol} className="dugme dugme-ikincil dugme-kucuk">
@@ -115,7 +116,7 @@ export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
     <article className="one-cikan kart-tabani">
       <div className="one-cikan-sol">
         <div className="one-cikan-ust">
-          <span className="etiket-mono one-cikan-etiket">★ Öne çıkan · Seçim {no(secim.id)}</span>
+          <span className="etiket-mono one-cikan-etiket"><Star className="ikon" aria-hidden="true" /> Öne çıkan · Seçim {no(secim.id)}</span>
           <AsamaRozeti asama={secim.asama} />
           {secim.gizli && <GizliRozet />}
           {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
@@ -190,7 +191,7 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen, gecisAdi = false }
         {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         {bekleyen != null && (
           <span className={`rozet ${bekleyen > 0 ? "rozet-oylama" : "rozet-durum-iyi"} kart-bekleyen`}>
-            {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "✓ Tüm oylarınızı kullandınız"}
+            {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "Tüm oylarınızı kullandınız"}
           </span>
         )}
         <div>
@@ -255,8 +256,8 @@ export function GorunumDugmesi({ gorunum, degistir }) {
   return (
     <div className="gorunum-dugmesi" role="group" aria-label="Görünüm">
       {[
-        ["kart", "▦", "Kart görünümü"],
-        ["liste", "☰", "Liste görünümü"],
+        ["kart", <LayoutGrid key="k" className="ikon" />, "Kart görünümü"],
+        ["liste", <List key="l" className="ikon" />, "Liste görünümü"],
       ].map(([anahtar, simge, ad]) => (
         <button
           key={anahtar}

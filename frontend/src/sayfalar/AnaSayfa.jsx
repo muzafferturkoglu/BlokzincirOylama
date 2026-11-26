@@ -6,6 +6,7 @@
 // 5) Tüm seçimler: öne çıkan pano + kartlar / liste
 // 6) Özellik ızgarası · 7) Üç adım · 8) Kapanış bandı
 
+import { ArrowRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
 import { Link } from "react-router";
@@ -47,7 +48,7 @@ function Giris() {
       </p>
       <div className="satir giris-eylemler">
         <Link to="/secim/yeni" className="dugme">
-          Seçim oluştur →
+          Seçim oluştur <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
         <Link to="/dogrula" className="dugme dugme-ikincil">
           Oyumu doğrula
@@ -172,7 +173,7 @@ export default function AnaSayfa() {
 
         {secimler && secimler.length > 0 && (
           <div className="arama">
-            <span className="arama-simge" aria-hidden="true">⌕</span>
+            <span className="arama-simge" aria-hidden="true"><Search className="ikon" /></span>
             <input
               type="search"
               className="arama-kutusu"
@@ -185,7 +186,7 @@ export default function AnaSayfa() {
               <>
                 <span className="etiket-mono soluk arama-sonuc">{gosterilen.length} sonuç</span>
                 <button type="button" className="arama-temizle" onClick={() => setArama("")} aria-label="Aramayı temizle">
-                  ×
+                  <X className="ikon" aria-hidden="true" />
                 </button>
               </>
             )}

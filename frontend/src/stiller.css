@@ -4530,3 +4530,72 @@ h1, h2, h3, .giris-baslik, .one-cikan-ad, .secim-karti-ad, .kazanan-ad, .afis-ad
     .makbuz, .bilgi-kutusu):hover {
   background-image: radial-gradient(280px circle at var(--fx, 50%) var(--fy, 50%), color-mix(in srgb, var(--vurgu) 5%, transparent), transparent 70%);
 }
+
+/* ==========================================================================
+   SİMGELER (Lucide) ve TUTARLI ÖLÇEK
+   Yazı boyutları: yalnızca 4 → başlık · bölüm · metin · küçük
+   Boşluklar: yalnızca 4 → 8 · 16 · 24 · 48 piksel
+   (Büyük rakamlar, giriş başlığı, geri sayım gibi "gösterim" öğeleri bilerek ölçek dışıdır.)
+   ========================================================================== */
+:root {
+  --boyut-baslik: 2.125rem;  /* 34 px: sayfa başlığı */
+  --boyut-bolum: 1.375rem;   /* 22 px: bölüm ve kart başlığı */
+  --boyut-metin: 0.9375rem;  /* 15 px: metin */
+  --boyut-kucuk: 0.75rem;    /* 12 px: etiket ve yardımcı bilgi */
+  --b1: 8px;
+  --b2: 16px;
+  --b3: 24px;
+  --b4: 48px;
+}
+
+/* ---- Simgeler ---- */
+.ikon { width: 1.05em; height: 1.05em; flex-shrink: 0; vertical-align: -0.15em; stroke-width: 2; }
+.ikonlu { display: inline-flex; align-items: center; gap: 6px; }
+.dugme .ikon { width: 1.1em; height: 1.1em; transition: transform 0.2s var(--akis); }
+.dugme:hover .ikon.lucide-arrow-right { transform: translateX(3px); }
+.cam-etiket-simge .ikon, .vitrin-makbuz-tik .ikon, .kopyala.tamam .ikon, .sayim-sonuc-simge .ikon { width: 0.9em; height: 0.9em; }
+.guven-simge .ikon, .ozellik-simge .ikon, .sablon-simge .ikon, .oy-turu-simge .ikon, .indir-simge .ikon, .birakma-simge .ikon { width: 20px; height: 20px; }
+.secenek-isaret .ikon, .vitrin-isaret .ikon { width: 16px; height: 16px; }
+.yukari-dugmesi .ikon { width: 20px; height: 20px; }
+.arama-simge .ikon { width: 18px; height: 18px; }
+.ikon.don { animation: don 1s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+.gorunum-dugmesi button { display: inline-flex; align-items: center; gap: 6px; }
+.one-cikan-etiket, .anons-tekrar, .afis-dugmesi { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---- Yazı ölçeği ---- */
+body { font-size: var(--boyut-metin); }
+p, li, td, .kart p, .ozellik p, .nc-rol p, .bagli-adimlar p { font-size: var(--boyut-metin); }
+.sayfa-basligi h1, .secim-basligi h1 { font-size: var(--boyut-baslik); line-height: 1.15; }
+h2, .bolum-cizgili h2, .one-cikan-ad { font-size: var(--boyut-bolum); line-height: 1.25; }
+h3, .secim-karti-ad, .zengin-baslik h3, .ozellik h3, .nc-rol h3, .bagli-adimlar h3, .pusula-ozet h3, .sonuc-blok h3, .pusula h3 {
+  font-size: var(--boyut-bolum);
+  line-height: 1.25;
+}
+.kucuk, .soluk.kucuk, .aciklama, .etiket-mono, th, .rozet, .kart-olcu span, .guven-etiket, .karo-alt,
+.zengin-pusulalar, .secim-no, .geri-sayim-birim, .mini-grafik-etiket, .blok-no {
+  font-size: var(--boyut-kucuk);
+}
+.etiket-mono { letter-spacing: 0.05em; }
+
+/* ---- Boşluk ölçeği ---- */
+.bolum-basligi { margin-bottom: var(--b3); }
+.bolum-cizgili { padding-bottom: var(--b2); margin-bottom: var(--b3); }
+.guven-seridi ~ .bolum { margin-top: var(--b4); }
+.kart, .kart + .kart, .sonuc-blok, .sonuc-blok + .sonuc-blok { padding: var(--b3); margin-top: var(--b2); }
+.kart.tablo-kabi { padding: var(--b1) var(--b3) var(--b2); }
+.secim-kartlari, .ozellik-izgarasi, .pusula-izgarasi, .sablon-izgarasi, .indir-izgarasi, .nc-roller, .sayim-pusulalar { gap: var(--b2); }
+.zengin-liste, .oy-akisi, .zarf-listesi, .nc-sorular { gap: var(--b1); }
+.secim-karti-govde, .ozellik, .nc-rol, .sablon-karti { padding: var(--b3); }
+.secim-karti-govde { gap: var(--b2); }
+.one-cikan-sol, .one-cikan-sag { padding: var(--b3); gap: var(--b2); }
+.alt-kart, .onizleme, .kodla-ac, .makbuz { padding: var(--b3); }
+.bilgi-kutusu { padding: var(--b2) var(--b3); }
+.bilgi-kutusu + .bilgi-kutusu, .bilgi-kutusu + .kart, .kart + .bilgi-kutusu { margin-top: var(--b2); }
+.sayfa-basligi { margin-bottom: var(--b4); }
+.sekmeler { margin-bottom: var(--b4); }
+.kapanis-bandi { margin-top: var(--b4); padding: var(--b4); }
+@media (max-width: 560px) {
+  .kapanis-bandi { padding: var(--b3); }
+  .sayfa-basligi h1, .secim-basligi h1 { font-size: 1.75rem; }
+}

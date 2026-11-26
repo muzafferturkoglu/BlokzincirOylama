@@ -1,5 +1,6 @@
 // SONUÇLAR: oylama sürerken yalnızca katılım, seçim bitince tam sonuçlar.
 
+import { Star } from "lucide-react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { CubukListesi, IlerlemeCubugu } from "../bilesenler/Ortak.jsx";
 import Grafik from "../bilesenler/Grafik.jsx";
@@ -227,7 +228,7 @@ function SonuclarIcerik({ secim }) {
       {anons.acik && <KazananAnonsu secim={secim} kapat={anons.kapat} />}
       {bitti && (
         <button type="button" className="anons-tekrar etiket-mono" onClick={anons.ac}>
-          ★ Kazanan anonsunu oynat
+          <Star className="ikon" aria-hidden="true" /> Kazanan anonsunu oynat
         </button>
       )}
       {!bitti && secim.asama === "oylama" && (

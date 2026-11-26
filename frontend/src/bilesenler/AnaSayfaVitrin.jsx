@@ -5,6 +5,7 @@
 // - BagliAdimlar:  "Kur → Listeyi yükle → Oy ver, doğrula" (kırmızı çizgiyle bağlı)
 // - KapanisBandi:  sayfa sonunda siyah çağrı bandı
 
+import { ArrowRight, BadgeCheck, Check, CheckCheck, Eye, FlaskConical, Link2, Lock, Map, Radio, ServerOff, ShieldCheck, Vote, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { platformOyIstatistigi } from "../veri/kaynak.js";
@@ -38,7 +39,7 @@ export function PusulaGorseli() {
       <div className="vitrin-pusula">
         <div className="vitrin-pusula-ust">
           <span>Oy pusulası · 004</span>
-          <span>✉ Gizli</span>
+          <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Gizli</span>
         </div>
         <div className="vitrin-pusula-baslik">{ORNEK.baslik}</div>
         {ORNEK.secenekler.map((ad, i) => (
@@ -46,7 +47,7 @@ export function PusulaGorseli() {
             <span className="vitrin-secenek-no">{String(i + 1).padStart(2, "0")}</span>
             {ad}
             <span key={i === secili ? `m${blok}` : "bos"} className="vitrin-isaret">
-              {i === secili ? "✕" : ""}
+              {i === secili ? <X className="ikon" aria-hidden="true" strokeWidth={3} /> : ""}
             </span>
           </div>
         ))}
@@ -54,11 +55,11 @@ export function PusulaGorseli() {
           {bloklar.map((oy, i) => (
             <span key={blok - 6 + i} className={oy ? "oy" : ""} />
           ))}
-          <span className="vitrin-zincir-yazi">blok #{blok} ✓</span>
+          <span className="vitrin-zincir-yazi">blok #{blok} <Check className="ikon" aria-hidden="true" /></span>
         </div>
       </div>
       <div className="vitrin-makbuz">
-        <span className="vitrin-makbuz-tik">✓</span>
+        <span className="vitrin-makbuz-tik"><Check className="ikon" aria-hidden="true" strokeWidth={3} /></span>
         Zincire kaydedildi
       </div>
     </div>
@@ -74,17 +75,17 @@ export function GuvenSeridi({ secimler }) {
       ad: "Canlı · doğrudan blokzincirden",
       canli: true,
       hucreler: [
-        { simge: "▣", deger: <SayanSayi deger={secimler.length} />, etiket: "Seçim" },
-        { simge: "◉", deger: <SayanSayi deger={oylamada} />, etiket: "Oylaması süren", nabiz: oylamada > 0 },
-        { simge: "✓", deger: oy ? <SayanSayi deger={oy.toplamOy} /> : "–", etiket: "Kullanılan oy", nabiz: true },
+        { simge: <Vote className="ikon" />, deger: <SayanSayi deger={secimler.length} />, etiket: "Seçim" },
+        { simge: <Radio className="ikon" />, deger: <SayanSayi deger={oylamada} />, etiket: "Oylaması süren", nabiz: oylamada > 0 },
+        { simge: <CheckCheck className="ikon" />, deger: oy ? <SayanSayi deger={oy.toplamOy} /> : "–", etiket: "Kullanılan oy", nabiz: true },
       ],
     },
     {
       ad: "Güvence",
       hucreler: [
-        { simge: "⚙", deger: "95", etiket: "Otomatik test" },
-        { simge: "◎", deger: "%100", etiket: "Kod kapsamı" },
-        { simge: "⌁", deger: "0", etiket: "Sunucu · veritabanı" },
+        { simge: <FlaskConical className="ikon" />, deger: "95", etiket: "Otomatik test" },
+        { simge: <ShieldCheck className="ikon" />, deger: "%100", etiket: "Kod kapsamı" },
+        { simge: <ServerOff className="ikon" />, deger: "0", etiket: "Sunucu · veritabanı" },
       ],
     },
   ];
@@ -120,16 +121,16 @@ export function GuvenSeridi({ secimler }) {
 
 const OZELLIKLER = [
   {
-    simge: "✉",
+    simge: <Lock className="ikon" />,
     baslik: "Gizli oy (kapalı zarf)",
     metin:
       "Oylama sürerken oylar kapalı zarfta durur. Yönetici dahil kimse ara sonucu göremez; oylama bitince zarflar açılır ve oylar o zaman sayılır.",
     genis: true,
   },
-  { simge: "⛓", baslik: "Değiştirilemez", metin: "Oylama başlayınca kurallar kilitlenir; oylar silinemez." },
-  { simge: "✓", baslik: "Kendin doğrula", metin: "QR'lı makbuz, oy doğrulama ve tüm oyları yeniden sayan bağımsız sayım." },
-  { simge: "▦", baslik: "Her ölçekte", metin: "Tek bölgeli apartmandan, bölgeye özel pusulalı ülke seçimine." },
-  { simge: "◎", baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması ve tüm kayıt notları." },
+  { simge: <Link2 className="ikon" />, baslik: "Değiştirilemez", metin: "Oylama başlayınca kurallar kilitlenir; oylar silinemez." },
+  { simge: <BadgeCheck className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuz, oy doğrulama ve tüm oyları yeniden sayan bağımsız sayım." },
+  { simge: <Map className="ikon" />, baslik: "Her ölçekte", metin: "Tek bölgeli apartmandan, bölgeye özel pusulalı ülke seçimine." },
+  { simge: <Eye className="ikon" />, baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması ve tüm kayıt notları." },
 ];
 
 /** Farklı boyutlu kutulardan oluşan özellik ızgarası. */
@@ -139,7 +140,7 @@ export function OzellikIzgarasi() {
       <div className="bolum-basligi bolum-cizgili">
         <h2>Neden AçıkSandık?</h2>
         <Link to="/nasil-calisir" className="etiket-mono vitrin-baglanti">
-          Nasıl çalışır →
+          Nasıl çalışır <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
       </div>
       <div className="ozellik-izgarasi">
@@ -192,7 +193,7 @@ export function KapanisBandi() {
         <p>Hazır şablonlarla: apartman, kulüp, öğrenci temsilciliği, genel seçim. Açık ya da gizli oy.</p>
       </div>
       <Link to="/secim/yeni" className="dugme kapanis-dugme">
-        Başla →
+        Başla <ArrowRight className="ikon" aria-hidden="true" />
       </Link>
     </section>
   );

@@ -1,5 +1,6 @@
 // Sayfaların ortak kullandığı küçük parçalar (bileşenler).
 
+import { Check, Copy, Info, Lock, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { ASAMA_ADLARI, kisaAdres, sayi, yuzde } from "../yardimcilar/bicim.js";
 
@@ -35,7 +36,7 @@ export function KopyalaDugmesi({ metin, etiket = "Kopyala" }) {
   };
   return (
     <button type="button" className={`kopyala${kopyalandi ? " tamam" : ""}`} onClick={kopyala} aria-label={kopyalandi ? "Kopyalandı" : etiket} title={etiket}>
-      <span aria-hidden="true">{kopyalandi ? "✓" : "⧉"}</span>
+      {kopyalandi ? <Check className="ikon" aria-hidden="true" strokeWidth={3} /> : <Copy className="ikon" aria-hidden="true" />}
       {kopyalandi && <span className="kopyala-balon" role="status">Kopyalandı</span>}
     </button>
   );
@@ -51,7 +52,8 @@ export function AsamaRozeti({ asama }) {
  * önemli durum bildirimlerinde kullanılır. tur: "basari" | "bilgi" | "uyari" | "hata"
  */
 export function CamEtiket({ tur = "basari", simge, children, buyuk = false }) {
-  const varsayilan = { basari: "✓", bilgi: "i", uyari: "!", hata: "✕" }[tur];
+  const S = { basari: Check, bilgi: Info, uyari: TriangleAlert, hata: X }[tur];
+  const varsayilan = <S className="ikon" strokeWidth={3} />;
   return (
     <span className={`cam-etiket cam-${tur}${buyuk ? " buyuk" : ""}`} role="status">
       <span className="cam-etiket-simge" aria-hidden="true">
@@ -66,7 +68,7 @@ export function CamEtiket({ tur = "basari", simge, children, buyuk = false }) {
 export function GizliRozet() {
   return (
     <span className="rozet rozet-gizli" title="Oylar oylama bitene kadar kapalı zarflarda; ara sonucu kimse göremez">
-      ✉ Gizli oy
+      <Lock className="ikon" aria-hidden="true" /> Gizli oy
     </span>
   );
 }

@@ -3,6 +3,7 @@
 // Böylece sonuçlara "sitenin söylediği" için değil, kendiniz saydığınız için güvenirsiniz.
 // Oylama sürerken seçmenleri etkilememek için yalnızca pusula başına toplamlar sayılır.
 
+import { Check, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { secimOylariniOku } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
@@ -101,7 +102,7 @@ export default function SayimiKendinYap({ secim }) {
                     <strong>{p.baslik}</strong>
                     {durum === "bitti" && (
                       <span className={`rozet ${ayniMi(p) ? "rozet-durum-iyi" : "rozet-durum-kotu"}`}>
-                        {ayniMi(p) ? "✓ Aynı" : "✗ Fark var"}
+                        {ayniMi(p) ? <><Check className="ikon" aria-hidden="true" /> Aynı</> : <><X className="ikon" aria-hidden="true" /> Fark var</>}
                       </span>
                     )}
                   </div>
@@ -139,7 +140,7 @@ export default function SayimiKendinYap({ secim }) {
             {durum === "bitti" && (
               <div className={`sayim-sonuc ${hepsiAyni ? "ayni" : "farkli"}`} role="status">
                 <span className="sayim-sonuc-simge" aria-hidden="true">
-                  {hepsiAyni ? "✓" : "✗"}
+                  {hepsiAyni ? <Check className="ikon" strokeWidth={3} /> : <X className="ikon" strokeWidth={3} />}
                 </span>
                 {hepsiAyni
                   ? `Birebir aynı. ${sayi(toplamKayit)} oy kaydını kendiniz saydınız; sözleşmenin açıkladığı sonuçla tam olarak örtüşüyor.`

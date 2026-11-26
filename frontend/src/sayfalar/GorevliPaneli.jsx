@@ -7,6 +7,7 @@
 //      500'lük parçalar hâlinde not olarak yayınlanır (her parça 1 işlem).
 //   4) Yayınlanan sayı = beyan edilen sayı olunca liste TAMAM olur.
 
+import { Check, Upload } from "lucide-react";
 import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
@@ -109,7 +110,7 @@ function ListeYukleyici({ secim, bolge, yenile }) {
           }
         }}
       >
-        <span className="birakma-simge" aria-hidden="true">{dosyaAdi ? "✓" : "↑"}</span>
+        <span className="birakma-simge" aria-hidden="true">{dosyaAdi ? <Check className="ikon" strokeWidth={3} /> : <Upload className="ikon" />}</span>
         <span>
           <strong>{dosyaAdi ?? "CSV dosyasını buraya sürükleyin"}</strong>
           <span className="soluk kucuk"> {dosyaAdi ? "· başka dosya için tekrar bırakın ya da tıklayın" : "ya da tıklayıp seçin"}</span>

@@ -3,6 +3,7 @@
 // seçim, bölgeler, görevliler ve pusulalar SIRAYLA blokzincire kaydedilir; her biri
 // ayrı bir işlemdir ve cüzdanda ayrı ayrı onaylanır.
 
+import { ArrowRight, Check, Circle, Eye, LoaderCircle, Lock, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
@@ -220,10 +221,10 @@ export default function SecimOlustur() {
               disabled={Boolean(kurulum)}
               aria-pressed={sablon === sb.anahtar}
             >
-              <span className="sablon-simge" aria-hidden="true">{sb.simge}</span>
+              <span className="sablon-simge" aria-hidden="true"><sb.simge className="ikon" /></span>
               <span className="sablon-ad">{sb.ad}</span>
               <span className="sablon-aciklama">{sb.aciklama}</span>
-              {sablon === sb.anahtar && <span className="sablon-tik" aria-hidden="true">✓</span>}
+              {sablon === sb.anahtar && <span className="sablon-tik" aria-hidden="true"><Check className="ikon" strokeWidth={3} /></span>}
             </button>
           ))}
         </div>
@@ -262,7 +263,7 @@ export default function SecimOlustur() {
             <div className="oy-turu-secenekler">
               <label className={`oy-turu-kart${!gizli ? " secili" : ""}`}>
                 <input type="radio" name="oy-turu" checked={!gizli} onChange={() => setGizli(false)} />
-                <span className="oy-turu-simge" aria-hidden="true">◎</span>
+                <span className="oy-turu-simge" aria-hidden="true"><Eye className="ikon" /></span>
                 <span>
                   <strong>Açık oy</strong>
                   <span className="soluk kucuk">
@@ -272,7 +273,7 @@ export default function SecimOlustur() {
               </label>
               <label className={`oy-turu-kart${gizli ? " secili" : ""}`}>
                 <input type="radio" name="oy-turu" checked={gizli} onChange={() => setGizli(true)} />
-                <span className="oy-turu-simge" aria-hidden="true">✉</span>
+                <span className="oy-turu-simge" aria-hidden="true"><Lock className="ikon" /></span>
                 <span>
                   <strong>Gizli oy (kapalı zarf)</strong>
                   <span className="soluk kucuk">
@@ -435,13 +436,13 @@ export default function SecimOlustur() {
             <div className="onizleme-ust">
               <span className="etiket-mono">Önizleme · blokzincire böyle kaydedilecek</span>
               <span className={`rozet ${hatalar.length === 0 ? "rozet-durum-iyi" : "rozet-hazirlik"}`}>
-                {hatalar.length === 0 ? "✓ Kurallara uygun" : `${hatalar.length} eksik`}
+                {hatalar.length === 0 ? "Kurallara uygun" : `${hatalar.length} eksik`}
               </span>
             </div>
             <div className="onizleme-ad">{ad.trim() || "Seçimin adı"}</div>
             {gizli && (
               <div className="etiket-mono soluk onizleme-tarih">
-                ✉ Gizli oy · zarflar oylama bitince {acmaSaat >= 24 ? `${acmaSaat / 24} gün` : `${acmaSaat} saat`} içinde açılır
+                <Lock className="ikon" aria-hidden="true" /> Gizli oy · zarflar oylama bitince {acmaSaat >= 24 ? `${acmaSaat / 24} gün` : `${acmaSaat} saat`} içinde açılır
               </div>
             )}
             <div className="onizleme-tarih etiket-mono soluk">
@@ -515,7 +516,7 @@ export default function SecimOlustur() {
                 {kurulum.adimlar.map((a, i) => (
                   <li key={i} className={`adim-${a.durum}`}>
                     <span className="adim-simge" aria-hidden="true">
-                      {{ bekliyor: "○", imza: "…", tamam: "✓", hata: "✗" }[a.durum]}
+                      {{ bekliyor: <Circle className="ikon" />, imza: <LoaderCircle className="ikon don" />, tamam: <Check className="ikon" strokeWidth={3} />, hata: <X className="ikon" strokeWidth={3} /> }[a.durum]}
                     </span>
                     {a.ad}
                     {a.durum === "imza" && <span className="soluk kucuk"> · cüzdanda onaylayın</span>}
@@ -538,7 +539,7 @@ export default function SecimOlustur() {
                   <CamEtiket buyuk>Seçim blokzincire kaydedildi</CamEtiket>
                   <div style={{ marginTop: 10 }} />
                   Siz bu seçimin yöneticisisiniz.{" "}
-                  <Link to={`/secim/${kurulum.secimId}`}>Seçime git →</Link>
+                  <Link to={`/secim/${kurulum.secimId}`}>Seçime git <ArrowRight className="ikon" aria-hidden="true" /></Link>
                   <div className="kucuk">
                     Sıradaki adım: <Link to={`/secim/${kurulum.secimId}/gorevli`}>Görevli panelinden</Link> seçmen listelerini yükleyin.
                   </div>

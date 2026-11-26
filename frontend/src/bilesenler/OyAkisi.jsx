@@ -2,6 +2,7 @@
 // Seçmenleri etkilememek için hangi seçeneğe oy verildiği GÖSTERİLMEZ; yalnızca kim (kısaltılmış
 // cüzdan), hangi bölge ve pusula, ne zaman. Her satırdan oyun makbuzu doğrulanabilir.
 
+import { ArrowRight, Lock } from "lucide-react";
 import { Link } from "react-router";
 import { secimOylariniOku, secimZarflariniOku } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
@@ -56,10 +57,10 @@ export default function OyAkisi({ secim, adet = 8 }) {
               </span>
               <span className="etiket-mono soluk oy-akisi-zaman">{onceMetni(simdi - o.zaman)}</span>
               {zarfla ? (
-                <span className="etiket-mono soluk oy-akisi-zaman">✉ kapalı</span>
+                <span className="etiket-mono soluk oy-akisi-zaman ikonlu"><Lock className="ikon" aria-hidden="true" /> kapalı</span>
               ) : (
                 <Link to={`/dogrula?kod=${o.islemKodu}`} className="oy-akisi-baglanti" title="Bu oyun makbuzunu doğrula">
-                  Doğrula →
+                  Doğrula <ArrowRight className="ikon" aria-hidden="true" />
                 </Link>
               )}
             </li>
