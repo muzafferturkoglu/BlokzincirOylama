@@ -32,8 +32,11 @@ async function cuzdanOzeti(adres) {
       gecerli: d.gecerliPusulalar.length,
       kullanilan,
       bekleyenPusula: s.asama === "oylama" ? Math.max(0, d.gecerliPusulalar.length - kullanilan) : 0,
-      bekleyenZarf: s.gizli ? Math.max(0, benimZarflar.length - d.zarfiAcilanPusulalar.length) : 0,
-      makbuzlar: (s.gizli ? benimZarflar : benimOylar).map((o) => o.islemKodu),
+      // Açılmamış zarflar: açma süresi dolduysa artık "bekleyen" değil, sayılmayan zarftır
+      acilmamisZarf: s.gizli ? Math.max(0, benimZarflar.length - d.zarfiAcilanPusulalar.length) : 0,
+      bekleyenZarf: s.gizli && s.asama !== "bitti" ? Math.max(0, benimZarflar.length - d.zarfiAcilanPusulalar.length) : 0,
+      // Makbuz = sayılmış oyun işlem kodu (gizli oyda zarf açılınca oluşur); "Oyumu doğrula" bunu tanır
+      makbuzlar: benimOylar.map((o) => o.islemKodu),
     });
   }
   return satirlar;
@@ -49,12 +52,16 @@ function SecimSatiri({ satir }) {
         {satir.kullanilan > 0 ? "Kalan oyu ver" : "Oy ver"} <ArrowRight className="ikon" aria-hidden="true" />
       </Link>
     );
-  else if (satir.bekleyenZarf > 0)
+  else if (satir.acilmamisZarf > 0)
     eylem =
       s.asama === "acilis" ? (
         <Link to={`/secim/${s.id}/oy-ver`} className="dugme dugme-kucuk">
           Zarfımı aç <ArrowRight className="ikon" aria-hidden="true" />
         </Link>
+      ) : s.asama === "bitti" ? (
+        <span className="cuzdanim-zarf">
+          <Lock className="ikon" aria-hidden="true" /> Açılmadı · süre doldu
+        </span>
       ) : (
         <span className="cuzdanim-zarf">
           <Lock className="ikon" aria-hidden="true" /> Açma: {tarihSaat(s.bitis)}
@@ -98,7 +105,7 @@ function SecimSatiri({ satir }) {
 
 export default function Cuzdanim() {
   const { adres, cuzdanVar, bagla, bekleniyor } = useCuzdan();
-  const { veri: satirlar, yukleniyor } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres]);
+  const { veri: satirlar, yukleniyor, hata } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres]);
 
   if (!adres)
     return (
@@ -137,7 +144,9 @@ export default function Cuzdanim() {
         </div>
       </div>
 
-      {yukleniyor && !satirlar ? (
+      {hata ? (
+        <div className="bilgi-kutusu hata">Bilgiler blokzincirden okunamadı: {hata.message}</div>
+      ) : !satirlar ? (
         <Yukleniyor satir={4} />
       ) : satirlar.length === 0 ? (
         <div className="bilgi-kutusu">Bu cüzdan hiçbir seçimin seçmen listesinde yok.</div>

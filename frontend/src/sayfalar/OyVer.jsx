@@ -336,14 +336,16 @@ function OyVerIcerik({ secim }) {
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));
   const kullanildiMi = (id) => durum.oyKullandigiPusulalar.includes(id) || Boolean(makbuzlar[id]);
   const kullanilan = gecerliPusulalar.filter((p) => kullanildiMi(p.id)).length;
-  // Bekleyen pusulalar üstte, kullanılanlar altta
-  const sirali = [...gecerliPusulalar].sort((a, b) => Number(durum.oyKullandigiPusulalar.includes(a.id)) - Number(durum.oyKullandigiPusulalar.includes(b.id)));
+  // Liste sırası sabit kalır (oy verilince pusula yer değiştirmez); ilk açılışta ilk bekleyen pusula seçilir
+  const sirali = gecerliPusulalar;
+  const ilkBekleyen = gecerliPusulalar.find((p) => !durum.oyKullandigiPusulalar.includes(p.id));
   const oyVerildi = (pusulaId, makbuz) => {
+    setSeciliId(pusulaId); // makbuz animasyonu görünür kalsın; liste yeniden sıralanınca başka pusulaya atlamasın
     setMakbuzlar((m) => ({ ...m, [pusulaId]: makbuz }));
     setYenile((y) => y + 1); // seçmen durumunu zincirden yeniden oku
   };
 
-  const secili = gecerliPusulalar.find((p) => p.id === seciliId) ?? sirali[0];
+  const secili = gecerliPusulalar.find((p) => p.id === seciliId) ?? ilkBekleyen ?? sirali[0];
   const tumu = kullanilan >= gecerliPusulalar.length;
 
   return (

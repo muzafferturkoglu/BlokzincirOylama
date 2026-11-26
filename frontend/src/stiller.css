@@ -5429,3 +5429,16 @@ a.cuzdan-rozeti:hover { box-shadow: 0 4px 14px -6px rgba(10, 10, 10, 0.35); }
 .menu-baglantilari a, .sekmeler a { caret-color: transparent; -webkit-tap-highlight-color: transparent; }
 .menu-baglantilari a:focus:not(:focus-visible), .sekmeler a:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 .menu-baglantilari a:focus-visible, .sekmeler a:focus-visible { outline: 2px solid color-mix(in srgb, var(--vurgu) 50%, transparent); outline-offset: 2px; }
+/* Oy kabini: uzun bölge adı kartın dışına taşmasın */
+.kabin-secmen-kim strong { overflow-wrap: anywhere; line-height: 1.3; }
+.kabin-secmen-kim { flex: 1; grid-template-columns: minmax(0, 1fr); }
+.kazanan-yuzde small { margin-right: 0.04em; vertical-align: 0.9em; }
+.sonuc-satiri-oy, .kazanan-oy { font-family: var(--yazi); letter-spacing: 0; }
+@media (max-width: 640px) {
+  /* Cüzdanım: üç sayı telefonda da yan yana, küçük */
+  .cuzdanim-sayilar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b1); }
+  .cuzdanim-sayilar > div { padding: var(--b2) 12px; }
+  .cuzdanim-sayilar strong { font-size: 1.5rem; }
+  .cuzdanim-sayilar span { font-size: 0.6875rem; line-height: 1.3; }
+  .cuzdanim-adres { font-size: 0.75rem; }
+}

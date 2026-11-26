@@ -184,37 +184,3 @@ export function CanliBlokSeridi({ adet = 16 }) {
     </section>
   );
 }
-
-/** Katılım oranını dolan bir halka olarak gösterir (oran: 0–1). */
-export function KatilimHalkasi({ oran, etiket = "Katılım", alt }) {
-  const r = 52;
-  const cevre = 2 * Math.PI * r;
-  const [dolu, setDolu] = useState(hareketAzalt() ? oran : 0);
-  useEffect(() => {
-    const z = setTimeout(() => setDolu(oran), 80);
-    return () => clearTimeout(z);
-  }, [oran]);
-  return (
-    <div className="katilim-halkasi">
-      <svg viewBox="0 0 128 128" role="img" aria-label={`${etiket}: yüzde ${Math.round(oran * 100)}`}>
-        <circle cx="64" cy="64" r={r} className="halka-zemin" />
-        <circle
-          cx="64"
-          cy="64"
-          r={r}
-          className="halka-dolu"
-          strokeDasharray={cevre}
-          strokeDashoffset={cevre * (1 - dolu)}
-          transform="rotate(-90 64 64)"
-        />
-      </svg>
-      <div className="halka-ic" aria-hidden="true">
-        <span className="halka-deger">
-          %<SayanSayi deger={Math.round(oran * 1000) / 10} bicim={(v) => (Math.round(v * 10) / 10).toLocaleString("tr-TR")} />
-        </span>
-        <span className="etiket-mono halka-etiket">{etiket}</span>
-      </div>
-      {alt && <div className="etiket-mono halka-alt">{alt}</div>}
-    </div>
-  );
-}

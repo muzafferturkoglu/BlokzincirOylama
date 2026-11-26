@@ -81,16 +81,22 @@ export default function BuyukEkran({ secim, kapat }) {
             const toplam = p.sonuclar.reduce((a, x) => a + x, 0);
             const sirali = p.secenekler.map((ad, i) => ({ ad, oy: p.sonuclar[i] ?? 0 })).sort((a, b) => b.oy - a.oy);
             const kazanan = sirali[0];
+            const esitler = sirali.filter((x) => x.oy === kazanan.oy);
+            const esitlik = toplam > 0 && esitler.length > 1;
             return (
               <section key={p.id} className="be-pusula">
                 <div className="be-pusula-ad">{p.baslik}</div>
-                <div className="be-kazanan">{toplam > 0 ? kazanan.ad : "Oy yok"}</div>
+                <div className="be-kazanan">{toplam === 0 ? "Oy yok" : esitlik ? esitler.map((x) => x.ad).join(" = ") : kazanan.ad}</div>
                 <div className="be-alt">
-                  {toplam > 0 ? `${yuzdeMetni(kazanan.oy / toplam)} · ${sayi(kazanan.oy)} / ${sayi(toplam)} oy` : "—"}
+                  {toplam === 0
+                    ? "—"
+                    : esitlik
+                      ? `Eşitlik · ${sayi(kazanan.oy)} oy`
+                      : `${yuzdeMetni(kazanan.oy / toplam)} · ${sayi(kazanan.oy)} / ${sayi(toplam)} oy`}
                 </div>
                 <div className="be-cubuklar">
                   {sirali.map((s, i) => (
-                    <div key={s.ad} className={`be-cubuk${i === 0 && toplam > 0 ? " onde" : ""}`}>
+                    <div key={s.ad} className={`be-cubuk${toplam > 0 && s.oy === kazanan.oy ? " onde" : ""}`}>
                       <span>{s.ad}</span>
                       <span className="be-ray"><i style={{ width: `${toplam ? (s.oy / toplam) * 100 : 0}%` }} /></span>
                       <strong>{toplam ? yuzdeMetni(s.oy / toplam) : "%0"}</strong>

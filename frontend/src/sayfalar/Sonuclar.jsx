@@ -62,8 +62,8 @@ function SonucTablosu({ pusula }) {
             </div>
           </div>
           <div className="kazanan-yuzde">
-            <SayanSayi deger={Math.round((enYuksek / pusula.toplamOy) * 1000) / 10} bicim={(v) => ondalik(Math.round(v * 10) / 10)} sure={1500} />
             <small>%</small>
+            <SayanSayi deger={Math.round((enYuksek / pusula.toplamOy) * 1000) / 10} bicim={(v) => ondalik(Math.round(v * 10) / 10)} sure={1500} />
           </div>
         </div>
       )}
@@ -259,6 +259,9 @@ function SonuclarIcerik({ secim }) {
                 <span className="sonuc-katilim">
                   {sayi(p.katilim)} / {sayi(hak)} seçmen · katılım {yuzde(p.katilim, hak)}
                   {secim.gizli && !bitti && <> · {sayi(p.toplamOy)} zarf açıldı</>}
+                  {secim.gizli && bitti && p.toplamZarf > p.toplamOy && (
+                    <> · {sayi(p.toplamZarf - p.toplamOy)} zarf açılmadığı için sayılmadı</>
+                  )}
                 </span>
               </div>
               {bitti ? (
