@@ -4984,3 +4984,7 @@ ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
 .secim-canli .secim-mini-meta dd { margin: 0; }
 :root[data-tema="gece"] .secim-canli .hane { box-shadow: none !important; }
 .afis-dugmesi { font-family: var(--yazi); text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; }
+
+/* Seçim sekmeleri ortada; Nasıl çalışır sahnesinden sonra bölüm boşluğu */
+.sekmeler { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+.nc-sahne { margin-bottom: var(--b4); }
