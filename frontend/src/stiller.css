@@ -5156,3 +5156,11 @@ ol.zaman-cizelgesi + .katilim-tumu { margin-top: 0; }
 .adim-oy i { width: 13px; height: 13px; border-radius: 4px; background: var(--vurgu); }
 .adim-oy code { font-size: 0.75rem; background: none; padding: 0; }
 @media (max-width: 860px) { .adim-kartlari { grid-template-columns: 1fr; } }
+
+/* Sayaçlar ortada: kartta saat üstte, "Bitmesine" altında; öne çıkanda saat ve yüzde ortada */
+.secim-karti-zaman > .etiket-mono { order: 2; }
+.secim-karti-zaman > .secim-karti-sayac { order: 1; display: flex; justify-content: center; }
+.one-cikan-sag { text-align: center; }
+.one-cikan-sag .one-cikan-sayac, .one-cikan-sag .kisa-sayac { display: flex; justify-content: center; }
+.one-cikan-halka { text-align: center; }
+.one-cikan-cubuk { margin-left: auto; margin-right: auto; }
