@@ -3616,3 +3616,17 @@ input.arama-kutusu { box-sizing: border-box; }
   input.arama-kutusu { padding-right: 90px; font-size: 0.92rem; }
   .arama-sonuc { right: 46px; }
 }
+
+/* Kartlar: daha geniş, içerik kenardan taşmasın */
+.secim-kartlari { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.secim-karti-govde { gap: 16px; padding: 22px; min-width: 0; }
+.secim-karti-ust { flex-wrap: wrap; justify-content: flex-start; row-gap: 6px; }
+.secim-karti-ust > .etiket-mono { flex-basis: 100%; }
+.secim-karti-ad { overflow-wrap: anywhere; }
+.kart-katilim, .mini-grafik { min-width: 0; }
+.one-cikan-ust { row-gap: 6px; }
+/* Küçük grafik: çizgi soldan sağa "perde" ile açılır (kesik çizgi yöntemi yarıda kalıyordu) */
+.mini-grafik-cizgi { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.mini-grafik-svg { clip-path: inset(0 100% 0 0); animation: grafikAc 1.4s var(--akis) 0.2s forwards; }
+@keyframes grafikAc { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .mini-grafik-svg { clip-path: none; animation: none; } }

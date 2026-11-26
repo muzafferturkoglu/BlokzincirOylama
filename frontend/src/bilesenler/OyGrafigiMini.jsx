@@ -29,9 +29,9 @@ export default function OyGrafigiMini({ secim }) {
   return (
     <div className="mini-grafik">
       <div className="etiket-mono soluk mini-grafik-etiket">Oy akışı · {oylar.length} oy</div>
-      <svg viewBox={`-2 0 ${G + 4} ${Y + 2}`} preserveAspectRatio="none" aria-hidden="true">
+      <svg viewBox={`-2 0 ${G + 4} ${Y + 2}`} preserveAspectRatio="none" aria-hidden="true" className="mini-grafik-svg">
         <path d={alan} className="mini-grafik-alan" />
-        <path d={cizgi} className="mini-grafik-cizgi" pathLength="1" />
+        <path d={cizgi} className="mini-grafik-cizgi" />
         <circle cx={sx} cy={sy} r="2.6" className="mini-grafik-uc" />
       </svg>
     </div>
