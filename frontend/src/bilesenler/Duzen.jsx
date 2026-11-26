@@ -38,7 +38,7 @@ import { kisaAdres } from "../yardimcilar/bicim.js";
 import ZincirDurumu from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
 import Logo from "./Logo.jsx";
-import KayanCizgi from "./KayanCizgi.jsx";
+import KayanHap from "./KayanHap.jsx";
 import { GecisNavLink } from "./GecisLink.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
@@ -117,7 +117,7 @@ export default function Duzen() {
             <GecisNavLink to="/secim/yeni">Seçim oluştur</GecisNavLink>
             <GecisNavLink to="/dogrula">Oyumu doğrula</GecisNavLink>
             <GecisNavLink to="/nasil-calisir">Nasıl çalışır</GecisNavLink>
-            <KayanCizgi ad="ana-menu" kapRef={menuRef} />
+            <KayanHap kapRef={menuRef} />
           </nav>
 
           <div className="ust-menu-sag">

@@ -4432,3 +4432,85 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .nc-soru::details-content { transition: none; }
 }
+
+/* ==========================================================================
+   ÜST MENÜ: kayan cam hap (A)
+   ========================================================================== */
+.menu-baglantilari {
+  position: relative;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--cam-zemin);
+  border: 1px solid color-mix(in srgb, var(--metin) 9%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 10px 26px -16px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  margin-right: auto;
+}
+.menu-baglantilari a {
+  position: relative;
+  z-index: 1;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 11px;
+  color: color-mix(in srgb, var(--metin) 78%, transparent);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: color 0.25s;
+}
+.menu-baglantilari a:hover { color: var(--metin); }
+.menu-baglantilari a.active { color: var(--metin); border: 0; }
+
+.kayan-hap {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 11px;
+  pointer-events: none;
+  /* İçinden ışık geçen cam: dolu beyaz + üstte parlama + kenarda kırılma çizgisi */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)),
+    radial-gradient(120% 140% at 50% -20%, rgba(255, 255, 255, 1), transparent 60%);
+  box-shadow:
+    0 6px 16px -6px rgba(10, 10, 10, 0.28),
+    0 1px 2px rgba(10, 10, 10, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(10, 10, 10, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.55s cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 0.2s;
+}
+/* Akarken: hızlı uzama, hafif basıklaşma (damla gibi) */
+.kayan-hap.uzuyor {
+  transition: transform 0.17s cubic-bezier(0.3, 0, 0.4, 1), width 0.17s cubic-bezier(0.3, 0, 0.4, 1);
+  scale: 1 0.9;
+}
+.kayan-hap { scale: 1 1; transition-property: transform, width, opacity, scale; }
+
+:root[data-tema="gece"] .kayan-hap {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="gunduz"]) .kayan-hap {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+}
+@media (max-width: 1100px) {
+  .menu-baglantilari a { padding: 7px 10px; font-size: 0.86rem; }
+}
+@media (max-width: 860px) {
+  .menu-baglantilari { order: 3; flex-basis: 100%; margin-right: 0; }
+}
+
+/* Menü yazıları daha okunur */
+.menu-baglantilari a { color: color-mix(in srgb, var(--metin) 88%, transparent); }
+@media (max-width: 1100px) { .menu-baglantilari a { font-size: 0.9rem; padding: 7px 11px; } }
