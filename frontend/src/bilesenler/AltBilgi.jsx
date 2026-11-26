@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { KopyalaDugmesi } from "./Ortak.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
+import Logo from "./Logo.jsx";
 
 export default function AltBilgi() {
   const [dagitim, setDagitim] = useState(null);
@@ -20,7 +21,7 @@ export default function AltBilgi() {
       <div className="kapsayici alt-bilgi-izgara">
         <div className="alt-bilgi-marka">
           <div className="alt-bilgi-logo">
-            <span className="alt-bilgi-kare" aria-hidden="true" /> AçıkSandık
+            <Logo boyut={22} /> AçıkSandık
           </div>
           <p>Blokzincir tabanlı, şeffaf ve denetlenebilir oylama platformu. Tüm veriler doğrudan blokzincirden okunur.</p>
         </div>

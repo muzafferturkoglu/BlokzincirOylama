@@ -2735,3 +2735,8 @@ main > .sayfa-gecisi { animation: sayfaGel 0.45s var(--akis) both; }
   .menu-baglantilari { gap: 16px; }
   .zincir-blok { display: none; }
 }
+
+/* Logo: açık köşeli kare; üzerine gelince kırmızı oy sandığa doğru hafifçe iner */
+.logo-isaret { width: auto; height: auto; background: none; display: block; flex-shrink: 0; overflow: visible; }
+.logo-oy { transition: transform 0.35s var(--akis); transform-box: fill-box; }
+.logo:hover .logo-oy { transform: translate(-3px, 3px); }

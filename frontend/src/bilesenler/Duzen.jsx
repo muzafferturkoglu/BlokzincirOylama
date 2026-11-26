@@ -37,6 +37,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
 import ZincirDurumu from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
+import Logo from "./Logo.jsx";
 import KayanCizgi from "./KayanCizgi.jsx";
 
 /** Üst menüdeki cüzdan düğmesi: duruma göre bağla / ağı değiştir / bağlı adres. */
@@ -69,10 +70,6 @@ function CuzdanDugmesi() {
 }
 
 /** Logo: tek bir kırmızı kare (sandık / oy) + kelime işareti. */
-function Logo() {
-  return <span className="logo-isaret" aria-hidden="true" />;
-}
-
 /** Cüzdan bağlanırken bir hata olursa menünün altında gösterilir. */
 function CuzdanHatasi() {
   const { hata } = useCuzdan();
