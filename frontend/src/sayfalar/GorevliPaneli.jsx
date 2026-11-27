@@ -3,9 +3,9 @@
 // Akış (her bölge için):
 //   1) CSV dosyası seçilir veya adresler yapıştırılır.
 //   2) Site listeyi bilgisayarda kontrol eder: hatalı satırlar, tekrarlar, başka bölgelerle çakışma.
-//   3) "Blokzincire yükle": önce parmak izi + seçmen sayısı (1 işlem), sonra adresler
-//      500'lük parçalar hâlinde not olarak yayınlanır (her parça 1 işlem).
-//   4) Yayınlanan sayı = beyan edilen sayı olunca liste TAMAM olur.
+//   3) "Blokzincire yükle": önce seçmen sayısı (1 işlem), sonra adresler
+//      500'lük parçalar hâlinde sözleşmeye kaydedilir (her parça 1 işlem).
+//   4) Kaydedilen sayı = beyan edilen sayı olunca liste TAMAM olur.
 
 import { Check, Upload } from "lucide-react";
 import { useState } from "react";
@@ -14,7 +14,7 @@ import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket } from "../bilesenler/Orta
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { bolgeListesiniOku } from "../veri/kaynak.js";
-import { listeyiAyikla, parmakIzi, PARCA } from "../yardimcilar/secmenListesi.js";
+import { listeyiAyikla, PARCA } from "../yardimcilar/secmenListesi.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import YoneticiAyarlari from "../bilesenler/YoneticiAyarlari.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
@@ -68,9 +68,9 @@ function ListeYukleyici({ secim, bolge, yenile }) {
     };
 
     try {
-      // 1) Parmak izi + seçmen sayısı (önceki liste varsa geçersiz olur)
-      await gonder((c) => c.secmenListesiBaslat(bolge.id, parmakIzi(adresler), adresler.length));
-      // 2) Adresleri not olarak yayınla
+      // 1) Seçmen sayısı (önceki liste varsa tüm kayıtlarıyla geçersiz olur)
+      await gonder((c) => c.secmenListesiBaslat(bolge.id, adresler.length));
+      // 2) Adresleri sözleşmeye kaydet (her parça ayrıca herkese açık not olarak yayınlanır)
       for (const parca of parcalar) await gonder((c) => c.secmenleriYayinla(bolge.id, parca));
       setYukleme((y) => ({ ...y, bitti: true }));
       setOnizleme(null);
@@ -167,9 +167,9 @@ function ListeYukleyici({ secim, bolge, yenile }) {
             </div>
           )}
           {onizleme.cakismalar.length > 0 && (
-            <div className="bilgi-kutusu uyari">
-              <strong>Çift kayıt uyarısı:</strong> {onizleme.cakismalar.length} adres bu seçimin başka bir bölgesinde de kayıtlı.
-              Aynı kişi bölgeye özel iki farklı pusulada oy verebilir.
+            <div className="bilgi-kutusu hata">
+              <strong>Çift kayıt:</strong> {onizleme.cakismalar.length} adres bu seçimin başka bir bölgesinde zaten kayıtlı.
+              Akıllı sözleşme bu yüklemeyi reddeder; önce bu adresleri listeden çıkarın.
               <ul className="hata-listesi">
                 {onizleme.cakismalar.slice(0, 5).map((c) => (
                   <li key={c.adres}>
@@ -180,7 +180,7 @@ function ListeYukleyici({ secim, bolge, yenile }) {
             </div>
           )}
           {onizleme.adresler.length > 0 && (
-            <button className="dugme bosluk-ust" onClick={yukle} disabled={yukleniyor}>
+            <button className="dugme bosluk-ust" onClick={yukle} disabled={yukleniyor || onizleme.cakismalar.length > 0}>
               {yukleniyor ? "Yükleniyor…" : `${sayi(onizleme.adresler.length)} seçmeni blokzincire yükle`}
             </button>
           )}
@@ -237,7 +237,7 @@ function BolgeKarti({ secim, bolge, yetkili, yenile }) {
       {bolge.secmenSayisi > 0 && (
         <>
           <div className="cubuk-ust">
-            <span>Zincire yayınlanan adresler</span>
+            <span>Sözleşmeye kaydedilen adresler</span>
             <span className="cubuk-deger">
               {sayi(bolge.yayinlananSayisi)} / {sayi(bolge.secmenSayisi)}
             </span>
@@ -245,7 +245,7 @@ function BolgeKarti({ secim, bolge, yetkili, yenile }) {
           <IlerlemeCubugu deger={bolge.yayinlananSayisi} toplam={bolge.secmenSayisi} etiket="Liste yayın ilerlemesi" />
           {!bolge.listeTamam && (
             <p className="kucuk" style={{ color: "var(--hata)" }}>
-              Liste tamamen yayınlanmadan bu bölgede kimse oy kullanamaz.
+              Seçimin tüm bölgelerinin listesi tamamlanmadan seçimde kimse oy kullanamaz.
             </p>
           )}
         </>

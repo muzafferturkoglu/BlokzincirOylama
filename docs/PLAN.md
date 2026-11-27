@@ -54,14 +54,16 @@ SEÇİM (ad, başlangıç/bitiş saati, yönetici)
 
 ## 6. Seçmen listesi
 
-CSV (yalnızca cüzdan adresleri) bütün hâlinde yüklenir → adresler zincire **not (event)** olarak yazılır → **Merkle parmak izi** ve **seçmen sayısı** kaydedilir → seçmen oy verirken listede olduğunu kanıtlar.
+CSV (yalnızca cüzdan adresleri) bütün hâlinde yüklenir → önce **seçmen sayısı** beyan edilir → adresler 500'lük parçalarla **sözleşmenin deposuna** (bölgesiyle birlikte) kaydedilir; her parça aynı işlemde herkese açık **not (event)** olarak da yayınlanır → oy verirken sözleşme bu kayda bakar. Oy hakkının tek kaynağı sözleşmedeki kayıttır; aynı adres iki kez ya da iki bölgeye kaydedilemez, seçimin tüm listeleri tamamlanmadan kimse oy veremez.
+
+*Değişiklik (sürüm 0.3.0, P1-4):* İlk sürümde depoya yalnızca listenin Merkle kökü yazılıyordu. Kök, yayınlanan adreslerden bağımsız yazılabildiği için görevli listede görünmeyen bir adrese oy hakkı verebiliyordu. Bu yüzden Merkle yöntemi kaldırıldı (bkz. docs/rapor/04-tehdit-modeli.md, T-13).
 Zincire isim/kimlik numarası yazılmaz (KVKK).
 
 ## 7. Özellikler
 
 **🔴 Çekirdek**
 - Seçim, bölgeler, pusulalar (aday / referandum şablonu)
-- Merkle + not olarak liste + seçmen sayısı
+- Sözleşmede seçmen kaydı + not olarak liste + seçmen sayısı (sürüm 0.3.0; ilk sürümde Merkle kökü)
 - Kilit kuralları, pusula başına tek oy
 - Sonuçlar: pusula + bölge + seçim geneli toplam (seçim bitince); oylama sırasında yalnızca katılım
 - Her adımda testler
@@ -75,7 +77,7 @@ Zincire isim/kimlik numarası yazılmaz (KVKK).
 
 **🟢 Değerlendirme ve sunum**
 - Saldırı testleri + tehdit modeli
-- Maliyet/ölçeklenebilirlik analizi + 3 yöntem karşılaştırması (klasik liste / not + Merkle / yalnız Merkle + dosya)
+- Maliyet/ölçeklenebilirlik analizi: 10/100/500/1000 seçmen, tek işlem ve parçalı yükleme, önceki (Merkle) yöntemle karşılaştırma
 - Test kapsama oranı (+ isteğe bağlı Slither taraması)
 - Demo verisi (apartman + 3 bölgeli mini ülke seçimi) + "saati ileri sar"
 
@@ -84,7 +86,7 @@ Zincire isim/kimlik numarası yazılmaz (KVKK).
 - İnternette yayınlama
 - İç içe bölgeler
 
-**Yedek plan:** Merkle kısmı beklenmedik sorun çıkarırsa klasik liste yöntemine dönülür.
+**Yedek plan:** Merkle kısmı beklenmedik sorun çıkarırsa klasik liste yöntemine dönülür. *(Uygulandı: sürüm 0.3.0 seçmen kaydını sözleşmede tutar.)*
 
 ## 8. Sayfalar
 
@@ -93,7 +95,7 @@ Ana sayfa · Seçim detayı · Seçim oluştur/düzenle · Görevli paneli · Oy
 
 ## 9. Teknolojiler (hepsi ücretsiz)
 
-Solidity + OpenZeppelin · Hardhat · OpenZeppelin Merkle Tree · React + Vite + React Router · ethers.js · PapaParse · Chart.js · MetaMask · Node.js · VS Code · Git
+Solidity + OpenZeppelin · Hardhat · React + Vite + React Router · ethers.js · PapaParse · Chart.js · MetaMask · Node.js · VS Code · Git
 
 Sürümler kurulumda sabitlenir, proje boyunca değişmez.
 Demo ağı birkaç saniyede bir blok üretir; site her zaman blokzincirin saatini kullanır.
@@ -104,7 +106,7 @@ Oy değiştirme hakkı · seçmenin ücret ödememesi · sandalye hesabı/baraj 
 
 ## 11. Bilinen sınırlar (raporda yazılacak)
 
-Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açılınca görünür) · kimlik doğrulama zincir dışında · baskı altında oy riski · seçmenin işlem ücreti · erişilebilirlik · hukuki altyapı · görevlinin açıkça sahte adres eklemesi · çok büyük listelerde tarayıcının yavaşlaması
+Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açılınca görünür) · kimlik doğrulama zincir dışında · baskı altında oy riski · seçmenin işlem ücreti · erişilebilirlik · hukuki altyapı · görevlinin açıkça (listede görünen) sahte adres eklemesi · liste yükleme maliyeti (adres başına ≈ 23.700 gas) · bir bölgenin listesi tamamlanmazsa seçimde kimse oy veremez · çok büyük listelerde tarayıcının yavaşlaması
 
 ## 12. Yol haritası
 
@@ -122,6 +124,7 @@ Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açıl�
 | 9. Rapor ve sunum | Diyagramlar, tablolar, jüri soru-cevap | ⏳ |
 | 10. Gizli oy | Kapalı zarf (commit-reveal), isteğe bağlı; zarf atma/açma ekranları, demo | ✅ (95 test, sürüm 0.2.0) |
 | 11. (İsteğe bağlı) | İnternette yayınlama | ⏳ |
+| 12. Denetim düzeltmeleri (P1) | Seçmen kaydı sözleşmede (Merkle kaldırıldı), yarım kalan kurulum, açıklamalar, bağımlılık açıkları | ✅ (111 test, sürüm 0.3.0) |
 
 ## 13. Değişiklik kuralı
 

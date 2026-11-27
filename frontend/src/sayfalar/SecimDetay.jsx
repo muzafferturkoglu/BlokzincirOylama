@@ -82,11 +82,11 @@ function BolgeTablosu({ secim }) {
               <td className="sayi">{sayi(b.secmenSayisi)}</td>
               <td>
                 {b.listeTamam && b.listeTutarli === false ? (
-                  <span className="rozet rozet-durum-kotu" title="Yayınlanan adresler ile parmak izi uyuşmuyor">
+                  <span className="rozet rozet-durum-kotu" title="Zincirdeki notlar sözleşmedeki kayıtlarla uyuşmuyor">
                     Tutarsız
                   </span>
                 ) : b.listeTamam ? (
-                  <span className="rozet rozet-durum-iyi" title="Tüm adresler yayınlandı ve parmak iziyle tutarlı">
+                  <span className="rozet rozet-durum-iyi" title="Tüm adresler sözleşmeye kaydedildi ve notlarla tutarlı">
                     Tamam
                   </span>
                 ) : b.secmenSayisi === 0 ? (

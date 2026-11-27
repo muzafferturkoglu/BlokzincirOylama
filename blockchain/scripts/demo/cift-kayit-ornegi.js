@@ -1,8 +1,8 @@
 // ÇİFT KAYIT ÖRNEĞİ (tehdit modeli T-14)
 // -----------------------------------------------------------------------------
-// Görevli hatasıyla aynı seçmenin İKİ bölgenin listesine eklendiği bir örnek seçim kurar.
-// Sözleşme bunu engelleyemez (listeler zincir dışında hazırlanır), ama listeler zincirde
-// açık olduğu için şeffaflık paneli bu durumu TESPİT EDER. Sunumda göstermek içindir.
+// Görevlinin aynı seçmeni İKİ bölgenin listesine eklemeye çalıştığı bir örnek kurar.
+// Sürüm 0.3.0'dan itibaren sözleşme bunu ENGELLER (SecmenBaskaBolgedeKayitli): ikinci
+// bölgeye kayıt işlemi bütünüyle reddedilir. Sunumda göstermek içindir.
 //
 // Kullanım (demo ağı çalışırken, demo:kur'dan sonra):  npm run demo:cift-kayit
 // -----------------------------------------------------------------------------
@@ -29,10 +29,18 @@ const bBlok = numara(m, "BolgeEklendi");
 await bekle(p.pusulaEkle(secimId, "A Blok Temsilcisi", 0, ["Elif", "Kerem"], [aBlok]));
 await bekle(p.pusulaEkle(secimId, "B Blok Temsilcisi", 0, ["Deniz", "Murat"], [bBlok]));
 
-// HATA: #7 numaralı hesap hem A hem B blok listesine eklendi
+// HATA DENEMESİ: #7 numaralı hesap A bloğuna kayıtlıyken B bloğuna da eklenmeye çalışılıyor
 await listeyiYukle(platform, yonetici, aBlok, [h[5], h[6], h[7]].map((s) => s.address));
-await listeyiYukle(platform, yonetici, bBlok, [h[7], h[8]].map((s) => s.address));
+try {
+  await listeyiYukle(platform, yonetici, bBlok, [h[7], h[8]].map((s) => s.address));
+  console.log("❌ BEKLENMEDİK: çift kayıt kabul edildi!");
+  process.exit(1);
+} catch (hata) {
+  const ad = hata?.revert?.name ?? platform.interface.parseError(hata?.data ?? "0x")?.name ?? hata.message;
+  console.log(`🛡️  Çift kayıt REDDEDİLDİ (${ad}): #7 zaten A bloğuna kayıtlı.`);
+}
+// B bloğu doğru listeyle tamamlanır
+await listeyiYukle(platform, yonetici, bBlok, [h[8]].map((s) => s.address));
 
 console.log(`✅ Seçim ${secimId} kuruldu: "Lale Sitesi Blok Temsilcileri (Çift Kayıt Örneği)"`);
-console.log(`   #7 (${h[7].address}) bilerek hem A hem B blok listesine eklendi.`);
-console.log(`   Sitede: Seçim ${secimId} → Şeffaflık paneli → "Çift kayıt" uyarısını görün.`);
+console.log(`   Sitede: Seçim ${secimId} → Kayıt notlarında yalnızca geçerli kayıtlar görünür.`);

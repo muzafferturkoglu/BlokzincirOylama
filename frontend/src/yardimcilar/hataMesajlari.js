@@ -16,10 +16,12 @@ const SOZLESME_HATALARI = {
   BolgeBaskaSecimde: "Bu bölge başka bir seçime ait.",
   YalnizcaBolgeYetkilisi: "Bu bölgede yalnızca seçimin yöneticisi veya bölgenin görevlisi işlem yapabilir.",
   // Seçmen listesi
-  GecersizMerkleKoku: "Seçmen listesinin parmak izi geçersiz.",
   SecmenSayisiSifirOlamaz: "Seçmen listesi boş olamaz.",
   ListeBaslatilmadi: "Önce seçmen listesi başlatılmalı.",
-  FazlaSecmenYayinlandi: "Beyan edilen seçmen sayısından fazla adres yayınlanamaz.",
+  FazlaSecmenYayinlandi: "Beyan edilen seçmen sayısından fazla adres yüklenemez.",
+  GecersizSecmenAdresi: "Listede geçersiz (sıfır) bir adres var.",
+  SecmenZatenKayitli: "Listedeki bir adres bu bölgeye zaten kayıtlı; aynı adres iki kez eklenemez.",
+  SecmenBaskaBolgedeKayitli: "Listedeki bir adres bu seçimin başka bir bölgesinde zaten kayıtlı; bir seçmen yalnızca bir bölgeye kaydedilebilir.",
   // Pusula
   BaslikBosOlamaz: "Pusula başlığı boş bırakılamaz.",
   GecersizSecenekSayisi: "Pusulada 2 ile 50 arasında seçenek olmalı.",
@@ -31,8 +33,8 @@ const SOZLESME_HATALARI = {
   OylamaBitti: "Oylama süresi doldu; artık oy verilemez.",
   GecersizSecenek: "Geçersiz seçenek.",
   PusulaBuBolgedeGecersiz: "Bu pusula sizin bölgenizde geçerli değil.",
-  ListeTamamlanmamis: "Bu bölgenin seçmen listesi tamamen yayınlanmadığı için oy kullanılamıyor.",
-  ListedeYok: "Bu cüzdan, bölgenin seçmen listesinde değil.",
+  ListeTamamlanmamis: "Seçimin tüm bölgelerinin seçmen listesi tamamlanmadığı için oy kullanılamıyor.",
+  ListedeYok: "Bu cüzdan, bu seçimin seçmen listesinde kayıtlı değil.",
   ZatenOyKullanildi: "Bu pusulada zaten oy kullandınız. Her pusulada yalnızca bir kez oy verilebilir.",
   // Gizli oy (kapalı zarf)
   GecersizAcmaSuresi: "Zarf açma süresi 1 saat ile 30 gün arasında olmalı.",

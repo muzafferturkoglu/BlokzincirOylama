@@ -1,6 +1,6 @@
 # Test Kapsama Sonuçları
 
-> Ölçüm tarihi: 26.11.2026 · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.2.0, gizli oy eklendi) · Araç: Hardhat 3.22.0 yerleşik kapsama ölçümü
+> Ölçüm tarihi: 27.11.2026 · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.3.0, seçmen kaydı sözleşmede) · Araç: Hardhat 3.22.0 yerleşik kapsama ölçümü
 
 ## Özet
 
@@ -8,12 +8,12 @@
 |---|---|
 | Satır kapsama (line coverage) | **%100** |
 | İfade kapsama (statement coverage) | **%100** |
-| Toplam otomatik test | **95** |
-| Bunlardan kural ihlali / saldırı testi (işlemin reddedildiğini kanıtlayan) | **64** |
-| Sözleşmedeki hata türü sayısı | 34 |
-| En az bir testte tetiklenen hata türü | **34 / 34** |
+| Toplam otomatik test | **111** (96 genel + 15 seçmen kaydı güvenliği) |
+| Bunlardan kural ihlali / saldırı testi (işlemin reddedildiğini kanıtlayan) | **77** |
+| Sözleşmedeki hata türü sayısı | 36 |
+| En az bir testte tetiklenen hata türü | **36 / 36** |
 
-Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. (Ölçeklenebilirlik analizinde karşılaştırma için kullanılan `olcum/KlasikListe.sol` sözleşmesi de %100 kapsanmaktadır; bu sözleşme platformun parçası değildir.) Ayrıca sözleşmenin tanımladığı 34 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
+Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. (Ölçeklenebilirlik analizinde karşılaştırma için kullanılan `olcum/KlasikListe.sol` sözleşmesi de %100 kapsanmaktadır; bu sözleşme platformun parçası değildir.) Ayrıca sözleşmenin tanımladığı 36 hata türünün (ör. `ZatenOyKullanildi`, `ListedeYok`, `SecimBasladi`) her biri, ilgili kuralı çiğneyen bir işlemle denenmiş ve işlemin reddedildiği doğrulanmıştır.
 
 ## Testlerin dağılımı
 
@@ -27,9 +27,10 @@ Sözleşmenin her satırı en az bir test tarafından çalıştırılmıştır. 
 | Bölge görevlileri | 9 | 3 |
 | Seçmen listesi kaydı | 13 | 8 |
 | Pusulalar | 15 | 11 |
-| Oy verme | 17 | 14 |
+| Oy verme | 18 | 14 |
 | Gizli oy (kapalı zarf) | 17 | 12 |
-| **Toplam** | **95** | **64** |
+| Seçmen kaydı güvenliği (`SecmenKaydiGuvenlik.test.js`) | 15 | 13 |
+| **Toplam** | **111** | **77** |
 
 ## Test adlarındaki etiketler
 
@@ -39,8 +40,10 @@ Rapor ve sunumda öne çıkarılacak testler adlarında etiketlidir:
 |---|---|
 | **KİLİT** | Seçim başladıktan sonra saat, bölge, görevli, pusula ve seçmen listesi değiştirilemez; seçim durdurulamaz |
 | **TEK OY** | Bir adres bir pusulaya yalnızca bir kez oy verebilir (başka bölgeden denese bile) |
-| **LİSTE** | Yalnızca listedeki seçmen oy verebilir; listesi tam yayınlanmamış bölgede oy kullanılamaz |
-| **BÖLGE** | Pusula yalnızca geçerli olduğu bölgede kullanılabilir |
+| **LİSTE** | Yalnızca sözleşmeye kayıtlı seçmen oy verebilir; seçimin tüm bölgelerinin listesi tamamlanmadan kimse oy kullanamaz |
+| **SALDIRI** | Görevli, listede görünmeyen (yalnızca bir Merkle köküne eklenmiş) bir adrese oy hakkı veremez; sayacı gizli adresle şişiremez |
+| **ÇİFT KAYIT** / **KİMLİK** | Aynı adres iki bölgeye kaydedilemez; oy hakkı yalnızca işlemi gönderen cüzdanın kendi kaydına bağlıdır |
+| **BÖLGE** | Oy, seçmenin kayıtlı olduğu bölgeye sayılır (bölge beyan edilemez); pusula yalnızca geçerli olduğu bölgede kullanılabilir |
 
 ## Nasıl tekrarlanır?
 

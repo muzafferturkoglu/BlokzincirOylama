@@ -2,12 +2,10 @@
 // -----------------------------------------------------------------------------
 // - dagitim.json: kurulum betiğinin, sözleşme adresini ve demo bilgilerini yazdığı dosya.
 //   Diğer demo betikleri (ve ileride web sitesi) bu dosyayı okur.
-// - Merkle yardımcıları: listeden parmak izi ve kanıt üretmek için.
-// - Zincirden liste okuma: seçmen listesini zincirdeki NOTLARDAN yeniden kurar
-//   (web sitesinin yapacağı işin aynısı).
+// - Seçmen listesi: adresleri sözleşmeye parça parça kaydetmek ve zincirdeki
+//   notlardan yeniden kurup sözleşmedeki kayıtlarla karşılaştırmak (sitenin yaptığının aynısı).
 // -----------------------------------------------------------------------------
 
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +24,7 @@ export function siteIcinYaz(veri) {
 /** Gizli seçimde örnek zarfların açma kodları (yalnızca bu bilgisayarda; demo:zarflari-ac kullanır). */
 export const ZARF_DOSYASI = resolve(buKlasor, "../../demo-cikti/zarflar.json");
 
-/** Tek işlemde yayınlanacak en fazla adres sayısı. */
+/** Tek işlemde kaydedilecek en fazla adres sayısı (bkz. docs/rapor/03-olceklenebilirlik.md). */
 export const PARCA = 500;
 
 export function dagitimiYaz(veri) {
@@ -54,48 +52,31 @@ export async function platformaBaglan(ethers) {
   return { platform, dagitim };
 }
 
-// ---- Merkle ----
-
-export function agacKur(adresler) {
-  return StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]);
-}
-
-/** Adresin kanıtını verir; listede yoksa null. */
-export function kanit(agac, adres) {
-  for (const [i, [a]] of agac.entries()) {
-    if (a.toLowerCase() === adres.toLowerCase()) return agac.getProof(i);
-  }
-  return null;
-}
-
 // ---- Seçmen listesi ----
 
-/** Listeyi başlatır ve adresleri parça parça yayınlar (yetkili hesabıyla). */
+/** Listeyi başlatır ve adresleri parça parça sözleşmeye KAYDEDER (yetkili hesabıyla). */
 export async function listeyiYukle(platform, yetkili, bolgeId, adresler) {
-  const agac = agacKur(adresler);
-  await (await platform.connect(yetkili).secmenListesiBaslat(bolgeId, agac.root, adresler.length)).wait();
+  await (await platform.connect(yetkili).secmenListesiBaslat(bolgeId, adresler.length)).wait();
   for (let i = 0; i < adresler.length; i += PARCA) {
     await (await platform.connect(yetkili).secmenleriYayinla(bolgeId, adresler.slice(i, i + PARCA))).wait();
   }
-  return agac;
 }
 
 /**
- * Bir bölgenin GÜNCEL seçmen listesini zincirdeki notlardan yeniden kurar.
- * Web sitesi de aynısını yapacak: sözleşmeden liste sürümünü okur, o sürümün
- * "SecmenlerYayinlandi" notlarını toplar ve Merkle ağacını yeniden hesaplar.
+ * Bir bölgenin GÜNCEL seçmen listesini zincirdeki notlardan yeniden kurar ve
+ * sözleşmedeki kayıtlarla karşılaştırır: her adres bu bölgeye kayıtlı mı, sayılar tutuyor mu?
  */
 export async function listeyiZincirdenOku(platform, bolgeId, baslangicBlogu = 0) {
   const bolge = await platform.bolgeler(bolgeId);
   const filtre = platform.filters.SecmenlerYayinlandi(bolgeId, bolge.listeSurumu);
   const notlar = await platform.queryFilter(filtre, baslangicBlogu);
   const adresler = notlar.flatMap((n) => [...n.args.adresler]);
-  const agac = agacKur(adresler);
-  return {
-    adresler,
-    agac,
-    tutarli: agac.root === bolge.merkleKoku && BigInt(adresler.length) === bolge.secmenSayisi,
-  };
+  const sayiTutuyor = BigInt(adresler.length) === bolge.yayinlananSayisi && bolge.yayinlananSayisi === bolge.secmenSayisi;
+  let kayitlarTutuyor = true;
+  for (const a of adresler) {
+    if ((await platform.secmenBolgesi(bolge.secimId, a)) !== BigInt(bolgeId)) kayitlarTutuyor = false;
+  }
+  return { adresler, tutarli: sayiTutuyor && kayitlarTutuyor };
 }
 
 export const tarih = (saniye) =>

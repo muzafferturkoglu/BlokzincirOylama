@@ -20,7 +20,7 @@ const ISLEV_ADLARI = {
   bolgeEkle: "Bölge eklendi",
   bolgeGorevlisiAta: "Görevli atandı",
   secmenListesiBaslat: "Seçmen listesi başlatıldı",
-  secmenleriYayinla: "Seçmen adresleri yayınlandı",
+  secmenleriYayinla: "Seçmen adresleri kaydedildi",
   pusulaEkle: "Pusula eklendi",
   pusulayiGuncelle: "Pusula güncellendi",
   oyVer: "Oy",

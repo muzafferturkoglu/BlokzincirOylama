@@ -1,6 +1,6 @@
 # Tehdit Modeli
 
-> Hazırlanma tarihi: 21.11.2026 · Güncelleme: 26.11.2026 (gizli oy) · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.2.0) · Testler: `blockchain/test/OylamaPlatformu.test.js` (95 test)
+> Hazırlanma tarihi: 21.11.2026 · Güncelleme: 27.11.2026 (seçmen kaydı sözleşmede, P1-4) · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.3.0) · Testler: `blockchain/test/OylamaPlatformu.test.js` (96 test) ve `blockchain/test/SecmenKaydiGuvenlik.test.js` (15 test)
 
 Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bunlara nasıl karşılık verdiğini ve bunun hangi otomatik testle kanıtlandığını listeler.
 
@@ -10,9 +10,11 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 
 | Sonuç | Anlamı | Tehdit sayısı |
 |---|---|---:|
-| ✅ **Engellenir** | Sözleşme işlemi reddeder (25'i otomatik testle kanıtlanmıştır; 4'ü — T-28, T-30, T-31, G-05 — tasarım gereği uygulanamaz) | 29 |
-| 🔍 **Tespit edilir** | Sözleşme engelleyemez, ancak her şey zincirde açık olduğu için gözlemciler fark edebilir (T-14 kısmen) | 8 |
+| ✅ **Engellenir** | Sözleşme işlemi reddeder (28'i otomatik testle kanıtlanmıştır; 4'ü — T-28, T-30, T-31, G-05 — tasarım gereği uygulanamaz) | 32 |
+| 🔍 **Tespit edilir** | Sözleşme engelleyemez, ancak her şey zincirde açık olduğu için gözlemciler fark edebilir | 6 |
 | ⚠️ **Kapsam dışı** | Bilinen sınır; raporda tartışılır, gelecek çalışma önerisi vardır (T-16, K-01…K-06 ve G-07) | 8 |
+
+**Sürüm 0.3.0 değişikliği:** Oy hakkının tek kaynağı artık sözleşmenin deposundaki seçmen kayıtlarıdır (Merkle kökü/kanıtı kaldırıldı). Böylece önceki sürümde yalnızca *tespit edilebilen* iki tehdit — listede görünmeyen gizli seçmen (T-13) ve aynı kişinin iki bölgeye kaydı (T-14) — artık sözleşme tarafından **engellenir**.
 
 Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayrı tehditler [bölüm 5b](#5b-gizli-oy-kapalı-zarf)'dedir (G-01…G-08).
 
@@ -45,11 +47,12 @@ Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayr�
 |---|---|---|---|---|
 | T-09 | **Başka bölgenin** seçmen listesini değiştirmek | ✅ | Görevli yalnızca kendi bölgesinde yetkilidir (`YalnizcaBolgeYetkilisi`) | *görevli BAŞKA bölgenin listesine dokunamamalı* |
 | T-10 | Kendini **başka bölgeye görevli atamak** | ✅ | Görevli atama yalnızca yöneticiye açıktır | *yönetici olmayan kişi görevli atayamamalı (görevlinin kendisi bile)* |
-| T-11 | Beyan ettiği sayıdan **fazla adres yayınlamak** | ✅ | Reddedilir (`FazlaSecmenYayinlandi`) | *beyan edilen sayıdan fazla adres yayınlanamamalı* |
-| T-12 | Listeyi **yarım bırakmak** (bir kısım seçmeni gizlemek) | ✅ | Listesi tam yayınlanmamış bölgede **hiç kimse** oy kullanamaz; hile seçimi bozar ama sonucu değiştiremez | *LİSTE: listesi tam yayınlanmamış bölgede kimse oy verememeli* |
-| T-13 | Yayınladığı listeden **farklı bir parmak izi** kaydetmek (gizli seçmen eklemek) | 🔍 | Sözleşme notları okuyamadığı için engelleyemez. Şeffaflık panelindeki **"Seçmen listesini doğrula"** aracı, notlardan parmak izini yeniden hesaplayıp karşılaştırır *(arayüzde mevcut)* | Arayüz: Şeffaflık paneli → Seçmen listesi doğrulama |
-| T-14 | Aynı kişiyi **iki bölgeye** kaydetmek | ✅ / 🔍 | Aynı pusulada ikinci oy engellenir (✅). Ancak bölgeye özel iki farklı pusulada (ör. iki ayrı milletvekili pusulası) oy verebilir; bu durum panelin **çift kayıt kontrolüyle** tespit edilir (🔍) | *TEK OY: görevli hatasıyla iki bölgeye kayıtlı seçmen bile ikinci kez oy verememeli* |
-| T-15 | Seçim başlamadan önce listeyi yeniden yükleyerek **seçmen çıkarmak** | 🔍 | Başlamadan önce izin verilir (hata düzeltme için); her yükleme yeni bir liste sürümü ve kayıt notu bırakır. Seçmen "Oy verebileceğim pusulalar" sayfasında listede olup olmadığını görebilir | *liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır)* |
+| T-11 | Beyan ettiği sayıdan **fazla adres kaydetmek** | ✅ | Reddedilir (`FazlaSecmenYayinlandi`) | *beyan edilen sayıdan fazla adres yayınlanamamalı* |
+| T-12 | Listeyi **yarım bırakmak** (bir kısım seçmeni gizlemek) | ✅ | Seçimin bölgelerinden birinin bile listesi tamamlanmamışsa seçimde **hiç kimse** oy kullanamaz (`ListeTamamlanmamis`); hile seçimi bozar ama sonucu değiştiremez. Not: tek bir görevli tüm seçimi durdurabilir; yönetici başlangıçtan önce görevliyi değiştirip listeyi kendisi yükleyebilir | *LİSTE: listesi tam yayınlanmamış bölgede kimse oy verememeli* · *LİSTE: seçimin bir bölgesinin listesi eksikse DİĞER bölgeler de oy veremez* · *tüm bölgelerin listesi tamamlanmadan seçimde kimse oy veremez* |
+| T-13 | Listede (zincirdeki notlarda) **görünmeyen gizli bir seçmene** oy hakkı vermek | ✅ | Oy hakkı yalnızca sözleşmedeki seçmen kaydından okunur; kayıt yalnızca `secmenleriYayinla` ile, adres aynı işlemde herkese açık not olarak yayınlanarak yapılabilir. Ayrı bir "parmak izi" ya da kanıt yoktur: gizli bir Merkle köküne adres eklemek oy hakkı vermez, sayacı gizli adresle şişirmek listeyi tamamlamaz | *SALDIRI: parmak izine eklenmiş ama sözleşmeye kaydedilmemiş adres oy kullanamaz* · *SALDIRI: görevli, kayıtlı seçmen sayısını gizli adresle 'şişiremez' (beyan = kayıt)* |
+| T-14 | Aynı kişiyi **iki bölgeye** kaydetmek | ✅ | Reddedilir (`SecmenBaskaBolgedeKayitli`); işlem bütünüyle geri alınır. Görevli panelindeki ön kontrol de yüklemeden önce uyarır | *aynı adres aynı seçimin iki bölgesine kaydedilemez* · *ÇİFT KAYIT: aynı adres seçimin iki bölgesine kaydedilemez (görevli hatası engellenir)* |
+| T-14b | Aynı adresi **aynı listeye iki kez** eklemek (sayacı şişirip listeyi eksik seçmenle "tamamlamak") | ✅ | Reddedilir (`SecmenZatenKayitli`); boş adres de reddedilir (`GecersizSecmenAdresi`) | *aynı adres aynı listeye iki kez kaydedilemez (aynı parçada ya da ayrı parçalarda)* · *boş adres (0x000…) seçmen olarak kaydedilemez* |
+| T-15 | Seçim başlamadan önce listeyi yeniden yükleyerek **seçmen çıkarmak** | 🔍 | Başlamadan önce izin verilir (hata düzeltme için); her yükleme yeni bir liste sürümü ve kayıt notu bırakır, eski sürümün kayıtları oy hakkı vermez. Seçim başladıktan sonra liste değiştirilemez (`SecimBasladi`). Seçmen "Oy verebileceğim pusulalar" sayfasında listede olup olmadığını görebilir | *liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır)* · *liste baştan yüklenince eski kayıtlar oy hakkı vermez; adres başka bölgeye taşınabilir* · *seçim başladıktan sonra liste değiştirilemez (başlatma ve ekleme)* |
 | T-16 | Listeye **açıkça sahte (kendine ait) adresler** eklemek | ⚠️ | Blokzincir "bu adres gerçek bir kişiye mi ait?" sorusunu cevaplayamaz. Seçmen sayısı ve liste herkese açık olduğu için gerçek kayıtlarla karşılaştırılabilir, ancak çözüm zincir dışında **kimlik doğrulamadır** | — |
 
 ## 3. Kötü niyetli seçmen
@@ -57,8 +60,8 @@ Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayr�
 | # | Tehdit | Sonuç | Sistemin karşılığı | Kanıtlayan test |
 |---|---|---|---|---|
 | T-17 | Aynı pusulaya **iki kez oy** vermek | ✅ | Pusula başına tek oy (`ZatenOyKullanildi`) | *TEK OY: aynı pusulaya ikinci oy reddedilmeli* |
-| T-18 | İkinci oyu **başka bölgeden** vermeyi denemek | ✅ | "Oy kullandı" kaydı bölgeye değil pusulaya bağlıdır | *TEK OY: görevli hatasıyla iki bölgeye kayıtlı seçmen bile ikinci kez oy verememeli* |
-| T-19 | **Kayıtlı olmadığı bölgeden** oy vermek ("Ankara'dayım" demek) | ✅ | Merkle kanıtı o bölgenin listesine karşı doğrulanır (`ListedeYok`) | *LİSTE: İzmir'e kayıtlı seçmen Ankara bölgesinden oy verememeli* |
+| T-18 | İkinci oyu **başka bölgeden** vermeyi denemek | ✅ | Seçmen yalnızca tek bir bölgeye kayıtlı olabilir ve bölge beyan edilmez; "oy kullandı" kaydı pusulaya bağlıdır | *seçmen aynı pusulada ikinci kez oy kullanamaz* · *TEK OY: aynı pusulaya ikinci oy reddedilmeli* |
+| T-19 | **Kayıtlı olmadığı bölgeden** oy vermek ("Ankara'dayım" demek) | ✅ | Bölge beyan edilemez: sözleşme seçmenin bölgesini kendi kaydından okur ve oyu o bölgeye sayar; o bölgede geçersiz pusula reddedilir (`PusulaBuBolgedeGecersiz`) | *BÖLGE: oy, seçmenin KAYITLI olduğu bölgeye sayılır (bölge beyan edilemez)* · *farklı bölgelerin seçmenleri birbirlerinin bölge pusulalarında oy kullanamaz* |
 | T-20 | Bölgesinde **geçerli olmayan pusulaya** oy vermek | ✅ | Reddedilir (`PusulaBuBolgedeGecersiz`) | *BÖLGE: Ankara milletvekili pusulasına İzmir'den oy verilemez* |
 | T-21 | Oylama **başlamadan** veya **bittikten sonra** oy vermek | ✅ | Blokzincirin saatiyle kontrol edilir | *oylama başlamadan oy verilememeli* · *oylama bittikten sonra oy verilememeli* |
 | T-22 | **Var olmayan bir seçeneğe** oy vermek | ✅ | Reddedilir (`GecersizSecenek`) | *var olmayan seçeneğe oy verilememeli* |
@@ -67,9 +70,9 @@ Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayr�
 
 | # | Tehdit | Sonuç | Sistemin karşılığı | Kanıtlayan test |
 |---|---|---|---|---|
-| T-23 | Listede olmadan **oy vermek** | ✅ | Reddedilir (`ListedeYok`) | *LİSTE: listede olmayan kişi oy verememeli* |
-| T-24 | **Başka bir seçmenin kanıtını** kopyalayıp onun yerine oy vermek | ✅ | Kanıt, işlemi gönderen cüzdanın adresiyle birlikte doğrulanır; başkasının kanıtı işe yaramaz | *LİSTE: başkasının kanıtını kullanarak oy verilememeli* |
-| T-25 | Seçmen listesine **kendini eklemek** | ✅ | Liste yalnızca yönetici veya bölge görevlisi tarafından yüklenebilir | *ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı* |
+| T-23 | Listede olmadan **oy vermek** (ya da başka bir seçimdeki kaydıyla) | ✅ | Reddedilir (`ListedeYok`) | *LİSTE: listede olmayan kişi oy verememeli* · *listede bulunmayan seçmen oy kullanamaz* · *LİSTE: başka bir seçimde kayıtlı olmak bu seçimde oy hakkı vermez* |
+| T-24 | **Başka bir seçmenin yerine** oy vermek | ✅ | Oy hakkı, işlemi gönderen (imzalayan) cüzdanın kaydına bakılarak kontrol edilir; başkasının adına oy verilemez | *KİMLİK: oy işlemi gönderen cüzdana yazılır; kayıtsız biri, kayıtlı birinin hakkını kullanamaz* |
+| T-25 | Seçmen listesine **kendini eklemek** | ✅ | Liste yalnızca yönetici veya bölge görevlisi tarafından yüklenebilir | *ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı* · *yetkisiz kişiler (başka bölgenin görevlisi, yabancı) listeye adres ekleyemez* |
 | T-26 | Çok büyük bir pusula ile sistemi **tıkamak** | ✅ | Seçenek sayısı 2–50 ile sınırlıdır; oy verme işleminde uzun döngü yoktur | *50 seçeneğe izin vermeli, 51 seçeneği reddetmeli* |
 | T-27 | **Sahte bir web sitesi** kurup seçmene yanlış aday göstermek | 🔍 | Oy zincire kaydedildiği için seçmen **"Oyumu doğrula"** sayfasında (veya doğrudan zincirden) oyunun hangi seçeneğe gittiğini kontrol edebilir *(arayüzde mevcut)* | Arayüz: Oyumu doğrula sayfası |
 
@@ -114,19 +117,20 @@ Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun 
 
 ## 7. Geliştirme araçlarının güvenlik bildirimleri
 
-`blockchain` klasöründe `npm audit` çalıştırıldığında (21.11.2026) 14 bildirim (7 orta, 7 yüksek) görülür. Değerlendirme:
+`blockchain` klasöründe `npm audit` çalıştırıldığında (27.11.2026) 10 bildirim (3 orta, 7 yüksek) görülür; `frontend` klasöründe bildirim yoktur (0). Değerlendirme:
 
 | Konu | Durum |
 |---|---|
 | Yayına çıkan sözleşmenin kütüphanesi (`@openzeppelin/contracts`) | **0 bildirim** (`npm audit --omit=dev`) |
-| Bildirimlerin kaynağı | Yalnızca geliştirme araçları: Hardhat ve eklentileri (`zod`), test aracı Mocha (`glob`, `minimatch`), Merkle kütüphanesinin alt bağımlılığı (`uuid`) |
-| Bildirim türleri | Aşırı büyük girdiyle bellek tüketme, dosya arama aracında yavaşlatma, projede kullanılmayan bir `uuid` işlevinde sınır kontrolü |
+| Bildirimlerin kaynağı | Yalnızca geliştirme araçları: Hardhat ve eklentileri (`zod`), test aracı Mocha (`glob`, `minimatch`). Önceki `uuid` bildirimi, `@metamask/utils` 12.0.2'ye yönlendirilerek kapatıldı. Sürüm 0.3.0'dan itibaren web sitesi Merkle kütüphanesini hiç kullanmaz; kütüphane yalnızca saldırı testinde (saldırganın ağacını kurmak için) geliştirme bağımlılığı olarak durur |
+| Bildirim türleri | Aşırı büyük girdiyle bellek tüketme, dosya arama aracında yavaşlatma |
 | Risk | Bu araçlar yalnızca geliştiricinin bilgisayarında, projenin kendi dosyalarıyla çalışır; dışarıdan girdi almaz. Sözleşmenin güvenliğini etkilemez. |
 | Önerilen "düzeltme" | npm'in önerisi araçları eski ana sürümlere düşürmektir (ör. Hardhat 3 → 2); bu projeyi bozacağı için uygulanmamıştır. Araçların yeni sürümleri çıktığında güncellenebilir. |
 
 ## Değerlendirme
 
-- Sözleşmenin **kendisinin** engellediği 29 tehdidin 25'i otomatik testlerle kanıtlanmıştır; kalan 4'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş, zarf içeriğinin tahmin edilmesi) tasarım ve dil özellikleri gereği uygulanamaz.
-- Gizli oy, açık oyun en önemli sınırı olan **ara sonuçların görülmesini** (K-02) gizli seçimlerde ortadan kaldırır; bedeli seçmenin oylama bitince zarfını açması gerekmesidir (G-07) ve oy başına yaklaşık 2,2 kat gas harcanmasıdır (bkz. işlem maliyetleri).
-- Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için şeffaflık panelindeki liste doğrulama ve çift kayıt taraması ile oy doğrulama sayfası arayüzde hazırdır. Çift kayıt senaryosu `npm run demo:cift-kayit` ile canlı gösterilebilir.
+- Sözleşmenin **kendisinin** engellediği 32 tehdidin 28'i otomatik testlerle kanıtlanmıştır; kalan 4'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş, zarf içeriğinin tahmin edilmesi) tasarım ve dil özellikleri gereği uygulanamaz.
+- Gizli oy, açık oyun en önemli sınırı olan **ara sonuçların görülmesini** (K-02) gizli seçimlerde ortadan kaldırır; bedeli seçmenin oylama bitince zarfını açması gerekmesidir (G-07) ve oy başına yaklaşık 2,3 kat gas harcanmasıdır (bkz. işlem maliyetleri).
+- Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için oy doğrulama sayfası ve kayıt notları arayüzde hazırdır. Şeffaflık panelindeki liste doğrulama (notlar ↔ sözleşme kayıtları) ve çift kayıt taraması artık sözleşmenin zaten engellediği durumları **bağımsızca doğrular**. `npm run demo:cift-kayit`, sözleşmenin çift kaydı reddettiğini canlı gösterir.
+- Sürüm 0.3.0'ın bedeli: seçmen listesini yüklemek adres başına ≈ 23.700 gas'tır (önceki yöntemde ≈ 960); oy verme ise biraz ucuzlamıştır (bkz. [ölçeklenebilirlik analizi](03-olceklenebilirlik.md)).
 - Kapsam dışı tehditler (⚠️) blokzincir tabanlı oylamanın genel ve bilinen sorunlarıdır; proje bunları gizlemek yerine açıkça tartışır.

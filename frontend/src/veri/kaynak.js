@@ -5,7 +5,6 @@
 // (Aşama 5'teki örnek verinin biçimi korunmuştur; sayfalar değişmedi.)
 // -----------------------------------------------------------------------------
 
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { baglan } from "./zincir.js";
 import { kisaAdres, sureMetni } from "../yardimcilar/bicim.js";
 
@@ -53,30 +52,35 @@ export function asamaHesapla(secim, simdi = simdikiZaman()) {
 // SEÇMEN LİSTESİ: zincirdeki notlardan yeniden kurma
 // ---------------------------------------------------------------------------
 
-function agacKur(adresler) {
-  return StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]);
-}
+const dogrulamaOnbellegi = new Map(); // "bolgeId:surum:yayinlanan" → tutarli (liste değişmedikçe yeniden sorgulanmaz)
 
 /**
  * Bir bölgenin GÜNCEL seçmen listesini zincirdeki "SecmenlerYayinlandi" notlarından
- * yeniden kurar ve parmak izini kendisi hesaplar.
- * tutarli = hesaplanan parmak izi ve adres sayısı, görevlinin kaydettiğiyle aynı mı?
+ * yeniden kurar.
+ * tutarli = notlardaki adres sayısı beyan edilenle aynı VE her adres sözleşmede bu
+ * bölgeye kayıtlı mı? (Oy hakkının tek kaynağı sözleşmedeki kayıttır; notlar onun
+ * herkese açık kopyasıdır. Bu kontrol, ikisinin birbirini tuttuğunu bağımsızca doğrular.)
  */
-export async function bolgeListesiniOku(bolgeId) {
+export async function bolgeListesiniOku(bolgeId, { kayitlariDogrula = false } = {}) {
   const { sozlesme, dagitim } = await baglan();
   const bolge = await sozlesme.bolgeler(bolgeId);
-  if (n(bolge.listeSurumu) === 0) return { adresler: [], agac: null, tutarli: false };
+  if (n(bolge.listeSurumu) === 0) return { adresler: [], tutarli: false };
 
   const notlar = await sozlesme.queryFilter(
     sozlesme.filters.SecmenlerYayinlandi(bolgeId, bolge.listeSurumu),
     dagitim.yuklemeBlogu,
   );
   const adresler = notlar.flatMap((not) => [...not.args.adresler]);
-  if (adresler.length === 0) return { adresler, agac: null, tutarli: false };
+  const sayiTutuyor =
+    adresler.length > 0 && BigInt(adresler.length) === bolge.yayinlananSayisi && bolge.yayinlananSayisi === bolge.secmenSayisi;
+  if (!kayitlariDogrula || !sayiTutuyor) return { adresler, tutarli: sayiTutuyor };
 
-  const agac = agacKur(adresler);
-  const tutarli = agac.root === bolge.merkleKoku && BigInt(adresler.length) === bolge.secmenSayisi;
-  return { adresler, agac, tutarli };
+  const anahtar = `${bolgeId}:${bolge.listeSurumu}:${bolge.yayinlananSayisi}`;
+  if (!dogrulamaOnbellegi.has(anahtar)) {
+    const kayitliBolgeler = await Promise.all(adresler.map((a) => sozlesme.secmenBolgesi(bolge.secimId, a)));
+    dogrulamaOnbellegi.set(anahtar, kayitliBolgeler.every((k) => k === BigInt(bolgeId)));
+  }
+  return { adresler, tutarli: dogrulamaOnbellegi.get(anahtar) };
 }
 
 // ---------------------------------------------------------------------------
@@ -96,7 +100,7 @@ async function bolgeOku(sozlesme, bolgeId, listeyiDogrula) {
     listeTamam: secmenSayisi > 0 && yayinlananSayisi === secmenSayisi,
     listeTutarli: null, // doğrulanmadıysa bilinmiyor
   };
-  if (listeyiDogrula && bolge.listeTamam) bolge.listeTutarli = (await bolgeListesiniOku(bolgeId)).tutarli;
+  if (listeyiDogrula && bolge.listeTamam) bolge.listeTutarli = (await bolgeListesiniOku(bolgeId, { kayitlariDogrula: true })).tutarli;
   return bolge;
 }
 
@@ -217,28 +221,13 @@ export async function secimGetir(secimId) {
 // ---------------------------------------------------------------------------
 
 /**
- * Bir adresin seçimdeki durumu: kayıtlı olduğu bölge, Merkle kanıtı ve oy kullandığı pusulalar.
- * Bölge, listeler zincirdeki notlardan yeniden kurularak bulunur.
+ * Bir adresin seçimdeki durumu: kayıtlı olduğu bölge ve oy kullandığı pusulalar.
+ * Bölge doğrudan sözleşmedeki seçmen kaydından okunur (oy hakkının tek kaynağı).
  */
 export async function secmenDurumuGetir(secimId, adres) {
   if (!adres) return null;
   const { sozlesme } = await baglan();
-  const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
-
-  let bolgeId = null;
-  let kanit = null;
-  for (const id of bolgeIdleri) {
-    const { agac } = await bolgeListesiniOku(id);
-    if (!agac) continue;
-    for (const [i, [a]] of agac.entries()) {
-      if (a.toLowerCase() === adres.toLowerCase()) {
-        bolgeId = id;
-        kanit = agac.getProof(i);
-        break;
-      }
-    }
-    if (bolgeId) break;
-  }
+  const bolgeId = n(await sozlesme.secmenBolgesi(secimId, adres)) || null;
 
   const pusulaIdleri = (await sozlesme.secimPusulalari(secimId)).map(n);
   const [kullanildi, pusulaBolgeleri, zarfAcildi] = await Promise.all([
@@ -248,7 +237,6 @@ export async function secmenDurumuGetir(secimId, adres) {
   ]);
   return {
     bolgeId,
-    kanit,
     oyKullandigiPusulalar: pusulaIdleri.filter((_, i) => kullanildi[i]),
     // Gizli seçimde: zarfı açılmış pusulalar (oy sayıldı)
     zarfiAcilanPusulalar: pusulaIdleri.filter((_, i) => zarfAcildi[i]),
@@ -319,7 +307,7 @@ export async function kayitNotlariGetir(secimId) {
     ekle(o, "Seçmen listesi başlatıldı", `${bolgeAdlari[n(o.args.bolgeId)]} · ${n(o.args.secmenSayisi)} seçmen · sürüm ${n(o.args.listeSurumu)}`),
   );
   yayinlar.flat().forEach((o) =>
-    ekle(o, "Seçmen adresleri yayınlandı", `${bolgeAdlari[n(o.args.bolgeId)]} · ${o.args.adresler.length} adres`),
+    ekle(o, "Seçmen adresleri kaydedildi", `${bolgeAdlari[n(o.args.bolgeId)]} · ${o.args.adresler.length} adres`),
   );
   const pusulaAdlari = Object.fromEntries(pusulaE.map((o) => [n(o.args.pusulaId), o.args.baslik]));
   pusulaG.forEach((o) => (pusulaAdlari[n(o.args.pusulaId)] = o.args.baslik)); // güncel başlık
@@ -383,8 +371,8 @@ export async function oyZamanSerisi(secimId) {
 
 /**
  * Çift kayıt taraması: aynı adres bu seçimin birden fazla bölgesinin listesinde mi?
- * (Tehdit modeli T-14. Sözleşme bunu engelleyemez; listeler zincirde açık olduğu için
- * herkes tespit edebilir.)
+ * (Tehdit modeli T-14. Sürüm 0.3.0'dan itibaren sözleşme çift kaydı REDDEDER; bu tarama,
+ * zincirdeki notlardan bunu herkesin bağımsızca doğrulayabilmesi içindir.)
  * @returns {Promise<{adres:string, bolgeler:string[]}[]>}
  */
 export async function ciftKayitlariBul(secimId) {

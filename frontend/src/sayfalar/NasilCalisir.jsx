@@ -145,8 +145,9 @@ const SORULAR = [
     "Seçmen listesinde ne var, kim görebilir?",
     <>
       Listede isim ya da kimlik numarası yoktur, yalnızca cüzdan adresleri vardır ve bu adresler zincirde herkese açıktır
-      (denetlenebilsin diye). Sözleşmeye listenin <Terim ad="parmakIzi">parmak izi</Terim> yazılır; oy verirken site,
-      listede olduğunuzu <Terim ad="merkle">Merkle kanıtı</Terim> ile ispatlar. Hangi adresin kime ait olduğunu yalnızca
+      (denetlenebilsin diye). Her adres, kayıtlı olduğu bölgeyle birlikte doğrudan{" "}
+      <Terim ad="akilliSozlesme">akıllı sözleşmeye</Terim> yazılır ve oy verirken sözleşme bu kayda bakar: listede
+      görünmeyen bir adres oy veremez, bir adres iki bölgeye kaydedilemez. Hangi adresin kime ait olduğunu yalnızca
       listeyi hazırlayan görevli bilir.
     </>,
   ],

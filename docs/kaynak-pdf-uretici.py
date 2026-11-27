@@ -104,7 +104,7 @@ def sayfa_alti(c, d):
     c.setFont("Arial", 8.5); c.setFillColor(GRI)
     c.setFillColor(colors.HexColor("#e4002b")); c.rect(0, A4[1] - 0.35 * cm, A4[0], 0.35 * cm, stroke=0, fill=1)
     c.setFillColor(GRI)
-    c.drawString(2 * cm, 1.2 * cm, "AçıkSandık · Blokzincir tabanlı oylama platformu · Projeyi anlatan belge (sürüm 0.2.0)")
+    c.drawString(2 * cm, 1.2 * cm, "AçıkSandık · Blokzincir tabanlı oylama platformu · Projeyi anlatan belge (sürüm 0.3.0)")
     c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"Sayfa {d.page}")
     c.restoreState()
 
@@ -219,8 +219,9 @@ h += [P("4. Bir seçim nasıl kurulur?", h1),
       P("Görevli, seçmenlerin <b>cüzdan adreslerini</b> bir dosyadan (CSV, yani satır satır yazılmış basit bir liste) siteye yükler. "
         "İsim veya kimlik numarası gibi kişisel bilgiler blokzincire <b>yazılmaz</b>, çünkü blokzincire yazılan bir daha silinemez. "
         "Kimin hangi adrese sahip olduğunu sadece görevli bilir."),
-      P("Liste blokzincire iki şekilde yazılır: Adresler herkesin görebileceği <b>notlar</b> olarak eklenir, ayrıca listenin "
-        "<b>parmak izi</b> kaydedilir (bkz. 5. bölüm). Liste tamamen yazılmadan o bölgede kimse oy veremez."),
+      P("Her adres, bölgesiyle birlikte doğrudan <b>akıllı sözleşmeye kaydedilir</b> ve aynı işlemde herkesin görebileceği bir "
+        "<b>not</b> olarak da yayınlanır (bkz. 5. bölüm). Aynı adres iki kez ya da iki bölgeye kaydedilemez. "
+        "Seçimin tüm bölgelerinin listesi tamamlanmadan seçimde kimse oy veremez."),
       kutu("<b>Kilit kuralı:</b> Seçimin başlangıç saati geldiği anda her şey <b>kilitlenir</b>. Artık saatler, adaylar, bölgeler ve seçmen "
            "listeleri değiştirilemez, seçim iptal edilemez. <b>Yönetici bile</b> dokunamaz. Bu kuralı akıllı sözleşme uygular.",
            YESIL_ACIK, colors.HexColor("#1f9d55")),
@@ -230,24 +231,21 @@ h += [P("4. Bir seçim nasıl kurulur?", h1),
 h += [P("5. Bir oyun yolculuğu", h1),
       P("Bir seçmenin oy vermesi sitede birkaç tıklamadır. Arkada olanlar şöyle:"),
       akis([("Cüzdanı bağlama", "Seçmen sitede \"Cüzdan bağla\"ya basar, MetaMask'te onaylar."),
-            ("Site seçmeni listede bulur", "Site, blokzincirdeki seçmen notlarını okur ve seçmenin hangi bölgede kayıtlı olduğunu kendisi bulur. "
+            ("Site seçmeni listede bulur", "Site, akıllı sözleşmedeki seçmen kaydından seçmenin hangi bölgede kayıtlı olduğunu okur. "
                                             "Seçmen hiçbir şey yazmaz."),
-            ("Kanıt hazırlanır", "Site, seçmenin listede olduğunu gösteren kısa bir <b>kanıt</b> üretir (aşağıya bakın)."),
             ("Seçmen adayını seçer", "Pusulada bir seçenek işaretler, onay ekranında \"Onayla ve gönder\"e basar."),
             ("Cüzdanla imzalar", "MetaMask açılır, seçmen işlemi onaylar."),
             ("Akıllı sözleşme kontrol eder", "Seçim saati geldi mi? Seçmen listede mi? Bu pusula onun bölgesinde geçerli mi? "
                                               "Daha önce bu pusulaya oy verdi mi? Hepsi uygunsa oy sayılır, biri bile uymazsa reddedilir."),
             ("Oy makbuzu", "Oy blokzincire yazılır. Seçmene bir <b>işlem kodu</b> verilir; bu onun oy makbuzudur.")]),
-      P("Parmak izi ve kanıt (Merkle) – basitçe", h2),
-      P("Seçmen listesi çok uzun olabilir (bir ilde milyonlarca kişi). Akıllı sözleşmenin her oyda bu listenin tamamına bakması çok yavaş ve pahalı olurdu. "
-        "Bunun yerine şöyle bir yöntem kullanılır:"),
-      *maddeler(["Listedeki tüm adreslerden matematiksel olarak tek bir kısa kod üretilir: listenin <b>parmak izi</b>. "
-                 "Listede tek bir harf bile değişse parmak izi tamamen değişir.",
-                 "Akıllı sözleşme sadece bu parmak izini saklar.",
-                 "Seçmen oy verirken, listede olduğunu gösteren birkaç satırlık bir <b>kanıt</b> gönderir. Sözleşme kanıtı parmak iziyle karşılaştırır.",
-                 "Kanıt kişiye özeldir: Başkasının kanıtını kopyalayan biri onunla oy veremez."]),
-      kutu("Bu yönteme <b>Merkle ağacı</b> denir. Güzel yanı şu: Liste 2 katına çıkınca kanıta sadece <b>1 satır</b> eklenir. "
-           "Ölçümlerimize göre liste 65.536 kişiye çıktığında bile bir oyun maliyeti sadece %12,3 arttı."),
+      P("Seçmen listesi nasıl korunur? – basitçe", h2),
+      *maddeler(["Görevli önce seçmen sayısını beyan eder, sonra adresleri 500'lük parçalar hâlinde gönderir.",
+                 "Her adres, bölgesiyle birlikte akıllı sözleşmenin <b>kayıt defterine</b> yazılır. Oy hakkının tek kaynağı bu kayıttır.",
+                 "Aynı işlemde adresler herkese açık bir <b>not</b> olarak da yayınlanır. Böylece notlarda görünmeyen bir adres oy hakkı alamaz.",
+                 "Oy verirken seçmen bölge seçmez, kanıt göndermez: sözleşme işlemi gönderen cüzdanın kaydına bakar."]),
+      kutu("İlk sürümde sözleşmeye yalnızca listenin \"parmak izi\" (Merkle kökü) yazılıyordu. Bu daha ucuzdu, ama görevli listede "
+           "görünmeyen bir adrese de oy hakkı verebiliyordu. Sürüm 0.3.0'da adresler doğrudan sözleşmeye yazılır: liste yüklemek adres başına "
+           "yaklaşık 23.700 gas tutar (yaklaşık 24 kat pahalı), oy vermenin maliyeti ise liste büyüklüğünden bağımsızdır."),
       PageBreak()]
 
 # ---------------- 5b. GİZLİ OY ----------------
@@ -283,13 +281,14 @@ h += [P("6. Neden güvenilir? Hileler ve sistemin cevabı", h1),
              ["Yönetici", "Verilen oyları değiştirmek veya silmek", "Engellenir: Böyle bir işlem yok"],
              ["Görevli", "Başka bir bölgenin listesini değiştirmek", "Engellenir: Sadece kendi bölgesi"],
              ["Görevli", "Listenin bir kısmını gizlemek", "O bölgede hiç kimse oy veremez; hile işe yaramaz"],
-             ["Görevli", "Aynı kişiyi iki bölgeye kaydetmek", "Şeffaflık paneli otomatik yakalar"],
+             ["Görevli", "Aynı kişiyi iki bölgeye kaydetmek", "Engellenir: sözleşme ikinci kaydı reddeder"],
+             ["Görevli", "Listede görünmeyen gizli bir adrese oy hakkı vermek", "Engellenir: oy hakkı yalnızca herkese açık kayıttan gelir"],
              ["Seçmen", "İki kez oy vermek", "Engellenir: Pusula başına tek oy"],
-             ["Seçmen", "Kayıtlı olmadığı bölgeden oy vermek", "Engellenir: Kanıt tutmaz"],
-             ["Dışarıdan biri", "Listede olmadan veya başkasının kanıtıyla oy vermek", "Engellenir"],
+             ["Seçmen", "Kayıtlı olmadığı bölgeden oy vermek", "Engellenir: bölge sözleşmedeki kayıttan okunur"],
+             ["Dışarıdan biri", "Listede olmadan veya başkasının yerine oy vermek", "Engellenir"],
              ["Dışarıdan biri", "Sahte site kurup yanlış aday göstermek", "\"Oyumu doğrula\" sayfası gerçek kaydı gösterir"],
              ["Seçmen (gizli oy)", "Zarfı başka bir seçenekle açıp oyunu değiştirmek", "Engellenir: Parmak izi tutmaz"]], [2.8, 7.0, 6.6]),
-      P("Projenin tehdit analizinde (gizli oy dahil) toplam <b>45 tehdit</b> incelendi: <b>29'u</b> sözleşme tarafından engelleniyor, <b>8'i</b> şeffaflık sayesinde "
+      P("Projenin tehdit analizinde (gizli oy dahil) toplam <b>46 tehdit</b> incelendi: <b>32'si</b> sözleşme tarafından engelleniyor, <b>6'sı</b> şeffaflık sayesinde "
         "tespit edilebiliyor, <b>8 madde</b> ise projenin bilerek dışında bıraktığı konular (9. bölüm).", kucuk),
       P("\"Saati ileri sarmak\" hakkında", h2),
       P("Sunumda bir günlük seçimi beklememek için deneme blokzincirinde saat ileri sarılabiliyor. Bu sadece <b>bilgisayardaki deneme ağında</b> "
@@ -302,9 +301,9 @@ h += [P("7. Herkes nasıl denetleyebilir?", h1),
       tablo([["Özellik", "Ne yapar?"],
              ["Oyumu doğrula", "Oy makbuzundaki işlem kodu girilince oyun hangi seçeneğe kaydedildiği gösterilir. "
                                "Seçmen sahte bir sitede oy vermiş olsa bile gerçek kaydı görür."],
-             ["Seçmen listesi doğrulama", "Site, blokzincirdeki seçmen notlarını okuyup parmak izini <b>kendisi</b> yeniden hesaplar ve görevlinin "
-                                          "kaydettiğiyle karşılaştırır. Uyuşmazlık, listeye gizlice birinin eklendiğini gösterir."],
-             ["Çift kayıt kontrolü", "Aynı adresin birden fazla bölgenin listesinde olup olmadığını tarar."],
+             ["Seçmen listesi doğrulama", "Site, blokzincirdeki seçmen notlarından listeyi <b>kendisi</b> yeniden kurar ve her adresin sözleşmede "
+                                          "gerçekten o bölgeye kayıtlı olduğunu kontrol eder."],
+             ["Çift kayıt kontrolü", "Aynı adresin birden fazla bölgenin listesinde olup olmadığını tarar (sözleşme bunu zaten reddeder; tarama bağımsız doğrulamadır)."],
              ["Bölge bölge katılım", "Her bölgede kaç seçmenden kaçının oy kullandığı."],
              ["Oylar zaman içinde", "Oyların zamana göre birikimini gösteren grafik. Bir anda gelen olağandışı oy yığılmaları görülebilir."],
              ["Kayıt notları", "Seçimle ilgili her işlem (kurulma, değişiklikler, oylar) kimin yaptığıyla birlikte zaman sırasıyla listelenir."],
@@ -326,15 +325,15 @@ h += [P("8. Projede neler yapıldı?", h1),
       *maddeler(["<b>Çınar Apartmanı Genel Kurulu:</b> 1 bölge, 5 seçmen, yönetici seçimi ve iki karar oylaması.",
                  "<b>2028 Genel Seçimi (Demo):</b> 3 bölge (Ankara, İzmir, İstanbul), her bölgenin görevlisi, Cumhurbaşkanlığı ve bölgeye özel milletvekili oylamaları.",
                  "<b>Satranç Kulübü Başkanlığı (gizli oy):</b> Kapalı zarf yöntemiyle; zarf atma, zarf açma ve kesin sonuç gösterilebilir.",
-                 "<b>Çift kayıt örneği:</b> Bilerek hatalı hazırlanmış bir liste; şeffaflık panelinin hatayı yakaladığını göstermek için."]),
+                 "<b>Çift kayıt örneği:</b> Bir seçmeni iki bölgeye kaydetme denemesi; sözleşmenin bunu reddettiğini göstermek için."]),
       P("Testler ve ölçümler", h2),
       tablo([["Ne ölçüldü?", "Sonuç", "Ne anlama geliyor?"],
-             ["Otomatik testler", "95 test, hepsi başarılı", "Sözleşmenin her kuralı bilgisayar tarafından tek tek denendi"],
-             ["Hile denemesi testleri", "64 test", "Kuralı çiğneyen her işlemin reddedildiği kanıtlandı (34 hata türünün hepsi)"],
+             ["Otomatik testler", "111 test, hepsi başarılı", "Sözleşmenin her kuralı bilgisayar tarafından tek tek denendi"],
+             ["Hile denemesi testleri", "77 test", "Kuralı çiğneyen her işlemin reddedildiği kanıtlandı (36 hata türünün hepsi)"],
              ["Test kapsamı", "%100", "Sözleşmenin her satırı en az bir testte çalıştı"],
-             ["Seçmen listesi maliyeti", "Klasik yönteme göre ~24 kat ucuz", "Büyük seçimlere ölçeklenebilir"],
-             ["Bir oyun maliyeti", "Liste 32.768 kat büyüyünce sadece %12,3 arttı", "Seçmen sayısı artsa da oy vermek pahalılaşmıyor"],
-             ["Gizli oyun maliyeti", "Açık oyun yaklaşık 2,2 katı", "Gizliliğin bedeli; küçük ve önemli seçimlerde kabul edilebilir"]], [4.2, 5.2, 7.0]),
+             ["Seçmen listesi maliyeti", "Adres başına ≈ 23.700 gas (1.000 kişi ≈ 24 milyon gas, 3 işlem)", "Güvenliğin bedeli: oy hakkı yalnızca sözleşmedeki kayıttan gelir"],
+             ["Bir oyun maliyeti", "≈ 90.300 gas; liste büyüklüğünden bağımsız", "Seçmen sayısı artsa da oy vermek pahalılaşmıyor"],
+             ["Gizli oyun maliyeti", "Açık oyun yaklaşık 2,3 katı", "Gizliliğin bedeli; küçük ve önemli seçimlerde kabul edilebilir"]], [4.2, 5.2, 7.0]),
       P("<b>Maliyet</b> burada blokzincirdeki işlem ücretinin ölçüsü olan <b>gas</b> ile ölçüldü; gas, bir işlemin ne kadar hesaplama ve kayıt yaptığını gösterir.", kucuk),
       PageBreak()]
 
@@ -372,8 +371,8 @@ h += [P("10. Sözlük", h1),
              ["Seçim / Bölge / Pusula", "Çatı / seçmenlerin kayıtlı olduğu yer / ayrı bir oylama (bkz. 4. bölüm)."],
              ["Seçmen listesi", "Bir bölgede oy verebilecek cüzdan adreslerinin listesi."],
              ["CSV", "Satır satır yazılmış basit liste dosyası. Seçmen listesi bu biçimde yüklenir."],
-             ["Parmak izi (Merkle kökü)", "Bütün listeden üretilen kısa kod. Liste değişirse o da değişir."],
-             ["Kanıt (Merkle kanıtı)", "Bir adresin listede olduğunu gösteren birkaç satırlık veri."],
+             ["Seçmen kaydı", "Bir adresin hangi bölgede oy verebileceğini gösteren, akıllı sözleşmede saklanan kayıt."],
+             ["Parmak izi", "Bir verinin tamamından üretilen kısa kod. Veri değişirse o da değişir."],
              ["Kilit kuralı", "Seçim başlayınca ayarların artık değiştirilememesi."],
              ["Çift kayıt", "Aynı kişinin birden fazla bölgenin listesine eklenmesi."],
              ["Test", "Bilgisayarın programı otomatik olarak deneyip doğru çalıştığını kontrol etmesi."],
@@ -384,6 +383,6 @@ h += [P("10. Sözlük", h1),
 
 cikti = sys.argv[1]
 doc = SimpleDocTemplate(cikti, pagesize=A4, leftMargin=2.3 * cm, rightMargin=2.3 * cm, topMargin=2 * cm, bottomMargin=2 * cm,
-                        title="AçıkSandık – Projeyi Anlatan Belge (sürüm 0.2.0)", author="AçıkSandık Bitirme Projesi")
+                        title="AçıkSandık – Projeyi Anlatan Belge (sürüm 0.3.0)", author="AçıkSandık Bitirme Projesi")
 doc.build(h, onFirstPage=sayfa_alti, onLaterPages=sayfa_alti)
 print("tamam:", cikti)

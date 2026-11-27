@@ -1,18 +1,15 @@
-// Ölçeklenebilirlik analizi ve 3 yöntem karşılaştırması
+// Ölçeklenebilirlik analizi — sözleşmede saklanan seçmen listesi (sürüm 0.3.0)
 // -----------------------------------------------------------------------------
-// Soru 1: Seçmen listesini blokzincire kaydetmenin maliyeti, seçmen sayısı
-//         büyüdükçe nasıl artıyor? Üç yöntem karşılaştırılır:
-//           A) Klasik      – her adres sözleşmenin deposuna (kasaya) yazılır
-//           B) Bizim yöntem – adresler not (event) olarak yayınlanır + depoya tek parmak izi
-//           C) Yalnızca parmak izi – depoya tek parmak izi, liste zincir dışında (dosya) dağıtılır
-// Soru 2: Oy verme maliyeti, liste büyüdükçe nasıl değişiyor?
+// Soru 1: 10, 100, 500 ve 1000 seçmenlik bir listeyi sözleşmeye kaydetmek kaç gas?
+//         Liste TEK işlemde mi, yoksa parçalara bölünerek mi yüklenmeli?
+// Soru 2: Tek bir işleme en fazla kaç adres sığar (işlem başına gas üst sınırı)?
+// Soru 3: Oy verme maliyeti, liste büyüdükçe değişiyor mu?
 //
 // Sonuçlar docs/rapor/03-olceklenebilirlik.md dosyasına yazılır.
 // Çalıştırmak için (blockchain klasöründe):  npm run olcek
 // -----------------------------------------------------------------------------
 
 import { network } from "hardhat";
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,20 +18,20 @@ const { ethers, networkHelpers } = await network.getOrCreate();
 const { time } = networkHelpers;
 
 const GUN = 24 * 60 * 60;
-const PARCA = 500; // tek işlemde yayınlanan/eklenen adres sayısı
+const BOYUTLAR = [10, 100, 500, 1000];
+const PARCALAR = [500, 250]; // denenen parça büyüklükleri (adres/işlem)
+const ISLEM_SINIRI = 16_777_216; // EIP-7825: tek işlemin harcayabileceği en fazla gas (2^24)
+const BLOK_SINIRI = 45_000_000; // Ethereum ana ağı blok gas sınırı (ölçüm tarihi itibarıyla yaklaşık)
 const bicim = (n) => Math.round(Number(n)).toLocaleString("tr-TR");
+
+// Önceki yöntemin (sürüm 0.2.0: adresler yalnızca not olarak yayınlanır + Merkle kökü)
+// ölçülen değerleri; karşılaştırma için (docs/rapor/03, commit 370ea37).
+const ONCEKI = { adresBasina: 962, liste1000: 1_063_065, tipikOy1024: 98_798 };
 
 function sahteAdresler(adet, tohum) {
   return Array.from({ length: adet }, (_, i) =>
     ethers.getAddress(ethers.dataSlice(ethers.id(`${tohum}-${i}`), 0, 20)),
   );
-}
-const agacKur = (adresler) => StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]);
-function kanit(agac, adres) {
-  for (const [i, [a]] of agac.entries()) {
-    if (a.toLowerCase() === adres.toLowerCase()) return agac.getProof(i);
-  }
-  throw new Error("Adres listede yok");
 }
 async function gasOf(txPromise) {
   return (await (await txPromise).wait()).gasUsed;
@@ -42,170 +39,199 @@ async function gasOf(txPromise) {
 
 const hesaplar = await ethers.getSigners();
 const platform = await ethers.deployContract("OylamaPlatformu");
-const klasik = await ethers.deployContract("KlasikListe");
 
-// Ölçüm için tek bir seçim; her ölçüm kendi (yeni) bölgesinde yapılır.
 const simdi = await time.latest();
 const baslangic = simdi + 30 * GUN;
-await (await platform.secimOlustur("Ölçek Analizi", baslangic, baslangic + GUN)).wait();
+let sonSecim = 0;
 let sonBolge = 0;
-async function yeniBolge(ad) {
-  await (await platform.bolgeEkle(1, ad)).wait();
-  return ++sonBolge;
+
+/** Tek bölgeli yeni bir seçim + tüm bölgelerde geçerli bir pusula kurar. */
+async function yeniSecim(ad) {
+  await (await platform.secimOlustur(ad, baslangic, baslangic + GUN)).wait();
+  const secimId = ++sonSecim;
+  await (await platform.bolgeEkle(secimId, `${ad} – Bölge`)).wait();
+  const bolgeId = ++sonBolge;
+  await (await platform.pusulaEkle(secimId, `${ad} – Pusula`, 0, ["A", "B"], [])).wait();
+  const pusulaId = Number(await platform.pusulaSayisi());
+  return { secimId, bolgeId, pusulaId };
 }
 
-// Bizim yöntem (B): listeyi başlat + parça parça yayınla. Toplam gas ve parça gas'larını döndürür.
-async function bizimYontem(bolgeId, adresler) {
-  const agac = agacKur(adresler);
-  const baslat = await gasOf(platform.secmenListesiBaslat(bolgeId, agac.root, adresler.length));
-  const parcalar = [];
-  for (let i = 0; i < adresler.length; i += PARCA) {
-    parcalar.push(await gasOf(platform.secmenleriYayinla(bolgeId, adresler.slice(i, i + PARCA))));
+/**
+ * Listeyi verilen parça büyüklüğüyle yükler. Bir parça işlem sınırını aşarsa
+ * { sigmadi: true } döner. Aksi hâlde toplam gas, işlem sayısı ve en pahalı işlem.
+ */
+async function listeyiYukle(bolgeId, adresler, parca) {
+  const baslat = await gasOf(platform.secmenListesiBaslat(bolgeId, adresler.length));
+  const islemler = [];
+  for (let i = 0; i < adresler.length; i += parca) {
+    const dilim = adresler.slice(i, i + parca);
+    try {
+      islemler.push(await gasOf(platform.secmenleriYayinla(bolgeId, dilim)));
+    } catch (hata) {
+      return { sigmadi: true, neden: String(hata.shortMessage ?? hata.message).slice(0, 160) };
+    }
   }
-  const toplam = parcalar.reduce((a, b) => a + b, baslat);
-  return { agac, baslat, parcalar, toplam };
+  const toplam = islemler.reduce((a, b) => a + b, baslat);
+  return { baslat, islemler, toplam, islemSayisi: islemler.length + 1, enBuyuk: islemler.reduce((a, b) => (b > a ? b : a), 0n) };
 }
 
-// Klasik yöntem (A): adresleri depoya parça parça yaz.
-async function klasikYontem(bolgeId, adresler) {
-  const parcalar = [];
-  for (let i = 0; i < adresler.length; i += PARCA) {
-    parcalar.push(await gasOf(klasik.secmenleriEkle(bolgeId, adresler.slice(i, i + PARCA))));
+// ===========================================================================
+// SORU 1 — 10/100/500/1000 seçmen; tek işlem ve parçalı yükleme
+// ===========================================================================
+console.log("Soru 1: liste kayıt maliyetleri ölçülüyor...");
+const tablo = []; // { N, yontem, sonuc }
+const oyOrnekleri = []; // oy ölçümü için: { N, pusulaId, s1, s2 }
+let imza = 2; // hesaplar[2..] gerçek seçmen olarak kullanılır
+for (const N of BOYUTLAR) {
+  const yontemler = [{ ad: "Tek işlem", parca: N }, ...PARCALAR.filter((p) => p < N).map((p) => ({ ad: `${p}'lik parçalar`, parca: p }))];
+  for (const { ad, parca } of yontemler) {
+    const { bolgeId, pusulaId } = await yeniSecim(`N${N}-${ad}`);
+    // Oy ölçümü için her N'de ilk yöntemin listesine iki gerçek hesap konur
+    const gercek = ad === "Tek işlem" || (N > 500 && parca === 500) ? [hesaplar[imza], hesaplar[imza + 1]] : [];
+    const adresler = [...gercek.map((h) => h.address), ...sahteAdresler(N - gercek.length, `N${N}-${parca}`)];
+    const sonuc = await listeyiYukle(bolgeId, adresler, parca);
+    tablo.push({ N, yontem: ad, parca, sonuc });
+    if (gercek.length && !sonuc.sigmadi) {
+      oyOrnekleri.push({ N, pusulaId, s1: gercek[0], s2: gercek[1] });
+      imza += 2;
+    }
+    console.log(`  ${N} seçmen, ${ad}: ${sonuc.sigmadi ? "SIĞMADI" : bicim(sonuc.toplam) + " gas"}`);
   }
-  return { parcalar, toplam: parcalar.reduce((a, b) => a + b, 0n) };
 }
 
 // ===========================================================================
-// SORU 1 — Liste kayıt maliyeti
+// SORU 2 — Tek işleme kaç adres sığar?
 // ===========================================================================
-console.log("Soru 1: liste kayıt maliyeti ölçülüyor...");
-const olculenler = {}; // N → { A, B, C }
-for (const N of [10, 1000]) {
-  const adresler = sahteAdresler(N, `liste-${N}`);
-  const A = await klasikYontem(100 + N, adresler);
-  const B = await bizimYontem(await yeniBolge(`B-${N}`), adresler);
-  // C: yalnızca parmak izi + sayı (adres yayını yok)
-  const C = await gasOf(platform.secmenListesiBaslat(await yeniBolge(`C-${N}`), B.agac.root, N));
-  olculenler[N] = { A: A.toplam, B: B.toplam, C };
+console.log("Soru 2: işlem başına adres sınırı ölçülüyor...");
+// Sayaç önceden başlamış (ilk olmayan) parçalarla marjinal adres maliyeti ölçülür.
+const { bolgeId: olcBolge } = await yeniSecim("Sınır ölçümü");
+await (await platform.secmenListesiBaslat(olcBolge, 2000)).wait();
+await (await platform.secmenleriYayinla(olcBolge, sahteAdresler(1, "sinir-ilk"))).wait();
+const g250 = await gasOf(platform.secmenleriYayinla(olcBolge, sahteAdresler(250, "sinir-250")));
+const g500 = await gasOf(platform.secmenleriYayinla(olcBolge, sahteAdresler(500, "sinir-500")));
+const marjinal = Number(g500 - g250) / 250;
+const sabit = Number(g500) - 500 * marjinal;
+const azami = Math.floor((ISLEM_SINIRI - sabit) / marjinal);
+// Hesabı doğrula: azami adres sığmalı (ilk parça biraz daha pahalı olduğundan güvenli taraf: azami - 5)
+const { bolgeId: dogrulaBolge } = await yeniSecim("Sınır doğrulama");
+await (await platform.secmenListesiBaslat(dogrulaBolge, azami + 50)).wait();
+await (await platform.secmenleriYayinla(dogrulaBolge, sahteAdresler(1, "dogrula-ilk"))).wait();
+let azamiDogrulama;
+try {
+  azamiDogrulama = await gasOf(platform.secmenleriYayinla(dogrulaBolge, sahteAdresler(azami - 5, "dogrula-azami")));
+} catch (hata) {
+  azamiDogrulama = `başarısız: ${String(hata.shortMessage ?? hata.message).slice(0, 120)}`;
+}
+// Ağın gerçekten sınırı uygulayıp uygulamadığı: sınırı aşan tek işlem denenir
+const { bolgeId: asimBolge } = await yeniSecim("Sınır aşımı");
+await (await platform.secmenListesiBaslat(asimBolge, azami + 100)).wait();
+let asimSonucu;
+try {
+  const g = await gasOf(platform.secmenleriYayinla(asimBolge, sahteAdresler(azami + 100, "asim")));
+  asimSonucu = { reddedildi: false, gas: g };
+} catch (hata) {
+  asimSonucu = { reddedildi: true, neden: String(hata.shortMessage ?? hata.message).slice(0, 160) };
 }
 
-// 1.000.000 seçmen: tam dolu 500'lük parçaların ölçülen maliyetinden hesaplanır
-const tamParcaA = (await klasikYontem(999, sahteAdresler(PARCA, "tam-a"))).parcalar[0];
-const tamParcaBolge = await yeniBolge("B-tam");
-const tamB = await bizimYontem(tamParcaBolge, sahteAdresler(2 * PARCA, "tam-b"));
-const tamParcaB = tamB.parcalar[1]; // ikinci parça: sayaç zaten başlamış (tipik parça)
-const baslatB = tamB.baslat;
-const MILYON = 1_000_000;
-const parcaSayisi = MILYON / PARCA;
-const hesaplanan = {
-  A: tamParcaA * BigInt(parcaSayisi),
-  B: baslatB + tamParcaB * BigInt(parcaSayisi),
-  C: olculenler[1000].C,
-};
-
 // ===========================================================================
-// SORU 2 — Oy verme maliyeti, liste büyüklüğüne göre
+// SORU 3 — Oy verme maliyeti liste büyüklüğüne göre
 // ===========================================================================
-console.log("Soru 2: liste büyüklüğüne göre oy verme maliyeti ölçülüyor (biraz sürebilir)...");
-const boyutlar = [2, 16, 256, 1024, 4096, 16384, 65536];
-const secmenler = hesaplar.slice(2, 2 + 2 * boyutlar.length);
-const oyBolgeleri = [];
-for (let k = 0; k < boyutlar.length; k++) {
-  const n = boyutlar[k];
-  const gercek = [secmenler[2 * k].address, secmenler[2 * k + 1].address];
-  const adresler = [...gercek, ...sahteAdresler(n - 2, `oy-${n}`)];
-  const bolgeId = await yeniBolge(`Oy-${n}`);
-  const { agac } = await bizimYontem(bolgeId, adresler);
-  oyBolgeleri.push({ n, bolgeId, agac });
-  console.log(`  ${n.toLocaleString("tr-TR")} kişilik liste hazır`);
-}
-await (await platform.pusulaEkle(1, "Ölçüm Pusulası", 0, ["A", "B"], [])).wait();
+console.log("Soru 3: oy verme maliyetleri ölçülüyor...");
 await time.increaseTo(baslangic);
-
 const oyOlcumleri = [];
-for (let k = 0; k < oyBolgeleri.length; k++) {
-  const { n, bolgeId, agac } = oyBolgeleri[k];
-  const s1 = secmenler[2 * k];
-  const s2 = secmenler[2 * k + 1];
-  // 1. oy: bu bölgenin sayaçlarını başlatır (ısınma, ölçülmez)
-  await (await platform.connect(s1).oyVer(1, bolgeId, 0, kanit(agac, s1.address))).wait();
-  // 2. oy: tipik oy (ölçülür)
-  const k2 = kanit(agac, s2.address);
-  const gas = await gasOf(platform.connect(s2).oyVer(1, bolgeId, 0, k2));
-  oyOlcumleri.push({ n, adim: k2.length, gas });
+for (const { N, pusulaId, s1, s2 } of oyOrnekleri) {
+  const ilk = await gasOf(platform.connect(s1).oyVer(pusulaId, 0)); // pusuladaki ilk oy
+  const tipik = await gasOf(platform.connect(s2).oyVer(pusulaId, 0)); // sayaçlar başlamış
+  oyOlcumleri.push({ N, ilk, tipik });
 }
-
-// Kanıt adımı başına ek maliyet (en küçük kareler ile doğru uydurma)
-const xs = oyOlcumleri.map((o) => o.adim);
-const ys = oyOlcumleri.map((o) => Number(o.gas));
-const ort = (a) => a.reduce((p, c) => p + c, 0) / a.length;
-const mx = ort(xs), my = ort(ys);
-const egim = xs.reduce((p, x, i) => p + (x - mx) * (ys[i] - my), 0) / xs.reduce((p, x) => p + (x - mx) ** 2, 0);
-const kesisim = my - egim * mx;
-const tahmin = (adim) => kesisim + egim * adim;
 
 // ===========================================================================
 // RAPOR
 // ===========================================================================
-const oran = (a, b) => (Number(a) / Number(b)).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
-const satir = (etiket, v, olcum) =>
-  `| ${etiket} | ${bicim(v.A)} | ${bicim(v.B)} | ${bicim(v.C)} | ${oran(v.A, v.B)} kat | ${olcum} |`;
+const surum = await platform.SURUM();
+const kayit = (N, yontem) => tablo.find((t) => t.N === N && t.yontem === yontem)?.sonuc;
+const tekIslem1000 = kayit(1000, "Tek işlem");
+const parca500_1000 = kayit(1000, "500'lik parçalar");
+const yuzde = (a, b) => ((Number(a) / Number(b)) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 0 });
 
-const md = `# Ölçeklenebilirlik Analizi ve Seçmen Listesi Yöntemlerinin Karşılaştırılması
+const satirlar = tablo
+  .map(({ N, yontem, sonuc }) =>
+    sonuc.sigmadi
+      ? `| ${bicim(N)} | ${yontem} | — | — | **Sığmaz** (işlem sınırı aşılır) | — |`
+      : `| ${bicim(N)} | ${yontem} | ${sonuc.islemSayisi} | ${bicim(sonuc.toplam)} | ${bicim(sonuc.enBuyuk)} (sınırın %${yuzde(sonuc.enBuyuk, ISLEM_SINIRI)} kadarı) | ${bicim(Number(sonuc.toplam) / N)} |`,
+  )
+  .join("\n");
+
+const md = `# Ölçeklenebilirlik Analizi — Sözleşmede Saklanan Seçmen Listesi
 
 > Bu dosya \`blockchain/scripts/olceklenebilirlik.js\` tarafından otomatik üretilmiştir. Yeniden üretmek için \`blockchain\` klasöründe \`npm run olcek\` çalıştırın.
 >
-> Ölçüm tarihi: ${new Date().toLocaleDateString("tr-TR")} · Sözleşme sürümü: ${await platform.SURUM()} · Solidity 0.8.28 (optimizasyon açık) · Hardhat yerel ağı · Parça büyüklüğü: ${PARCA} adres/işlem
+> Ölçüm tarihi: ${new Date().toLocaleDateString("tr-TR")} · Sözleşme sürümü: ${surum} · Solidity 0.8.28 (optimizasyon açık) · Hardhat yerel ağı
+
+Sürüm 0.3.0'dan itibaren oy hakkının **tek kaynağı** sözleşmenin deposundaki seçmen kayıtlarıdır: her adres, kayıtlı olduğu bölgeyle birlikte sözleşmeye yazılır ve oy verilirken bu kayıt okunur. (Önceki sürümdeki Merkle kökü/kanıtı kaldırılmıştır.) Bu rapor, bu tasarımın maliyetini ölçer.
 
 ## Sonuç
 
-- **Bizim yöntemimiz (B), seçmen listesini klasik yönteme (A) göre yaklaşık ${oran(hesaplanan.A, hesaplanan.B)} kat daha ucuza kaydeder** ve listeyi yine de herkese açık tutar.
-- **Oy verme maliyeti liste büyüklüğünden neredeyse bağımsızdır:** liste ${bicim(boyutlar[0])} kişiden ${bicim(boyutlar.at(-1))} kişiye (${bicim(boyutlar.at(-1) / boyutlar[0])} kat) büyüdüğünde bir oyun maliyeti yalnızca %${(((ys.at(-1) - ys[0]) / ys[0]) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} artmıştır.
+- **Adres başına kayıt maliyeti ≈ ${bicim(marjinal)} gas**'tır ve liste büyüdükçe sabit kalır; liste başına ek olarak bir kez ≈ ${bicim(kayit(10, "Tek işlem")?.baslat ?? 0)} gas'lık "listeyi başlatma" işlemi vardır.
+- **Tek bir işleme en fazla ≈ ${bicim(azami)} adres sığar** (işlem başına ${bicim(ISLEM_SINIRI)} gas sınırı, EIP-7825). Bu yüzden **1.000 kişilik liste tek işlemde yüklenemez**; liste parçalara bölünmelidir.
+- **Önerilen parça büyüklüğü: 500 adres/işlem.** 500'lük bir parça ≈ ${bicim(parca500_1000?.enBuyuk ?? 0)} gas harcar: sınırın %${yuzde(parca500_1000?.enBuyuk ?? 0, ISLEM_SINIRI)}'i. Bu, sınıra yaklaşmadan pay bırakır ve bir bloğa (≈ ${bicim(BLOK_SINIRI)} gas) birden çok parça sığar. Parçalara bölmek toplam maliyeti neredeyse değiştirmez (işlem başına yalnızca ≈ 21.000 gas'lık sabit ücret eklenir).
+- **Parçalı yükleme güvenlidir:** her parça ya bütünüyle kaydedilir ya da hiç kaydedilmez; aynı adres ikinci kez eklenemez; liste tamamlanmadan (yüklenen = beyan edilen sayı) seçimde hiç kimse oy veremez.
+- **Oy verme maliyeti liste büyüklüğünden bağımsızdır** (tipik oy ≈ ${bicim(oyOlcumleri[0]?.tipik ?? 0)} gas): oy hakkı tek bir kayıt okumasıyla kontrol edilir.
 
 ## 1. Seçmen listesini kaydetmenin maliyeti (gas)
 
-| Yöntem | Açıklama |
-|---|---|
-| **A) Klasik** | Her adres sözleşmenin kalıcı deposuna (kasaya) tek tek yazılır. Benzer projelerin çoğu bu yöntemi kullanır. |
-| **B) Bizim yöntem** | Adresler yalnızca **not (event)** olarak yayınlanır; depoya tek bir **parmak izi** (Merkle kökü) ve seçmen sayısı yazılır. Liste herkese açıktır ve denetlenebilir. |
-| **C) Yalnızca parmak izi** | Depoya yalnızca parmak izi yazılır; liste zincir dışında (ör. dosya olarak) dağıtılır. En ucuzudur ama liste zincirde görünmez, denetim ve "oy verebileceğim pusulalar" özelliği dosyaya bağımlı kalır. |
+"Toplam" sütunu, listeyi başlatma işlemi dahil tüm işlemlerin toplamıdır. "En pahalı işlem" tek bir işlemin harcadığı en yüksek gas'tır; bunun işlem sınırının (${bicim(ISLEM_SINIRI)}) altında kalması gerekir.
 
-| Seçmen sayısı | A) Klasik | B) Bizim yöntem | C) Yalnız parmak izi | A / B | Nasıl elde edildi |
-|---|---:|---:|---:|---:|---|
-${satir("10", olculenler[10], "ölçüldü")}
-${satir("1.000", olculenler[1000], "ölçüldü")}
-${satir("1.000.000", hesaplanan, `ölçülen ${PARCA}'lük parça maliyetinden hesaplandı`)}
+| Seçmen | Yükleme biçimi | İşlem sayısı | Toplam gas | En pahalı işlem | Seçmen başına |
+|---:|---|---:|---:|---:|---:|
+${satirlar}
 
-**Birim maliyetler** (tam dolu ${PARCA}'lük parçalardan ölçülmüştür):
+${tekIslem1000?.sigmadi ? `> 1.000 seçmenin tek işlemde yüklenmesi denendi ve **reddedildi**: \`${tekIslem1000.neden}\`` : `> Not: Bu ölçümde 1.000 seçmen tek işlemde kabul edildi (${bicim(tekIslem1000?.toplam ?? 0)} gas). Yerel ağ işlem sınırını uygulamıyorsa gerçek ağda bu işlem reddedilir; bkz. Bölüm 2.`}
 
-| | Gas |
+## 2. Tek işlem mi, parçalara bölmek mi?
+
+| Ölçüm | Değer |
 |---|---:|
-| A) Klasik — adres başına | ${bicim(Number(tamParcaA) / PARCA)} |
-| B) Bizim yöntem — adres başına | ${bicim(Number(tamParcaB) / PARCA)} |
-| B) Listeyi başlatma (liste başına bir kez) | ${bicim(baslatB)} |
+| Adres başına marjinal maliyet (250'lik ve 500'lük parçalardan) | ${bicim(marjinal)} gas |
+| Parça başına sabit maliyet (işlem ücreti + sayaç güncelleme) | ≈ ${bicim(sabit)} gas |
+| İşlem başına gas sınırı (EIP-7825) | ${bicim(ISLEM_SINIRI)} gas |
+| **Tek işleme sığan en fazla adres (hesap)** | **≈ ${bicim(azami)}** |
+| Doğrulama: ${bicim(azami - 5)} adreslik tek parça | ${typeof azamiDogrulama === "bigint" ? `${bicim(azamiDogrulama)} gas (sınırın %${yuzde(azamiDogrulama, ISLEM_SINIRI)} kadarı) — sığdı` : azamiDogrulama} |
+| Sınırı aşan ${bicim(azami + 100)} adreslik tek işlem | ${asimSonucu.reddedildi ? "ağ tarafından **reddedildi**" : `yerel ağda kabul edildi (${bicim(asimSonucu.gas)} gas) — gerçek ağda reddedilir`} |
 
-**Neden bu kadar fark var?** Ethereum'da kalıcı depoya yeni bir değer yazmak en pahalı işlemlerden biridir. Klasik yöntem bunu her seçmen için bir kez yapar. Bizim yöntem ise adresleri yalnızca işlem verisi ve not olarak taşır; depoya liste başına yalnızca birkaç değer yazar. Liste yine zincirde herkese açık kalır; tek fark, sözleşmenin bu notları okuyamamasıdır. Bu yüzden oy verirken seçmen, listede olduğunu Merkle kanıtıyla gösterir.
+**Değerlendirme:**
 
-**C neden seçilmedi?** C en ucuz yöntemdir, ancak liste zincirde görünmediği için gözlemciler listeyi denetleyemez ve seçmenin hangi pusulalarda oy verebileceğini site kendiliğinden bulamaz (proje planı, Bölüm 6). Şeffaflık projenin temel amacı olduğu için B tercih edilmiştir.
+- **Tek işlem** yalnızca küçük listelerde (≈ ${bicim(azami)} adrese kadar) mümkündür. Sınıra yakın bir işlem, gas tahmininde küçük bir sapmada bile reddedilebilir ve reddedilirse ödenen ücret boşa gider. Bu yüzden önerilmez.
+- **500'lük parçalar** sınırın yaklaşık %${yuzde(parca500_1000?.enBuyuk ?? 0, ISLEM_SINIRI)}'ini kullanır; pay bırakır, işlem sayısını düşük tutar. Proje bu değeri kullanır (\`PARCA = 500\`: görevli paneli ve demo betikleri).
+- **250'lik parçalar** da güvenlidir; işlem sayısı iki katına çıkar, toplam maliyet yalnızca işlem başına sabit ücret kadar artar. Blokların dolu olduğu yoğun bir ağda daha küçük parçalar daha kolay bloğa girer.
+- Parçalar sırayla gönderilir. Yarıda kalırsa görevli kaldığı yerden devam eder; zaten kayıtlı bir adresi tekrar göndermek işlemi bütünüyle reddeder (\`SecmenZatenKayitli\`), böylece hiçbir adres iki kez sayılmaz.
 
-## 2. Oy verme maliyeti, liste büyüklüğüne göre
+## 3. Oy verme maliyeti, liste büyüklüğüne göre
 
-Her satırda, o büyüklükteki listeye kayıtlı bir seçmenin **tipik oyu** (bölgedeki ilk oy değil) ölçülmüştür.
-
-| Listedeki seçmen | Kanıt uzunluğu (adım) | Bir oyun maliyeti (gas) |
+| Listedeki seçmen | Pusuladaki ilk oy | Tipik oy |
 |---:|---:|---:|
-${oyOlcumleri.map((o) => `| ${bicim(o.n)} | ${o.adim} | ${bicim(o.gas)} |`).join("\n")}
-| 1.000.000 *(hesaplanan)* | 20 | ≈ ${bicim(tahmin(20))} |
-| 10.000.000 *(hesaplanan)* | 24 | ≈ ${bicim(tahmin(24))} |
+${oyOlcumleri.map((o) => `| ${bicim(o.N)} | ${bicim(o.ilk)} | ${bicim(o.tipik)} |`).join("\n")}
 
-- Kanıtın her adımı oy maliyetine yaklaşık **${bicim(egim)} gas** ekler (ölçümlere uydurulan doğrunun eğimi).
-- Liste **2 katına** çıktığında kanıta yalnızca **1 adım** eklenir. Bu yüzden maliyet seçmen sayısıyla değil, onun **logaritmasıyla** artar.
-- Hesaplanan satırlar, ölçülen değerlere uydurulan doğrudan (oy maliyeti ≈ ${bicim(kesisim)} + ${bicim(egim)} × adım) elde edilmiştir.
+Oy hakkı, seçmenin adresine karşılık gelen **tek bir kayıt** okunarak kontrol edilir. Bu yüzden oy maliyeti seçmen sayısından bağımsızdır; önceki sürümdeki gibi kanıt uzunluğuna bağlı bir artış yoktur.
+
+## 4. Önceki yöntemle karşılaştırma (sürüm 0.2.0)
+
+| | Sürüm 0.2.0 (not + Merkle kökü) | Sürüm ${surum} (sözleşmede kayıt) |
+|---|---:|---:|
+| Adres başına kayıt | ${bicim(ONCEKI.adresBasina)} gas | ${bicim(marjinal)} gas |
+| 1.000 kişilik liste (toplam) | ${bicim(ONCEKI.liste1000)} gas | ${bicim(parca500_1000?.toplam ?? 0)} gas |
+| Tipik oy (≈1.000 kişilik liste) | ${bicim(ONCEKI.tipikOy1024)} gas | ${bicim(oyOlcumleri.find((o) => o.N === 1000)?.tipik ?? 0)} gas |
+| Oy hakkının kaynağı | Merkle kökü (listeden bağımsız yazılabilir) | Sözleşmedeki adres kaydı (tek kaynak) |
+| Görevli, listede görünmeyen bir adrese oy hakkı verebilir mi? | **Evet** (köke gizli adres eklenebiliyordu) | **Hayır** (kayıt = yayınlanan not; test: \`SecmenKaydiGuvenlik.test.js\`) |
+| Aynı adresin iki bölgeye kaydı | Yalnızca tespit edilebiliyordu | Sözleşme reddeder |
+
+Liste yükleme maliyeti yaklaşık **${(marjinal / ONCEKI.adresBasina).toLocaleString("tr-TR", { maximumFractionDigits: 0 })} kat** artmıştır; karşılığında oy hakkının tek ve denetlenebilir bir kaynağı vardır. Oy verme ise biraz ucuzlamıştır. Liste yükleme seçim başına bir kez, görevli tarafından yapılır; oy verme ise her seçmen tarafından yapılır.
 
 ## Sınırlar
 
-- 1.000.000 ve 10.000.000 satırları doğrudan ölçülmemiş, ölçülen birim maliyetlerden **hesaplanmıştır**. Hesap, birim maliyetin liste büyüdükçe sabit kaldığı varsayımına dayanır; ölçülen aralıkta bu varsayım doğrulanmıştır.
-- Çok büyük listelerde asıl darboğaz zincir değil, **tarayıcının** listeyi okuyup kanıt üretmesidir. Bu, proje planındaki "bilinen sınırlar" arasındadır; bölgelere bölmek her bölgenin listesini küçülterek bunu hafifletir.
+- Ölçümler Hardhat yerel ağında yapılmıştır; gas miktarları gerçek ağla aynıdır, ama ücret (gas fiyatı) ağa ve zamana göre değişir. Bu rapor ücret hesabı yapmaz.
+- Blok gas sınırı (≈ ${bicim(BLOK_SINIRI)}) ağın ayarıdır ve zamanla değişebilir; 500'lük parça seçimi buna değil, işlem başına sınıra (${bicim(ISLEM_SINIRI)}) göre yapılmıştır.
+- Çok büyük listelerde (ör. 1.000.000 seçmen) yükleme ≈ ${bicim((1_000_000 * marjinal) / 1e9)} milyar gas ve ${bicim(1_000_000 / 500)} işlem gerektirir. Bu, gerçek ağda yüksek bir maliyettir; proje bu ölçeği hedeflememektedir (bkz. proje planı, bilinen sınırlar).
 `;
 
 const buDosya = dirname(fileURLToPath(import.meta.url));
@@ -215,11 +241,18 @@ writeFileSync(hedef, md, "utf8");
 
 console.log("\nListe kaydı (gas):");
 console.table(
-  Object.entries({ "10": olculenler[10], "1.000": olculenler[1000], "1.000.000 (hesap)": hesaplanan }).map(([n, v]) => ({
-    secmen: n, A_klasik: bicim(v.A), B_bizim: bicim(v.B), C_kok: bicim(v.C), A_bolu_B: oran(v.A, v.B),
+  tablo.map(({ N, yontem, sonuc }) => ({
+    secmen: N,
+    yontem,
+    islem: sonuc.sigmadi ? "-" : sonuc.islemSayisi,
+    toplam: sonuc.sigmadi ? "SIĞMADI" : bicim(sonuc.toplam),
+    en_pahali: sonuc.sigmadi ? "-" : bicim(sonuc.enBuyuk),
+    secmen_basina: sonuc.sigmadi ? "-" : bicim(Number(sonuc.toplam) / N),
   })),
 );
+console.log(`Marjinal ≈ ${bicim(marjinal)} gas/adres · sabit ≈ ${bicim(sabit)} · tek işleme en fazla ≈ ${bicim(azami)} adres`);
+console.log(`Doğrulama (${azami - 5} adres): ${typeof azamiDogrulama === "bigint" ? bicim(azamiDogrulama) : azamiDogrulama}`);
+console.log(`Sınır aşımı (${azami + 100} adres): ${asimSonucu.reddedildi ? "REDDEDİLDİ: " + asimSonucu.neden : "kabul edildi " + bicim(asimSonucu.gas)}`);
 console.log("Oy verme (gas):");
-console.table(oyOlcumleri.map((o) => ({ secmen: bicim(o.n), adim: o.adim, gas: bicim(o.gas) })));
-console.log(`Adım başına ≈ ${bicim(egim)} gas · 1M seçmen ≈ ${bicim(tahmin(20))} gas`);
+console.table(oyOlcumleri.map((o) => ({ secmen: o.N, ilk: bicim(o.ilk), tipik: bicim(o.tipik) })));
 console.log(`\nRapor yazıldı: ${hedef}`);

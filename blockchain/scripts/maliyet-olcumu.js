@@ -11,7 +11,6 @@
 // -----------------------------------------------------------------------------
 
 import { network } from "hardhat";
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,16 +36,6 @@ function sahteAdresler(adet, tohum) {
   );
 }
 
-function agacKur(adresler) {
-  return StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]);
-}
-
-function kanit(agac, adres) {
-  for (const [i, [a]] of agac.entries()) {
-    if (a.toLowerCase() === adres.toLowerCase()) return agac.getProof(i);
-  }
-  throw new Error("Adres listede yok: " + adres);
-}
 
 const hesaplar = await ethers.getSigners();
 const [yonetici, gorevli] = hesaplar;
@@ -98,40 +87,40 @@ const CB = 2; // 5 seçenekli, tüm bölgelerde geçerli pusula
 // ---------------------------------------------------------------------------
 // Ankara listesi: 10 gerçek seçmen + 990 sahte adres = 1000 seçmen
 const ankaraListesi = [...secmenler.map((s) => s.address), ...sahteAdresler(990, "ankara")];
-const ankaraAgaci = agacKur(ankaraListesi);
-
-await olc("Seçmen listesi", "Listeyi başlatma (parmak izi + sayı)", platform.connect(gorevli).secmenListesiBaslat(ANKARA, ankaraAgaci.root, ankaraListesi.length));
+await olc("Seçmen listesi", "Listeyi başlatma (seçmen sayısı)", platform.connect(gorevli).secmenListesiBaslat(ANKARA, ankaraListesi.length));
 
 // Adres yayını: farklı parça büyüklüklerinin maliyeti
 const parcalar = [1, 10, 100, 389, 500]; // toplam 1000
 let konum = 0;
 for (const adet of parcalar) {
   const parca = ankaraListesi.slice(konum, konum + adet);
-  await olc("Seçmen listesi", `Adres yayınlama – ${adet} adres tek işlemde`, platform.connect(gorevli).secmenleriYayinla(ANKARA, parca), `adres başına ≈ ${0}`);
+  await olc("Seçmen listesi", `Adres kaydı – ${adet} adres tek işlemde`, platform.connect(gorevli).secmenleriYayinla(ANKARA, parca), `adres başına ≈ ${0}`);
   konum += adet;
 }
 // Adres başına maliyeti hesapla
 for (const s of sonuclar) {
-  const m = s.islem.match(/^Adres yayınlama – (\d+) adres/);
+  const m = s.islem.match(/^Adres kaydı – (\d+) adres/);
   if (m) s.not = `adres başına ≈ ${Math.round(Number(s.gas) / Number(m[1])).toLocaleString("tr-TR")}`;
 }
-// İlk parça, "yayınlanan sayısı" sayacını sıfırdan yazdığı için ek maliyet taşır
-const ilkParca = sonuclar.find((s) => s.islem.startsWith("Adres yayınlama – 1 adres"));
-ilkParca.not += " (ilk parça: sayaç sıfırdan yazılır, bkz. not)";
+// İlk parça, "kayıtlı sayısı" sayacını sıfırdan yazdığı için ek maliyet taşır
+const ilkParca = sonuclar.find((s) => s.islem.startsWith("Adres kaydı – 1 adres"));
+ilkParca.not += " (ilk parça: sayaç sıfırdan yazılır)";
 
 // ---------------------------------------------------------------------------
-// 6) Oy verme (1000 kişilik listede, kanıt uzunluğu = 10)
+// 6) Oy verme (1000 kişilik listede; oy hakkı sözleşmedeki kayıttan okunur)
 // ---------------------------------------------------------------------------
+// Seçimin tüm bölgelerinin listesi tamam olmalı: İzmir'e de küçük bir liste yüklenir
+await (await platform.secmenListesiBaslat(2, 1)).wait();
+await (await platform.secmenleriYayinla(2, [ethers.getAddress(ethers.dataSlice(ethers.id("izmir-0"), 0, 20))])).wait();
 await time.increaseTo(baslangic);
-const kanitUzunlugu = kanit(ankaraAgaci, secmenler[0].address).length;
 
-await olc("Oy verme", "Oy verme – pusuladaki İLK oy", platform.connect(secmenler[0]).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, secmenler[0].address)), `1000 kişilik liste, kanıt ${kanitUzunlugu} adım`);
-await olc("Oy verme", "Oy verme – aynı adaya sonraki oy", platform.connect(secmenler[1]).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, secmenler[1].address)), "tipik oy");
-await olc("Oy verme", "Oy verme – henüz oy almamış adaya ilk oy", platform.connect(secmenler[2]).oyVer(CB, ANKARA, 3, kanit(ankaraAgaci, secmenler[2].address)), "");
-await olc("Oy verme", "Oy verme – aynı seçmen ikinci pusulada", platform.connect(secmenler[0]).oyVer(1, ANKARA, 0, kanit(ankaraAgaci, secmenler[0].address)), "o pusulanın da ilk oyu olduğu için ilk oy maliyetinde");
+await olc("Oy verme", "Oy verme – pusuladaki İLK oy", platform.connect(secmenler[0]).oyVer(CB, 0), "1000 kişilik liste");
+await olc("Oy verme", "Oy verme – aynı adaya sonraki oy", platform.connect(secmenler[1]).oyVer(CB, 0), "tipik oy");
+await olc("Oy verme", "Oy verme – henüz oy almamış adaya ilk oy", platform.connect(secmenler[2]).oyVer(CB, 3), "");
+await olc("Oy verme", "Oy verme – aynı seçmen ikinci pusulada", platform.connect(secmenler[0]).oyVer(1, 0), "o pusulanın da ilk oyu olduğu için ilk oy maliyetinde");
 
 // ---------------------------------------------------------------------------
-// 7) Gizli oy (kapalı zarf): aynı 1000 kişilik liste, aynı kanıt uzunluğu
+// 7) Gizli oy (kapalı zarf): aynı 1000 kişilik liste
 // ---------------------------------------------------------------------------
 const simdi2 = await time.latest();
 const gBaslangic = simdi2 + GUN;
@@ -142,7 +131,7 @@ await (await platform.bolgeEkle(gizliSecim, "Gizli Bölge")).wait();
 const gBolge = Number((await platform.secimBolgeleri(gizliSecim))[0]);
 await (await platform.pusulaEkle(gizliSecim, "Başkan", 0, secenekler(5), [])).wait();
 const gPusula = Number((await platform.secimPusulalari(gizliSecim))[0]);
-await (await platform.secmenListesiBaslat(gBolge, ankaraAgaci.root, ankaraListesi.length)).wait();
+await (await platform.secmenListesiBaslat(gBolge, ankaraListesi.length)).wait();
 for (let i = 0; i < ankaraListesi.length; i += 500) {
   await (await platform.secmenleriYayinla(gBolge, ankaraListesi.slice(i, i + 500))).wait();
 }
@@ -156,8 +145,8 @@ for (let i = 0; i < 3; i++) {
   await olc(
     "Gizli oy",
     i === 0 ? "Zarf atma – pusuladaki İLK zarf" : "Zarf atma – sonraki zarf",
-    platform.connect(secmenler[i]).zarfAt(gPusula, gBolge, zarf, kanit(ankaraAgaci, secmenler[i].address)),
-    i === 0 ? `1000 kişilik liste, kanıt ${kanitUzunlugu} adım` : "tipik zarf",
+    platform.connect(secmenler[i]).zarfAt(gPusula, zarf),
+    i === 0 ? "1000 kişilik liste" : "tipik zarf",
   );
 }
 await time.increaseTo(gBitis);
@@ -166,7 +155,7 @@ for (const [i, z] of zarflar.entries()) {
     "Gizli oy",
     ["Zarf açma – pusuladaki İLK açılış", "Zarf açma – aynı adaya sonraki", "Zarf açma – henüz oy almamış adaya ilk"][i],
     platform.zarfAc(gPusula, z.secmen, z.secenekNo, z.sifre),
-    i === 1 ? "tipik açılış; kanıt gerekmez (zarf zaten listedeki seçmene ait)" : "",
+    i === 1 ? "tipik açılış (zarf zaten kayıtlı seçmene ait)" : "",
   );
 }
 
@@ -197,17 +186,17 @@ md += `
 ## Ölçüm senaryosu
 
 - Bir seçim, 2 bölge (Ankara 1, İzmir 1), 4 pusula kurulmuştur.
-- Ankara 1 bölgesine **1000 kişilik** bir seçmen listesi yüklenmiştir (10 gerçek test hesabı + 990 sahte adres). Liste 5 parçada (1 + 10 + 100 + 389 + 500 adres) yayınlanmıştır.
-- Oylar 1000 kişilik listeye karşı Merkle kanıtıyla verilmiştir (kanıt uzunluğu: ${kanitUzunlugu} adım).
+- Ankara 1 bölgesine **1000 kişilik** bir seçmen listesi yüklenmiştir (10 gerçek test hesabı + 990 sahte adres). Liste 5 parçada (1 + 10 + 100 + 389 + 500 adres) sözleşmeye kaydedilmiştir.
+- Oy hakkı sözleşmedeki adres kaydından okunur (sürüm 0.3.0; Merkle kanıtı yoktur).
 
 ## Okuma notları
 
 - **Sözleşmenin yüklenmesi** platform başına bir kez yapılır; sonraki tüm seçimler aynı sözleşmeyi kullanır.
 - **İlk oy neden daha pahalı?** Ethereum'da boş bir kayıt alanına ilk kez değer yazmak, dolu bir alanı güncellemekten çok daha pahalıdır. Bir pusuladaki ilk oy, sayaçları sıfırdan başlattığı için daha fazla gas harcar.
-- **Adres yayınlama** maliyeti adres sayısıyla doğru orantılıdır; parça büyüdükçe işlem başına sabit maliyet paylaşıldığı için adres başına maliyet düşer ve büyük parçalarda **adres başına yaklaşık 1.000 gas**'a iner. Listenin ilk parçası, "yayınlanan adres sayısı" sayacını sıfırdan yazdığı için (yukarıdaki "ilk oy" ile aynı nedenle) ek maliyet taşır; bu yüzden 1 adreslik ilk parça 10 adreslik ikinci parçadan pahalı görünür.
-- **Tipik bir oy** (sayaçları zaten başlamış bir pusulada) yaklaşık **98.800 gas** harcar. Pusula başına yalnızca ilk birkaç oy daha pahalıdır. (Sürüm 0.2.0 ile oy başına ≈2.300 gas arttı: sözleşme her oyda seçimin gizli oylu olup olmadığına bakar.)
-- **Gizli oy** iki işlemden oluşur: oylama sırasında *zarf atma* (liste kanıtı burada kontrol edilir) ve oylama bitince *zarf açma* (sayım burada yapılır). Seçmen başına toplam maliyet açık oydan yüksektir; karşılığında oylama sürerken ara sonuç hiç kimse tarafından görülemez. Tipik değerlerle seçmen başına gizli oy ≈ 130.900 (zarf) + 84.800 (açma) ≈ **215.700 gas**, açık oyun (≈98.800) yaklaşık **2,2 katı**.
-- **Oy verme** maliyeti seçmen listesinin büyüklüğünden neredeyse bağımsızdır: liste 2 katına çıktığında kanıta yalnızca 1 adım eklenir. Bunun ayrıntılı ölçümü ölçeklenebilirlik analizinde yapılmıştır.
+- **Adres kaydı** maliyeti adres sayısıyla doğru orantılıdır. Sürüm 0.3.0'da her adres sözleşmenin deposuna yazılır (oy hakkının tek kaynağı); bu yüzden adres başına maliyet, yalnızca not yayınlayan eski sürüme göre yaklaşık 24 kat yüksektir (≈1.000 → ≈23.800 gas). Ayrıntı ve 10/100/500/1000 seçmen ölçümü: [ölçeklenebilirlik analizi](03-olceklenebilirlik.md).
+- **Tipik bir oy** (sayaçları zaten başlamış bir pusulada) yaklaşık **90.300 gas** harcar. Pusula başına yalnızca ilk birkaç oy daha pahalıdır. (Sürüm 0.3.0 ile oy başına ≈8.500 gas azaldı: Merkle kanıtı doğrulanmıyor, oy hakkı tek bir kayıttan okunuyor.)
+- **Gizli oy** iki işlemden oluşur: oylama sırasında *zarf atma* (seçmen kaydı burada kontrol edilir) ve oylama bitince *zarf açma* (sayım burada yapılır). Seçmen başına toplam maliyet açık oydan yüksektir; karşılığında oylama sürerken ara sonuç hiç kimse tarafından görülemez. Tipik değerlerle seçmen başına gizli oy ≈ 122.400 (zarf) + 84.700 (açma) ≈ **207.100 gas**, açık oyun (≈90.300) yaklaşık **2,3 katı**.
+- **Oy verme** maliyeti seçmen listesinin büyüklüğünden bağımsızdır: oy hakkı tek bir kayıt okumasıyla kontrol edilir (kanıt yoktur). Ölçümü ölçeklenebilirlik analizindedir.
 `;
 
 const buDosya = dirname(fileURLToPath(import.meta.url));

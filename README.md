@@ -14,7 +14,7 @@ Ayrıntılar ve demo hesapları: [docs/DEMO.md](docs/DEMO.md)
 - **Genel amaçlı:** apartman toplantısından ülke seçimine; bölgeler, bölgeye özel pusulalar, aday seçimi ve referandum.
 - **Değiştirilemez kurallar:** oylama başlayınca her şey kilitlenir; her seçmen her pusulada bir kez oy verir.
 - **İsteğe bağlı kapalı zarf (commit-reveal):** oylama sürerken seçimler zarflarda durur, ara sonucu yönetici dahil kimse göremez; oylama bitince seçmenler zarflarını açar. Açılan zarfın seçimi herkese açık olur.
-- **Kişisel bilgisiz, açık liste:** seçmen listesinde yalnızca cüzdan adresleri var; adresler zincirde herkese açık, sözleşmede listenin parmak izi (Merkle kökü) tutulur ve herkes listeyi yeniden hesaplayıp karşılaştırabilir.
+- **Kişisel bilgisiz, açık liste:** seçmen listesinde yalnızca cüzdan adresleri var; her adres bölgesiyle birlikte doğrudan akıllı sözleşmeye kaydedilir (oy hakkının tek kaynağı) ve aynı anda zincirde herkese açık not olarak yayınlanır. Aynı adres iki bölgeye kaydedilemez; herkes listeyi notlardan yeniden kurup sözleşmedeki kayıtlarla karşılaştırabilir.
 - **Anonimlik garantisi yok:** açık oyda her cüzdanın seçimi, kapalı zarfta ise zarf açıldıktan sonra seçimi zincirde görünür. Ayrıntı: [tehdit modeli](docs/rapor/04-tehdit-modeli.md) (K-01, K-02).
 - **Kendin doğrula:** QR kodlu oy makbuzu, "Oyumu doğrula" ekranı ve tüm oyları tarayıcıda yeniden sayan "Sayımı kendin yap".
 - **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar, katılım halkaları ve bölge haritası.

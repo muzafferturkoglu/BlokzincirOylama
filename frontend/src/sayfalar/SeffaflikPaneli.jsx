@@ -8,7 +8,6 @@ import { kayitNotlariGetir, ciftKayitlariBul, oyZamanSerisi, bolgeKatilimi } fro
 import Grafik from "../bilesenler/Grafik.jsx";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
-import Terim from "../bilesenler/Terim.jsx";
 import { sayi, tarihSaat, yuzde } from "../yardimcilar/bicim.js";
 
 const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -95,8 +94,8 @@ function ListeDogrulama({ secim }) {
           <tr>
             <th>Bölge</th>
             <th className="sayi">Beyan edilen</th>
-            <th className="sayi">Zincirde yayınlanan</th>
-            <th>Parmak izi ile tutarlı mı?</th>
+            <th className="sayi">Sözleşmeye kaydedilen</th>
+            <th>Sözleşme kayıtlarıyla tutarlı mı?</th>
           </tr>
         </thead>
         <tbody>
@@ -121,8 +120,10 @@ function ListeDogrulama({ secim }) {
         </tbody>
       </table>
       <p className="soluk kucuk">
-        Site, zincirdeki seçmen notlarını okuyup listenin <Terim ad="parmakIzi">parmak izini</Terim> <strong>kendisi yeniden hesaplar</strong> ve görevlinin
-        kaydettiği parmak iziyle karşılaştırır. Uyuşmazlık, listeye gizlice seçmen eklendiğini gösterir.
+        Oy hakkının tek kaynağı, sözleşmedeki seçmen kayıtlarıdır. Site, zincirdeki seçmen notlarından listeyi{" "}
+        <strong>kendisi yeniden kurar</strong> ve her adresin sözleşmede gerçekten bu bölgeye kayıtlı olduğunu, adres
+        sayısının beyan edilenle aynı olduğunu tek tek kontrol eder. Notlarda görünmeyen bir adres sözleşmeye
+        kaydedilemez; bu yüzden listede görmediğiniz bir cüzdan oy veremez.
       </p>
       <CiftKayitKontrolu secimId={secim.id} bolgeSayisi={secim.bolgeler.length} />
     </div>

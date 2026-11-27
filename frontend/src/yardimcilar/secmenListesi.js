@@ -1,10 +1,9 @@
 // Seçmen listesi hazırlama: CSV dosyasını veya yapıştırılan metni okur, adresleri ayıklar,
-// hatalı ve tekrarlanan satırları ayırır, listenin parmak izini (Merkle kökü) hesaplar.
+// hatalı ve tekrarlanan satırları ayırır.
 // Tüm bu işler KULLANICININ BİLGİSAYARINDA yapılır; blokzincire yalnızca sonuç gönderilir.
 
 import Papa from "papaparse";
 import { getAddress } from "ethers";
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 
 /**
  * Metni (CSV veya her satırda bir adres) okur.
@@ -44,10 +43,9 @@ export function listeyiAyikla(metin) {
   return { adresler, hataliSatirlar, tekrarlar };
 }
 
-/** Listenin parmak izini hesaplar (sözleşme ve demo betikleriyle aynı yöntem). */
-export function parmakIzi(adresler) {
-  return StandardMerkleTree.of(adresler.map((a) => [a]), ["address"]).root;
-}
-
-/** Tek işlemde yayınlanacak en fazla adres sayısı (demo betikleriyle aynı). */
+/**
+ * Tek işlemde sözleşmeye kaydedilecek en fazla adres sayısı (demo betikleriyle aynı).
+ * 500 adres ≈ 11,9 milyon gas: işlem başına 16,7 milyon gas sınırının %71'i
+ * (bkz. docs/rapor/03-olceklenebilirlik.md).
+ */
 export const PARCA = 500;

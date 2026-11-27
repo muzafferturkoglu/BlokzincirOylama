@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-// OpenZeppelin: güvenliği denetlenmiş, yaygın kullanılan hazır sözleşme kütüphanesi.
-// MerkleProof: "bu adres, parmak izi şu olan listenin içinde mi?" sorusunu matematiksel olarak doğrular.
-import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
-
 /// @title Oylama Platformu
 /// @notice Blokzincir tabanlı, genel amaçlı, şeffaf ve denetlenebilir oylama platformu.
 /// @dev Yapı: SEÇİM (çatı) → BÖLGELER + PUSULALAR.
 ///      Bu sürümde: seçim oluşturma/güncelleme/iptal, bölgeler, pusulalar
 ///      (geçerli olduğu bölgelerle), bölge bazlı oy verme ve sonuçlar.
-///      bölge görevlileri, seçmen listesi (parmak izi + not olarak adresler)
-///      ve oy verirken Merkle kanıtıyla liste kontrolü.
+///      bölge görevlileri ve seçmen listesi.
+///      Sürüm 0.3.0: seçmen yetkisinin TEK kaynağı sözleşmede saklanan adres kayıtlarıdır
+///      (Merkle kökü ve kanıtı kaldırıldı). Yayınlanan her adres sözleşmeye kaydedilir; kaydı
+///      olmayan adres oy veremez. Oy verenin bölgesi de kayıttan okunur (beyan edilmez).
 ///      Sürüm 0.2.0: isteğe bağlı GİZLİ OY (kapalı zarf / commit-reveal). Gizli seçimde
 ///      seçmen oylama sırasında yalnızca seçiminin parmak izini (zarf) yazar; oylama bitince
 ///      zarfı açar ve oy ancak o zaman sayılır. Böylece oylama sürerken ara sonucu kimse göremez.
@@ -21,7 +19,7 @@ contract OylamaPlatformu {
     // =====================================================================
 
     /// Sözleşmenin sürümü. Herkes okuyabilir, kimse değiştiremez.
-    string public constant SURUM = "0.2.0";
+    string public constant SURUM = "0.3.0";
 
     // =====================================================================
     //  VERİ YAPILARI
@@ -48,9 +46,8 @@ contract OylamaPlatformu {
                             // Yönetici, görevli atasa da atamasa da her bölgede yetkilidir.
 
         // ---- Seçmen listesi ----
-        bytes32 merkleKoku;         // Listenin "parmak izi" (Merkle kökü). Oy verirken kontrol edilir.
-        uint256 secmenSayisi;       // Listedeki seçmen sayısı (yetkilinin beyanı)
-        uint256 yayinlananSayisi;   // Zincire not olarak yazılmış adres sayısı
+        uint256 secmenSayisi;       // Listedeki seçmen sayısı (yetkilinin beyanı; liste bu sayıya ulaşınca TAMAM olur)
+        uint256 yayinlananSayisi;   // Sözleşmeye KAYDEDİLMİŞ adres sayısı (bu sürümde)
         uint256 listeSurumu;        // Liste her baştan yüklendiğinde 1 artar (0 = hiç yüklenmedi)
     }
 
@@ -120,6 +117,22 @@ contract OylamaPlatformu {
     /// (Yalnızca bölge listesi BOŞ OLMAYAN pusulalar için kullanılır.)
     /// Oy verirken uzun döngüye girmeden hızlıca kontrol etmek için tutulur.
     mapping(uint256 => mapping(uint256 => bool)) private _pusulaBolgedeGecerli;
+
+    // ---- Seçmen kayıtları (oy hakkının TEK kaynağı) ----
+
+    /// Bir adresin bir seçimdeki kaydı: hangi bölgenin, listenin hangi sürümünde.
+    /// Kayıt yalnızca bölgenin GÜNCEL liste sürümüne aitse geçerlidir; liste baştan
+    /// yüklenince eski kayıtlar kendiliğinden geçersiz olur (tek tek silmeye gerek kalmaz).
+    struct SecmenKaydi {
+        uint128 bolgeId;
+        uint128 listeSurumu;
+    }
+
+    /// Seçim → adres → kayıt.
+    mapping(uint256 => mapping(address => SecmenKaydi)) private _secmenKayitlari;
+
+    /// Seçim → listesi TAMAM olan bölge sayısı. Tüm bölgeler tamam olmadan oy verilemez.
+    mapping(uint256 => uint256) private _tamamBolgeSayisi;
 
     // ---- Oylar ----
 
@@ -199,12 +212,11 @@ contract OylamaPlatformu {
         uint256 indexed bolgeId,
         uint256 indexed secimId,
         uint256 listeSurumu,
-        bytes32 merkleKoku,
         uint256 secmenSayisi
     );
 
-    /// Seçmen adresleri zincire not olarak yazıldığında yayınlanır (parça parça olabilir).
-    /// Gözlemciler bu notlardan listeyi yeniden kurup parmak iziyle karşılaştırabilir.
+    /// Seçmen adresleri sözleşmeye kaydedildiğinde yayınlanır (parça parça olabilir).
+    /// Not, kaydın birebir kopyasıdır: gözlemciler listeyi bu notlardan kurar.
     event SecmenlerYayinlandi(uint256 indexed bolgeId, uint256 indexed listeSurumu, address[] adresler);
 
     /// Bir seçime yeni pusula eklendiğinde yayınlanır.
@@ -269,10 +281,12 @@ contract OylamaPlatformu {
     error YalnizcaBolgeYetkilisi();         // Yalnızca yönetici veya bölgenin görevlisi yapabilir
 
     // ---- Seçmen listesi ----
-    error GecersizMerkleKoku();             // Parmak izi boş olamaz
     error SecmenSayisiSifirOlamaz();        // Listede en az bir seçmen olmalı
     error ListeBaslatilmadi();              // Önce liste başlatılmalı (parmak izi + sayı)
     error FazlaSecmenYayinlandi();          // Beyan edilen sayıdan fazla adres yayınlanamaz
+    error GecersizSecmenAdresi();           // Boş adres (0x000…) seçmen olamaz
+    error SecmenZatenKayitli();             // Adres bu bölgenin listesinde zaten var
+    error SecmenBaskaBolgedeKayitli();      // Adres bu seçimin başka bir bölgesine kayıtlı
 
     // ---- Pusula ----
     error BaslikBosOlamaz();                // Pusula başlığı boş olamaz
@@ -286,8 +300,8 @@ contract OylamaPlatformu {
     error OylamaBitti();                    // Oylama süresi doldu
     error GecersizSecenek();                // Pusulada bu sırada seçenek yok
     error PusulaBuBolgedeGecersiz();        // Bu pusula bu bölgede geçerli değil
-    error ListeTamamlanmamis();             // Bölgenin seçmen listesi tam yayınlanmamış; oy kullanılamaz
-    error ListedeYok();                     // Seçmen bu bölgenin listesinde değil (kanıt geçersiz)
+    error ListeTamamlanmamis();             // Seçimin tüm bölgelerinin listesi tamamlanmamış; oy kullanılamaz
+    error ListedeYok();                     // Adres bu seçimin seçmen kayıtlarında yok
     error ZatenOyKullanildi();              // Bu adres bu pusulada zaten oy kullandı (TEK OY)
 
     // ---- Gizli oy (kapalı zarf) ----
@@ -421,43 +435,58 @@ contract OylamaPlatformu {
 
     // =====================================================================
     //  SEÇMEN LİSTESİ
-    //  Akış: 1) secmenListesiBaslat (parmak izi + sayı)
-    //        2) secmenleriYayinla (adresler, gerekirse birkaç parça hâlinde)
-    //        3) Yayınlanan sayı = beyan edilen sayı olunca liste TAMAM olur.
-    //  Liste her zaman BÜTÜN hâlinde yüklenir: yeniden başlatılırsa eskisi geçersiz olur.
+    //  Akış: 1) secmenListesiBaslat (seçmen sayısı)
+    //        2) secmenleriYayinla (adresler, gerekirse birkaç parça hâlinde) → her adres KAYDEDİLİR
+    //        3) Kayıtlı sayı = beyan edilen sayı olunca liste TAMAM olur.
+    //  Liste her zaman BÜTÜN hâlinde yüklenir: yeniden başlatılırsa eski kayıtlar geçersiz olur.
+    //  Bir seçimin TÜM bölgelerinin listesi tamamlanmadan o seçimde oy verilemez.
     // =====================================================================
 
     /// @notice Bir bölgenin seçmen listesini (baştan) yüklemeye başlar.
     /// @dev Yalnızca yönetici veya bölgenin görevlisi, yalnızca seçim BAŞLAMADAN önce.
-    ///      Parmak izi (Merkle kökü) web sitesinde CSV'den hesaplanır.
+    ///      Yeni sürüm açılır: önceki sürümün kayıtları artık geçerli değildir.
     /// @param bolgeId       Listenin ait olduğu bölge
-    /// @param merkleKoku    Listenin parmak izi
     /// @param secmenSayisi  Listedeki seçmen sayısı
-    function secmenListesiBaslat(uint256 bolgeId, bytes32 merkleKoku, uint256 secmenSayisi) external {
+    function secmenListesiBaslat(uint256 bolgeId, uint256 secmenSayisi) external {
         Bolge storage bolge = _listesiDuzenlenebilirBolge(bolgeId);
-        if (merkleKoku == bytes32(0)) revert GecersizMerkleKoku();
         if (secmenSayisi == 0) revert SecmenSayisiSifirOlamaz();
 
+        // Tamam olan liste yeniden başlatılıyorsa seçimin "tamam bölge" sayısı bir azalır
+        if (listeTamamMi(bolgeId)) _tamamBolgeSayisi[bolge.secimId] -= 1;
+
         bolge.listeSurumu += 1;
-        bolge.merkleKoku = merkleKoku;
         bolge.secmenSayisi = secmenSayisi;
         bolge.yayinlananSayisi = 0;
 
-        emit SecmenListesiBaslatildi(bolgeId, bolge.secimId, bolge.listeSurumu, merkleKoku, secmenSayisi);
+        emit SecmenListesiBaslatildi(bolgeId, bolge.secimId, bolge.listeSurumu, secmenSayisi);
     }
 
-    /// @notice Seçmen adreslerini zincire not olarak yazar. Büyük listeler parça parça gönderilir.
+    /// @notice Seçmen adreslerini sözleşmeye KAYDEDER. Büyük listeler parça parça gönderilir.
     /// @dev Yalnızca yönetici veya bölgenin görevlisi, yalnızca seçim BAŞLAMADAN önce.
-    ///      Adresler depoya YAZILMAZ (pahalı); yalnızca not (event) olarak yayınlanır (ucuz).
-    ///      Sözleşme notları okuyamaz; o yüzden oy verirken parmak izi (Merkle) kullanılır.
+    ///      Her adres kaydedilir; oy hakkı YALNIZCA bu kayıttan okunur. Aynı adres aynı listeye
+    ///      iki kez ya da aynı seçimin iki bölgesine yazılamaz. Kaydın kopyası not olarak da yayınlanır.
     function secmenleriYayinla(uint256 bolgeId, address[] calldata adresler) external {
         Bolge storage bolge = _listesiDuzenlenebilirBolge(bolgeId);
-        if (bolge.listeSurumu == 0) revert ListeBaslatilmadi();
+        uint256 surum = bolge.listeSurumu;
+        if (surum == 0) revert ListeBaslatilmadi();
         if (bolge.yayinlananSayisi + adresler.length > bolge.secmenSayisi) revert FazlaSecmenYayinlandi();
 
-        bolge.yayinlananSayisi += adresler.length;
+        uint256 secimId = bolge.secimId;
+        mapping(address => SecmenKaydi) storage kayitlar = _secmenKayitlari[secimId];
+        for (uint256 i = 0; i < adresler.length; i++) {
+            address adres = adresler[i];
+            if (adres == address(0)) revert GecersizSecmenAdresi();
+            uint256 mevcutBolge = _gecerliBolge(kayitlar[adres]);
+            if (mevcutBolge == bolgeId) revert SecmenZatenKayitli();
+            if (mevcutBolge != 0) revert SecmenBaskaBolgedeKayitli();
+            kayitlar[adres] = SecmenKaydi({bolgeId: uint128(bolgeId), listeSurumu: uint128(surum)});
+        }
 
-        emit SecmenlerYayinlandi(bolgeId, bolge.listeSurumu, adresler);
+        bool oncedenTamam = listeTamamMi(bolgeId);
+        bolge.yayinlananSayisi += adresler.length;
+        if (!oncedenTamam && listeTamamMi(bolgeId)) _tamamBolgeSayisi[secimId] += 1; // bu parçayla tamamlandı
+
+        emit SecmenlerYayinlandi(bolgeId, surum, adresler);
     }
 
     // =====================================================================
@@ -517,20 +546,11 @@ contract OylamaPlatformu {
     //  OY VERME
     // =====================================================================
 
-    /// @notice Bir pusulada, kayıtlı olduğu bölgeden oy kullanır.
-    /// @dev Seçmen, bölgenin listesinde olduğunu bir Merkle KANITI ile gösterir.
-    ///      Kanıt, zincirdeki liste notlarından web sitesinde otomatik üretilir.
+    /// @notice Bir pusulada oy kullanır. Seçmenin bölgesi sözleşmedeki kaydından okunur.
     /// @param pusulaId   Oy verilecek pusula
-    /// @param bolgeId    Seçmenin kayıtlı olduğu bölge
     /// @param secenekNo  Seçilen seçeneğin sırası (0'dan başlar)
-    /// @param kanit      Seçmenin bölge listesinde olduğunu gösteren Merkle kanıtı
-    function oyVer(
-        uint256 pusulaId,
-        uint256 bolgeId,
-        uint256 secenekNo,
-        bytes32[] calldata kanit
-    ) external {
-        uint256 secimId = _oyHakkiniKontrolEt(pusulaId, bolgeId, kanit);
+    function oyVer(uint256 pusulaId, uint256 secenekNo) external {
+        (uint256 secimId, uint256 bolgeId) = _oyHakkiniKontrolEt(pusulaId);
         if (gizliOy[secimId]) revert GizliSecimdeZarfKullanin();
         if (secenekNo >= pusulalar[pusulaId].secenekler.length) revert GecersizSecenek();
 
@@ -552,13 +572,8 @@ contract OylamaPlatformu {
     /// @dev Zarf = zarfKodu(pusulaId, seçmen, seçenekNo, gizliŞifre). Seçim zincirde GÖRÜNMEZ.
     ///      Açık oydaki tüm kurallar (zaman, liste, bölge, TEK OY) aynen uygulanır.
     /// @param zarf  Seçmenin tarayıcısında hesaplanan parmak izi
-    function zarfAt(
-        uint256 pusulaId,
-        uint256 bolgeId,
-        bytes32 zarf,
-        bytes32[] calldata kanit
-    ) external {
-        uint256 secimId = _oyHakkiniKontrolEt(pusulaId, bolgeId, kanit);
+    function zarfAt(uint256 pusulaId, bytes32 zarf) external {
+        (uint256 secimId, uint256 bolgeId) = _oyHakkiniKontrolEt(pusulaId);
         if (!gizliOy[secimId]) revert AcikSecimdeZarfYok();
         if (zarf == bytes32(0)) revert ZarfBosOlamaz();
 
@@ -638,6 +653,18 @@ contract OylamaPlatformu {
         return bolge.gorevli != address(0) && adres == bolge.gorevli;
     }
 
+    /// @notice Bir adres bu seçimde hangi bölgenin seçmeni? 0 = kayıtlı değil (oy hakkı yok).
+    /// @dev Oy hakkının tek kaynağı budur; web sitesi ve gözlemciler de buna bakar.
+    function secmenBolgesi(uint256 secimId, address adres) external view returns (uint256) {
+        return _gecerliBolge(_secmenKayitlari[secimId][adres]);
+    }
+
+    /// @notice Seçimin TÜM bölgelerinin listesi tamam mı? (Değilse o seçimde oy verilemez.)
+    function secimListeleriTamamMi(uint256 secimId) public view returns (bool) {
+        uint256 bolgeAdedi = _secimBolgeleri[secimId].length;
+        return bolgeAdedi > 0 && _tamamBolgeSayisi[secimId] == bolgeAdedi;
+    }
+
     /// @notice Bölgenin seçmen listesi TAMAMEN yayınlandı mı?
     /// @dev Kural: Listesi tam yayınlanmamış bölgede oy kullanılamaz.
     function listeTamamMi(uint256 bolgeId) public view returns (bool) {
@@ -686,13 +713,10 @@ contract OylamaPlatformu {
     // =====================================================================
 
     /// Oy hakkını kontrol eder (açık oy ve zarf için ortak): pusula var, seçim iptal değil,
-    /// oylama penceresi açık, bölge doğru, pusula bölgede geçerli, liste tam, seçmen listede,
-    /// daha önce oy/zarf kullanılmamış. Seçimin numarasını döndürür.
-    function _oyHakkiniKontrolEt(
-        uint256 pusulaId,
-        uint256 bolgeId,
-        bytes32[] calldata kanit
-    ) private view returns (uint256 secimId) {
+    /// oylama penceresi açık, seçimin tüm listeleri tam, seçmen SÖZLEŞMEDE KAYITLI, pusula
+    /// seçmenin bölgesinde geçerli, daha önce oy/zarf kullanılmamış.
+    /// Seçimin ve seçmenin (kayıttaki) bölgesinin numarasını döndürür.
+    function _oyHakkiniKontrolEt(uint256 pusulaId) private view returns (uint256 secimId, uint256 bolgeId) {
         Pusula storage pusula = pusulalar[pusulaId];
         if (pusula.secimId == 0) revert PusulaBulunamadi();
         secimId = pusula.secimId;
@@ -704,15 +728,15 @@ contract OylamaPlatformu {
         if (block.timestamp < secim.baslangic) revert OylamaHenuzBaslamadi();
         if (block.timestamp >= secim.bitis) revert OylamaBitti();
 
-        // --- Bölge kontrolleri ---
-        _bolgeBuSecimdeMi(bolgeId, secimId);
-        if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
-
         // --- Seçmen listesi kontrolleri ---
-        // Kural: Listesi herkese açık ve TAM yayınlanmamış bölgede oy kullanılamaz.
-        if (!listeTamamMi(bolgeId)) revert ListeTamamlanmamis();
-        // Kural: Yalnızca bölge listesindeki seçmen oy verebilir.
-        if (!_listedeMi(bolgeler[bolgeId].merkleKoku, msg.sender, kanit)) revert ListedeYok();
+        // Kural: Seçimin TÜM bölgelerinin listesi tamamlanmadan kimse oy kullanamaz.
+        if (!secimListeleriTamamMi(secimId)) revert ListeTamamlanmamis();
+        // Kural: Yalnızca sözleşmede kayıtlı seçmen oy verebilir; bölgesi kayıttan okunur.
+        bolgeId = _gecerliBolge(_secmenKayitlari[secimId][msg.sender]);
+        if (bolgeId == 0) revert ListedeYok();
+
+        // --- Bölge kontrolü: pusula seçmenin bölgesinde geçerli mi? ---
+        if (!_pusulaBolgedeGecerliMi(pusulaId, bolgeId)) revert PusulaBuBolgedeGecersiz();
 
         // --- Tek oy kontrolü (açık oy ya da zarf, fark etmez) ---
         if (oyKullandi[pusulaId][msg.sender]) revert ZatenOyKullanildi();
@@ -753,17 +777,12 @@ contract OylamaPlatformu {
         if (bolgeninSecimi != secimId) revert BolgeBaskaSecimde();
     }
 
-    /// Adresin, parmak izi verilen listede olup olmadığını Merkle kanıtıyla doğrular.
-    /// Yaprak (leaf) biçimi, OpenZeppelin "StandardMerkleTree" kütüphanesiyle birebir aynıdır:
-    ///   yaprak = keccak256( keccak256( abi.encode(adres) ) )
-    /// (Çift özet, bilinen bir saldırı türüne — "ikinci ön-görüntü" — karşı korumadır.)
-    function _listedeMi(
-        bytes32 merkleKoku,
-        address adres,
-        bytes32[] calldata kanit
-    ) private pure returns (bool) {
-        bytes32 yaprak = keccak256(bytes.concat(keccak256(abi.encode(adres))));
-        return MerkleProof.verifyCalldata(kanit, merkleKoku, yaprak);
+    /// Bir seçmen kaydı geçerli mi? Geçerliyse bölge numarasını, değilse 0 döndürür.
+    /// Geçerli = kayıt var VE bölgenin güncel liste sürümüne ait (eski sürüm kayıtları sayılmaz).
+    function _gecerliBolge(SecmenKaydi storage kayit) private view returns (uint256) {
+        uint256 bolgeId = kayit.bolgeId;
+        if (bolgeId == 0 || bolgeler[bolgeId].listeSurumu != kayit.listeSurumu) return 0;
+        return bolgeId;
     }
 
     /// Pusula bu bölgede geçerli mi? Bölge listesi boşsa tüm bölgelerde geçerlidir.

@@ -75,7 +75,7 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:ornek-oylar` | Seçmenlerin çoğu adına örnek oylar verir (oylama sürerken) |
 | `npm run demo:bitir` | Saati oylamanın sonuna ileri sarar → **Bitti** aşaması, sonuçlar görünür |
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
-| `npm run demo:cift-kayit` | Görevli hatasıyla bir seçmenin iki bölgeye kaydedildiği örnek seçim kurar; şeffaflık paneli bunu yakalar (tehdit modeli T-14) |
+| `npm run demo:cift-kayit` | Görevlinin bir seçmeni iki bölgeye kaydetmeye çalıştığı örnek seçim kurar; sözleşme ikinci kaydı reddeder (`SecmenBaskaBolgedeKayitli`, tehdit modeli T-14) |
 | `npm run demo:zarflari-ac` | Gizli seçimde örnek zarfları açar (oylama bittikten sonra); sonuncusunu canlı açmak için kapalı bırakır. Açma kodları yalnızca `blockchain/demo-cikti/zarflar.json` dosyasındadır |
 | `npm run demo:sayac` | Demo hesaplarının işlem sayacını MetaMask'in hatırladığından büyük bir değere çıkarır ("nonce" hatasını önler; `Demoyu-Baslat.cmd` bunu kendisi yapar) |
 

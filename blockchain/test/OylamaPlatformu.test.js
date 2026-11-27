@@ -3,9 +3,6 @@
 
 import { expect } from "chai";
 import { network } from "hardhat";
-// Seçmen listesinden parmak izi (Merkle kökü) ve kanıt üreten kütüphane.
-// Web sitesi de aynı kütüphaneyi kullanacak.
-import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 
 // Hardhat'in sahte blokzincirine bağlan.
 // ethers: sözleşmeyle konuşmak için
@@ -68,7 +65,7 @@ describe("OylamaPlatformu", function () {
 
   it("yüklenebilmeli ve sürümünü göstermeli", async function () {
     const { platform } = await kurulum();
-    expect(await platform.SURUM()).to.equal("0.2.0");
+    expect(await platform.SURUM()).to.equal("0.3.0");
   });
 
   // Ölçeklenebilirlik analizindeki karşılaştırma sözleşmesinin doğru çalıştığını doğrular
@@ -382,11 +379,7 @@ describe("OylamaPlatformu", function () {
   // ---------------------------------------------------------------------
 
   describe("Seçmen listesi kaydı", function () {
-    // Bu adımda yalnızca listenin KAYDINI test ediyoruz. Parmak izinin gerçekten
-    // listeden hesaplanması ve oy verirken kontrolü bir sonraki adımda gelecek;
-    // şimdilik örnek bir parmak izi yeterli.
-    const ORNEK_KOK = ethers.id("ornek-liste-1");
-    const YENI_KOK = ethers.id("ornek-liste-2");
+    // Sürüm 0.3.0: liste adresleri sözleşmeye KAYDEDİLİR; oy hakkının tek kaynağı bu kayıttır.
 
     async function listeKurulum() {
       const temel = await ulkeSecimiKurulum();
@@ -402,12 +395,11 @@ describe("OylamaPlatformu", function () {
     it("görevli kendi bölgesinin listesini başlatabilmeli", async function () {
       const { platform, ankaraGorevlisi, secimId, ANKARA } = await listeKurulum();
 
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5))
         .to.emit(platform, "SecmenListesiBaslatildi")
-        .withArgs(ANKARA, secimId, 1n, ORNEK_KOK, 5n);
+        .withArgs(ANKARA, secimId, 1n, 5n);
 
       const bolge = await platform.bolgeler(ANKARA);
-      expect(bolge.merkleKoku).to.equal(ORNEK_KOK);
       expect(bolge.secmenSayisi).to.equal(5n);
       expect(bolge.yayinlananSayisi).to.equal(0n);
       expect(bolge.listeSurumu).to.equal(1n);
@@ -415,13 +407,13 @@ describe("OylamaPlatformu", function () {
 
     it("görevli atanmamış bölgede yönetici listeyi kendisi yükleyebilmeli", async function () {
       const { platform, ayse, IZMIR } = await listeKurulum();
-      await platform.connect(ayse).secmenListesiBaslat(IZMIR, ORNEK_KOK, 3);
+      await platform.connect(ayse).secmenListesiBaslat(IZMIR, 3);
       expect((await platform.bolgeler(IZMIR)).secmenSayisi).to.equal(3n);
     });
 
     it("liste parça parça yayınlanabilmeli; hepsi yayınlanınca TAMAM olmalı", async function () {
       const { platform, ankaraGorevlisi, adresler, ANKARA } = await listeKurulum();
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5);
 
       // 1. parça: 3 adres
       await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(0, 3)))
@@ -442,44 +434,43 @@ describe("OylamaPlatformu", function () {
 
     it("liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır)", async function () {
       const { platform, ankaraGorevlisi, adresler, ANKARA } = await listeKurulum();
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5);
       await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler);
       expect(await platform.listeTamamMi(ANKARA)).to.equal(true);
 
       // Görevli hata fark edip listeyi 4 kişiyle yeniden yüklüyor
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, YENI_KOK, 4);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 4);
 
       const bolge = await platform.bolgeler(ANKARA);
       expect(bolge.listeSurumu).to.equal(2n);
-      expect(bolge.merkleKoku).to.equal(YENI_KOK);
       expect(bolge.yayinlananSayisi).to.equal(0n);
       expect(await platform.listeTamamMi(ANKARA)).to.equal(false);
+      // Eski sürümdeki kayıtlar artık oy hakkı vermez
+      expect(await platform.secmenBolgesi(1, adresler[0])).to.equal(0n);
     });
 
     // ---- Kural ihlalleri ----
 
     it("görevli BAŞKA bölgenin listesine dokunamamalı", async function () {
       const { platform, ankaraGorevlisi, IZMIR } = await listeKurulum();
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(IZMIR, ORNEK_KOK, 5))
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(IZMIR, 5))
         .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
     });
 
     it("ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı", async function () {
       const { platform, ankaraGorevlisi, yabanci, ANKARA } = await listeKurulum();
-      await expect(platform.connect(yabanci).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+      await expect(platform.connect(yabanci).secmenListesiBaslat(ANKARA, 5))
         .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
 
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5);
       // Yabancı listeye kendi adresini sokmaya çalışıyor
       await expect(platform.connect(yabanci).secmenleriYayinla(ANKARA, [yabanci.address]))
         .to.be.revertedWithCustomError(platform, "YalnizcaBolgeYetkilisi");
     });
 
-    it("boş parmak izini ve sıfır seçmen sayısını reddetmeli", async function () {
+    it("sıfır seçmen sayısını reddetmeli", async function () {
       const { platform, ankaraGorevlisi, ANKARA } = await listeKurulum();
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ethers.ZeroHash, 5))
-        .to.be.revertedWithCustomError(platform, "GecersizMerkleKoku");
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 0))
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 0))
         .to.be.revertedWithCustomError(platform, "SecmenSayisiSifirOlamaz");
     });
 
@@ -491,7 +482,7 @@ describe("OylamaPlatformu", function () {
 
     it("beyan edilen sayıdan fazla adres yayınlanamamalı", async function () {
       const { platform, ankaraGorevlisi, adresler, yabanci, ANKARA } = await listeKurulum();
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5);
       await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler);
 
       await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, [yabanci.address]))
@@ -500,28 +491,28 @@ describe("OylamaPlatformu", function () {
 
     it("KİLİT: seçim başladıktan sonra liste başlatılamaz ve adres yayınlanamaz", async function () {
       const { platform, ankaraGorevlisi, adresler, baslangic, ANKARA } = await listeKurulum();
-      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5);
+      await platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5);
       await platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(0, 3));
       await time.increaseTo(baslangic);
 
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, YENI_KOK, 5))
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5))
         .to.be.revertedWithCustomError(platform, "SecimBasladi");
       await expect(platform.connect(ankaraGorevlisi).secmenleriYayinla(ANKARA, adresler.slice(3)))
         .to.be.revertedWithCustomError(platform, "SecimBasladi");
-      // Yarım kalan liste yarım kalır: bu bölgede oy kullanılamayacak (sonraki adım)
+      // Yarım kalan liste yarım kalır: bu seçimde oy kullanılamaz (bkz. "LİSTE" testleri)
       expect(await platform.listeTamamMi(ANKARA)).to.equal(false);
     });
 
     it("iptal edilmiş seçimde liste yüklenemez", async function () {
       const { platform, ayse, ankaraGorevlisi, secimId, ANKARA } = await listeKurulum();
       await platform.connect(ayse).secimiIptalEt(secimId);
-      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, ORNEK_KOK, 5))
+      await expect(platform.connect(ankaraGorevlisi).secmenListesiBaslat(ANKARA, 5))
         .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
     });
 
     it("olmayan bölgeye liste yüklenemez", async function () {
       const { platform, ayse } = await listeKurulum();
-      await expect(platform.connect(ayse).secmenListesiBaslat(99, ORNEK_KOK, 5))
+      await expect(platform.connect(ayse).secmenListesiBaslat(99, 5))
         .to.be.revertedWithCustomError(platform, "BolgeBulunamadi");
     });
   });
@@ -658,31 +649,13 @@ describe("OylamaPlatformu", function () {
 
 
   // ---------------------------------------------------------------------
-  //  OY VERME (seçmen listesi + Merkle kanıtı ile)
+  //  OY VERME (sözleşmede kayıtlı seçmen listesi ile)
   // ---------------------------------------------------------------------
 
-  // Adres listesinden Merkle ağacı kurar (web sitesinin yapacağı işin aynısı).
-  function agacKur(adresler) {
-    return StandardMerkleTree.of(
-      adresler.map((a) => [a]),
-      ["address"],
-    );
-  }
-
-  // Bir bölgenin listesini zincire tam olarak kaydeder: parmak izi + sayı + adres notları.
+  // Bir bölgenin listesini zincire tam olarak kaydeder: seçmen sayısı + adres kayıtları.
   async function listeyiKaydet(platform, yetkili, bolgeId, adresler) {
-    const agac = agacKur(adresler);
-    await platform.connect(yetkili).secmenListesiBaslat(bolgeId, agac.root, adresler.length);
+    await platform.connect(yetkili).secmenListesiBaslat(bolgeId, adresler.length);
     await platform.connect(yetkili).secmenleriYayinla(bolgeId, adresler);
-    return agac;
-  }
-
-  // Bir adresin ağaçtaki kanıtını verir. Listede yoksa boş kanıt döner.
-  function kanit(agac, adres) {
-    for (const [i, [a]] of agac.entries()) {
-      if (a.toLowerCase() === adres.toLowerCase()) return agac.getProof(i);
-    }
-    return [];
   }
 
   describe("Oy verme", function () {
@@ -695,17 +668,17 @@ describe("OylamaPlatformu", function () {
       const { platform, ayse, mehmet, secmenler, ANKARA, IZMIR } = temel;
       const ankaraAdresleri = [mehmet, ...secmenler.slice(0, 3)].map((s) => s.address);
       const izmirAdresleri = secmenler.slice(3, 6).map((s) => s.address);
-      const ankaraAgaci = await listeyiKaydet(platform, ayse, ANKARA, ankaraAdresleri);
-      const izmirAgaci = await listeyiKaydet(platform, ayse, IZMIR, izmirAdresleri);
+      await listeyiKaydet(platform, ayse, ANKARA, ankaraAdresleri);
+      await listeyiKaydet(platform, ayse, IZMIR, izmirAdresleri);
       const yabanci = (await ethers.getSigners())[12];
-      return { ...temel, ankaraAgaci, izmirAgaci, yabanci };
+      return { ...temel, yabanci };
     }
 
     it("listedeki seçmen oylama saatleri içinde oy verebilmeli ve oyu sayılmalı", async function () {
-      const { platform, mehmet, baslangic, secimId, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, mehmet, baslangic, secimId, CB, ANKARA } = await oylamaKurulum();
       await time.increaseTo(baslangic);
 
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 1, kanit(ankaraAgaci, mehmet.address)))
+      await expect(platform.connect(mehmet).oyVer(CB, 1))
         .to.emit(platform, "OyVerildi")
         .withArgs(CB, secimId, mehmet.address, ANKARA, 1n);
 
@@ -715,17 +688,14 @@ describe("OylamaPlatformu", function () {
     });
 
     it("oylar hem bölge bölge hem de toplamda doğru sayılmalı", async function () {
-      const { platform, secmenler, baslangic, CB, ANKARA, IZMIR, ankaraAgaci, izmirAgaci } = await oylamaKurulum();
+      const { platform, secmenler, baslangic, CB, ANKARA, IZMIR } = await oylamaKurulum();
       await time.increaseTo(baslangic);
 
       // Ankara'dan S0, S1, S2 → A, A, B   |   İzmir'den S3, S4, S5 → B, B, B
-      const oylar = [
-        [ANKARA, ankaraAgaci, 0], [ANKARA, ankaraAgaci, 0], [ANKARA, ankaraAgaci, 1],
-        [IZMIR, izmirAgaci, 1], [IZMIR, izmirAgaci, 1], [IZMIR, izmirAgaci, 1],
-      ];
-      for (let i = 0; i < oylar.length; i++) {
-        const [bolge, agac, secenek] = oylar[i];
-        await platform.connect(secmenler[i]).oyVer(CB, bolge, secenek, kanit(agac, secmenler[i].address));
+      // (Bölge beyan edilmez; her oy seçmenin KAYITLI olduğu bölgeye sayılır.)
+      const secenekler = [0, 0, 1, 1, 1, 1];
+      for (let i = 0; i < secenekler.length; i++) {
+        await platform.connect(secmenler[i]).oyVer(CB, secenekler[i]);
       }
 
       expect(await platform.bolgeOySonuclari(CB, ANKARA)).to.deep.equal([2n, 1n]);
@@ -737,12 +707,11 @@ describe("OylamaPlatformu", function () {
     });
 
     it("Ankara'daki seçmen hem Cumhurbaşkanlığı hem de Ankara milletvekili pusulasına oy verebilmeli", async function () {
-      const { platform, mehmet, baslangic, CB, MV_ANKARA, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, mehmet, baslangic, CB, MV_ANKARA } = await oylamaKurulum();
       await time.increaseTo(baslangic);
-      const k = kanit(ankaraAgaci, mehmet.address);
 
-      await platform.connect(mehmet).oyVer(CB, ANKARA, 0, k);
-      await platform.connect(mehmet).oyVer(MV_ANKARA, ANKARA, 2, k);
+      await platform.connect(mehmet).oyVer(CB, 0);
+      await platform.connect(mehmet).oyVer(MV_ANKARA, 2);
 
       expect(await platform.oySonuclari(CB)).to.deep.equal([1n, 0n]);
       expect(await platform.oySonuclari(MV_ANKARA)).to.deep.equal([0n, 0n, 1n]);
@@ -753,135 +722,145 @@ describe("OylamaPlatformu", function () {
     it("LİSTE: listede olmayan kişi oy verememeli", async function () {
       const { platform, yabanci, baslangic, CB, ANKARA } = await oylamaKurulum();
       await time.increaseTo(baslangic);
-      await expect(platform.connect(yabanci).oyVer(CB, ANKARA, 0, []))
+      await expect(platform.connect(yabanci).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "ListedeYok");
     });
 
-    it("LİSTE: başkasının kanıtını kullanarak oy verilememeli", async function () {
-      const { platform, mehmet, yabanci, baslangic, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+    it("KİMLİK: oy işlemi gönderen cüzdana yazılır; kayıtsız biri, kayıtlı birinin hakkını kullanamaz", async function () {
+      const { platform, mehmet, yabanci, baslangic, CB } = await oylamaKurulum();
       await time.increaseTo(baslangic);
-      // Yabancı, Mehmet'in kanıtını kopyalayıp kullanmaya çalışıyor
-      await expect(platform.connect(yabanci).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address)))
-        .to.be.revertedWithCustomError(platform, "ListedeYok");
+      await expect(platform.connect(yabanci).oyVer(CB, 0)).to.be.revertedWithCustomError(platform, "ListedeYok");
+      await platform.connect(mehmet).oyVer(CB, 0);
+      expect(await platform.oyKullandi(CB, mehmet.address)).to.equal(true);
+      expect(await platform.oyKullandi(CB, yabanci.address)).to.equal(false);
     });
 
-    it("LİSTE: İzmir'e kayıtlı seçmen Ankara bölgesinden oy verememeli", async function () {
-      const { platform, secmenler, baslangic, CB, ANKARA, izmirAgaci } = await oylamaKurulum();
+    it("BÖLGE: oy, seçmenin KAYITLI olduğu bölgeye sayılır (bölge beyan edilemez)", async function () {
+      const { platform, secmenler, baslangic, secimId, CB, ANKARA, IZMIR } = await oylamaKurulum();
       await time.increaseTo(baslangic);
       const izmirli = secmenler[3];
-      // Ne İzmir kanıtıyla ne de boş kanıtla Ankara bölgesinden oy verebilir
-      await expect(platform.connect(izmirli).oyVer(CB, ANKARA, 0, kanit(izmirAgaci, izmirli.address)))
-        .to.be.revertedWithCustomError(platform, "ListedeYok");
-      await expect(platform.connect(izmirli).oyVer(CB, ANKARA, 0, []))
-        .to.be.revertedWithCustomError(platform, "ListedeYok");
+      expect(await platform.secmenBolgesi(secimId, izmirli.address)).to.equal(BigInt(IZMIR));
+      await expect(platform.connect(izmirli).oyVer(CB, 0))
+        .to.emit(platform, "OyVerildi")
+        .withArgs(CB, secimId, izmirli.address, IZMIR, 0n);
+      expect(await platform.bolgeToplamOy(CB, IZMIR)).to.equal(1n);
+      expect(await platform.bolgeToplamOy(CB, ANKARA)).to.equal(0n);
     });
 
     it("LİSTE: listesi tam yayınlanmamış bölgede kimse oy verememeli", async function () {
       const temel = await ulkeSecimiKurulum();
       const { platform, ayse, mehmet, secmenler, baslangic, CB, ANKARA } = temel;
       const adresler = [mehmet, ...secmenler.slice(0, 3)].map((s) => s.address);
-      const agac = agacKur(adresler);
       // Liste 4 kişi olarak başlatılıyor ama yalnızca 3 adres yayınlanıyor
-      await platform.connect(ayse).secmenListesiBaslat(ANKARA, agac.root, 4);
+      await platform.connect(ayse).secmenListesiBaslat(ANKARA, 4);
       await platform.connect(ayse).secmenleriYayinla(ANKARA, adresler.slice(0, 3));
       await time.increaseTo(baslangic);
 
-      // Mehmet'in kanıtı geçerli olsa bile liste yarım olduğu için reddedilmeli
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(agac, mehmet.address)))
+      // Mehmet kayıtlı olsa bile liste yarım olduğu için reddedilmeli
+      await expect(platform.connect(mehmet).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "ListeTamamlanmamis");
+    });
+
+    it("LİSTE: seçimin bir bölgesinin listesi eksikse DİĞER bölgeler de oy veremez", async function () {
+      const temel = await ulkeSecimiKurulum();
+      const { platform, ayse, mehmet, secmenler, baslangic, secimId, CB, ANKARA } = temel;
+      // Ankara tamam, İzmir'in listesi hiç yüklenmedi
+      await listeyiKaydet(platform, ayse, ANKARA, [mehmet.address, secmenler[0].address]);
+      expect(await platform.listeTamamMi(ANKARA)).to.equal(true);
+      expect(await platform.secimListeleriTamamMi(secimId)).to.equal(false);
+      await time.increaseTo(baslangic);
+      await expect(platform.connect(mehmet).oyVer(CB, 0)).to.be.revertedWithCustomError(platform, "ListeTamamlanmamis");
     });
 
     it("LİSTE: hiç listesi olmayan bölgede kimse oy verememeli", async function () {
       const { platform, mehmet, baslangic, CB, ANKARA } = await ulkeSecimiKurulum();
       await time.increaseTo(baslangic);
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, []))
+      await expect(platform.connect(mehmet).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "ListeTamamlanmamis");
     });
 
     // ---- Bölge saldırıları ----
 
     it("BÖLGE: Ankara milletvekili pusulasına İzmir'den oy verilemez", async function () {
-      const { platform, secmenler, baslangic, MV_ANKARA, IZMIR, izmirAgaci } = await oylamaKurulum();
+      const { platform, secmenler, baslangic, MV_ANKARA, IZMIR } = await oylamaKurulum();
       await time.increaseTo(baslangic);
       const izmirli = secmenler[3];
-      await expect(platform.connect(izmirli).oyVer(MV_ANKARA, IZMIR, 0, kanit(izmirAgaci, izmirli.address)))
+      await expect(platform.connect(izmirli).oyVer(MV_ANKARA, 0))
         .to.be.revertedWithCustomError(platform, "PusulaBuBolgedeGecersiz");
     });
 
-    it("BÖLGE: başka seçimin bölgesinden oy verilemez", async function () {
-      const { platform, mehmet, simdi, baslangic, CB } = await oylamaKurulum();
+    it("LİSTE: başka bir seçimde kayıtlı olmak bu seçimde oy hakkı vermez", async function () {
+      const { platform, mehmet, yabanci, simdi, baslangic, CB } = await oylamaKurulum();
+      // Mehmet kendi seçimini kurup yabancıyı oraya kaydediyor
       await platform.connect(mehmet).secimOlustur("Başka Seçim", simdi + GUN, simdi + 2 * GUN);
       await platform.connect(mehmet).bolgeEkle(2, "Başka Bölge"); // bölge 3
+      await listeyiKaydet(platform, mehmet, 3, [yabanci.address]);
+      expect(await platform.secmenBolgesi(2, yabanci.address)).to.equal(3n);
+      expect(await platform.secmenBolgesi(1, yabanci.address)).to.equal(0n);
       await time.increaseTo(baslangic);
 
-      await expect(platform.connect(mehmet).oyVer(CB, 3, 0, []))
-        .to.be.revertedWithCustomError(platform, "BolgeBaskaSecimde");
+      await expect(platform.connect(yabanci).oyVer(CB, 0)).to.be.revertedWithCustomError(platform, "ListedeYok");
     });
 
     // ---- Tek oy ----
 
     it("TEK OY: aynı pusulaya ikinci oy reddedilmeli", async function () {
-      const { platform, mehmet, baslangic, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, mehmet, baslangic, CB } = await oylamaKurulum();
       await time.increaseTo(baslangic);
-      const k = kanit(ankaraAgaci, mehmet.address);
-      await platform.connect(mehmet).oyVer(CB, ANKARA, 0, k);
+      await platform.connect(mehmet).oyVer(CB, 0);
 
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 1, k))
+      await expect(platform.connect(mehmet).oyVer(CB, 1))
         .to.be.revertedWithCustomError(platform, "ZatenOyKullanildi");
       expect(await platform.oySonuclari(CB)).to.deep.equal([1n, 0n]); // sonuç değişmedi
     });
 
-    it("TEK OY: görevli hatasıyla iki bölgeye kayıtlı seçmen bile ikinci kez oy verememeli", async function () {
+    it("ÇİFT KAYIT: aynı adres seçimin iki bölgesine kaydedilemez (görevli hatası engellenir)", async function () {
       const temel = await ulkeSecimiKurulum();
-      const { platform, ayse, mehmet, secmenler, baslangic, CB, ANKARA, IZMIR } = temel;
-      // Mehmet HATAYLA hem Ankara'ya hem İzmir'e kaydedilmiş
-      const ankaraAgaci = await listeyiKaydet(platform, ayse, ANKARA, [mehmet.address, secmenler[0].address]);
-      const izmirAgaci = await listeyiKaydet(platform, ayse, IZMIR, [mehmet.address, secmenler[3].address]);
-      await time.increaseTo(baslangic);
-
-      await platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address));
-      await expect(platform.connect(mehmet).oyVer(CB, IZMIR, 1, kanit(izmirAgaci, mehmet.address)))
-        .to.be.revertedWithCustomError(platform, "ZatenOyKullanildi");
-      expect(await platform.toplamOy(CB)).to.equal(1n);
+      const { platform, ayse, mehmet, secmenler, secimId, ANKARA, IZMIR } = temel;
+      await listeyiKaydet(platform, ayse, ANKARA, [mehmet.address, secmenler[0].address]);
+      await platform.connect(ayse).secmenListesiBaslat(IZMIR, 2);
+      await expect(platform.connect(ayse).secmenleriYayinla(IZMIR, [mehmet.address, secmenler[3].address]))
+        .to.be.revertedWithCustomError(platform, "SecmenBaskaBolgedeKayitli");
+      // İşlem bütünüyle geri alındı: İzmir'e hiçbir adres kaydedilmedi
+      expect((await platform.bolgeler(IZMIR)).yayinlananSayisi).to.equal(0n);
+      expect(await platform.secmenBolgesi(secimId, mehmet.address)).to.equal(BigInt(ANKARA));
     });
 
     // ---- Zaman, seçenek ve iptal ----
 
     it("oylama başlamadan oy verilememeli", async function () {
-      const { platform, mehmet, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address)))
+      const { platform, mehmet, CB, ANKARA } = await oylamaKurulum();
+      await expect(platform.connect(mehmet).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "OylamaHenuzBaslamadi");
     });
 
     it("oylama bittikten sonra oy verilememeli", async function () {
-      const { platform, mehmet, bitis, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, mehmet, bitis, CB, ANKARA } = await oylamaKurulum();
       await time.increaseTo(bitis);
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address)))
+      await expect(platform.connect(mehmet).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "OylamaBitti");
     });
 
     it("var olmayan seçeneğe oy verilememeli", async function () {
-      const { platform, mehmet, baslangic, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, mehmet, baslangic, CB, ANKARA } = await oylamaKurulum();
       await time.increaseTo(baslangic);
       // Cumhurbaşkanlığı pusulasında sadece 0 ve 1 numaralı seçenekler var
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 2, kanit(ankaraAgaci, mehmet.address)))
+      await expect(platform.connect(mehmet).oyVer(CB, 2))
         .to.be.revertedWithCustomError(platform, "GecersizSecenek");
     });
 
-    it("var olmayan pusulaya veya bölgeye oy verilememeli", async function () {
-      const { platform, mehmet, baslangic, CB, ANKARA } = await oylamaKurulum();
+    it("var olmayan pusulaya oy verilememeli", async function () {
+      const { platform, mehmet, baslangic } = await oylamaKurulum();
       await time.increaseTo(baslangic);
-      await expect(platform.connect(mehmet).oyVer(99, ANKARA, 0, []))
+      await expect(platform.connect(mehmet).oyVer(99, 0))
         .to.be.revertedWithCustomError(platform, "PusulaBulunamadi");
-      await expect(platform.connect(mehmet).oyVer(CB, 99, 0, []))
-        .to.be.revertedWithCustomError(platform, "BolgeBulunamadi");
     });
 
     it("iptal edilmiş seçimde, saati gelse bile oy verilememeli", async function () {
-      const { platform, ayse, mehmet, baslangic, secimId, CB, ANKARA, ankaraAgaci } = await oylamaKurulum();
+      const { platform, ayse, mehmet, baslangic, secimId, CB, ANKARA } = await oylamaKurulum();
       await platform.connect(ayse).secimiIptalEt(secimId);
       await time.increaseTo(baslangic);
-      await expect(platform.connect(mehmet).oyVer(CB, ANKARA, 0, kanit(ankaraAgaci, mehmet.address)))
+      await expect(platform.connect(mehmet).oyVer(CB, 0))
         .to.be.revertedWithCustomError(platform, "SecimIptalEdilmis");
     });
   });
@@ -918,15 +897,15 @@ describe("OylamaPlatformu", function () {
       const imzalar = await ethers.getSigners();
       const [s0, s1] = imzalar.slice(2, 4);
       const yabanci = imzalar[12];
-      const agac = await listeyiKaydet(platform, ayse, 1, [mehmet, s0, s1].map((x) => x.address));
-      return { ...temel, baslangic, bitis, secimId: 1, BOLGE: 1, PUSULA: 1, s0, s1, yabanci, agac };
+      await listeyiKaydet(platform, ayse, 1, [mehmet, s0, s1].map((x) => x.address));
+      return { ...temel, baslangic, bitis, secimId: 1, BOLGE: 1, PUSULA: 1, s0, s1, yabanci };
     }
 
     // Seçmen adına zarf atar; açarken gerekecek şifreyi döndürür.
     async function zarfAt(k, secmen, secenekNo) {
       const sifre = rastgeleSifre();
       const zarf = zarfHesapla(k.PUSULA, secmen.address, secenekNo, sifre);
-      await k.platform.connect(secmen).zarfAt(k.PUSULA, k.BOLGE, zarf, kanit(k.agac, secmen.address));
+      await k.platform.connect(secmen).zarfAt(k.PUSULA, zarf);
       return sifre;
     }
 
@@ -954,7 +933,7 @@ describe("OylamaPlatformu", function () {
       await time.increaseTo(k.baslangic);
       const sifre = rastgeleSifre();
       const zarf = zarfHesapla(k.PUSULA, k.mehmet.address, 1, sifre);
-      await expect(k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, zarf, kanit(k.agac, k.mehmet.address)))
+      await expect(k.platform.connect(k.mehmet).zarfAt(k.PUSULA, zarf))
         .to.emit(k.platform, "ZarfAtildi")
         .withArgs(k.PUSULA, k.secimId, k.mehmet.address, k.BOLGE, zarf);
 
@@ -968,13 +947,13 @@ describe("OylamaPlatformu", function () {
     it("gizli seçimde doğrudan oy verilemez; açık seçimde zarf atılamaz", async function () {
       const k = await gizliKurulum();
       await time.increaseTo(k.baslangic);
-      await expect(k.platform.connect(k.mehmet).oyVer(k.PUSULA, k.BOLGE, 0, kanit(k.agac, k.mehmet.address)))
+      await expect(k.platform.connect(k.mehmet).oyVer(k.PUSULA, 0))
         .to.be.revertedWithCustomError(k.platform, "GizliSecimdeZarfKullanin");
 
       const a = await oylamaKurulumAcik();
       await time.increaseTo(a.baslangic);
       await expect(
-        a.platform.connect(a.mehmet).zarfAt(a.CB, a.ANKARA, ethers.id("x"), kanit(a.ankaraAgaci, a.mehmet.address)),
+        a.platform.connect(a.mehmet).zarfAt(a.CB, ethers.id("x")),
       ).to.be.revertedWithCustomError(a.platform, "AcikSecimdeZarfYok");
     });
 
@@ -982,7 +961,7 @@ describe("OylamaPlatformu", function () {
       const k = await gizliKurulum();
       await time.increaseTo(k.baslangic);
       await expect(
-        k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, ethers.ZeroHash, kanit(k.agac, k.mehmet.address)),
+        k.platform.connect(k.mehmet).zarfAt(k.PUSULA, ethers.ZeroHash),
       ).to.be.revertedWithCustomError(k.platform, "ZarfBosOlamaz");
     });
 
@@ -997,7 +976,7 @@ describe("OylamaPlatformu", function () {
       const k = await gizliKurulum();
       await time.increaseTo(k.baslangic);
       await expect(
-        k.platform.connect(k.yabanci).zarfAt(k.PUSULA, k.BOLGE, ethers.id("x"), kanit(k.agac, k.mehmet.address)),
+        k.platform.connect(k.yabanci).zarfAt(k.PUSULA, ethers.id("x")),
       ).to.be.revertedWithCustomError(k.platform, "ListedeYok");
     });
 
@@ -1050,8 +1029,8 @@ describe("OylamaPlatformu", function () {
       // Mehmet'in zarfı zincirde herkese açık; S0 aynı kodu kendi zarfı olarak atar
       const sifre = rastgeleSifre();
       const mehmetinZarfi = zarfHesapla(k.PUSULA, k.mehmet.address, 1, sifre);
-      await k.platform.connect(k.mehmet).zarfAt(k.PUSULA, k.BOLGE, mehmetinZarfi, kanit(k.agac, k.mehmet.address));
-      await k.platform.connect(k.s0).zarfAt(k.PUSULA, k.BOLGE, mehmetinZarfi, kanit(k.agac, k.s0.address));
+      await k.platform.connect(k.mehmet).zarfAt(k.PUSULA, mehmetinZarfi);
+      await k.platform.connect(k.s0).zarfAt(k.PUSULA, mehmetinZarfi);
       await time.increaseTo(k.bitis);
       // Mehmet'in seçeneği ve şifresi öğrenilse bile S0'ın kopya zarfı açılamaz (zarfa seçmen adresi gömülü)
       await expect(k.platform.zarfAc(k.PUSULA, k.s0.address, 1, sifre))
@@ -1116,8 +1095,9 @@ describe("OylamaPlatformu", function () {
     async function oylamaKurulumAcik() {
       const temel = await ulkeSecimiKurulum();
       const { platform, ayse, mehmet, secmenler, ANKARA } = temel;
-      const ankaraAgaci = await listeyiKaydet(platform, ayse, ANKARA, [mehmet, ...secmenler.slice(0, 3)].map((s) => s.address));
-      return { ...temel, ankaraAgaci };
+      await listeyiKaydet(platform, ayse, ANKARA, [mehmet, ...secmenler.slice(0, 3)].map((s) => s.address));
+      await listeyiKaydet(platform, ayse, temel.IZMIR, secmenler.slice(3, 6).map((s) => s.address));
+      return temel;
     }
   });
 });

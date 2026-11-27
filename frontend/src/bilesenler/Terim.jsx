@@ -1,7 +1,7 @@
 // TERİM AÇIKLAMASI: teknik bir kelimenin altı noktalı çizilir; üzerine gelince
 // (ya da dokununca / klavyeyle odaklanınca) kısa, sade bir açıklama kutusu çıkar.
 //
-// Kullanım: <Terim ad="merkle">Merkle kanıtı</Terim>
+// Kullanım: <Terim ad="akilliSozlesme">akıllı sözleşme</Terim>
 
 const SOZLUK = {
   blokzincir:
@@ -9,10 +9,8 @@ const SOZLUK = {
   blok: "Blokzincirdeki bir sayfa gibi düşünün: birkaç saniyede bir yeni blok eklenir ve o anda yapılan işlemler içine yazılır.",
   islemKodu:
     "Oyunuzun blokzincirdeki kaydının benzersiz numarası (makbuz numarası). Bu kodla oyunuzun değiştirilmeden durduğunu herkes kontrol edebilir.",
-  merkle:
-    "Binlerce adresi tek bir kısa koda (parmak izi) sığdırmanın matematiksel yolu. Kanıt, listede olduğunuzu tüm listeyi göstermeden ispatlar.",
   parmakIzi:
-    "Bir listenin tamamından hesaplanan kısa kod. Listeye tek bir adres eklense ya da çıkarılsa bile kod tamamen değişir; böylece gizli değişiklik fark edilir.",
+    "Bir verinin tamamından hesaplanan kısa kod. Veride tek bir harf değişse bile kod tamamen değişir; böylece gizli değişiklik fark edilir.",
   cuzdan: "MetaMask gibi bir uygulama. Blokzincirdeki kimliğinizdir; oy verirken işlemi onaylamak için kullanılır.",
   akilliSozlesme:
     "Blokzincire yüklenmiş, kuralları kimsenin değiştiremediği küçük bir program. Seçimin kurallarını (kim oy verebilir, kaç kez) o uygular.",

@@ -14,7 +14,7 @@
 
 import { network } from "hardhat";
 import { writeFileSync } from "node:fs";
-import { platformaBaglan, listeyiZincirdenOku, kanit, ZARF_DOSYASI } from "./ortak.js";
+import { platformaBaglan, listeyiZincirdenOku, ZARF_DOSYASI } from "./ortak.js";
 
 const { ethers, networkHelpers } = await network.getOrCreate();
 const { time } = networkHelpers;
@@ -41,21 +41,20 @@ const tercih = (secmenSirasi, pusulaId, secenekSayisi) =>
   (pusulaId + (secmenSirasi % 3 === 2 ? 1 : 0)) % secenekSayisi;
 
 async function bolgedeOyVer(secimId, bolgeId, secmenAdresleri) {
-  const { agac, tutarli } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);
-  if (!tutarli) throw new Error(`Bölge ${bolgeId}: zincirdeki liste parmak iziyle uyuşmuyor!`);
+  const { tutarli } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);
+  if (!tutarli) throw new Error(`Bölge ${bolgeId}: zincirdeki liste notları sözleşme kayıtlarıyla uyuşmuyor!`);
 
   const pusulalar = (await platform.secimPusulalari(secimId)).map(Number);
   let verilen = 0;
   // Son seçmen canlı demo için bırakılır
   for (let s = 0; s < secmenAdresleri.length - 1; s++) {
     const secmen = hesabiBul(secmenAdresleri[s]);
-    const k = kanit(agac, secmen.address);
     for (const pusulaId of pusulalar) {
       const pusulaBolgeleri = (await platform.pusulaBolgeleri(pusulaId)).map(Number);
       if (pusulaBolgeleri.length > 0 && !pusulaBolgeleri.includes(bolgeId)) continue; // bu bölgede geçerli değil
       if (await platform.oyKullandi(pusulaId, secmen.address)) continue; // zaten oy vermiş
       const secenekSayisi = (await platform.pusulaSecenekleri(pusulaId)).length;
-      await (await platform.connect(secmen).oyVer(pusulaId, bolgeId, tercih(s, pusulaId, secenekSayisi), k)).wait();
+      await (await platform.connect(secmen).oyVer(pusulaId, tercih(s, pusulaId, secenekSayisi))).wait();
       verilen++;
     }
   }
@@ -66,19 +65,17 @@ async function bolgedeOyVer(secimId, bolgeId, secmenAdresleri) {
 // bu bilgisayarda demo-cikti/zarflar.json dosyasına yazılır; demo:zarflari-ac onları kullanır.
 const zarfKayitlari = [];
 async function bolgedeZarfAt(secimId, bolgeId, secmenAdresleri) {
-  const { agac } = await listeyiZincirdenOku(platform, bolgeId, dagitim.yuklemeBlogu);
   const pusulalar = (await platform.secimPusulalari(secimId)).map(Number);
   let atilan = 0;
   for (let s = 0; s < secmenAdresleri.length - 1; s++) {
     const secmen = hesabiBul(secmenAdresleri[s]);
-    const k = kanit(agac, secmen.address);
     for (const pusulaId of pusulalar) {
       if (await platform.oyKullandi(pusulaId, secmen.address)) continue;
       const secenekSayisi = (await platform.pusulaSecenekleri(pusulaId)).length;
       const secenekNo = tercih(s, pusulaId, secenekSayisi);
       const sifre = ethers.hexlify(ethers.randomBytes(32));
       const zarf = await platform.zarfKodu(pusulaId, secmen.address, secenekNo, sifre);
-      await (await platform.connect(secmen).zarfAt(pusulaId, bolgeId, zarf, k)).wait();
+      await (await platform.connect(secmen).zarfAt(pusulaId, zarf)).wait();
       zarfKayitlari.push({ pusulaId, secmen: secmen.address, secenekNo, sifre });
       atilan++;
     }

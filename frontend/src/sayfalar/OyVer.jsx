@@ -1,8 +1,8 @@
 // OY VER: bağlı cüzdanın bölgesinde geçerli pusulalara oy verme.
 //
 // Akış:
-//   1) Cüzdan bağlanır → site, zincirdeki seçmen listelerinden seçmenin bölgesini bulur
-//      ve Merkle kanıtını kendisi üretir (seçmen bununla uğraşmaz).
+//   1) Cüzdan bağlanır → site, seçmenin bölgesini sözleşmedeki seçmen kaydından okur.
+//      (Oy hakkını sözleşme kendisi kontrol eder; seçmen bölge seçmez, kanıt göndermez.)
 //   2) Seçmen bir seçenek işaretler → onay ekranı → cüzdanda imzalar.
 //   3) İşlem blokzincire yazılınca "oy makbuzu" (işlem kodu) gösterilir.
 
@@ -44,7 +44,7 @@ function AtilmisZarf({ pusula, secimId, secimAd, adres }) {
   );
 }
 
-function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, oyKullanildi, makbuz, oyVerildi }) {
+function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, makbuz, oyVerildi }) {
   const [secilen, setSecilen] = useState(null);
   const [makbuzGorunsun, setMakbuzGorunsun] = useState(false);
   const [onayAsamasi, setOnayAsamasi] = useState(false);
@@ -147,7 +147,7 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
       if (zarf) await zarfiSakla(pusula.id, adres, { acmaKodu: zarf.acmaKodu, secenek: pusula.secenekler[secilen] });
       const islem = await cuzdanlaCalistir((sozlesme) => {
         arayuz = sozlesme.interface;
-        return zarf ? sozlesme.zarfAt(pusula.id, bolgeId, zarf.zarf, kanit) : sozlesme.oyVer(pusula.id, bolgeId, secilen, kanit);
+        return zarf ? sozlesme.zarfAt(pusula.id, zarf.zarf) : sozlesme.oyVer(pusula.id, secilen);
       });
       setGonderim({ durum: "yaziliyor", islemKodu: islem.hash });
       const kayit = await islem.wait(); // blokzincire yazılmasını bekle
@@ -340,6 +340,7 @@ function OyVerIcerik({ secim }) {
   if (!durum?.bolgeId) return <ListedeDegil adres={adres} secimId={secim.id} />;
 
   const bolge = secim.bolgeler.find((b) => b.id === durum.bolgeId);
+  const eksikListeler = secim.bolgeler.filter((b) => !b.listeTamam);
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));
   const kullanildiMi = (id) => durum.oyKullandigiPusulalar.includes(id) || Boolean(makbuzlar[id]);
   const kullanilan = gecerliPusulalar.filter((p) => kullanildiMi(p.id)).length;
@@ -357,8 +358,11 @@ function OyVerIcerik({ secim }) {
 
   return (
     <>
-      {!bolge.listeTamam && (
-        <div className="bilgi-kutusu hata">Bu bölgenin seçmen listesi tamamen yayınlanmadığı için şu an oy kullanılamıyor.</div>
+      {eksikListeler.length > 0 && (
+        <div className="bilgi-kutusu hata">
+          Seçimin tüm bölgelerinin seçmen listesi tamamlanmadığı için şu an hiç kimse oy kullanamıyor (eksik:{" "}
+          {eksikListeler.map((b) => b.ad).join(", ")}).
+        </div>
       )}
       <div className="oy-kabini">
         <aside className="kabin-sol">
@@ -374,7 +378,7 @@ function OyVerIcerik({ secim }) {
             </div>
           </div>
           <p className="kabin-kanit">
-            Listede olduğunuz <Terim ad="merkle">Merkle kanıtıyla</Terim> doğrulandı.
+            Bu cüzdan, <Terim ad="akilliSozlesme">akıllı sözleşmede</Terim> {bolge.ad} seçmeni olarak kayıtlı.
           </p>
           <div className="kabin-liste-ust">
             <span>Pusulalarınız</span>
@@ -416,8 +420,6 @@ function OyVerIcerik({ secim }) {
             secimAd={secim.ad}
             gizli={secim.gizli}
             adres={adres}
-            bolgeId={bolge.id}
-            kanit={durum.kanit}
             oyKullanildi={durum.oyKullandigiPusulalar.includes(secili.id)}
             makbuz={makbuzlar[secili.id]}
             oyVerildi={oyVerildi}
