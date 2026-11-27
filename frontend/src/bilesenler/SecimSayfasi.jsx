@@ -155,6 +155,19 @@ export default function SecimSayfasi({ children }) {
         </div>
       </div>
 
+      {secim.bolgeler.some((b) => b.listeTutarli === false) && (
+        <div className="bilgi-kutusu hata liste-tutarsiz" role="alert">
+          <strong>Uyarı: seçmen listesi tutarsız.</strong>{" "}
+          {secim.bolgeler
+            .filter((b) => b.listeTutarli === false)
+            .map((b) => b.ad)
+            .join(", ")}{" "}
+          bölgesinde zincirde yayınlanan adreslerden hesaplanan parmak izi, görevlinin kaydettiğiyle uyuşmuyor. Listeye
+          yayınlanmamış adresler eklenmiş olabilir ve bu adresler de oy verebilir; akıllı sözleşme bunu engelleyemiyor.
+          Bu bölgenin sonuçlarına güvenmeden önce <Link to={`${yol}/seffaflik`}>Şeffaflık panelini</Link> inceleyin.
+        </div>
+      )}
+
       <nav ref={sekmeRef} className="sekmeler" aria-label="Seçim sayfaları">
         <NavLink to={yol} end onClick={yerindeKal}>Genel bakış</NavLink>
         <NavLink to={`${yol}/oy-ver`} onClick={yerindeKal}>Oy ver</NavLink>
