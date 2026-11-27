@@ -39,7 +39,7 @@ export function PusulaGorseli() {
       <div className="vitrin-pusula">
         <div className="vitrin-pusula-ust">
           <span>Oy pusulası · 004</span>
-          <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Gizli</span>
+          <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Kapalı zarf</span>
         </div>
         <div className="vitrin-pusula-baslik">{ORNEK.baslik}</div>
         {ORNEK.secenekler.map((ad, i) => (
@@ -122,8 +122,8 @@ export function GuvenSeridi({ secimler }) {
 const OZELLIKLER = [
   {
     simge: <Mail className="ikon" />,
-    baslik: "Gizli oy",
-    metin: "Oylar kapalı zarfta durur. Yönetici dahil kimse ara sonucu göremez; zarflar oylama bitince açılır ve oylar o zaman sayılır.",
+    baslik: "Kapalı zarf",
+    metin: "İstenirse oylama sürerken seçimler kapalı zarfta durur; yönetici dahil kimse ara sonucu göremez. Zarflar oylama bitince açılır ve oylar o zaman sayılır.",
   },
   { simge: <Lock className="ikon" />, baslik: "Değiştirilemez", metin: "Kurallar kilitlenir, oylar silinemez.", vurgu: true },
   { simge: <Check className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuz ve bağımsız yeniden sayım.", vurgu: true },
@@ -234,7 +234,7 @@ export function KapanisBandi() {
     <section className="kapanis-bandi">
       <div>
         <h2>İlk seçiminizi iki dakikada kurun</h2>
-        <p>Hazır şablonlarla: apartman, kulüp, öğrenci temsilciliği, genel seçim. Açık ya da gizli oy.</p>
+        <p>Hazır şablonlarla: apartman, kulüp, öğrenci temsilciliği, genel seçim. Açık oy ya da kapalı zarf.</p>
       </div>
       <Link to="/secim/yeni" className="dugme kapanis-dugme">
         Başla <ArrowRight className="ikon" aria-hidden="true" />

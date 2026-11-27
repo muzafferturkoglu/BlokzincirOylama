@@ -64,11 +64,14 @@ export function CamEtiket({ tur = "basari", simge, children, buyuk = false }) {
   );
 }
 
-/** "Gizli oy" rozeti: kapalı zarf yöntemiyle oylanan seçimler için. */
+/** "Kapalı zarf" rozeti: oylama süresince seçimlerin gizli kaldığı (commit-reveal) seçimler için. */
 export function GizliRozet() {
   return (
-    <span className="rozet rozet-gizli" title="Oylar oylama bitene kadar kapalı zarflarda; ara sonucu kimse göremez">
-      <Lock className="ikon" aria-hidden="true" /> Gizli oy
+    <span
+      className="rozet rozet-gizli"
+      title="Oylama sürerken seçimler kapalı zarfta, kimse göremez. Zarf açılınca o cüzdanın seçimi zincirde herkese açık olur; anonimlik sağlanmaz."
+    >
+      <Lock className="ikon" aria-hidden="true" /> Kapalı zarf
     </span>
   );
 }

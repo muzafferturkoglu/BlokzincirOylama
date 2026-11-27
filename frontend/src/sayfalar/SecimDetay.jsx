@@ -14,7 +14,7 @@ function AsamaMesaji({ secim }) {
       return (
         <div className="bilgi-kutusu uyari satir">
           <span>
-            <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim gizli oyludur: oylar, seçmenler zarflarını açtıkça
+            <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim kapalı zarf yöntemiyle oylandı: oylar, seçmenler zarflarını açtıkça
             sayılır. Zarf atıp henüz açmadıysanız şimdi açın; açılmayan zarf sayılmaz.
           </span>
           <Link to={`${yol}/oy-ver`} className="dugme">

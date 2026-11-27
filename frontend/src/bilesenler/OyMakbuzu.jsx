@@ -218,7 +218,7 @@ export function ZarfMakbuzu({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd,
   return (
     <div className="makbuz makbuz-canli zarf-makbuzu">
       <div className="makbuz-govde">
-        <div className="etiket-mono kucuk soluk"><Lock className="ikon" aria-hidden="true" /> Zarf makbuzu · gizli oy</div>
+        <div className="etiket-mono kucuk soluk"><Lock className="ikon" aria-hidden="true" /> Zarf makbuzu · kapalı zarf</div>
         {secenek && <div className="makbuz-secenek">{secenek}</div>}
         <div className="etiket-mono kucuk zarf-uyari">Açma kodu · kimseyle paylaşmayın, kaybetmeyin</div>
         <div className="kod-satiri">
@@ -234,7 +234,8 @@ export function ZarfMakbuzu({ acmaKodu, secimId, secenek, pusulaBaslik, secimAd,
           </button>
         </div>
         <p className="kucuk soluk" style={{ margin: "10px 0 0" }}>
-          Oyunuz şu an kapalı bir zarfta; kimse (yönetici dahil) göremez. Oylama bitince bu sayfaya dönüp{" "}
+          Oyunuz şu an kapalı bir zarfta; oylama sürerken kimse (yönetici dahil) seçiminizi göremez. Zarfı açtığınızda
+          seçiminiz cüzdan adresinizle birlikte zincirde herkese açık olur. Oylama bitince bu sayfaya dönüp{" "}
           <strong>zarfınızı açın</strong>: kod bu tarayıcıda da saklandı. Başka bir cihazdan açmak için QR kodu okutun
           ya da kodu yapıştırın.
           {islemKodu && (

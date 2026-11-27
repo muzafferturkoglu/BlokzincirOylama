@@ -128,7 +128,7 @@ export default function SecimOlustur() {
     // Yapılacak işlemlerin listesi (ekranda ilerleme olarak gösterilir)
     const gorevliler = bolgeler.map((b, i) => ({ ...b, sira: i })).filter((b) => b.gorevli.trim());
     const adimlar = [
-      { ad: `Seçim: ${ad.trim()}${gizli ? " (gizli oy)" : ""}` },
+      { ad: `Seçim: ${ad.trim()}${gizli ? " (kapalı zarf)" : ""}` },
       ...bolgeler.map((b) => ({ ad: `Bölge: ${b.ad.trim()}` })),
       ...gorevliler.map((b) => ({ ad: `Görevli: ${b.ad.trim()}` })),
       ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}` })),
@@ -267,7 +267,8 @@ export default function SecimOlustur() {
                 <span>
                   <strong>Açık oy</strong>
                   <span className="soluk kucuk">
-                    Oy verildiği anda sayılır. En basit yol; apartman, kulüp gibi küçük seçimler için uygun.
+                    Oy verildiği anda sayılır. Her oy, cüzdan adresi ve seçimiyle zincirde herkese açıktır; ara sonuç
+                    herkes tarafından hesaplanabilir.
                   </span>
                 </span>
               </label>
@@ -275,10 +276,10 @@ export default function SecimOlustur() {
                 <input type="radio" name="oy-turu" checked={gizli} onChange={() => setGizli(true)} />
                 <span className="oy-turu-simge" aria-hidden="true"><Lock className="ikon" /></span>
                 <span>
-                  <strong>Gizli oy (kapalı zarf)</strong>
+                  <strong>Kapalı zarf</strong>
                   <span className="soluk kucuk">
-                    Oylama sürerken oylar kapalı zarflarda durur; ara sonucu kimse göremez. Oylama bitince seçmenler
-                    zarflarını açar ve oylar o zaman sayılır.
+                    Oylama sürerken seçimler kapalı zarfta durur; ara sonucu kimse göremez. Oylama bitince seçmenler
+                    zarflarını açar ve oylar o zaman sayılır. Açılan zarfın seçimi herkese açık olur (anonimlik yoktur).
                   </span>
                 </span>
               </label>
@@ -442,7 +443,7 @@ export default function SecimOlustur() {
             <div className="onizleme-ad">{ad.trim() || "Seçimin adı"}</div>
             {gizli && (
               <div className="etiket-mono soluk onizleme-tarih">
-                <Lock className="ikon" aria-hidden="true" /> Gizli oy · zarflar oylama bitince {acmaSaat >= 24 ? `${acmaSaat / 24} gün` : `${acmaSaat} saat`} içinde açılır
+                <Lock className="ikon" aria-hidden="true" /> Kapalı zarf · zarflar oylama bitince {acmaSaat >= 24 ? `${acmaSaat / 24} gün` : `${acmaSaat} saat`} içinde açılır
               </div>
             )}
             <div className="onizleme-tarih etiket-mono soluk">

@@ -171,7 +171,7 @@ export default function ZarfAcma({ secim }) {
   return (
     <section className="zarf-acma">
       <div className="bilgi-kutusu uyari">
-        <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim gizli oyludur: oyunuz, zarfınızı açtığınızda sayılır.
+        <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim kapalı zarf yöntemiyle oylandı: oyunuz, zarfınızı açtığınızda sayılır ve seçiminiz o andan itibaren herkese açık olur.
         Açılmayan zarf sayılmaz. Son gün: <strong>{new Date(secim.acmaBitis * 1000).toLocaleString("tr-TR")}</strong>
       </div>
 

@@ -192,10 +192,17 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, bolgeId, kanit, o
           <p style={{ marginTop: 0 }}>
             <strong>“{pusula.secenekler[secilen]}”</strong> seçeneğine oy vermek üzeresiniz. Oy verildikten sonra{" "}
             <strong>değiştirilemez.</strong>
+            {!gizli && (
+              <span className="kucuk soluk">
+                {" "}
+                Açık oy: seçiminiz cüzdan adresinizle birlikte zincire herkese açık yazılır.
+              </span>
+            )}
             {gizli && (
               <span className="kucuk soluk">
                 {" "}
-                Gizli oy: seçiminiz kapalı bir zarfa konacak; oylama bitince zarfınızı açmanız gerekecek.
+                Kapalı zarf: seçiminiz oylama sürerken kimseye görünmez; oylama bitince zarfınızı açmanız gerekecek.
+                Açtığınızda seçiminiz cüzdan adresinizle birlikte herkese açık olur.
               </span>
             )}
           </p>

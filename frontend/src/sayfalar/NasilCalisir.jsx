@@ -142,11 +142,12 @@ function Sema() {
 
 const SORULAR = [
   [
-    "Seçmen listesi nasıl gizli kalıyor?",
+    "Seçmen listesinde ne var, kim görebilir?",
     <>
-      Listede isim ya da kimlik numarası yoktur, yalnızca cüzdan adresleri vardır. Blokzincire listenin tamamı yerine
-      kısa bir <Terim ad="parmakIzi">parmak izi</Terim> yazılır. Oy verirken site, listede olduğunuzu{" "}
-      <Terim ad="merkle">Merkle kanıtı</Terim> ile ispatlar.
+      Listede isim ya da kimlik numarası yoktur, yalnızca cüzdan adresleri vardır ve bu adresler zincirde herkese açıktır
+      (denetlenebilsin diye). Sözleşmeye listenin <Terim ad="parmakIzi">parmak izi</Terim> yazılır; oy verirken site,
+      listede olduğunuzu <Terim ad="merkle">Merkle kanıtı</Terim> ile ispatlar. Hangi adresin kime ait olduğunu yalnızca
+      listeyi hazırlayan görevli bilir.
     </>,
   ],
   [
@@ -166,8 +167,14 @@ const SORULAR = [
     </>,
   ],
   [
-    "Oylar gizli mi?",
-    "Bu sürümde oylar açıktır: hangi cüzdanın hangi seçeneği seçtiği görülebilir, ama cüzdanın kime ait olduğu görülmez. Bu, denetlenebilirliği en üst düzeyde tutar.",
+    "Oylar gizli mi? Sistem anonim mi?",
+    <>
+      <strong>Açık oyda</strong> hangi cüzdanın hangi seçeneği seçtiği zincirde herkese açıktır; ara sonuç oylama sürerken
+      de hesaplanabilir. <strong>Kapalı zarfta</strong> seçimler oylama süresince gizlidir, ama zarf açılınca o cüzdanın
+      seçimi herkese açık olur. Zincirde isim yazmaz; yine de cüzdan ile kişi arasındaki bağı listeyi hazırlayan görevli
+      bilir ve cüzdan başka işlemlerle de tanınabilir. Bu yüzden AçıkSandık <strong>anonimlik garantisi vermez</strong>;
+      amacı gizlilik değil, herkesin denetleyebildiği doğru bir sayımdır.
+    </>,
   ],
 ];
 

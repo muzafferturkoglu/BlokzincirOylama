@@ -236,14 +236,14 @@ function SonuclarIcerik({ secim }) {
         <div className="bilgi-kutusu uyari">
           <strong>Oylama sürüyor.</strong>{" "}
           {secim.gizli
-            ? "Bu seçim gizli oyludur: oylar kapalı zarflarda, kimse (yönetici dahil) ara sonucu göremez. Sonuçlar zarflar açılınca belli olur."
-            : "Seçmenleri etkilememek için sonuçlar seçim bitince gösterilecek; şimdilik yalnızca katılım görünüyor."}
+            ? "Bu seçim kapalı zarf yöntemiyle oylanıyor: oylama sürerken zincirde yalnızca zarfların parmak izi var, seçimler görünmez. Sonuçlar zarflar açılınca belli olur."
+            : "Bu seçim açık oyludur: her oy, cüzdan adresi ve seçimiyle birlikte zincire herkese açık yazılır; ara sonucu isteyen herkes hesaplayabilir (ör. canlı oy akışındaki “Doğrula” ile). Site toplamları kolaylık olsun diye seçim bitince gösterir; bu bir gizlilik önlemi değildir."}
         </div>
       )}
       {secim.asama === "acilis" && (
         <div className="bilgi-kutusu uyari">
-          <strong>Zarflar açılıyor.</strong> Oylar seçmenler zarflarını açtıkça sayılıyor. Kesin sonuçlar açma süresi
-          bitince ({tarihSaat(secim.acmaBitis)}) gösterilecek.
+          <strong>Zarflar açılıyor.</strong> Oylar seçmenler zarflarını açtıkça sayılıyor. Açılan her zarfın seçimi o andan
+          itibaren zincirde herkese açıktır. Kesin sonuçlar açma süresi bitince ({tarihSaat(secim.acmaBitis)}) gösterilecek.
         </div>
       )}
 

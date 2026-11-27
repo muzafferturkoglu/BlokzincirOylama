@@ -79,7 +79,7 @@ export default function SayimiKendinYap({ secim }) {
             sözleşmenin açıkladığı sonuçla karşılaştırır.
             {!bitti &&
               (zarfSayimi
-                ? " Gizli oylu seçimde oylama sürerken oylar kapalı zarftadır; şimdilik pusula başına atılan zarflar sayılır."
+                ? " Kapalı zarf yönteminde oylama sürerken seçimler zarftadır; şimdilik pusula başına atılan zarflar sayılır."
                 : " Oylama sürdüğü için şimdilik yalnızca pusula başına toplam oy sayılır.")}
           </p>
           <button className="dugme" onClick={basla} disabled={durum === "okunuyor" || durum === "sayiliyor"}>

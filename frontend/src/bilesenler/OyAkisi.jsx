@@ -37,7 +37,8 @@ export default function OyAkisi({ secim, adet = 8 }) {
         <h2>Canlı oy akışı</h2>
         <span className="etiket-mono soluk">
           {(secim.asama === "oylama" || secim.asama === "acilis") && <span className="canli-nokta-kucuk" />} Toplam{" "}
-          {oylar.length} {zarfla ? "zarf" : secim.gizli ? "açılan zarf" : "oy"} · seçenekler gizli
+          {oylar.length} {zarfla ? "zarf" : secim.gizli ? "açılan zarf" : "oy"}
+          {zarfla ? " · zarfların içeriği görünmez" : " · her oyun seçimi zincirde herkese açık"}
         </span>
       </div>
       {son.length === 0 ? (

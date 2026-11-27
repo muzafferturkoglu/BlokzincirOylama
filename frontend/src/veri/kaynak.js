@@ -324,7 +324,7 @@ export async function kayitNotlariGetir(secimId) {
   const pusulaAdlari = Object.fromEntries(pusulaE.map((o) => [n(o.args.pusulaId), o.args.baslik]));
   pusulaG.forEach((o) => (pusulaAdlari[n(o.args.pusulaId)] = o.args.baslik)); // güncel başlık
   const gizli = gizliAyar.length > 0;
-  gizliAyar.forEach((o) => ekle(o, "Gizli oy seçildi", `Kapalı zarf · açma süresi ${sureMetni(n(o.args.acmaSuresi))}`));
+  gizliAyar.forEach((o) => ekle(o, "Kapalı zarf seçildi", `Zarf açma süresi ${sureMetni(n(o.args.acmaSuresi))}`));
   zarflar.forEach((o) => ekle(o, "Zarf atıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`));
   oylar.forEach((o) =>
     ekle(o, gizli ? "Zarf açıldı · oy sayıldı" : "Oy kullanıldı", `${pusulaAdlari[n(o.args.pusulaId)]} · ${bolgeAdlari[n(o.args.bolgeId)]}`),

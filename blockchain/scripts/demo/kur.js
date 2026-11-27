@@ -4,7 +4,7 @@
 //
 //   1) "Haziran Genel Kurulu"     – küçük ölçek: apartman (tek bölge, görevli yok)
 //   2) "2028 Genel Seçimi (Demo)" – büyük ölçek: 3 bölgeli mini ülke seçimi (görevlilerle)
-//   3) "Satranç Kulübü Başkanlığı (Gizli Oy)" – GİZLİ OY (kapalı zarf), apartman sakinleri üye
+//   3) "Satranç Kulübü Başkanlığı (Kapalı Zarf)" – GİZLİ OY (kapalı zarf), apartman sakinleri üye
 //
 // Her iki seçim de 10 dakika sonra başlar ve 1 gün sürer. Beklememek için:
 //   npm run demo:baslat   → saati oylamanın başına ileri sarar
@@ -114,9 +114,9 @@ await listeyiYukle(platform, roller.istanbulGorevlisi, bolgeler["İstanbul 1"], 
 // 3b) Gizli oylu kulüp seçimi (kapalı zarf)
 //     Oylama bitince zarflar 1 gün içinde açılır. Üyeler: apartman sakinleri (#5–#9).
 // ---------------------------------------------------------------------------
-console.log("Gizli oylu kulüp seçimi kuruluyor...");
+console.log("Kapalı zarflı kulüp seçimi kuruluyor...");
 const ACMA_SURESI = 24 * 60 * 60;
-m = await bekle(ay.gizliSecimOlustur("Satranç Kulübü Başkanlığı (Gizli Oy)", baslangic, bitis, ACMA_SURESI));
+m = await bekle(ay.gizliSecimOlustur("Satranç Kulübü Başkanlığı (Kapalı Zarf)", baslangic, bitis, ACMA_SURESI));
 const kulupSecimi = olaydanNumara(platform, m, "SecimOlusturuldu");
 m = await bekle(ay.bolgeEkle(kulupSecimi, "Kulüp Üyeleri"));
 const kulupBolgesi = olaydanNumara(platform, m, "BolgeEklendi");

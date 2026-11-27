@@ -24,8 +24,8 @@ const ISLEV_ADLARI = {
   pusulaEkle: "Pusula eklendi",
   pusulayiGuncelle: "Pusula güncellendi",
   oyVer: "Oy",
-  gizliSecimOlustur: "Gizli oylu seçim oluşturuldu",
-  zarfAt: "Kapalı zarf atıldı (gizli oy)",
+  gizliSecimOlustur: "Kapalı zarflı seçim oluşturuldu",
+  zarfAt: "Kapalı zarf atıldı",
   zarfAc: "Zarf açıldı · oy sayıldı",
 };
 

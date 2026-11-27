@@ -179,6 +179,9 @@ function DogrulamaSonucu({ makbuz, secim }) {
         </div>
         <p className="kucuk soluk" style={{ margin: 0 }}>
           Bu oy blokzincirde kayıtlıdır ve değiştirilemez. Bilgiler sitenin kendisinden değil, doğrudan blokzincirden okundu.
+          {secim.gizli
+            ? " Bu oy bir kapalı zarfın açılmasıyla sayıldı; zarf açıldığı için seçim artık herkese açıktır."
+            : " Açık oylu seçimde bu kayıt (cüzdan adresi ve seçim) herkese açıktır; oylama sürerken de görülebilir."}
         </p>
       </div>
     </div>

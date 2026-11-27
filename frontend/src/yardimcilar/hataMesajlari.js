@@ -36,7 +36,7 @@ const SOZLESME_HATALARI = {
   ZatenOyKullanildi: "Bu pusulada zaten oy kullandınız. Her pusulada yalnızca bir kez oy verilebilir.",
   // Gizli oy (kapalı zarf)
   GecersizAcmaSuresi: "Zarf açma süresi 1 saat ile 30 gün arasında olmalı.",
-  GizliSecimdeZarfKullanin: "Bu seçim gizli oylu; oy doğrudan verilmez, kapalı zarf atılır. Sayfayı yenileyip tekrar deneyin.",
+  GizliSecimdeZarfKullanin: "Bu seçim kapalı zarf yöntemiyle oylanıyor; oy doğrudan verilmez, zarf atılır. Sayfayı yenileyip tekrar deneyin.",
   AcikSecimdeZarfYok: "Bu seçim açık oylu; zarf işlemi yapılmaz.",
   ZarfBosOlamaz: "Zarf hazırlanamadı. Sayfayı yenileyip tekrar deneyin.",
   ZarfAcmaZamaniDegil: "Zarflar yalnızca oylama bittikten sonra, açma süresi içinde açılabilir.",
