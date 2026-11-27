@@ -16,6 +16,7 @@ import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { bolgeListesiniOku } from "../veri/kaynak.js";
 import { listeyiAyikla, parmakIzi, PARCA } from "../yardimcilar/secmenListesi.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import YoneticiAyarlari from "../bilesenler/YoneticiAyarlari.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -290,13 +291,19 @@ export default function GorevliPaneli() {
                   </button>
                 )}
               </div>
-            ) : yetkiliBolgeler.length === 0 ? (
+            ) : !yonetici && yetkiliBolgeler.length === 0 ? (
               <div className="bilgi-kutusu uyari">
                 Bağlı cüzdan (<Adres adres={adres} />) bu seçimin yöneticisi veya herhangi bir bölgesinin görevlisi değil.
               </div>
             ) : (
               <div className="bilgi-kutusu basari">
                 {yonetici ? "Bu seçimin yöneticisisiniz: tüm bölgelerde yetkilisiniz." : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} bölgesinin görevlisisiniz.`}
+              </div>
+            )}
+
+            {yonetici && secim.asama === "hazirlik" && (
+              <div className="bosluk-ust">
+                <YoneticiAyarlari secim={secim} yenile={yenile} />
               </div>
             )}
 

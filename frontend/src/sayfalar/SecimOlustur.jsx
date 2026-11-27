@@ -4,50 +4,51 @@
 // ayrı bir işlemdir ve cüzdanda ayrı ayrı onaylanır.
 
 import { ArrowRight, Check, Circle, Eye, LoaderCircle, Lock, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
 import { HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
-import { simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
+import { secimGetir, simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
-import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { bekleyenIslemVar, islemGonder, makbuzuOku, olaydanNumara } from "../veri/islem.js";
+import { baglan } from "../veri/zincir.js";
+import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { tarihSaat, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_NO = { aday: 0, referandum: 1 }; // sözleşmedeki PusulaTuru sırası
 
-/** Bir işlem makbuzundaki "…Eklendi/Olusturuldu" notundan yeni kaydın numarasını okur. */
-function olaydanNumara(arayuz, makbuz, olayAdi) {
-  for (const kayit of makbuz.logs) {
-    try {
-      const olay = arayuz.parseLog(kayit);
-      if (olay?.name === olayAdi) return Number(olay.args[0]);
-    } catch {
-      /* başka sözleşmenin notu */
-    }
+// Yarım kalan kurulum bu tarayıcıda hatırlanır (sözleşme + yönetici adresine göre).
+// Sayfa yenilense ya da kapansa bile kurulum AYNI seçim üzerinden sürdürülür; yeni seçim açılmaz.
+const KAYIT_ONEKI = "aciksandik-kurulum";
+async function kayitAnahtari(adres) {
+  const { dagitim } = await baglan();
+  return `${KAYIT_ONEKI}:${dagitim.sozlesmeAdresi.toLowerCase()}:${adres.toLowerCase()}`;
+}
+async function kurulumuKaydet(adres, kayit) {
+  try {
+    localStorage.setItem(await kayitAnahtari(adres), JSON.stringify(kayit));
+  } catch {
+    /* gizli sekme: hatırlanmaz, kurulum yine de bu sayfada sürdürülebilir */
   }
-  throw new Error(`${olayAdi} notu bulunamadı`);
+}
+async function kurulumuOku(adres) {
+  try {
+    return JSON.parse(localStorage.getItem(await kayitAnahtari(adres)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+async function kurulumuSil(adres) {
+  try {
+    localStorage.removeItem(await kayitAnahtari(adres));
+  } catch {
+    /* önemsiz */
+  }
 }
 
-/** Tek bir işlemi cüzdanla gönderir, onaylanmasını bekler ve makbuzu + arayüzü döndürür. */
-async function islemGonder(cagri) {
-  let arayuz;
-  const islem = await cuzdanlaCalistir((sozlesme) => {
-    arayuz = sozlesme.interface;
-    return cagri(sozlesme);
-  });
-  const makbuz = await islem.wait();
-  return { makbuz, arayuz };
-}
-
-// datetime-local kutusunun beklediği "2026-11-22T10:00" biçimi
-function kutuBicimi(saniye) {
-  const t = new Date(saniye * 1000);
-  t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
-  return t.toISOString().slice(0, 16);
-}
-const saniyeye = (kutuDegeri) => (kutuDegeri ? Math.floor(new Date(kutuDegeri).getTime() / 1000) : 0);
+const kurulumBittiMi = (k) => Boolean(k && !k.bulundu && !k.hata && k.adimlar.every((a) => a.durum === "tamam"));
 
 const yeniPusula = (tur = "aday") => ({
   baslik: "",
@@ -72,6 +73,7 @@ export default function SecimOlustur() {
   const [gizli, setGizli] = useState(false); // gizli oy (kapalı zarf)
   const [acmaSaat, setAcmaSaat] = useState(24); // gizli oyda zarf açma süresi (saat)
   const { adres, agDogru, cuzdanVar, bagla, agiDegistir } = useCuzdan();
+  const calisiyor = useRef(false);
 
   // Blokzincirin saatini oku (demo ağında saat ileri sarılmış olabilir) ve
   // varsayılan saatleri ona göre "zincir saatine göre yarın" olarak ayarla.
@@ -124,69 +126,187 @@ export default function SecimOlustur() {
   const adimiGuncelle = (i, degisiklik) =>
     setKurulum((k) => ({ ...k, adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, ...degisiklik } : a)) }));
 
-  const olustur = async () => {
-    // Yapılacak işlemlerin listesi (ekranda ilerleme olarak gösterilir)
-    const gorevliler = bolgeler.map((b, i) => ({ ...b, sira: i })).filter((b) => b.gorevli.trim());
-    const adimlar = [
-      { ad: `Seçim: ${ad.trim()}${gizli ? " (kapalı zarf)" : ""}` },
-      ...bolgeler.map((b) => ({ ad: `Bölge: ${b.ad.trim()}` })),
-      ...gorevliler.map((b) => ({ ad: `Görevli: ${b.ad.trim()}` })),
-      ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}` })),
+  // Kurulum bir "taslak" (formun o anki kopyası) üzerinden yapılır. Her adımda önce ZİNCİRE bakılır:
+  // zaten eklenmiş bölge/görevli/pusula atlanır. Böylece kurulum yarıda kesilse de, sayfa yenilense de
+  // "Kaldığı yerden devam et" aynı seçimi tamamlar; seçim ikinci kez oluşturulmaz.
+  const taslakHazirla = () => ({
+    ad: ad.trim(),
+    gizli,
+    acmaSure: acmaSaat * 3600,
+    baslangic: saniyeye(baslangic),
+    bitis: saniyeye(bitis),
+    bolgeler: bolgeler.map((b) => ({ ad: b.ad.trim(), gorevli: b.gorevli.trim() })),
+    pusulalar: pusulalar.map((p) => ({
+      baslik: p.baslik.trim(),
+      tur: p.tur,
+      secenekler: pusulaSecenekleri(p),
+      bolgeSiralari: p.tumBolgeler ? null : [...p.bolgeler],
+    })),
+  });
+
+  const adimlariYap = (t) =>
+    [
+      { ad: `Seçim: ${t.ad}${t.gizli ? " (kapalı zarf)" : ""}` },
+      ...t.bolgeler.map((b) => ({ ad: `Bölge: ${b.ad}` })),
+      ...t.bolgeler.filter((b) => b.gorevli).map((b) => ({ ad: `Görevli: ${b.ad}` })),
+      ...t.pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik}` })),
     ].map((a) => ({ ...a, durum: "bekliyor" }));
-    setKurulum({ adimlar, secimId: null, hata: null });
+
+  const kur = async (onceki) => {
+    if (calisiyor.current) return; // çift tıklamaya karşı
+    calisiyor.current = true;
+    const t = onceki?.taslak ?? taslakHazirla();
+    const adimlar = adimlariYap(t);
+    let secimId = onceki?.secimId ?? null;
+    let secimIslemKodu = onceki?.secimIslemKodu ?? null;
+    setKurulum({ taslak: t, adimlar, secimId, hata: null });
 
     let sira = 0;
+    const adim = (degisiklik) => adimiGuncelle(sira, degisiklik);
+    const atla = () => {
+      adim({ durum: "tamam", atlandi: true });
+      sira++;
+    };
     const calistir = async (cagri) => {
-      adimiGuncelle(sira, { durum: "imza" });
+      adim({ durum: "imza" });
       const sonuc = await islemGonder(cagri);
-      adimiGuncelle(sira, { durum: "tamam" });
+      adim({ durum: "tamam" });
       sira++;
       return sonuc;
     };
 
-    let arayuz;
     try {
-      // 1) Seçim
-      const s = await calistir((c) =>
-        gizli
-          ? c.gizliSecimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis), acmaSaat * 3600)
-          : c.secimOlustur(ad.trim(), saniyeye(baslangic), saniyeye(bitis)),
-      );
-      arayuz = s.arayuz;
-      const secimId = olaydanNumara(arayuz, s.makbuz, "SecimOlusturuldu");
+      // Önceki denemeden onaylanmamış bir işlem kaldıysa beklenir; yoksa aynı adım iki kez yapılabilir.
+      if (await bekleyenIslemVar(adres)) {
+        throw new Error("Cüzdanınızın henüz onaylanmamış bir işlemi var. Onaylanmasını bekleyip yeniden deneyin.");
+      }
+
+      // 1) Seçim: daha önce gönderildiyse YENİSİ açılmaz; numarası o işlemden okunur
+      if (!secimId && secimIslemKodu) {
+        const eski = await makbuzuOku(secimIslemKodu);
+        if (eski && eski.makbuz.status === 1) secimId = olaydanNumara(eski.arayuz, eski.makbuz, "SecimOlusturuldu");
+        else if (!eski) throw new Error("Seçimi oluşturan işlem henüz onaylanmadı. Biraz bekleyip yeniden deneyin.");
+      }
+      if (secimId) {
+        atla();
+      } else {
+        adim({ durum: "imza" });
+        const s = await islemGonder(
+          (c) => (t.gizli ? c.gizliSecimOlustur(t.ad, t.baslangic, t.bitis, t.acmaSure) : c.secimOlustur(t.ad, t.baslangic, t.bitis)),
+          {
+            islemKoduAlindi: (kod) => {
+              secimIslemKodu = kod;
+              kurulumuKaydet(adres, { taslak: t, secimIslemKodu: kod });
+            },
+          },
+        );
+        secimId = olaydanNumara(s.arayuz, s.makbuz, "SecimOlusturuldu");
+        adim({ durum: "tamam" });
+        sira++;
+      }
+      await kurulumuKaydet(adres, { taslak: t, secimId, secimIslemKodu });
       setKurulum((k) => ({ ...k, secimId }));
 
-      // 2) Bölgeler (formdaki sıra → zincirdeki bölge numarası)
+      // Zincirdeki güncel durum: hangi adımlar zaten yapılmış?
+      const mevcut = await secimGetir(secimId);
+      if (!mevcut) throw new Error("Seçim zincirde bulunamadı.");
+      if (mevcut.asama !== "hazirlik") {
+        throw new Error(
+          mevcut.asama === "iptal"
+            ? "Bu seçim iptal edilmiş; kurulum sürdürülemez."
+            : "Seçimin başlangıç saati geldi; ayarlar kilitlendi ve kurulum sürdürülemez.",
+        );
+      }
+
+      // 2) Bölgeler (zincirde aynı sırada olanlar atlanır)
       const bolgeNumaralari = [];
-      for (const b of bolgeler) {
-        const r = await calistir((c) => c.bolgeEkle(secimId, b.ad.trim()));
-        bolgeNumaralari.push(olaydanNumara(arayuz, r.makbuz, "BolgeEklendi"));
+      for (const [i, b] of t.bolgeler.entries()) {
+        if (mevcut.bolgeler[i]) {
+          bolgeNumaralari.push(mevcut.bolgeler[i].id);
+          atla();
+        } else {
+          const r = await calistir((c) => c.bolgeEkle(secimId, b.ad));
+          bolgeNumaralari.push(olaydanNumara(r.arayuz, r.makbuz, "BolgeEklendi"));
+        }
       }
 
-      // 3) Görevliler
-      for (const b of gorevliler) {
-        await calistir((c) => c.bolgeGorevlisiAta(bolgeNumaralari[b.sira], b.gorevli.trim()));
+      // 3) Görevliler (zincirdeki görevli aynıysa atlanır)
+      const zincirBolgesi = Object.fromEntries(mevcut.bolgeler.map((b) => [b.id, b]));
+      for (const [i, b] of t.bolgeler.entries()) {
+        if (!b.gorevli) continue;
+        const zb = zincirBolgesi[bolgeNumaralari[i]];
+        if (zb?.gorevli && zb.gorevli.toLowerCase() === b.gorevli.toLowerCase()) atla();
+        else await calistir((c) => c.bolgeGorevlisiAta(bolgeNumaralari[i], b.gorevli));
       }
 
-      // 4) Pusulalar
-      for (const p of pusulalar) {
-        const gecerli = p.tumBolgeler ? [] : p.bolgeler.map((i) => bolgeNumaralari[i]);
-        await calistir((c) => c.pusulaEkle(secimId, p.baslik.trim(), TUR_NO[p.tur], pusulaSecenekleri(p), gecerli));
+      // 4) Pusulalar (zincirde aynı sırada olanlar atlanır)
+      for (const [j, p] of t.pusulalar.entries()) {
+        if (mevcut.pusulalar[j]) {
+          atla();
+          continue;
+        }
+        const gecerli = p.bolgeSiralari === null ? [] : p.bolgeSiralari.map((i) => bolgeNumaralari[i]);
+        await calistir((c) => c.pusulaEkle(secimId, p.baslik, TUR_NO[p.tur], p.secenekler, gecerli));
       }
+
+      await kurulumuSil(adres); // tamamlandı: hatırlanacak yarım kurulum kalmadı
     } catch (hata) {
-      adimiGuncelle(sira, { durum: "hata" });
-      setKurulum((k) => ({ ...k, hata: hataMesaji(hata, arayuz) }));
+      adim({ durum: "hata" });
+      setKurulum((k) => ({ ...k, secimId, secimIslemKodu, hata: hataMesaji(hata, hata.arayuz) }));
+    } finally {
+      calisiyor.current = false;
     }
   };
 
   const gonder = (e) => {
     e.preventDefault();
     setDenendi(true);
-    if (hatalar.length === 0 && adres && agDogru) olustur();
+    if (kurulum) return; // kurulum başladıysa yalnızca "Kaldığı yerden devam et" ile sürer
+    if (hatalar.length === 0 && adres && agDogru) kur(null);
   };
 
-  const kurulumSuruyor = kurulum && !kurulum.hata && kurulum.adimlar.some((a) => a.durum !== "tamam");
-  const kurulumBitti = kurulum && kurulum.adimlar.every((a) => a.durum === "tamam");
+  const devamEt = () => kur(kurulum);
+
+  // Sayfa açılınca: bu cüzdanın yarım kalmış bir kurulumu var mı?
+  useEffect(() => {
+    if (!adres || !agDogru) return;
+    let iptal = false;
+    (async () => {
+      const kayit = await kurulumuOku(adres);
+      if (!kayit || iptal) return;
+      let durum = null;
+      if (kayit.secimId) {
+        const s = await secimGetir(kayit.secimId).catch(() => null);
+        if (!s || s.asama !== "hazirlik") {
+          await kurulumuSil(adres); // seçim başlamış/iptal edilmiş: sürdürülecek bir şey yok
+          return;
+        }
+        durum = s;
+      }
+      if (iptal) return;
+      setKurulum({
+        taslak: kayit.taslak,
+        adimlar: adimlariYap(kayit.taslak),
+        secimId: kayit.secimId ?? null,
+        secimIslemKodu: kayit.secimIslemKodu ?? null,
+        hata: null,
+        bulundu: { ad: kayit.taslak.ad, mevcut: durum },
+      });
+    })();
+    return () => {
+      iptal = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adres, agDogru]);
+
+  const kurulumuUnut = async () => {
+    await kurulumuSil(adres);
+    setKurulum(null);
+  };
+
+  const kurulumSuruyor = kurulum && !kurulum.hata && !kurulum.bulundu && kurulum.adimlar.some((a) => a.durum !== "tamam");
+  const kurulumYarim = kurulum && (kurulum.hata || kurulum.bulundu) && !kurulumBittiMi(kurulum);
+  const kurulumBitti = kurulumBittiMi(kurulum);
 
   // Şablon: formu örnek bir seçimle doldurur (saatler zincir saatine göre "yarın")
   const sablonUygula = (sb) => {
@@ -231,6 +351,7 @@ export default function SecimOlustur() {
       </section>
 
       <form key={sablon ?? "bos"} onSubmit={gonder} noValidate>
+        <fieldset className="form-kilidi" disabled={Boolean(kurulum)}>
         {/* ---------- 1. Genel bilgiler ---------- */}
         <section className="kart">
           <h2 className="numarali-baslik"><span>01</span>Genel bilgiler</h2>
@@ -425,6 +546,8 @@ export default function SecimOlustur() {
           </div>
         </section>
 
+        </fieldset>
+
         {/* ---------- 4. Özet ve gönder ---------- */}
         <section className="kart">
           <h2 className="numarali-baslik"><span>04</span>Oluştur</h2>
@@ -524,16 +647,35 @@ export default function SecimOlustur() {
                   </li>
                 ))}
               </ol>
-              {kurulum.hata && (
-                <HataKutusu>
-                  {kurulum.hata}
+              {kurulum.bulundu && (
+                <div className="bilgi-kutusu uyari">
+                  <strong>Yarım kalan bir kurulum bulundu:</strong> “{kurulum.bulundu.ad}”.
+                  {kurulum.secimId
+                    ? " Seçim zincire kaydedilmiş ama bazı adımlar eksik. Kaldığı yerden devam ederseniz yeni seçim açılmaz; yalnızca eksik adımlar yapılır."
+                    : " Seçimi oluşturan işlem gönderilmişti; devam ederseniz önce o işlemin sonucu kontrol edilir."}
+                </div>
+              )}
+              {kurulum.hata && <HataKutusu>{kurulum.hata}</HataKutusu>}
+              {kurulumYarim && (
+                <div className="satir bosluk-ust kurulum-eylemleri">
+                  <button type="button" className="dugme" onClick={devamEt}>
+                    Kaldığı yerden devam et
+                  </button>
                   {kurulum.secimId && (
-                    <div className="kucuk bosluk-ust">
-                      Seçim kısmen kuruldu. <Link to={`/secim/${kurulum.secimId}`}>Seçimi görüntüleyin</Link>; hazırlık aşamasında
-                      eksikler tamamlanabilir veya seçim iptal edilebilir.
-                    </div>
+                    <Link className="dugme dugme-ikincil" to={`/secim/${kurulum.secimId}/gorevli`}>
+                      Yönetici ayarlarında düzenle veya iptal et
+                    </Link>
                   )}
-                </HataKutusu>
+                  <button type="button" className="dugme dugme-ikincil" onClick={kurulumuUnut}>
+                    Bu kaydı unut
+                  </button>
+                </div>
+              )}
+              {kurulumYarim && kurulum.secimId && (
+                <p className="kucuk soluk">
+                  “Bu kaydı unut” zincirdeki seçimi silmez; seçim hazırlık aşamasında kalır ve{" "}
+                  <Link to={`/secim/${kurulum.secimId}/gorevli`}>Yönetici ayarlarından</Link> tamamlanabilir ya da iptal edilebilir.
+                </p>
               )}
               {kurulumBitti && (
                 <div className="bilgi-kutusu basari">
@@ -549,9 +691,11 @@ export default function SecimOlustur() {
             </div>
           )}
 
-          <button type="submit" className="dugme bosluk-ust" disabled={kurulumSuruyor || kurulumBitti}>
-            {kurulumSuruyor ? "Kaydediliyor…" : "Kontrol et ve oluştur"}
-          </button>
+          {!kurulumYarim && (
+            <button type="submit" className="dugme bosluk-ust" disabled={Boolean(kurulum)}>
+              {kurulumSuruyor ? "Kaydediliyor…" : "Kontrol et ve oluştur"}
+            </button>
+          )}
         </section>
       </form>
     </>

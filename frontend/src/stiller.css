@@ -5442,3 +5442,19 @@ a.cuzdan-rozeti:hover { box-shadow: 0 4px 14px -6px rgba(10, 10, 10, 0.35); }
   .cuzdanim-sayilar span { font-size: 0.6875rem; line-height: 1.3; }
   .cuzdanim-adres { font-size: 0.75rem; }
 }
+
+/* ==========================================================================
+   YÖNETİCİ AYARLARI ve kurulum formu kilidi
+   ========================================================================== */
+.form-kilidi { border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-kilidi:disabled { opacity: 0.75; }
+.kurulum-eylemleri { flex-wrap: wrap; gap: var(--b1); }
+.yonetici-ayarlari { display: grid; gap: var(--b3); }
+.yonetici-blok { display: grid; gap: 10px; padding-top: var(--b2); border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+.yonetici-blok > .dugme { justify-self: start; }
+.yonetici-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.yonetici-satir input[type="text"] { flex: 1; min-width: 220px; }
+.yonetici-satir-ad { flex: 1; min-width: 160px; font-weight: 500; }
+.yonetici-form { display: grid; gap: 10px; padding: var(--b2); border-radius: 14px; background: color-mix(in srgb, var(--metin) 3%, transparent); }
+.onay-kutusu { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 0.875rem; }
+.yonetici-iptal strong { color: var(--hata); }
