@@ -443,31 +443,49 @@ export async function ciftKayitlariBul(secimId) {
 // OY MAKBUZU
 // ---------------------------------------------------------------------------
 
-/** İşlem koduna göre oy kaydını zincirden bulur. Bulamazsa null. */
-export async function oyMakbuzuGetir(islemKodu) {
+export const ISLEM_KODU_BICIMI = /^0x[0-9a-fA-F]{64}$/;
+
+/**
+ * İşlem koduna göre zincirdeki kaydı bulur ve ne olduğunu söyler:
+ *  { tur: "oy", ...oy bilgileri }            açık oy ya da açılmış zarf (OyVerildi notu)
+ *  { tur: "zarf", ...zarf bilgileri, acildi } kapalı zarf atma işlemi (oy henüz/zaten açılmış olabilir)
+ *  { tur: "yok", neden }                       neden: "bulunamadi" | "beklemede" | "basarisiz" | "baskaSozlesme" | "oyDegil"
+ */
+export async function islemKaydiGetir(islemKodu) {
   const kod = islemKodu.trim();
-  if (!/^0x[0-9a-fA-F]{64}$/.test(kod)) return null;
+  if (!ISLEM_KODU_BICIMI.test(kod)) return { tur: "yok", neden: "bicim" };
   const { sozlesme, saglayici, dagitim } = await baglan();
 
   const makbuz = await saglayici.getTransactionReceipt(kod);
-  if (!makbuz) return null;
+  if (!makbuz) {
+    const islem = await saglayici.getTransaction(kod);
+    return { tur: "yok", neden: islem ? "beklemede" : "bulunamadi" };
+  }
+  const sozlesmeyeMi = makbuz.to?.toLowerCase() === dagitim.sozlesmeAdresi.toLowerCase();
+  if (makbuz.status === 0) return { tur: "yok", neden: sozlesmeyeMi ? "basarisiz" : "baskaSozlesme" };
+
   for (const kayit of makbuz.logs) {
     if (kayit.address.toLowerCase() !== dagitim.sozlesmeAdresi.toLowerCase()) continue;
-    const olay = sozlesme.interface.parseLog(kayit);
-    if (olay?.name !== "OyVerildi") continue;
-    const blok = await saglayici.getBlock(makbuz.blockNumber);
-    return {
+    let olay;
+    try {
+      olay = sozlesme.interface.parseLog(kayit);
+    } catch {
+      continue;
+    }
+    if (olay?.name !== "OyVerildi" && olay?.name !== "ZarfAtildi") continue;
+    const ortak = {
       islemKodu: kod,
       blokNumarasi: makbuz.blockNumber,
-      zaman: blok.timestamp,
+      zaman: await blokSaati(makbuz.blockNumber),
       secimId: n(olay.args.secimId),
       pusulaId: n(olay.args.pusulaId),
       bolgeId: n(olay.args.bolgeId),
-      secenekNo: n(olay.args.secenekNo),
       secmen: olay.args.secmen,
     };
+    if (olay.name === "OyVerildi") return { tur: "oy", ...ortak, secenekNo: n(olay.args.secenekNo) };
+    return { tur: "zarf", ...ortak, acildi: await sozlesme.zarfAcildi(ortak.pusulaId, ortak.secmen) };
   }
-  return null; // bu işlem bir oy değil
+  return { tur: "yok", neden: sozlesmeyeMi ? "oyDegil" : "baskaSozlesme" };
 }
 
 /** Demo için: zincirdeki en son oyun işlem kodu (yoksa null). */
@@ -621,4 +639,11 @@ export async function secimZarflariniOku(secimId, { zamanlar = false } = {}) {
     zarflar.forEach((o) => (o.zaman = saatler.get(o.blokNo)));
   }
   return zarflar;
+}
+
+/** Açılmış bir zarfın açılış (OyVerildi) işleminin kodu; bulunamazsa null. */
+export async function zarfAcilisKodu(pusulaId, secimId, secmen) {
+  const { sozlesme } = await baglan();
+  const olaylar = await olaylariOku(sozlesme.filters.OyVerildi(pusulaId, secimId, secmen));
+  return olaylar.at(-1)?.transactionHash ?? null;
 }

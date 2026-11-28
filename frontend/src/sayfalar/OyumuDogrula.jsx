@@ -1,53 +1,98 @@
 // OYUMU DOĞRULA: oy makbuzundaki işlem koduyla oyun zincirdeki kaydını gösterir.
-// Adreste ?kod=0x… varsa (ör. şeffaflık panelindeki bağlantıdan gelindiyse) otomatik arar.
+// Adreste ?kod=0x… varsa (ör. şeffaflık panelindeki bağlantıdan ya da makbuzdaki QR'dan gelindiyse)
+// otomatik arar; adresteki kod değişirse (geri/ileri, yeni bağlantı) yeniden arar.
+// Kapalı zarf atma işleminin kodu girilirse bunun bir zarf olduğu ve açılıp açılmadığı söylenir.
 
-import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, Lock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Adres, HataKutusu, KopyalaDugmesi, CamEtiket } from "../bilesenler/Ortak.jsx";
-import { oyMakbuzuGetir, secimGetir, sonOyIslemKodu, sonBlokNumarasi } from "../veri/kaynak.js";
+import { islemKaydiGetir, ISLEM_KODU_BICIMI, secimGetir, sonOyIslemKodu, sonBlokNumarasi, zarfAcilisKodu } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
 import Terim from "../bilesenler/Terim.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
+const NEDENLER = {
+  bulunamadi: "Bu işlem kodu blokzincirde bulunamadı. Kodu doğru ve eksiksiz kopyaladığınızdan emin olun.",
+  beklemede: "Bu işlem gönderilmiş ama henüz bloğa eklenmemiş. Birkaç saniye sonra yeniden deneyin.",
+  basarisiz: "Bu işlem blokzincirde geri çevrilmiş (bir sözleşme kuralına takılmış); hiçbir oy kaydedilmedi.",
+  baskaSozlesme: "Bu işlem AçıkSandık sözleşmesine ait değil; bir oy kaydı olamaz.",
+  oyDegil: "Bu işlem AçıkSandık sözleşmesine ait ama bir oy değil (ör. seçim kurulumu ya da seçmen listesi yükleme).",
+};
+
+/** Kutuya yazılan kodu kontrol eder; sorun varsa açıklamasını döndürür. */
+function kodSorunu(kod) {
+  if (!kod) return "Önce oy makbuzunuzdaki işlem kodunu girin.";
+  if (!ISLEM_KODU_BICIMI.test(kod)) {
+    const ek = /^0x/i.test(kod) ? "" : " ve 0x ile başlamıyor";
+    return `İşlem kodu “0x” ile başlayan 66 karakterlik bir koddur (0–9 ve a–f). Girilen kod ${kod.length} karakter${ek}.`;
+  }
+  return null;
+}
+
 export default function OyumuDogrula() {
   const [aramaParametreleri, setAramaParametreleri] = useSearchParams();
-  const [kod, setKod] = useState(aramaParametreleri.get("kod") ?? "");
-  const [sonuc, setSonuc] = useState(null); // { makbuz, secim } | "yok" | { hata }
+  const adrestekiKod = (aramaParametreleri.get("kod") ?? "").trim();
+  const [kod, setKod] = useState(adrestekiKod);
+  const [sonuc, setSonuc] = useState(null); // { kayit, secim } | { mesaj }
   const [araniyor, setAraniyor] = useState(false);
+  const aramaNo = useRef(0); // eski bir aramanın sonucu yenisinin üstüne yazılmasın
 
   const ara = async (aranacak) => {
+    const no = ++aramaNo.current;
+    const temiz = aranacak.trim();
+    const sorun = kodSorunu(temiz);
+    if (sorun) {
+      setSonuc({ mesaj: sorun });
+      setAraniyor(false);
+      return;
+    }
+    setSonuc(null);
     setAraniyor(true);
     try {
-      const makbuz = await oyMakbuzuGetir(aranacak);
-      setSonuc(makbuz ? { makbuz, secim: await secimGetir(makbuz.secimId) } : "yok");
+      const kayit = await islemKaydiGetir(temiz);
+      const yeni = kayit.tur === "yok" ? { mesaj: NEDENLER[kayit.neden] } : { kayit, secim: await secimGetir(kayit.secimId) };
+      if (no === aramaNo.current) setSonuc(yeni);
     } catch (hata) {
-      setSonuc({ hata: hata.message });
+      if (no === aramaNo.current) setSonuc({ mesaj: hata.message });
     }
-    setAraniyor(false);
+    if (no === aramaNo.current) setAraniyor(false);
   };
 
-  // Adresle gelen kodu otomatik ara
+  // Adresteki ?kod= değişince (ilk açılış, geri/ileri, bağlantı ya da QR ile gelme) kutuyu güncelle ve ara
   useEffect(() => {
-    const gelen = aramaParametreleri.get("kod");
-    if (gelen) ara(gelen);
+    setKod(adrestekiKod);
+    if (adrestekiKod) ara(adrestekiKod);
+    else {
+      aramaNo.current++;
+      setSonuc(null);
+      setAraniyor(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [adrestekiKod]);
+
+  const aramayiBaslat = (aranacak) => {
+    const temiz = aranacak.trim();
+    // Geçerli bir kod adres çubuğuna yazılır (paylaşılabilir bağlantı); arama, adres değişince yapılır
+    if (!kodSorunu(temiz) && temiz !== adrestekiKod) setAramaParametreleri({ kod: temiz });
+    else ara(temiz);
+  };
 
   const gonder = (e) => {
     e.preventDefault();
-    setAramaParametreleri({ kod: kod.trim() });
-    ara(kod);
+    aramayiBaslat(kod);
   };
 
   const sonOyuDene = async () => {
     try {
       const son = await sonOyIslemKodu();
-      if (son) setKod(son);
-      else setSonuc({ hata: "Zincirde henüz hiç oy yok." });
+      if (son) {
+        setKod(son);
+        aramayiBaslat(son);
+      } else setSonuc({ mesaj: "Zincirde henüz hiç oy yok." });
     } catch (hata) {
-      setSonuc({ hata: hata.message });
+      setSonuc({ mesaj: hata.message });
     }
   };
 
@@ -58,33 +103,41 @@ export default function OyumuDogrula() {
         <p>Oy verdikten sonra aldığınız işlem kodunu girin; oyunuzun blokzincire nasıl kaydedildiğini görün.</p>
       </div>
 
-      <form className="kart" onSubmit={gonder}>
+      <form className="kart" onSubmit={gonder} noValidate>
         <div className="alan">
           <label htmlFor="kod">İşlem kodu (oy makbuzu)</label>
-          <input id="kod" className="buyuk-giris" type="text" value={kod} onChange={(e) => setKod(e.target.value)} placeholder="0x…" spellCheck={false} />
+          <input
+            id="kod"
+            className="buyuk-giris"
+            type="text"
+            value={kod}
+            onChange={(e) => {
+              setKod(e.target.value);
+              setSonuc(null); // eski sonuç, yeni yazılan kodun sonucu gibi görünmesin
+            }}
+            placeholder="0x…"
+            spellCheck={false}
+            autoComplete="off"
+          />
           <span className="aciklama">0x ile başlayan 66 karakterlik kod.</span>
         </div>
         <div className="satir">
-          <button type="submit" className="dugme" disabled={!kod.trim() || araniyor}>
+          <button type="submit" className="dugme" disabled={araniyor}>
             {araniyor ? "Aranıyor…" : "Doğrula"}
           </button>
-          <button type="button" className="dugme dugme-ikincil" onClick={sonOyuDene}>
+          <button type="button" className="dugme dugme-ikincil" onClick={sonOyuDene} disabled={araniyor}>
             Son verilen oyu dene (demo)
           </button>
         </div>
       </form>
 
-      {sonuc === "yok" && (
+      {sonuc?.mesaj && (
         <div className="bosluk-ust">
-          <HataKutusu>Bu koda ait bir oy kaydı bulunamadı. Kodu doğru kopyaladığınızdan emin olun.</HataKutusu>
+          <HataKutusu>{sonuc.mesaj}</HataKutusu>
         </div>
       )}
-      {sonuc?.hata && (
-        <div className="bosluk-ust">
-          <HataKutusu>{sonuc.hata}</HataKutusu>
-        </div>
-      )}
-      {sonuc?.makbuz && <DogrulamaAkisi key={sonuc.makbuz.islemKodu} {...sonuc} />}
+      {sonuc?.kayit?.tur === "oy" && <DogrulamaAkisi key={sonuc.kayit.islemKodu} makbuz={sonuc.kayit} secim={sonuc.secim} />}
+      {sonuc?.kayit?.tur === "zarf" && <ZarfKaydi key={sonuc.kayit.islemKodu} zarf={sonuc.kayit} secim={sonuc.secim} />}
 
       <div className="kart bosluk-ust">
         <h2>Bu neden önemli?</h2>
@@ -94,6 +147,59 @@ export default function OyumuDogrula() {
         </p>
       </div>
     </>
+  );
+}
+
+/** Kapalı zarf atma işlemi: seçim gizlidir; zarf açıldıysa açılış işleminin doğrulamasına bağlantı verilir. */
+function ZarfKaydi({ zarf, secim }) {
+  const pusula = secim.pusulalar.find((p) => p.id === zarf.pusulaId);
+  const bolge = secim.bolgeler.find((b) => b.id === zarf.bolgeId);
+  const { veri: acilisKodu } = useVeri(
+    () => (zarf.acildi ? zarfAcilisKodu(zarf.pusulaId, zarf.secimId, zarf.secmen) : Promise.resolve(null)),
+    [zarf.islemKodu],
+  );
+  const satirlar = [
+    ["Seçim", <Link to={`/secim/${secim.id}`}>{secim.ad}</Link>],
+    ["Pusula", pusula?.baslik ?? `#${zarf.pusulaId}`],
+    ["Bölge", bolge?.ad ?? `#${zarf.bolgeId}`],
+    ["Seçmen", <Adres adres={zarf.secmen} />],
+    ["Zaman", tarihSaat(zarf.zaman)],
+    ["Blok", sayi(zarf.blokNumarasi)],
+    ["Zarf durumu", zarf.acildi ? "Açıldı · oy sayıldı" : "Henüz açılmadı · oy sayılmadı"],
+  ];
+  return (
+    <div className="pusula bosluk-ust dogrulama-kaydi">
+      <div className="pusula-ust">
+        <span>Kapalı zarf kaydı</span>
+        <span className="ikonlu">
+          <Lock className="ikon" aria-hidden="true" /> Blokzincirde kayıtlı
+        </span>
+      </div>
+      <div className="pusula-govde">
+        <p style={{ marginTop: 0 }}>
+          Bu kod bir <strong>kapalı zarf atma</strong> işlemine ait. Zarfın içindeki seçim zincirde görünmez; oy, zarf
+          açıldığında ayrı bir işlemle sayılır.
+        </p>
+        <dl className="dogrulama-ayrinti">
+          {satirlar.map(([etiket, deger]) => (
+            <div key={etiket}>
+              <dt>{etiket}</dt>
+              <dd>{deger}</dd>
+            </div>
+          ))}
+        </dl>
+        {zarf.acildi && acilisKodu && (
+          <p className="kucuk">
+            Sayılan oyu görmek için zarfın <Link to={`/dogrula?kod=${acilisKodu}`}>açılış kaydını doğrulayın</Link>.
+          </p>
+        )}
+        {!zarf.acildi && (
+          <p className="kucuk soluk" style={{ marginBottom: 0 }}>
+            Zarf, oylama bittikten sonra açma koduyla açılır. Açılmayan zarf sayılmaz.
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
