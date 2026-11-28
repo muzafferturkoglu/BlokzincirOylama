@@ -34,7 +34,7 @@ function TemaDugmesi() {
   );
 }
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
-import { kisaAdres } from "../yardimcilar/bicim.js";
+import { kisaAdres, avatarStili } from "../yardimcilar/bicim.js";
 import ZincirDurumu, { BaglantiUyarisi } from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
 import Logo from "./Logo.jsx";
@@ -67,7 +67,7 @@ function CuzdanDugmesi() {
       <span
         className="cuzdan-avatar"
         aria-hidden="true"
-        style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
+        style={avatarStili(adres)}
       />
       {kisaAdres(adres)}
     </Link>

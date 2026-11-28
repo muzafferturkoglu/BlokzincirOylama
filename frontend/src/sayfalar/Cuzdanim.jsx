@@ -9,7 +9,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { secimleriGetir, secimOylariniOku, secimZarflariniOku, secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { AsamaRozeti, GizliRozet, Yukleniyor, MetaMaskKur } from "../bilesenler/Ortak.jsx";
-import { kisaAdres, sayi, tarihSaat } from "../yardimcilar/bicim.js";
+import { kisaAdres, sayi, tarihSaat, avatarStili } from "../yardimcilar/bicim.js";
 
 /** Cüzdanın her seçimdeki durumu. Listede olmadığı seçimler atlanır. */
 async function cuzdanOzeti(adres) {
@@ -134,7 +134,7 @@ export default function Cuzdanim() {
         <span
           className="cuzdan-avatar cuzdanim-avatar"
           aria-hidden="true"
-          style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
+          style={avatarStili(adres)}
         />
         <div>
           <h1>Cüzdanım</h1>

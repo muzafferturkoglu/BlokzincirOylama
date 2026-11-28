@@ -6,6 +6,7 @@
 //   2) Seçmen bir seçenek işaretler → onay ekranı → cüzdanda imzalar.
 //   3) İşlem blokzincire yazılınca "oy makbuzu" (işlem kodu) gösterilir.
 
+import { avatarStili } from "../yardimcilar/bicim.js";
 import { ArrowRight, Check, Lock, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -406,7 +407,7 @@ function OyVerIcerik({ secim }) {
             <span
               className="cuzdan-avatar kabin-avatar"
               aria-hidden="true"
-              style={{ "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`, "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)` }}
+              style={avatarStili(adres)}
             />
             <div className="kabin-secmen-kim">
               <strong>{bolge.ad} seçmeni</strong>

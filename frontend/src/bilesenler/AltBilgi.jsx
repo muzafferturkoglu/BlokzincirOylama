@@ -8,7 +8,7 @@ import { kisaAdres } from "../yardimcilar/bicim.js";
 import Logo from "./Logo.jsx";
 
 export default function AltBilgi() {
-  const [dagitim, setDagitim] = useState(null);
+  const [dagitim, setDagitim] = useState(undefined); // undefined: okunuyor · null: demo kurulmamış
   useEffect(() => {
     fetch("/dagitim.json", { cache: "no-store" })
       .then((r) => r.json())
@@ -50,7 +50,7 @@ export default function AltBilgi() {
               </span>
             </>
           ) : (
-            <span className="soluk">Demo kurulmamış</span>
+            <span className="soluk">{dagitim === undefined ? "Okunuyor…" : "Demo kurulmamış"}</span>
           )}
         </div>
       </div>

@@ -61,3 +61,11 @@ export function sadeMetin(metin) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Cüzdan adresinden türetilen avatar renkleri (her adres hep aynı iki renk). */
+export function avatarStili(adres) {
+  return {
+    "--a1": `hsl(${parseInt(adres.slice(2, 6), 16) % 360} 75% 55%)`,
+    "--a2": `hsl(${parseInt(adres.slice(-4), 16) % 360} 70% 50%)`,
+  };
+}
