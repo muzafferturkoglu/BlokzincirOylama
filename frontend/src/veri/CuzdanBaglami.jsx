@@ -14,6 +14,9 @@ import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 
 const Baglam = createContext(null);
 
+/** Kullanıcı cüzdan penceresinde "Reddet/İptal"e mi bastı? */
+const reddettiMi = (e) => e?.code === 4001 || e?.code === "ACTION_REJECTED" || e?.info?.error?.code === 4001;
+
 // "Bağlantıyı kes" sonrası site, cüzdan izin verse bile adresi kendiliğinden kullanmaz;
 // kullanıcı yeniden "Cüzdan bağla"ya basana kadar bu tarayıcıda hatırlanır.
 const KESIK_ANAHTARI = "aciksandik-cuzdan-kesik";
@@ -70,7 +73,11 @@ export function CuzdanSaglayici({ children }) {
     try {
       await demoAginaGec();
     } catch (e) {
-      setHata(hataMesaji(e));
+      setHata(
+        reddettiMi(e)
+          ? "Demo ağına geçmeyi reddettiniz. Cüzdanınız başka bir ağda kaldığı için oy verme ve diğer işlemler yapılamaz."
+          : hataMesaji(e),
+      );
     }
   }, []);
 
@@ -85,7 +92,11 @@ export function CuzdanSaglayici({ children }) {
       kesikYaz(false);
       setAdres(hesaplar[0] ?? null);
     } catch (e) {
-      setHata(hataMesaji(e));
+      setHata(
+        reddettiMi(e)
+          ? "Cüzdan bağlantısını reddettiniz. Site cüzdanınıza erişmedi; istediğiniz zaman yeniden bağlanabilirsiniz."
+          : hataMesaji(e),
+      );
     }
     setBekleniyor(false);
   }, []);

@@ -49,11 +49,30 @@ export function acmaKodunuCoz(kod) {
   }
 }
 
-// ---- Tarayıcıda saklama (sözleşme adresine bağlı: demo yeniden kurulunca eski kodlar karışmasın) ----
+// ---- Tarayıcıda saklama ----
+// Anahtar, sözleşme adresinin yanında sözleşmenin yüklendiği bloğun KODUNU (hash) da içerir. Demo ağı
+// yeniden başlatılınca sözleşme çoğu zaman aynı adrese yüklenir; blok kodu ise her seferinde farklıdır.
+// Böylece eski bir demodan kalan açma kodu yeni demodaki aynı numaralı pusulaya karışmaz.
+// Not: Açma kodu bu tarayıcıda düz metin olarak durur (tek tıkla açabilmek için). Bilgisayara erişen biri
+// zarfın içindeki seçimi oylama bitmeden görebilir; ortak bilgisayarda oy verenler makbuzu saklayıp
+// tarayıcı verisini silmelidir (bkz. tehdit modeli G-08).
+let kurulumKimligi = null;
+async function kurulumKimliginiAl() {
+  if (!kurulumKimligi) {
+    kurulumKimligi = (async () => {
+      const { dagitim, saglayici } = await baglan();
+      const blok = await saglayici.getBlock(dagitim.yuklemeBlogu);
+      return `${dagitim.sozlesmeAdresi.toLowerCase()}:${blok?.hash ?? dagitim.yuklemeBlogu}`;
+    })().catch((hata) => {
+      kurulumKimligi = null;
+      throw hata;
+    });
+  }
+  return kurulumKimligi;
+}
 
 async function anahtar(pusulaId, secmen) {
-  const { dagitim } = await baglan();
-  return `aciksandik-zarf:${dagitim.sozlesmeAdresi.toLowerCase()}:${pusulaId}:${secmen.toLowerCase()}`;
+  return `aciksandik-zarf:${await kurulumKimliginiAl()}:${pusulaId}:${secmen.toLowerCase()}`;
 }
 
 /** Açma kodunu ve seçilen seçeneğin adını tarayıcıya kaydeder. */

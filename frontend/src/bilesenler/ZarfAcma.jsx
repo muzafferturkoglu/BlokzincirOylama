@@ -28,7 +28,7 @@ async function zarfiAc({ pusulaId, secmen, secenekNo, sifre }) {
     const kayit = await onayBekle(islem);
     return { islemKodu: islem.hash, blokNo: kayit?.blockNumber };
   } catch (hata) {
-    throw new Error(hataMesaji(hata, arayuz));
+    throw new Error(hataMesaji(hata, arayuz), { cause: hata });
   }
 }
 
@@ -96,13 +96,19 @@ function ZarfSatiri({ secim, pusula, adres, acildi, yenile }) {
 
 /** Açma koduyla (yapıştırılan ya da QR'dan gelen) zarf açma. */
 function KodlaAc({ secim, yenile }) {
-  const [parametreler] = useSearchParams();
+  const [parametreler, setParametreler] = useSearchParams();
   const [kod, setKod] = useState(parametreler.get("zarf") ?? "");
   const [durum, setDurum] = useState({ ad: "bos" });
+  // QR ile gelen açma kodu kutuya alınır ve hemen adres çubuğundan (ve tarayıcı geçmişinden) silinir:
+  // ekran paylaşımında, geçmişte ya da başkasına gönderilen bağlantıda görünmesin.
   useEffect(() => {
     const gelen = parametreler.get("zarf");
-    if (gelen) setKod(gelen);
-  }, [parametreler]);
+    if (!gelen) return;
+    setKod(gelen);
+    const kalan = new URLSearchParams(parametreler);
+    kalan.delete("zarf");
+    setParametreler(kalan, { replace: true });
+  }, [parametreler, setParametreler]);
 
   const cozulen = acmaKodunuCoz(kod);
   const pusula = cozulen && secim.pusulalar.find((p) => p.id === cozulen.pusulaId);
