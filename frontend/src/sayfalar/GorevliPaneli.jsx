@@ -13,6 +13,7 @@ import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { onayBekle } from "../veri/islem.js";
 import { bolgeListesiniOku } from "../veri/kaynak.js";
 import { listeyiAyikla, PARCA } from "../yardimcilar/secmenListesi.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
@@ -63,7 +64,7 @@ function ListeYukleyici({ secim, bolge, yenile }) {
         arayuz = c.interface;
         return cagri(c);
       });
-      await islem.wait();
+      await onayBekle(islem);
       setYukleme((y) => ({ ...y, yapilan: y.yapilan + 1 }));
     };
 

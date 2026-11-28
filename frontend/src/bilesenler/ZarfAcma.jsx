@@ -10,6 +10,7 @@ import { secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { onayBekle } from "../veri/islem.js";
 import { acmaKodunuCoz, sakliZarf } from "../veri/zarf.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { kisaAdres } from "../yardimcilar/bicim.js";
@@ -24,7 +25,7 @@ async function zarfiAc({ pusulaId, secmen, secenekNo, sifre }) {
       arayuz = sozlesme.interface;
       return sozlesme.zarfAc(pusulaId, secmen, secenekNo, sifre);
     });
-    const kayit = await islem.wait();
+    const kayit = await onayBekle(islem);
     return { islemKodu: islem.hash, blokNo: kayit?.blockNumber };
   } catch (hata) {
     throw new Error(hataMesaji(hata, arayuz));

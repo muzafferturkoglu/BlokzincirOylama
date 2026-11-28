@@ -15,6 +15,7 @@ import { secmenDurumuGetir, secimleriGetir, oyVerebilecegimSecimler } from "../v
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
+import { geriCevrildi, IslemBeklemede, islemDurumu, onayBekle } from "../veri/islem.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { OyMakbuzu, OyYolculugu, ZarfMakbuzu, ZARF_ADIMLARI } from "../bilesenler/OyMakbuzu.jsx";
 import ZarfAcma from "../bilesenler/ZarfAcma.jsx";
@@ -138,31 +139,57 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
     );
   }
 
+  const tamamla = (islemKodu, makbuz, zarf) =>
+    oyVerildi(pusula.id, {
+      islemKodu,
+      blokNo: makbuz?.blockNumber,
+      secenek: pusula.secenekler[secilen],
+      acmaKodu: zarf?.acmaKodu,
+    });
+
   const gonder = async () => {
     let arayuz;
+    let zarf = null;
     try {
       setGonderim({ durum: "imza" });
       // Gizli oy: zarfı tarayıcıda hazırla ve açma kodunu GÖNDERMEDEN ÖNCE sakla
-      const zarf = gizli ? zarfHazirla(pusula.id, adres, secilen) : null;
+      zarf = gizli ? zarfHazirla(pusula.id, adres, secilen) : null;
       if (zarf) await zarfiSakla(pusula.id, adres, { acmaKodu: zarf.acmaKodu, secenek: pusula.secenekler[secilen] });
       const islem = await cuzdanlaCalistir((sozlesme) => {
         arayuz = sozlesme.interface;
         return zarf ? sozlesme.zarfAt(pusula.id, zarf.zarf) : sozlesme.oyVer(pusula.id, secilen);
       });
       setGonderim({ durum: "yaziliyor", islemKodu: islem.hash });
-      const kayit = await islem.wait(); // blokzincire yazılmasını bekle
-      oyVerildi(pusula.id, {
-        islemKodu: islem.hash,
-        blokNo: kayit?.blockNumber,
-        secenek: pusula.secenekler[secilen],
-        acmaKodu: zarf?.acmaKodu,
-      });
+      const kayit = await onayBekle(islem); // blokzincire yazılmasını (sınırlı süre) bekle
+      tamamla(islem.hash, kayit, zarf);
     } catch (hata) {
-      setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
+      if (hata?.name === "IslemBeklemede")
+        setGonderim({ durum: "beklemede", islemKodu: hata.islemKodu, zarf, mesaj: hataMesaji(hata) });
+      else setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
+    }
+  };
+
+  // Beklemedeki işlemin gerçek durumunu zincirden okur (yeniden GÖNDERMEZ)
+  const durumuKontrolEt = async () => {
+    const { islemKodu, zarf } = gonderim;
+    setGonderim((g) => ({ ...g, kontrol: true }));
+    try {
+      const { makbuz, agda } = await islemDurumu(islemKodu);
+      if (makbuz?.status === 1) return tamamla(islemKodu, makbuz, zarf);
+      if (makbuz) return setGonderim({ durum: "hata", mesaj: hataMesaji(geriCevrildi(islemKodu)) });
+      setGonderim((g) => ({
+        ...g,
+        kontrol: false,
+        sonKontrol: new Date().toLocaleTimeString("tr-TR"),
+        mesaj: hataMesaji(new IslemBeklemede(islemKodu, agda)),
+      }));
+    } catch (hata) {
+      setGonderim((g) => ({ ...g, kontrol: false, mesaj: hataMesaji(hata) }));
     }
   };
 
   const mesgul = gonderim.durum === "imza" || gonderim.durum === "yaziliyor";
+  const beklemede = gonderim.durum === "beklemede";
 
   return (
     <div className="pusula">
@@ -207,12 +234,12 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
             )}
           </p>
           <div className="satir">
-            <button className="dugme" onClick={gonder} disabled={mesgul}>
+            <button className="dugme" onClick={gonder} disabled={mesgul || beklemede}>
               {gonderim.durum === "imza" ? "Cüzdanda onay bekleniyor…" : gonderim.durum === "yaziliyor" ? "Blokzincire yazılıyor…" : "Onayla ve gönder"}
             </button>
             <button
               className="dugme dugme-ikincil"
-              disabled={mesgul}
+              disabled={mesgul || beklemede}
               onClick={() => {
                 setOnayAsamasi(false);
                 setGonderim({ durum: "bos" });
@@ -230,6 +257,15 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
           {gonderim.durum === "hata" && (
             <div className="bosluk-ust">
               <HataKutusu>{gonderim.mesaj}</HataKutusu>
+            </div>
+          )}
+          {beklemede && (
+            <div className="bilgi-kutusu uyari bosluk-ust" role="status">
+              <p style={{ marginTop: 0, overflowWrap: "anywhere" }}>{gonderim.mesaj}</p>
+              {gonderim.sonKontrol && <p className="kucuk soluk">Son kontrol: {gonderim.sonKontrol} · işlem hâlâ bekliyor.</p>}
+              <button type="button" className="dugme dugme-kucuk" onClick={durumuKontrolEt} disabled={gonderim.kontrol}>
+                {gonderim.kontrol ? "Kontrol ediliyor…" : "Durumu kontrol et"}
+              </button>
             </div>
           )}
         </div>
