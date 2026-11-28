@@ -17,7 +17,7 @@ import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
 import { OneCikanSecim, SecimKarti, SecimSatiriZengin, GorunumDugmesi } from "../bilesenler/SecimKartlari.jsx";
-import { sayi, sureMetni, tarihSaat } from "../yardimcilar/bicim.js";
+import { sayi, sureMetni, tarihSaat, sadeMetin } from "../yardimcilar/bicim.js";
 import { PusulaGorseli, GuvenSeridi, OzellikIzgarasi, BagliAdimlar, KapanisBandi } from "../bilesenler/AnaSayfaVitrin.jsx";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
@@ -131,9 +131,9 @@ export default function AnaSayfa() {
     ?.filter((s) => filtre === "hepsi" || s.asama === filtre)
     .filter((s) => {
       // Arama: seçimin adında ya da pusula adlarında geçiyor mu (Türkçe büyük/küçük harf duyarsız)
-      const q = arama.trim().toLocaleLowerCase("tr-TR");
+      const q = sadeMetin(arama);
       if (!q) return true;
-      return [s.ad, ...s.pusulalar.map((p) => p.baslik ?? "")].some((m) => m.toLocaleLowerCase("tr-TR").includes(q));
+      return [s.ad, ...s.pusulalar.map((p) => p.baslik ?? "")].some((m) => sadeMetin(m).includes(q));
     })
     .sort((a, b) => SIRA[a.asama] - SIRA[b.asama] || b.id - a.id);
   // Öne çıkan: oylaması süren seçimlerden en çok seçmenlisi (kart görünümünde en üstte büyük pano)

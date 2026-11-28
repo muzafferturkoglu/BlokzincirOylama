@@ -41,3 +41,23 @@ export const ASAMA_ADLARI = {
   bitti: "Bitti",
   iptal: "İptal edildi",
 };
+
+/**
+ * Arama ve karşılaştırma için metni sadeleştirir: Türkçe kurala göre küçük harfe çevirir,
+ * ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c farkını kaldırır, fazla boşlukları teke indirir.
+ * Böylece "ISTANBUL", "istanbul" ve "İstanbul" aynı sayılır (Türkçe klavyesi olmayanlar için).
+ */
+export function sadeMetin(metin) {
+  return String(metin ?? "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[ıi̇]/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
