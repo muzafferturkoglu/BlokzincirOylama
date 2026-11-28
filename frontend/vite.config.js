@@ -9,4 +9,18 @@ export default defineConfig({
   server: {
     port: 5173, // geliştirme adresi: http://localhost:5173
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Büyük kütüphaneler ayrı dosyalara: ilk açılışta tek dev dosya inmez, tarayıcı önbelleği
+        // site kodu değişse bile kütüphaneleri yeniden indirmez.
+        codeSplitting: {
+          groups: [
+            { name: "ethers", test: /node_modules[\/](ethers|@noble|@adraffy)/ },
+            { name: "react", test: /node_modules[\/](react|react-dom|react-router|scheduler)[\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

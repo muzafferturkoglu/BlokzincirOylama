@@ -38,6 +38,7 @@ import { kisaAdres, avatarStili } from "../yardimcilar/bicim.js";
 import ZincirDurumu, { BaglantiUyarisi } from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
 import Logo from "./Logo.jsx";
+import HataSiniri from "./HataSiniri.jsx";
 import KayanHap from "./KayanHap.jsx";
 import { GecisNavLink } from "./GecisLink.jsx";
 
@@ -136,9 +137,11 @@ export default function Duzen() {
 
       <main className="kapsayici icerik">
         <div key={gecisAnahtari(pathname)} className="sayfa-gecisi">
-          <Suspense fallback={<YuklemeCizgisi />}>
-            <Outlet />
-          </Suspense>
+          <HataSiniri key={gecisAnahtari(pathname)}>
+            <Suspense fallback={<YuklemeCizgisi />}>
+              <Outlet />
+            </Suspense>
+          </HataSiniri>
         </div>
       </main>
 
