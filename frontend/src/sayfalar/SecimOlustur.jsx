@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
 import { HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
-import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
+import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK, EN_GEC_TARIH } from "../yardimcilar/dogrulama.js";
 import { secimGetir, simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { bekleyenIslemVar, islemGonder, makbuzuOku, olaydanNumara } from "../veri/islem.js";
@@ -107,6 +107,7 @@ export default function SecimOlustur() {
       bitis: saniyeye(bitis),
       bolgeler: bolgeler.map((b) => b.ad),
       pusulalar: pusulalar.map((p) => ({ baslik: p.baslik, secenekler: pusulaSecenekleri(p) })),
+      acmaSaat: gizli ? acmaSaat : undefined,
     },
     simdikiZaman(),
   );
@@ -397,11 +398,11 @@ export default function SecimOlustur() {
           <div className="iki-sutun">
             <div className="alan">
               <label htmlFor="baslangic">Oylamanın başlangıcı</label>
-              <input id="baslangic" type="datetime-local" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
+              <input id="baslangic" type="datetime-local" max={EN_GEC_TARIH} value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
             </div>
             <div className="alan">
               <label htmlFor="bitis">Oylamanın bitişi</label>
-              <input id="bitis" type="datetime-local" value={bitis} onChange={(e) => setBitis(e.target.value)} />
+              <input id="bitis" type="datetime-local" max={EN_GEC_TARIH} value={bitis} onChange={(e) => setBitis(e.target.value)} />
             </div>
           </div>
           <p className="aciklama soluk kucuk" style={{ margin: 0 }}>

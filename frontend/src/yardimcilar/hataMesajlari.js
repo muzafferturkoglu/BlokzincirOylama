@@ -26,7 +26,12 @@ const SOZLESME_HATALARI = {
   BaslikBosOlamaz: "Pusula başlığı boş bırakılamaz.",
   GecersizSecenekSayisi: "Pusulada 2 ile 50 arasında seçenek olmalı.",
   SecenekBosOlamaz: "Boş seçenek olamaz.",
-  AyniSecenekIkiKez: "Aynı seçenek iki kez yazılamaz.",
+  AyniSecenekIkiKez: "Aynı seçenek iki kez yazılamaz (büyük/küçük harf farkı aynı seçenek sayılır).",
+  MetinCokUzun: "Ad, başlık ya da seçenek çok uzun: en fazla 200 bayt olabilir (Türkçe harflerin bir kısmı 2 bayt sayılır).",
+  CokFazlaBolge: "Bir seçimde en fazla 100 bölge olabilir.",
+  CokFazlaPusula: "Bir seçimde en fazla 100 pusula olabilir.",
+  AyniBolgeIkiKez: "Pusulanın bölge listesinde aynı bölge iki kez olamaz.",
+  GecersizBitisZamani: "Bitiş zamanı geçerli bir tarih değil (çok ileri bir tarih seçilmiş).",
   PusulaBulunamadi: "Böyle bir pusula yok.",
   // Oy
   OylamaHenuzBaslamadi: "Oylama henüz başlamadı.",

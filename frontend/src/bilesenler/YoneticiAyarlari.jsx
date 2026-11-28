@@ -12,7 +12,7 @@ import { HataKutusu } from "./Ortak.jsx";
 import { islemGonder } from "../veri/islem.js";
 import { simdikiZaman } from "../veri/kaynak.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
-import { adresMi, secenekleriAyir, EN_AZ_SECENEK, EN_FAZLA_SECENEK } from "../yardimcilar/dogrulama.js";
+import { adresMi, secenekleriAyir, pusulaKurallari, tarihHatasi, uzunlukHatasi, EN_FAZLA_BOLGE, EN_FAZLA_PUSULA, EN_GEC_TARIH } from "../yardimcilar/dogrulama.js";
 import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
 import { tarihSaat } from "../yardimcilar/bicim.js";
 
@@ -45,13 +45,7 @@ function useIslem(yenile) {
 
 /** Pusula formunun kurallarını sözleşmeyle aynı biçimde kontrol eder. */
 function pusulaHatalari(f) {
-  const h = [];
-  if (!f.baslik.trim()) h.push("Pusula başlığı boş olamaz.");
-  const s = secenekleriAyir(f.seceneklerMetni);
-  if (s.length < EN_AZ_SECENEK || s.length > EN_FAZLA_SECENEK)
-    h.push(`${EN_AZ_SECENEK} ile ${EN_FAZLA_SECENEK} arasında seçenek olmalı (şu an ${s.length}).`);
-  const tekrar = s.find((x, i) => s.indexOf(x) !== i);
-  if (tekrar) h.push(`"${tekrar}" seçeneği iki kez yazılmış.`);
+  const h = pusulaKurallari(f.baslik, secenekleriAyir(f.seceneklerMetni), "Pusula");
   if (!f.tumBolgeler && f.bolgeler.length === 0) h.push("En az bir bölge seçilmeli.");
   return h;
 }
@@ -151,11 +145,14 @@ export default function YoneticiAyarlari({ secim, yenile }) {
   const saatHatasi = (() => {
     const b = saniyeye(baslangic);
     const s = saniyeye(bitis);
-    if (!b || !s) return "Başlangıç ve bitiş seçilmeli.";
+    const tarih = tarihHatasi(b, "Başlangıç") ?? tarihHatasi(s, "Bitiş");
+    if (tarih) return tarih;
     if (b <= simdikiZaman()) return "Başlangıç gelecekte olmalı.";
     if (s <= b) return "Bitiş başlangıçtan sonra olmalı.";
     return null;
   })();
+
+  const bolgeAdiHatasi = uzunlukHatasi(yeniBolge, "Bölge adı");
 
   const pusulaKaydet = (pusula) => (f) => {
     const secenekler = secenekleriAyir(f.seceneklerMetni);
@@ -196,11 +193,11 @@ export default function YoneticiAyarlari({ secim, yenile }) {
         <div className="iki-sutun">
           <div className="alan">
             <label htmlFor="yb-baslangic">Başlangıç</label>
-            <input id="yb-baslangic" type="datetime-local" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
+            <input id="yb-baslangic" type="datetime-local" max={EN_GEC_TARIH} value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
           </div>
           <div className="alan">
             <label htmlFor="yb-bitis">Bitiş</label>
-            <input id="yb-bitis" type="datetime-local" value={bitis} onChange={(e) => setBitis(e.target.value)} />
+            <input id="yb-bitis" type="datetime-local" max={EN_GEC_TARIH} value={bitis} onChange={(e) => setBitis(e.target.value)} />
           </div>
         </div>
         {saatHatasi && <p className="kucuk" style={{ color: "var(--hata)", margin: 0 }}>{saatHatasi}</p>}
@@ -244,15 +241,25 @@ export default function YoneticiAyarlari({ secim, yenile }) {
           );
         })}
         <div className="yonetici-satir">
-          <input type="text" placeholder="Yeni bölgenin adı" value={yeniBolge} onChange={(e) => setYeniBolge(e.target.value)} />
+          <input
+            type="text"
+            placeholder="Yeni bölgenin adı"
+            value={yeniBolge}
+            onChange={(e) => setYeniBolge(e.target.value)}
+            disabled={secim.bolgeler.length >= EN_FAZLA_BOLGE}
+          />
           <button
             type="button"
             className="dugme dugme-kucuk"
-            disabled={mesgul || !yeniBolge.trim()}
+            disabled={mesgul || !yeniBolge.trim() || Boolean(bolgeAdiHatasi) || secim.bolgeler.length >= EN_FAZLA_BOLGE}
             onClick={() => calistir(`Bölge eklendi: ${yeniBolge.trim()}`, (c) => c.bolgeEkle(secim.id, yeniBolge.trim()), () => setYeniBolge(""))}
           >
             <Plus className="ikon" aria-hidden="true" /> Bölge ekle
           </button>
+          {bolgeAdiHatasi && <span className="kucuk" style={{ color: "var(--hata)" }}>{bolgeAdiHatasi}</span>}
+          {secim.bolgeler.length >= EN_FAZLA_BOLGE && (
+            <span className="kucuk soluk">Bir seçimde en fazla {EN_FAZLA_BOLGE} bölge olabilir.</span>
+          )}
         </div>
       </div>
 
@@ -290,7 +297,13 @@ export default function YoneticiAyarlari({ secim, yenile }) {
         {duzenlenen === "yeni" ? (
           <PusulaFormu secim={secim} mesgul={mesgul} kaydet={pusulaKaydet(null)} vazgec={() => setDuzenlenen(null)} />
         ) : (
-          <button type="button" className="dugme dugme-ikincil dugme-kucuk" disabled={mesgul} onClick={() => setDuzenlenen("yeni")}>
+          <button
+            type="button"
+            className="dugme dugme-ikincil dugme-kucuk"
+            disabled={mesgul || secim.pusulalar.length >= EN_FAZLA_PUSULA}
+            title={secim.pusulalar.length >= EN_FAZLA_PUSULA ? `Bir seçimde en fazla ${EN_FAZLA_PUSULA} pusula olabilir.` : undefined}
+            onClick={() => setDuzenlenen("yeni")}
+          >
             <Plus className="ikon" aria-hidden="true" /> Pusula ekle
           </button>
         )}
