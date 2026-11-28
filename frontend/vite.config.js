@@ -16,8 +16,8 @@ export default defineConfig({
         // site kodu değişse bile kütüphaneleri yeniden indirmez.
         codeSplitting: {
           groups: [
-            { name: "ethers", test: /node_modules[\/](ethers|@noble|@adraffy)/ },
-            { name: "react", test: /node_modules[\/](react|react-dom|react-router|scheduler)[\/]/ },
+            { name: "ethers", test: /node_modules[\\/](ethers|@noble|@adraffy)/ },
+            { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
           ],
         },
       },
