@@ -65,7 +65,7 @@ describe("OylamaPlatformu", function () {
 
   it("yüklenebilmeli ve sürümünü göstermeli", async function () {
     const { platform } = await kurulum();
-    expect(await platform.SURUM()).to.equal("0.3.0");
+    expect(await platform.SURUM()).to.equal("0.3.1");
   });
 
   // Ölçeklenebilirlik analizindeki karşılaştırma sözleşmesinin doğru çalıştığını doğrular

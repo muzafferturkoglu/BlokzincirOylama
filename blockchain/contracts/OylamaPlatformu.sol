@@ -19,7 +19,7 @@ contract OylamaPlatformu {
     // =====================================================================
 
     /// Sözleşmenin sürümü. Herkes okuyabilir, kimse değiştiremez.
-    string public constant SURUM = "0.3.0";
+    string public constant SURUM = "0.3.1";
 
     // =====================================================================
     //  VERİ YAPILARI
@@ -76,6 +76,16 @@ contract OylamaPlatformu {
     /// Üst sınır, çok büyük pusulaların sistemi tıkamasını önler.
     uint256 public constant EN_AZ_SECENEK = 2;
     uint256 public constant EN_FAZLA_SECENEK = 50;
+
+    /// Bir seçimdeki en fazla bölge ve pusula sayısı. Site her yenilemede seçimin tüm bölge ve
+    /// pusulalarını okur; sınırsız liste hem okumayı hem de pusula kurulumunu ağırlaştırır.
+    /// 100, Türkiye'deki 87 milletvekili seçim çevresini ve her çevreye bir pusula + genel pusulaları karşılar.
+    uint256 public constant EN_FAZLA_BOLGE = 100;
+    uint256 public constant EN_FAZLA_PUSULA = 100;
+
+    /// Seçim adı, bölge adı, pusula başlığı ve seçenek metni için en fazla uzunluk (UTF-8 bayt).
+    /// Türkçe harflerin bir kısmı 2 bayt olduğu için bu, yaklaşık 100–200 karaktere karşılık gelir.
+    uint256 public constant EN_FAZLA_METIN = 200;
 
     // =====================================================================
     //  DEPOLAMA (blokzincirde kalıcı olarak saklanan veriler)
@@ -292,7 +302,12 @@ contract OylamaPlatformu {
     error BaslikBosOlamaz();                // Pusula başlığı boş olamaz
     error GecersizSecenekSayisi();          // Seçenek sayısı 2–50 arasında olmalı
     error SecenekBosOlamaz();               // Boş seçenek olamaz
-    error AyniSecenekIkiKez();              // Aynı isimli iki seçenek olamaz
+    error AyniSecenekIkiKez();              // Aynı isimli iki seçenek olamaz (büyük/küçük harf farkı sayılmaz)
+    error MetinCokUzun();                   // Ad, başlık veya seçenek çok uzun
+    error CokFazlaBolge();                  // Seçimde en fazla EN_FAZLA_BOLGE bölge olabilir
+    error CokFazlaPusula();                 // Seçimde en fazla EN_FAZLA_PUSULA pusula olabilir
+    error AyniBolgeIkiKez();                // Pusulanın bölge listesinde aynı bölge iki kez olamaz
+    error GecersizBitisZamani();            // Bitiş zamanı, zarf açma süresi eklendiğinde taşacak kadar büyük
     error PusulaBulunamadi();               // Bu numarada pusula yok
 
     // ---- Oy ----
@@ -355,6 +370,7 @@ contract OylamaPlatformu {
         uint64 bitis
     ) private returns (uint256 secimId) {
         if (bytes(ad).length == 0) revert AdBosOlamaz();
+        if (bytes(ad).length > EN_FAZLA_METIN) revert MetinCokUzun();
         _saatleriKontrolEt(baslangic, bitis);
 
         secimSayisi += 1;
@@ -406,6 +422,8 @@ contract OylamaPlatformu {
     function bolgeEkle(uint256 secimId, string calldata ad) external returns (uint256 bolgeId) {
         _duzenlenebilirSecim(secimId);
         if (bytes(ad).length == 0) revert AdBosOlamaz();
+        if (bytes(ad).length > EN_FAZLA_METIN) revert MetinCokUzun();
+        if (_secimBolgeleri[secimId].length >= EN_FAZLA_BOLGE) revert CokFazlaBolge();
 
         bolgeSayisi += 1;
         bolgeId = bolgeSayisi;
@@ -510,6 +528,7 @@ contract OylamaPlatformu {
     ) external returns (uint256 pusulaId) {
         _duzenlenebilirSecim(secimId);
         _pusulaBilgileriniKontrolEt(baslik, secenekler);
+        if (_secimPusulalari[secimId].length >= EN_FAZLA_PUSULA) revert CokFazlaPusula();
 
         pusulaSayisi += 1;
         pusulaId = pusulaSayisi;
@@ -747,6 +766,9 @@ contract OylamaPlatformu {
         // block.timestamp = blokzincirin "şimdiki saati". Bilgisayarın saati değil!
         if (baslangic <= block.timestamp) revert BaslangicGelecekteOlmali();
         if (bitis <= baslangic) revert BitisBaslangictanSonraOlmali();
+        // Gizli seçimde zarf açma süresi bitişe eklenir (bitis + acmaSuresi); toplam uint64'e sığmalı,
+        // yoksa zarfAc'taki toplama taşar ve zarflar hiç açılamaz.
+        if (bitis > type(uint64).max - EN_FAZLA_ACMA_SURESI) revert GecersizBitisZamani();
     }
 
     /// Bir seçimin şu an düzenlenebilir olduğunu doğrular ve seçimi döndürür.
@@ -791,25 +813,41 @@ contract OylamaPlatformu {
     }
 
     /// Pusula bilgilerinin kurallara uyduğunu kontrol eder:
-    /// başlık dolu, 2–50 seçenek, boş seçenek yok, aynı seçenek iki kez yok.
+    /// başlık dolu ve kısa, 2–50 seçenek, boş/uzun seçenek yok, aynı seçenek iki kez yok
+    /// ("Evet" ile "evet" aynı sayılır; karşılaştırma İngilizce harflerde büyük/küçük harfe duyarsızdır).
     function _pusulaBilgileriniKontrolEt(
         string calldata baslik,
         string[] calldata secenekler
     ) private pure {
         if (bytes(baslik).length == 0) revert BaslikBosOlamaz();
+        if (bytes(baslik).length > EN_FAZLA_METIN) revert MetinCokUzun();
 
         uint256 adet = secenekler.length;
         if (adet < EN_AZ_SECENEK || adet > EN_FAZLA_SECENEK) revert GecersizSecenekSayisi();
 
+        bytes32[] memory ozetler = new bytes32[](adet);
         for (uint256 i = 0; i < adet; i++) {
-            if (bytes(secenekler[i]).length == 0) revert SecenekBosOlamaz();
-            // Bu seçeneği kendisinden sonraki her seçenekle karşılaştır.
+            uint256 uzunluk = bytes(secenekler[i]).length;
+            if (uzunluk == 0) revert SecenekBosOlamaz();
+            if (uzunluk > EN_FAZLA_METIN) revert MetinCokUzun();
+            // Bu seçeneği kendisinden önceki her seçenekle karşılaştır (harf büyüklüğü fark etmez).
             // (En fazla 50 seçenek olduğu için döngü kısa kalır.)
-            bytes32 ozet = keccak256(bytes(secenekler[i]));
-            for (uint256 j = i + 1; j < adet; j++) {
-                if (ozet == keccak256(bytes(secenekler[j]))) revert AyniSecenekIkiKez();
+            bytes32 ozet = _kucukHarfOzeti(secenekler[i]);
+            for (uint256 j = 0; j < i; j++) {
+                if (ozetler[j] == ozet) revert AyniSecenekIkiKez();
             }
+            ozetler[i] = ozet;
         }
+    }
+
+    /// Metnin İngilizce büyük harflerini (A–Z) küçültüp özetini alır. Türkçe İ/I/Ş… gibi çok baytlı
+    /// harfler olduğu gibi kalır (onları site karşılaştırır); amaç "Evet"/"evet" gibi kopyaları yakalamaktır.
+    function _kucukHarfOzeti(string calldata metin) private pure returns (bytes32) {
+        bytes memory b = bytes(metin);
+        for (uint256 i = 0; i < b.length; i++) {
+            if (b[i] >= 0x41 && b[i] <= 0x5A) b[i] = bytes1(uint8(b[i]) + 32);
+        }
+        return keccak256(b);
     }
 
     /// Pusulanın başlığını, türünü, seçeneklerini ve bölgelerini depoya yazar (eskileri silerek).
@@ -838,10 +876,12 @@ contract OylamaPlatformu {
         }
         delete pusula.bolgeler;
 
-        // Yeni bölgeleri kontrol edip yaz
+        // Yeni bölgeleri kontrol edip yaz (seçimin bölgesi olmalı, aynı bölge iki kez olmamalı).
+        // Böylece liste, seçimin bölge sayısını (en fazla EN_FAZLA_BOLGE) aşamaz.
         for (uint256 i = 0; i < gecerliBolgeler.length; i++) {
             uint256 bolgeId = gecerliBolgeler[i];
             _bolgeBuSecimdeMi(bolgeId, pusula.secimId);
+            if (_pusulaBolgedeGecerli[pusulaId][bolgeId]) revert AyniBolgeIkiKez();
             pusula.bolgeler.push(bolgeId);
             _pusulaBolgedeGecerli[pusulaId][bolgeId] = true;
         }
