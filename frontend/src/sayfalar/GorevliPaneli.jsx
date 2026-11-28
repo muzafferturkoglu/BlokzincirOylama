@@ -7,7 +7,7 @@
 //      500'lük parçalar hâlinde sözleşmeye kaydedilir (her parça 1 işlem).
 //   4) Kaydedilen sayı = beyan edilen sayı olunca liste TAMAM olur.
 
-import { Check, Upload } from "lucide-react";
+import { Check, Upload, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
@@ -174,7 +174,7 @@ function ListeYukleyici({ secim, bolge, yenile }) {
               <ul className="hata-listesi">
                 {onizleme.cakismalar.slice(0, 5).map((c) => (
                   <li key={c.adres}>
-                    <Adres adres={c.adres} /> → {c.bolge}
+                    <span className="ikonlu"><Adres adres={c.adres} /> <ArrowRight className="ikon" aria-hidden="true" /> {c.bolge}</span>
                   </li>
                 ))}
               </ul>

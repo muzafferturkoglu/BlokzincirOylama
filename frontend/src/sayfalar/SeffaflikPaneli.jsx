@@ -1,5 +1,6 @@
 // ŞEFFAFLIK PANELİ: gözlemcilerin seçimi kendilerinin denetlediği sayfa.
 
+import { ArrowRight, Check, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
@@ -112,7 +113,7 @@ function ListeDogrulama({ secim }) {
                 ) : b.listeTutarli ? (
                   <span className="rozet rozet-durum-iyi">Tutarlı</span>
                 ) : (
-                  <span className="rozet rozet-durum-kotu">✗ Uyuşmazlık</span>
+                  <span className="rozet rozet-durum-kotu">Uyuşmazlık</span>
                 )}
               </td>
             </tr>
@@ -139,17 +140,19 @@ function CiftKayitKontrolu({ secimId, bolgeSayisi }) {
   if (ciftler.length === 0)
     return (
       <div className="bilgi-kutusu basari">
-        <strong>Çift kayıt yok.</strong> Hiçbir cüzdan adresi birden fazla bölgenin listesinde değil.
+        <strong className="ikonlu"><Check className="ikon" aria-hidden="true" /> Çift kayıt yok.</strong> Hiçbir cüzdan adresi
+        birden fazla bölgenin listesinde değil (sözleşme bunu zaten reddeder; bu tarama zincirdeki notlardan bağımsız doğrulamadır).
       </div>
     );
   return (
     <div className="bilgi-kutusu hata">
-      <strong>✗ {ciftler.length} adres birden fazla bölgede kayıtlı.</strong> Bu seçmenler aynı pusulaya iki kez oy veremez
-      (sözleşme engeller), ama bölgeye özel iki farklı pusulada oy kullanabilir.
+      <strong className="ikonlu"><X className="ikon" aria-hidden="true" /> {ciftler.length} adres birden fazla bölgenin notlarında görünüyor.</strong>{" "}
+      Sözleşme aynı adresin iki bölgeye kaydını reddettiği için bu durum olmamalı; bir hata olabilir. Aynı pusulada ikinci
+      oy yine de sözleşme tarafından engellenir.
       <ul className="hata-listesi">
         {ciftler.slice(0, 10).map((c) => (
           <li key={c.adres}>
-            <Adres adres={c.adres} /> → {c.bolgeler.join(", ")}
+            <span className="ikonlu"><Adres adres={c.adres} /> <ArrowRight className="ikon" aria-hidden="true" /> {c.bolgeler.join(", ")}</span>
           </li>
         ))}
       </ul>
