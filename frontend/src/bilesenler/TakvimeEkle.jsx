@@ -9,14 +9,14 @@ import { tarihSaat } from "../yardimcilar/bicim.js";
 
 const BIR_SAAT = 3600;
 
-/** Takvime eklenecek anlar. */
-function anlar(secim) {
+/** Takvime eklenecek anlar: yalnızca henüz gelmemiş olanlar (ör. oylama başladıysa "başlıyor" eklenmez). */
+function anlar(secim, simdi = simdikiZaman()) {
   const liste = [
     { ad: "Oylama başlıyor", zaman: secim.baslangic },
     { ad: "Oylama bitiyor", zaman: secim.bitis },
   ];
   if (secim.gizli) liste.push({ ad: "Zarf açma süresi bitiyor", zaman: secim.acmaBitis });
-  return liste;
+  return liste.filter((a) => a.zaman > simdi);
 }
 
 const icsZamani = (s) => new Date(s * 1000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -47,11 +47,14 @@ function icsDosyasi(secim, adres) {
 }
 
 function googleBaglantisi(secim, adres) {
-  // Google tek etkinlik alır: oylama başlangıcından bitişine kadar süren bir etkinlik
+  // Google tek etkinlik alır: henüz bitmemiş dönem (oylama ya da gizli seçimde zarf açma süresi)
+  const zarfDonemi = secim.gizli && simdikiZaman() >= secim.bitis;
   const p = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${secim.ad} · oylama`,
-    dates: `${icsZamani(secim.baslangic)}/${icsZamani(secim.bitis)}`,
+    text: `${secim.ad} · ${zarfDonemi ? "zarf açma" : "oylama"}`,
+    dates: zarfDonemi
+      ? `${icsZamani(secim.bitis)}/${icsZamani(secim.acmaBitis)}`
+      : `${icsZamani(secim.baslangic)}/${icsZamani(secim.bitis)}`,
     details: `AçıkSandık seçim sayfası: ${adres}`,
   });
   return `https://calendar.google.com/calendar/render?${p}`;
@@ -102,7 +105,7 @@ export default function TakvimeEkle({ secim }) {
     setAcik(false);
   };
 
-  if (secim.asama === "bitti" || secim.asama === "iptal") return null;
+  if (secim.asama === "bitti" || secim.asama === "iptal" || anlar(secim).length === 0) return null;
   return (
     <div className="takvim" ref={kap}>
       <button type="button" className="afis-dugmesi" onClick={() => setAcik((a) => !a)} aria-expanded={acik}>
