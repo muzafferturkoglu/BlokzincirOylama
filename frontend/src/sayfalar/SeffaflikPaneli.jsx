@@ -69,7 +69,7 @@ function BolgeKatilimi({ secim }) {
   const enYuksek = Math.max(0, ...satirlar.map((b) => b.oran));
   return (
     <div className="kart">
-      {satirlar.map((b, i) => (
+      {satirlar.map((b) => (
         <div key={b.id} className={`bolge-satiri${b.oran === enYuksek && enYuksek > 0 ? " onde" : ""}`} style={{ marginBottom: 14 }}>
           <div className="cubuk-ust">
             <span>{b.ad}</span>

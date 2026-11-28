@@ -10,14 +10,14 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "../bilesenler/YeniOyBildirimi.jsx";
 import { Link } from "react-router";
-import { secimleriGetir, simdikiZaman, oyVerebilecegimSecimler, platformOyIstatistigi } from "../veri/kaynak.js";
+import { secimleriGetir, oyVerebilecegimSecimler } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { AsamaRozeti, Yukleniyor, HataKutusu } from "../bilesenler/Ortak.jsx";
 import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
 import { OneCikanSecim, SecimKarti, SecimSatiriZengin, GorunumDugmesi } from "../bilesenler/SecimKartlari.jsx";
-import { sayi, sureMetni, tarihSaat, sadeMetin } from "../yardimcilar/bicim.js";
+import { sadeMetin } from "../yardimcilar/bicim.js";
 import { PusulaGorseli, GuvenSeridi, OzellikIzgarasi, BagliAdimlar, KapanisBandi } from "../bilesenler/AnaSayfaVitrin.jsx";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();

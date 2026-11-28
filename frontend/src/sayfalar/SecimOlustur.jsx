@@ -332,7 +332,6 @@ export default function SecimOlustur() {
     return () => {
       iptal = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adres, agDogru]);
 
   const kurulumuUnut = async () => {

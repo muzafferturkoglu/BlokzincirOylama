@@ -28,9 +28,10 @@ async function baglantiKur() {
     const yanit = await fetch("/dagitim.json", { cache: "no-store" });
     if (!yanit.ok) throw new Error();
     dagitim = await yanit.json();
-  } catch {
+  } catch (hata) {
     throw new Error(
       "Sözleşme bilgisi bulunamadı. Demo kurulmamış olabilir: blockchain klasöründe önce \"npm run demo:dugum\", sonra \"npm run demo:kur\" çalıştırın.",
+      { cause: hata },
     );
   }
 
@@ -43,6 +44,7 @@ async function baglantiKur() {
       hata.message === "kod yok"
         ? "Sözleşme bu ağda bulunamadı. Demo ağı yeniden başlatılmış olabilir: \"npm run demo:kur\" çalıştırın."
         : "Demo blokzincirine bağlanılamadı. blockchain klasöründe \"npm run demo:dugum\" komutunun çalıştığından emin olun.",
+      { cause: hata },
     );
   }
 

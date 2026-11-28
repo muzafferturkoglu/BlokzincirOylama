@@ -50,7 +50,7 @@ export const ASAMA_ADLARI = {
 export function sadeMetin(metin) {
   return String(metin ?? "")
     .toLocaleLowerCase("tr-TR")
-    .replace(/[ıi̇]/g, "i")
+    .replace(/ı|i\u0307/g, "i")
     .replace(/ş/g, "s")
     .replace(/ğ/g, "g")
     .replace(/ü/g, "u")

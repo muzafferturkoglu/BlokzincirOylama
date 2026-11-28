@@ -69,7 +69,6 @@ export default function OyumuDogrula() {
       setSonuc(null);
       setAraniyor(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adrestekiKod]);
 
   const aramayiBaslat = (aranacak) => {

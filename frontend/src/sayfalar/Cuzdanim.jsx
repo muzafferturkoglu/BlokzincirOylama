@@ -105,7 +105,7 @@ function SecimSatiri({ satir }) {
 
 export default function Cuzdanim() {
   const { adres, cuzdanVar, bagla, baglantiyiKes, bekleniyor } = useCuzdan();
-  const { veri: satirlar, yukleniyor, hata } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres]);
+  const { veri: satirlar, hata } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres]);
 
   if (!adres)
     return (

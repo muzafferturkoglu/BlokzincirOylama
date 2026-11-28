@@ -114,7 +114,7 @@ const dogrulamaOnbellegi = new Map(); // "bolgeId:surum:yayinlanan" → tutarli 
  * herkese açık kopyasıdır. Bu kontrol, ikisinin birbirini tuttuğunu bağımsızca doğrular.)
  */
 export async function bolgeListesiniOku(bolgeId, { kayitlariDogrula = false } = {}) {
-  const { sozlesme, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   const bolge = await sozlesme.bolgeler(bolgeId);
   if (n(bolge.listeSurumu) === 0) return { adresler: [], tutarli: false };
 
@@ -242,7 +242,7 @@ export async function secimleriGetir() {
  * ve son oyun zamanı. Seçim ve seçmen sayıları seçim listesinden hesaplanır.
  */
 export async function platformOyIstatistigi() {
-  const { sozlesme, saglayici, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   const [acikOylar, zarflar, gizliSecimler] = await Promise.all([
     olaylariOku(sozlesme.filters.OyVerildi()),
     olaylariOku(sozlesme.filters.ZarfAtildi()),
@@ -316,7 +316,7 @@ export async function oyVerebilecegimSecimler(adres, secimler) {
 
 /** Seçimle ilgili tüm kayıt notlarını zincirden okur ve zaman sırasına koyar. */
 export async function kayitNotlariGetir(secimId) {
-  const { sozlesme, saglayici, dagitim } = await baglan();
+  const { sozlesme, saglayici } = await baglan();
   const f = sozlesme.filters;
   const sorgu = (filtre) => olaylariOku(filtre);
 
@@ -388,7 +388,7 @@ export async function kayitNotlariGetir(secimId) {
   if (!s.iptal && simdi >= n(s.bitis))
     notlar.push({ tur: "Oylama bitti", ayrinti: `${oylar.length} oy kullanıldı`, zaman: n(s.bitis), kim: null, sira: n(s.bitis) * 1e9 });
 
-  return notlar.sort((a, b) => a.zaman - b.zaman || a.sira - b.sira).map(({ olay, sira, ...geri }) => geri);
+  return notlar.sort((a, b) => a.zaman - b.zaman || a.sira - b.sira).map(({ olay: _olay, sira: _sira, ...geri }) => geri);
 }
 
 // ---------------------------------------------------------------------------
@@ -400,7 +400,7 @@ export async function kayitNotlariGetir(secimId) {
  * @returns {Promise<{zaman:number, toplam:number}[]>}
  */
 export async function oyZamanSerisi(secimId) {
-  const { sozlesme, saglayici, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   // Gizli seçimde katılım zarflarla ölçülür (oylar ancak zarflar açılınca düşer)
   const filtre = (await sozlesme.gizliOy(secimId))
     ? sozlesme.filters.ZarfAtildi(null, secimId)
@@ -490,7 +490,7 @@ export async function islemKaydiGetir(islemKodu) {
 
 /** Demo için: zincirdeki en son oyun işlem kodu (yoksa null). */
 export async function sonOyIslemKodu() {
-  const { sozlesme, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   const oylar = await olaylariOku(sozlesme.filters.OyVerildi());
   return oylar.at(-1)?.transactionHash ?? null;
 }
@@ -547,7 +547,7 @@ export function katilimHesapla(secim) {
  * @returns {Promise<{pusulaId:number,bolgeId:number,secenekNo:number,secmen:string,blokNo:number,islemKodu:string,zaman?:number}[]>}
  */
 export async function secimOylariniOku(secimId, { zamanlar = false } = {}) {
-  const { sozlesme, saglayici, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   const olaylar = await olaylariOku(sozlesme.filters.OyVerildi(null, secimId));
   const oylar = olaylar
     .map((o) => ({
@@ -619,7 +619,7 @@ export function bolgeKatilimi(secim, bolgeId) {
  * @returns {Promise<{pusulaId:number,bolgeId:number,secmen:string,blokNo:number,islemKodu:string,zaman?:number}[]>}
  */
 export async function secimZarflariniOku(secimId, { zamanlar = false } = {}) {
-  const { sozlesme, saglayici, dagitim } = await baglan();
+  const { sozlesme } = await baglan();
   const olaylar = await olaylariOku(sozlesme.filters.ZarfAtildi(null, secimId));
   const zarflar = olaylar
     .map((o) => ({

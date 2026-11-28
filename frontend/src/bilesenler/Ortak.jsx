@@ -10,7 +10,7 @@ export function KopyalaDugmesi({ metin, etiket = "Kopyala" }) {
   const kopyala = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    let basarili = false;
+    let basarili;
     try {
       await navigator.clipboard.writeText(metin);
       basarili = true;

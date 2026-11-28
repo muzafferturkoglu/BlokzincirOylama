@@ -95,7 +95,7 @@ export default function BuyukEkran({ secim, kapat }) {
                       : `${yuzdeMetni(kazanan.oy / toplam)} · ${sayi(kazanan.oy)} / ${sayi(toplam)} oy`}
                 </div>
                 <div className="be-cubuklar">
-                  {sirali.map((s, i) => (
+                  {sirali.map((s) => (
                     <div key={s.ad} className={`be-cubuk${toplam > 0 && s.oy === kazanan.oy ? " onde" : ""}`}>
                       <span>{s.ad}</span>
                       <span className="be-ray"><i style={{ width: `${toplam ? (s.oy / toplam) * 100 : 0}%` }} /></span>
