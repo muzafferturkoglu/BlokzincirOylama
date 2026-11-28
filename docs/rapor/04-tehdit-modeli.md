@@ -1,6 +1,6 @@
 # Tehdit Modeli
 
-> Hazırlanma tarihi: 21.11.2026 · Güncelleme: 27.11.2026 (seçmen kaydı sözleşmede, P1-4) · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.3.0) · Testler: `blockchain/test/OylamaPlatformu.test.js` (96 test) ve `blockchain/test/SecmenKaydiGuvenlik.test.js` (15 test)
+> Hazırlanma tarihi: 21.11.2026 · Güncelleme: 28.11.2026 (sınırlar, P2/P3 düzeltmeleri) · Sözleşme: `OylamaPlatformu.sol` (sürüm 0.3.1) · Testler: `blockchain/test/` (122 test: `OylamaPlatformu.test.js` 96, `SecmenKaydiGuvenlik.test.js` 15, `SinirlarVeGirdiler.test.js` 11)
 
 Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bunlara nasıl karşılık verdiğini ve bunun hangi otomatik testle kanıtlandığını listeler.
 
@@ -10,7 +10,7 @@ Bu bölüm, sistemdeki her rolün hangi hileleri deneyebileceğini, sistemin bun
 
 | Sonuç | Anlamı | Tehdit sayısı |
 |---|---|---:|
-| ✅ **Engellenir** | Sözleşme işlemi reddeder (28'i otomatik testle kanıtlanmıştır; 4'ü — T-28, T-30, T-31, G-05 — tasarım gereği uygulanamaz) | 32 |
+| ✅ **Engellenir** | Sözleşme işlemi reddeder (30'u otomatik testle kanıtlanmıştır; 4'ü — T-28, T-30, T-31, G-05 — tasarım gereği uygulanamaz) | 34 |
 | 🔍 **Tespit edilir** | Sözleşme engelleyemez, ancak her şey zincirde açık olduğu için gözlemciler fark edebilir | 6 |
 | ⚠️ **Kapsam dışı** | Bilinen sınır; raporda tartışılır, gelecek çalışma önerisi vardır (T-16, K-01…K-06 ve G-07) | 8 |
 
@@ -73,7 +73,8 @@ Sürüm 0.2.0 ile eklenen **isteğe bağlı gizli oy (kapalı zarf)** için ayr�
 | T-23 | Listede olmadan **oy vermek** (ya da başka bir seçimdeki kaydıyla) | ✅ | Reddedilir (`ListedeYok`) | *LİSTE: listede olmayan kişi oy verememeli* · *listede bulunmayan seçmen oy kullanamaz* · *LİSTE: başka bir seçimde kayıtlı olmak bu seçimde oy hakkı vermez* |
 | T-24 | **Başka bir seçmenin yerine** oy vermek | ✅ | Oy hakkı, işlemi gönderen (imzalayan) cüzdanın kaydına bakılarak kontrol edilir; başkasının adına oy verilemez | *KİMLİK: oy işlemi gönderen cüzdana yazılır; kayıtsız biri, kayıtlı birinin hakkını kullanamaz* |
 | T-25 | Seçmen listesine **kendini eklemek** | ✅ | Liste yalnızca yönetici veya bölge görevlisi tarafından yüklenebilir | *ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı* · *yetkisiz kişiler (başka bölgenin görevlisi, yabancı) listeye adres ekleyemez* |
-| T-26 | Çok büyük bir pusula ile sistemi **tıkamak** | ✅ | Seçenek sayısı 2–50 ile sınırlıdır; oy verme işleminde uzun döngü yoktur | *50 seçeneğe izin vermeli, 51 seçeneği reddetmeli* |
+| T-26 | Çok büyük bir pusula, çok sayıda bölge/pusula ya da çok uzun metinlerle sistemi **tıkamak** | ✅ | Seçenek sayısı 2–50; seçim başına en fazla 100 bölge ve 100 pusula; ad, başlık ve seçenek en fazla 200 bayt; pusulanın bölge listesinde kopya bölge olamaz (sürüm 0.3.1). Oy verme işleminde uzun döngü yoktur | *50 seçeneğe izin vermeli, 51 seçeneği reddetmeli* · *bir seçimde 100 bölge olabilir, 101. bölge reddedilir* · *bir seçimde 100 pusula olabilir, 101. pusula reddedilir* · *bölge adı, pusula başlığı ve seçenek en fazla 200 bayt* |
+| T-26b | Aynı seçeneği **büyük/küçük harf farkıyla** iki kez yazmak ("Evet"/"evet") | ✅ | Sözleşme İngilizce harflerde büyük/küçük harfe duyarsız karşılaştırır (`AyniSecenekIkiKez`); site Türkçe harf farkını da (İ/ı/i…) yakalar | *'Evet' ile 'evet' aynı seçenek sayılır (ekleme ve güncellemede)* |
 | T-27 | **Sahte bir web sitesi** kurup seçmene yanlış aday göstermek | 🔍 | Oy zincire kaydedildiği için seçmen **"Oyumu doğrula"** sayfasında (veya doğrudan zincirden) oyunun hangi seçeneğe gittiğini kontrol edebilir *(arayüzde mevcut)* | Arayüz: Oyumu doğrula sayfası |
 
 ## 5. Ağ ve genel tehditler
@@ -98,7 +99,8 @@ Gizli oylu seçimde seçmen oylama sırasında yalnızca **zarfını** (seçimin
 | G-05 | Zarfın içeriğini **tahmin etmek** (seçenekleri tek tek deneyerek) | ✅ | 256 bitlik rastgele şifre yüzünden deneme yoluyla bulmak pratikte imkânsızdır (tasarım gereği) | — |
 | G-06 | **Seçici açma:** açılan zarflara bakıp sonucu beğenmeyen bir grubun kendi zarflarını açmaması | 🔍 | Sözleşme açmaya zorlayamaz; ancak atılan ve açılan zarf sayıları herkese açıktır (sitede "X zarf açıldı" olarak görünür) | — |
 | G-07 | **Açma kodunun kaybolması:** seçmen kodu kaybederse oyu sayılmaz | ⚠️ | Kod iki yerde saklanır: tarayıcıda ve makbuzda (metin + QR). Yine de kaybolursa kurtarılamaz — gizliliğin bedeli | Gelecek çalışma: eşik şifreleme ile seçmen katılımı gerektirmeyen otomatik açma |
-| G-08 | **Açma kodunun çalınması** | 🔍 | Kodu ele geçiren zarfı açabilir ama oyu **değiştiremez** (yalnızca gerçek seçimle açılır); ancak seçmenin seçimini erken öğrenmiş olur | — |
+| G-08 | **Açma kodunun çalınması** | 🔍 | Kodu ele geçiren zarfı açabilir ama oyu **değiştiremez** (yalnızca gerçek seçimle açılır); ancak seçmenin seçimini erken öğrenmiş olur. Kod, tek tıkla açabilmek için tarayıcıda düz metin saklanır (ortak bilgisayarda oy verenler tarayıcı verisini silmeli). QR bağlantısıyla gelen kod adres çubuğundan ve tarayıcı geçmişinden hemen silinir | — |
+| G-09 | Absürt bir bitiş zamanı vererek zarf açma süresini **taşırmak** (zarflar hiç açılamaz) | ✅ | Bitiş + en uzun açma süresi `uint64`'e sığmalı (`GecersizBitisZamani`, sürüm 0.3.1); site dört haneli yıl dışındaki tarihleri kabul etmez | *bitiş, zarf açma süresi eklenince uint64'ü taşıracaksa reddedilir* |
 
 **Not:** Gizli oy, oylama **süresince** gizlilik sağlar (K-02'yi gizli seçimlerde çözer). Zarf açıldıktan sonra o cüzdanın neye oy verdiği zincirde görülebilir; "kimin kime oy verdiği sonsuza kadar bilinmesin" düzeyi (K-01) sıfır bilgi ispatı gerektirir ve kapsam dışıdır.
 
@@ -110,26 +112,26 @@ Bu tehditler projenin bilinçli olarak dışında bırakılmıştır ve raporun 
 |---|---|---|---|
 | K-01 | **Oy gizliliği:** Kimin kime oy verdiği zincirde görülebilir (gizli oyda da zarf açıldıktan sonra) | Tam gizli oy ileri düzey kriptografi gerektirir | Sıfır bilgi ispatları ile tam gizlilik |
 | K-02 | **Ara sonuçların görülmesi** (yalnızca **açık oylu** seçimlerde): veri herkese açık olduğu için oylama sürerken sonuçlar hesaplanabilir | Web sitesi sonuçları yalnızca seçim bitince gösterir, ama veri zincirde okunabilir | **Sürüm 0.2.0'da çözüldü:** seçim "gizli oy (kapalı zarf)" olarak kurulursa ara sonuç hesaplanamaz (bkz. G-01) |
-| K-03 | **Baskı ve oy satın alma:** Oy açık olduğu için seçmen oyunu kanıtlayabilir | Gizli oy olmadan çözülemez | Gizli oy + yeniden oy verme hakkı |
+| K-03 | **Baskı ve oy satın alma:** Seçmen oyunu kanıtlayabilir: açık oyda işlem koduyla, kapalı zarfta açma kodunu başkasına vererek (kodu alan kişi zarfı açar ya da açmaz). Ayrıca açma süresinde açılan zarflara bakıp kendi zarfını açmamayı seçebilir (bkz. G-06) | Doğrulanabilirliğin bedeli; gizli oy yalnızca **oylama süresince** gizlilik sağlar | Sıfır bilgi ispatı ile kanıtlanamaz oy, yeniden oy verme hakkı |
 | K-04 | **Kimlik doğrulama:** "Bu cüzdan gerçekten bu kişinin mi?" (bkz. T-16) | Blokzincirin dışında, resmi bir kimlik sistemi gerektirir | e-Devlet vb. ile entegrasyon |
 | K-05 | **Cüzdan anahtarının çalınması** | Kullanıcının kendi cihaz güvenliği | Donanım cüzdanı, sosyal kurtarma |
 | K-06 | **İşlem ücreti:** Seçmenin oy için ücret ödemesi gerekir | Ücreti sistemin ödemesi araya bir sunucu gerektirir | Aracı (relayer) ile ücretsiz oy |
 
 ## 7. Geliştirme araçlarının güvenlik bildirimleri
 
-`blockchain` klasöründe `npm audit` çalıştırıldığında (27.11.2026) 10 bildirim (3 orta, 7 yüksek) görülür; `frontend` klasöründe bildirim yoktur (0). Değerlendirme:
+`blockchain` klasöründe `npm audit` çalıştırıldığında (28.11.2026) 7 bildirim (7 yüksek) görülür; hepsi tek bir açıktan (`zod`) kaynaklanır. `frontend` klasöründe bildirim yoktur (0). Değerlendirme:
 
 | Konu | Durum |
 |---|---|
 | Yayına çıkan sözleşmenin kütüphanesi (`@openzeppelin/contracts`) | **0 bildirim** (`npm audit --omit=dev`) |
-| Bildirimlerin kaynağı | Yalnızca geliştirme araçları: Hardhat ve eklentileri (`zod`), test aracı Mocha (`glob`, `minimatch`). Önceki `uuid` bildirimi, `@metamask/utils` 12.0.2'ye yönlendirilerek kapatıldı. Sürüm 0.3.0'dan itibaren web sitesi Merkle kütüphanesini hiç kullanmaz; kütüphane yalnızca saldırı testinde (saldırganın ağacını kurmak için) geliştirme bağımlılığı olarak durur |
+| Bildirimlerin kaynağı | Yalnızca geliştirme araçları: Hardhat ve eklentileri (`zod` 3.25.76, GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404). Düzeltme yalnızca zod 4.6.6+'da; Hardhat'in en yeni sürümü (3.23.0) hâlâ zod 3 istediği için güvenli bir güncelleme yok. Mocha'nın `glob` (GHSA-3g3m-2fjr-6pw4) ve `minimatch` (GHSA-g3hv-75wg-m249) açıkları, `overrides` ile glob 14.0.6 ve minimatch 11.0.9'a yönlendirilerek kapatıldı (122 test geçti). zod, çalışan demo düğümünde RPC isteklerini de doğrular; düğüm yalnızca bu bilgisayardan (127.0.0.1) erişilebildiği için risk, aynı bilgisayardan gelen dev bir istekle demo zincirinin çökmesidir (oylar ve sözleşme etkilenmez). Önceki `uuid` bildirimi, `@metamask/utils` 12.0.2'ye yönlendirilerek kapatıldı. Sürüm 0.3.0'dan itibaren web sitesi Merkle kütüphanesini hiç kullanmaz; kütüphane yalnızca saldırı testinde (saldırganın ağacını kurmak için) geliştirme bağımlılığı olarak durur |
 | Bildirim türleri | Aşırı büyük girdiyle bellek tüketme, dosya arama aracında yavaşlatma |
 | Risk | Bu araçlar yalnızca geliştiricinin bilgisayarında, projenin kendi dosyalarıyla çalışır; dışarıdan girdi almaz. Sözleşmenin güvenliğini etkilemez. |
 | Önerilen "düzeltme" | npm'in önerisi araçları eski ana sürümlere düşürmektir (ör. Hardhat 3 → 2); bu projeyi bozacağı için uygulanmamıştır. Araçların yeni sürümleri çıktığında güncellenebilir. |
 
 ## Değerlendirme
 
-- Sözleşmenin **kendisinin** engellediği 32 tehdidin 28'i otomatik testlerle kanıtlanmıştır; kalan 4'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş, zarf içeriğinin tahmin edilmesi) tasarım ve dil özellikleri gereği uygulanamaz.
+- Sözleşmenin **kendisinin** engellediği 34 tehdidin 30'u otomatik testlerle kanıtlanmıştır; kalan 4'ü (güncellenemez sözleşme, taşma koruması, yeniden giriş, zarf içeriğinin tahmin edilmesi) tasarım ve dil özellikleri gereği uygulanamaz.
 - Gizli oy, açık oyun en önemli sınırı olan **ara sonuçların görülmesini** (K-02) gizli seçimlerde ortadan kaldırır; bedeli seçmenin oylama bitince zarfını açması gerekmesidir (G-07) ve oy başına yaklaşık 2,3 kat gas harcanmasıdır (bkz. işlem maliyetleri).
 - Sözleşmenin engelleyemediği ama sistemin **şeffaflığı** sayesinde tespit edilebilen tehditler (🔍) için oy doğrulama sayfası ve kayıt notları arayüzde hazırdır. Şeffaflık panelindeki liste doğrulama (notlar ↔ sözleşme kayıtları) ve çift kayıt taraması artık sözleşmenin zaten engellediği durumları **bağımsızca doğrular**. `npm run demo:cift-kayit`, sözleşmenin çift kaydı reddettiğini canlı gösterir.
 - Sürüm 0.3.0'ın bedeli: seçmen listesini yüklemek adres başına ≈ 23.700 gas'tır (önceki yöntemde ≈ 960); oy verme ise biraz ucuzlamıştır (bkz. [ölçeklenebilirlik analizi](03-olceklenebilirlik.md)).

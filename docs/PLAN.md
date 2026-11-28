@@ -125,6 +125,7 @@ Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açıl�
 | 10. Gizli oy | Kapalı zarf (commit-reveal), isteğe bağlı; zarf atma/açma ekranları, demo | ✅ (95 test, sürüm 0.2.0) |
 | 11. (İsteğe bağlı) | İnternette yayınlama | ⏳ |
 | 12. Denetim düzeltmeleri (P1) | Seçmen kaydı sözleşmede (Merkle kaldırıldı), yarım kalan kurulum, açıklamalar, bağımlılık açıkları | ✅ (111 test, sürüm 0.3.0) |
+| 13. Denetim düzeltmeleri (P2/P3) | Bağlantı kopması uyarısı, bekleyen işlem, kurulum zamanı, geçmiş önbelleği, Oyumu doğrula, Türkçe arama, sınırlar, cüzdan bağlantısını kesme, ESLint, arayüz testleri | ✅ (122 sözleşme + 24 arayüz testi, sürüm 0.3.1) |
 
 ## 13. Değişiklik kuralı
 

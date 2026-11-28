@@ -104,7 +104,7 @@ def sayfa_alti(c, d):
     c.setFont("Arial", 8.5); c.setFillColor(GRI)
     c.setFillColor(colors.HexColor("#e4002b")); c.rect(0, A4[1] - 0.35 * cm, A4[0], 0.35 * cm, stroke=0, fill=1)
     c.setFillColor(GRI)
-    c.drawString(2 * cm, 1.2 * cm, "AçıkSandık · Blokzincir tabanlı oylama platformu · Projeyi anlatan belge (sürüm 0.3.0)")
+    c.drawString(2 * cm, 1.2 * cm, "AçıkSandık · Blokzincir tabanlı oylama platformu · Projeyi anlatan belge (sürüm 0.3.1)")
     c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"Sayfa {d.page}")
     c.restoreState()
 
@@ -288,7 +288,7 @@ h += [P("6. Neden güvenilir? Hileler ve sistemin cevabı", h1),
              ["Dışarıdan biri", "Listede olmadan veya başkasının yerine oy vermek", "Engellenir"],
              ["Dışarıdan biri", "Sahte site kurup yanlış aday göstermek", "\"Oyumu doğrula\" sayfası gerçek kaydı gösterir"],
              ["Seçmen (gizli oy)", "Zarfı başka bir seçenekle açıp oyunu değiştirmek", "Engellenir: Parmak izi tutmaz"]], [2.8, 7.0, 6.6]),
-      P("Projenin tehdit analizinde (gizli oy dahil) toplam <b>46 tehdit</b> incelendi: <b>32'si</b> sözleşme tarafından engelleniyor, <b>6'sı</b> şeffaflık sayesinde "
+      P("Projenin tehdit analizinde (gizli oy dahil) toplam <b>48 tehdit</b> incelendi: <b>34'ü</b> sözleşme tarafından engelleniyor, <b>6'sı</b> şeffaflık sayesinde "
         "tespit edilebiliyor, <b>8 madde</b> ise projenin bilerek dışında bıraktığı konular (9. bölüm).", kucuk),
       P("\"Saati ileri sarmak\" hakkında", h2),
       P("Sunumda bir günlük seçimi beklememek için deneme blokzincirinde saat ileri sarılabiliyor. Bu sadece <b>bilgisayardaki deneme ağında</b> "
@@ -328,8 +328,8 @@ h += [P("8. Projede neler yapıldı?", h1),
                  "<b>Çift kayıt örneği:</b> Bir seçmeni iki bölgeye kaydetme denemesi; sözleşmenin bunu reddettiğini göstermek için."]),
       P("Testler ve ölçümler", h2),
       tablo([["Ne ölçüldü?", "Sonuç", "Ne anlama geliyor?"],
-             ["Otomatik testler", "111 test, hepsi başarılı", "Sözleşmenin her kuralı bilgisayar tarafından tek tek denendi"],
-             ["Hile denemesi testleri", "77 test", "Kuralı çiğneyen her işlemin reddedildiği kanıtlandı (36 hata türünün hepsi)"],
+             ["Otomatik testler", "122 sözleşme + 24 web sitesi testi, hepsi başarılı", "Sözleşmenin her kuralı bilgisayar tarafından tek tek denendi"],
+             ["Hile denemesi testleri", "85 test", "Kuralı çiğneyen her işlemin reddedildiği kanıtlandı (41 hata türünün hepsi)"],
              ["Test kapsamı", "%100", "Sözleşmenin her satırı en az bir testte çalıştı"],
              ["Seçmen listesi maliyeti", "Adres başına ≈ 23.700 gas (1.000 kişi ≈ 24 milyon gas, 3 işlem)", "Güvenliğin bedeli: oy hakkı yalnızca sözleşmedeki kayıttan gelir"],
              ["Bir oyun maliyeti", "≈ 90.300 gas; liste büyüklüğünden bağımsız", "Seçmen sayısı artsa da oy vermek pahalılaşmıyor"],
@@ -383,6 +383,6 @@ h += [P("10. Sözlük", h1),
 
 cikti = sys.argv[1]
 doc = SimpleDocTemplate(cikti, pagesize=A4, leftMargin=2.3 * cm, rightMargin=2.3 * cm, topMargin=2 * cm, bottomMargin=2 * cm,
-                        title="AçıkSandık – Projeyi Anlatan Belge (sürüm 0.3.0)", author="AçıkSandık Bitirme Projesi")
+                        title="AçıkSandık – Projeyi Anlatan Belge (sürüm 0.3.1)", author="AçıkSandık Bitirme Projesi")
 doc.build(h, onFirstPage=sayfa_alti, onLaterPages=sayfa_alti)
 print("tamam:", cikti)

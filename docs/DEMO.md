@@ -98,12 +98,13 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 | Öne çıkan seçim, kart / liste görünümü, arama | Ana sayfa → Tüm seçimler |
 | Oyun cüzdandan zincire yolculuğu (animasyonlu şema), sık sorulanlar | Nasıl çalışır |
 | Hazır şablonlar (apartman, kulüp, öğrenci temsilciliği, genel seçim), canlı önizleme | Seçim oluştur |
-| Geri sayım, katılım halkaları, **bölge haritası**, **canlı oy akışı**, **afiş ve QR kodu** | Seçim → Genel bakış |
+| Geri sayım, **bölge bölge katılım paneli**, **canlı oy akışı**, **afiş ve QR kodu** | Seçim → Genel bakış |
 | Mühür animasyonu, 4 adımlı oy yolculuğu, **QR kodlu ve indirilebilir makbuz** | Seçim → Oy ver |
 | **Kapalı zarf:** oy türü seçimi (Seçim oluştur), kapalı zarf, zarf makbuzu (açma kodu + QR), "Zarfı aç" ve "Kodla aç" | Satranç Kulübü seçimi → Oy ver |
 | **Sayımı kendin yap** (bağımsız sayım), **CSV indir**, kazanan anonsu | Seçim → Sonuçlar |
 | Liste doğrulaması, çift kayıt kontrolü, oyların zaman içindeki birikimi, kayıt notları | Seçim → Şeffaflık paneli |
-| Adım adım kontroller ve canlı onay sayısı | Oyumu doğrula |
+| Adım adım kontroller ve canlı onay sayısı; kapalı zarf işlem kodu girilirse zarfın açılıp açılmadığı | Oyumu doğrula |
+| Verilen oylar, açılmayı bekleyen zarflar, makbuzlar ve **Bağlantıyı kes** | Cüzdan rozeti → Cüzdanım |
 
 ### Baştan başlamak
 
@@ -127,6 +128,8 @@ Hayır. Saati ileri sarmak **yalnızca bilgisayardaki deneme ağında** mümkün
 | Sitede "Demo blokzincirine bağlanılamadı" | 1. terminalde demo ağı çalışmıyor; başlatın ve `npm run demo:kur` çalıştırın. |
 | Sitede "Sözleşme bilgisi bulunamadı" | Henüz `npm run demo:kur` çalıştırılmamış. |
 | Site eski aşamayı gösteriyor | Saat ileri sarıldıktan sonra sayfayı yenileyin. |
+| Menünün altında "Blokzincire bağlantı koptu" uyarısı | Demo zinciri kapanmış; `Demoyu-Baslat.cmd` dosyasını yeniden çalıştırın. Bağlantı gelince uyarı kendiliğinden kalkar. |
+| Oy verdikten sonra "İşleminiz gönderildi ama henüz bloğa eklenmedi" | İşlem başarısız değil, yalnızca 60 sn içinde onaylanmadı. Aynı oyu yeniden göndermeyin; "Durumu kontrol et"e basın. |
 
 ## Demo hesaplarının özel anahtarları (MetaMask'e içe aktarmak için)
 

@@ -17,8 +17,17 @@ Ayrıntılar ve demo hesapları: [docs/DEMO.md](docs/DEMO.md)
 - **Kişisel bilgisiz, açık liste:** seçmen listesinde yalnızca cüzdan adresleri var; her adres bölgesiyle birlikte doğrudan akıllı sözleşmeye kaydedilir (oy hakkının tek kaynağı) ve aynı anda zincirde herkese açık not olarak yayınlanır. Aynı adres iki bölgeye kaydedilemez; herkes listeyi notlardan yeniden kurup sözleşmedeki kayıtlarla karşılaştırabilir.
 - **Anonimlik garantisi yok:** açık oyda her cüzdanın seçimi, kapalı zarfta ise zarf açıldıktan sonra seçimi zincirde görünür. Ayrıntı: [tehdit modeli](docs/rapor/04-tehdit-modeli.md) (K-01, K-02).
 - **Kendin doğrula:** QR kodlu oy makbuzu, "Oyumu doğrula" ekranı ve tüm oyları tarayıcıda yeniden sayan "Sayımı kendin yap".
-- **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar, katılım halkaları ve bölge haritası.
+- **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar ve bölge bölge katılım paneli; blokzincir bağlantısı koparsa ekrandaki bilgilerin ne zaman okunduğu uyarısı.
 - **Sunucu ve veritabanı yok:** site tüm veriyi doğrudan blokzincirden okur; ücretli hizmet kullanılmaz.
+
+## Testler
+
+| Ne | Nerede | Komut |
+|---|---|---|
+| Akıllı sözleşme testleri (122) ve %100 kapsama | `blockchain` | `npm test` · `npm run kapsama` |
+| Web sitesi testleri (24, Vitest) | `frontend` | `npm test` |
+| Web sitesi kod denetimi (ESLint) | `frontend` | `npm run denetle` |
+| Üretim derlemesi | `frontend` | `npm run derle` |
 
 Hangi özelliğin sitede nerede olduğu: [docs/DEMO.md → Sitede gösterilecek yerler](docs/DEMO.md#sitede-gösterilecek-yerler)
 

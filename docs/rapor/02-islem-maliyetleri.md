@@ -2,7 +2,7 @@
 
 > Bu dosya `blockchain/scripts/maliyet-olcumu.js` tarafından otomatik üretilmiştir. Elle düzenlemeyin; yeniden üretmek için `blockchain` klasöründe `npm run maliyet` çalıştırın.
 >
-> Ölçüm tarihi: 27.11.2026 · Sözleşme sürümü: 0.3.0 · Solidity 0.8.28 (optimizasyon açık, 200 çalıştırma) · Hardhat yerel ağı
+> Ölçüm tarihi: 28.11.2026 · Sözleşme sürümü: 0.3.1 · Solidity 0.8.28 (optimizasyon açık, 200 çalıştırma) · Hardhat yerel ağı
 
 **Gas**, bir işlemin blokzincirde ne kadar hesaplama ve depolama yaptığının ölçüsüdür. Ödenen ücret = *harcanan gas × gas fiyatı*. Gas fiyatı ağa ve zamana göre değiştiği için karşılaştırmalarda değişmeyen ölçü olan gas kullanılmıştır.
 
@@ -11,38 +11,38 @@
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Sözleşmenin yüklenmesi (bir kez) | 2.651.495 | Platform başına bir kez |
+| Sözleşmenin yüklenmesi (bir kez) | 2.816.543 | Platform başına bir kez |
 
 ## Seçim
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Seçim oluşturma | 115.793 |  |
-| Seçim saatlerini güncelleme | 31.996 |  |
-| Seçimi iptal etme | 30.421 |  |
+| Seçim oluşturma | 116.014 |  |
+| Seçim saatlerini güncelleme | 32.213 |  |
+| Seçimi iptal etme | 30.443 |  |
 
 ## Bölge
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Bölge ekleme | 140.967 |  |
-| Bölge görevlisi atama | 52.998 |  |
+| Bölge ekleme | 141.203 |  |
+| Bölge görevlisi atama | 53.020 |  |
 
 ## Pusula
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Pusula ekleme – 2 seçenek (Evet/Hayır), tüm bölgeler | 242.553 |  |
-| Pusula ekleme – 5 seçenek, tüm bölgeler | 269.079 |  |
-| Pusula ekleme – 5 seçenek, 1 bölge | 336.566 |  |
-| Pusula ekleme – 50 seçenek (üst sınır) | 1.952.024 |  |
-| Pusula güncelleme – 5 seçenek | 79.696 |  |
+| Pusula ekleme – 2 seçenek (Evet/Hayır), tüm bölgeler | 245.916 |  |
+| Pusula ekleme – 5 seçenek, tüm bölgeler | 274.858 |  |
+| Pusula ekleme – 5 seçenek, 1 bölge | 342.608 |  |
+| Pusula ekleme – 50 seçenek (üst sınır) | 1.647.419 |  |
+| Pusula güncelleme – 5 seçenek | 85.265 |  |
 
 ## Seçmen listesi
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Listeyi başlatma (seçmen sayısı) | 80.289 |  |
+| Listeyi başlatma (seçmen sayısı) | 80.311 |  |
 | Adres kaydı – 1 adres tek işlemde | 85.376 | adres başına ≈ 85.376 (ilk parça: sayaç sıfırdan yazılır) |
 | Adres kaydı – 10 adres tek işlemde | 281.542 | adres başına ≈ 28.154 |
 | Adres kaydı – 100 adres tek işlemde | 2.414.254 | adres başına ≈ 24.143 |
@@ -53,19 +53,19 @@
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Oy verme – pusuladaki İLK oy | 158.710 | 1000 kişilik liste |
-| Oy verme – aynı adaya sonraki oy | 90.310 | tipik oy |
-| Oy verme – henüz oy almamış adaya ilk oy | 124.522 |  |
-| Oy verme – aynı seçmen ikinci pusulada | 158.710 | o pusulanın da ilk oyu olduğu için ilk oy maliyetinde |
+| Oy verme – pusuladaki İLK oy | 158.732 | 1000 kişilik liste |
+| Oy verme – aynı adaya sonraki oy | 90.332 | tipik oy |
+| Oy verme – henüz oy almamış adaya ilk oy | 124.544 |  |
+| Oy verme – aynı seçmen ikinci pusulada | 158.732 | o pusulanın da ilk oyu olduğu için ilk oy maliyetinde |
 
 ## Gizli oy
 
 | İşlem | Gas | Not |
 |---|---:|---|
-| Gizli oylu seçim oluşturma | 144.841 | açık seçim oluşturmaya göre fark: zarf açma süresi kaydı |
-| Zarf atma – pusuladaki İLK zarf | 156.570 | 1000 kişilik liste |
-| Zarf atma – sonraki zarf | 122.382 | tipik zarf |
-| Zarf atma – sonraki zarf | 122.382 | tipik zarf |
+| Gizli oylu seçim oluşturma | 145.050 | açık seçim oluşturmaya göre fark: zarf açma süresi kaydı |
+| Zarf atma – pusuladaki İLK zarf | 156.592 | 1000 kişilik liste |
+| Zarf atma – sonraki zarf | 122.404 | tipik zarf |
+| Zarf atma – sonraki zarf | 122.404 | tipik zarf |
 | Zarf açma – pusuladaki İLK açılış | 153.119 |  |
 | Zarf açma – aynı adaya sonraki | 84.743 | tipik açılış (zarf zaten kayıtlı seçmene ait) |
 | Zarf açma – henüz oy almamış adaya ilk | 118.955 |  |
