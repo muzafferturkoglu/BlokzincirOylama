@@ -55,7 +55,7 @@ function AcilanOy({ secim, pusula, makbuz }) {
 
 /** Bağlı seçmenin bir pusuladaki zarfı. */
 function ZarfSatiri({ secim, pusula, adres, acildi, yenile }) {
-  const { veri: sakli } = useVeri(() => sakliZarf(pusula.id, adres), [pusula.id, adres]);
+  const { veri: sakli } = useVeri(() => sakliZarf(pusula.id, adres), [pusula.id, adres], 0, null, { sahip: adres });
   const [durum, setDurum] = useState({ ad: "bos" }); // bos | aciliyor | acildi | hata
 
   if (acildi || durum.ad === "acildi") return <AcilanOy secim={secim} pusula={pusula} makbuz={durum.makbuz} />;
@@ -172,6 +172,9 @@ export default function ZarfAcma({ secim }) {
   const { veri: durum } = useVeri(
     () => (baglandi ? secmenDurumuGetir(secim.id, adres) : Promise.resolve(null)),
     [secim.id, adres, baglandi, yenileme],
+    0,
+    null,
+    { sahip: adres },
   );
   const zarflar = durum ? secim.pusulalar.filter((p) => durum.oyKullandigiPusulalar.includes(p.id)) : [];
 

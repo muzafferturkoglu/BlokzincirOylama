@@ -36,7 +36,7 @@ function PusulaUst({ pusula, sag }) {
 
 /** Gizli seçimde, daha önce zarf atılmış pusula: saklı açma kodu varsa makbuzu yeniden gösterir. */
 function AtilmisZarf({ pusula, secimId, secimAd, adres }) {
-  const { veri: sakli } = useVeri(() => sakliZarf(pusula.id, adres), [pusula.id, adres]);
+  const { veri: sakli } = useVeri(() => sakliZarf(pusula.id, adres), [pusula.id, adres], 0, null, { sahip: adres });
   return sakli ? (
     <ZarfMakbuzu acmaKodu={sakli.acmaKodu} secimId={secimId} secenek={sakli.secenek} pusulaBaslik={pusula.baslik} secimAd={secimAd} />
   ) : (
@@ -289,6 +289,9 @@ function ListedeDegil({ adres, secimId }) {
       return liste.map((s) => ({ ...s, secim: secimler.find((x) => x.id === s.secimId) })).filter((s) => s.secim);
     },
     [adres, secimId],
+    0,
+    null,
+    { sahip: adres },
   );
   return (
     <>
@@ -357,6 +360,9 @@ function OyVerIcerik({ secim }) {
   const { veri: durum, yukleniyor, hata } = useVeri(
     () => secmenDurumuGetir(secim.id, adres),
     [secim.id, adres, yenile],
+    0,
+    null,
+    { sahip: adres },
   );
 
   if (secim.asama === "hazirlik")

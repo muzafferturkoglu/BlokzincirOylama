@@ -69,6 +69,9 @@ function OyVerebileceklerim({ secimler }) {
   const { veri: liste } = useVeri(
     () => (baglandi ? oyVerebilecegimSecimler(adres, secimler) : Promise.resolve(null)),
     [baglandi, adres, secimler],
+    0,
+    null,
+    { sahip: adres },
   );
   if (!baglandi || !liste || liste.length === 0) return null;
 
