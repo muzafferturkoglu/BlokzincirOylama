@@ -49,6 +49,58 @@ export function asamaHesapla(secim, simdi = simdikiZaman()) {
 }
 
 // ---------------------------------------------------------------------------
+// GEÇMİŞ OKUMA ÖNBELLEĞİ
+// ---------------------------------------------------------------------------
+// Zincirdeki notlar (event) ve blok saatleri değişmez. Bu yüzden her not türü için zincir
+// geçmişi bir kez okunur; sonraki çağrılarda yalnızca o zamandan beri eklenen bloklar sorulur.
+// Zincir yeniden başlatılırsa (son blok küçülürse) ya da sözleşme değişirse önbellek sıfırlanır.
+const ORTUSME = 3; // son birkaç blok yeniden okunur (kısa zincir yeniden düzenlemelerine karşı); kopyalar ayıklanır
+const olayOnbellegi = new Map(); // filtre anahtarı → { sozlesme, sonBlok, olaylar, sira }
+const blokSaatleri = new Map(); // `${sozlesme}:${blokNo}` → zaman
+
+async function olaylariOku(filtre) {
+  const { sozlesme, saglayici, dagitim } = await baglan();
+  const adres = dagitim.sozlesmeAdresi.toLowerCase();
+  const anahtar = `${adres}:${JSON.stringify(await filtre.getTopicFilter())}`;
+  let kayit = olayOnbellegi.get(anahtar);
+  if (!kayit) {
+    kayit = { sonBlok: dagitim.yuklemeBlogu - 1, olaylar: [], sira: Promise.resolve() };
+    olayOnbellegi.set(anahtar, kayit);
+  }
+  // Aynı filtre için çağrılar sıraya girer (aynı aralık iki kez okunup kopya oluşmasın)
+  const is = kayit.sira.then(async () => {
+    const son = await saglayici.getBlockNumber();
+    if (son < kayit.sonBlok) {
+      // Zincir yeniden başlatılmış: baştan oku
+      kayit.sonBlok = dagitim.yuklemeBlogu - 1;
+      kayit.olaylar = [];
+    }
+    const bas = Math.max(dagitim.yuklemeBlogu, kayit.sonBlok + 1 - ORTUSME);
+    if (bas <= son) {
+      const yeni = await sozlesme.queryFilter(filtre, bas, son);
+      const gorulen = new Set(kayit.olaylar.map((o) => `${o.transactionHash}:${o.index}`));
+      for (const o of yeni) if (!gorulen.has(`${o.transactionHash}:${o.index}`)) kayit.olaylar.push(o);
+      kayit.sonBlok = son;
+    }
+    return kayit.olaylar.slice();
+  });
+  kayit.sira = is.catch(() => {});
+  return is;
+}
+
+/** Bir bloğun saati (önbellekli; blok saati değişmez). */
+async function blokSaati(blokNo) {
+  const { saglayici, dagitim } = await baglan();
+  const anahtar = `${dagitim.sozlesmeAdresi.toLowerCase()}:${blokNo}`;
+  if (!blokSaatleri.has(anahtar)) {
+    const blok = await saglayici.getBlock(blokNo);
+    if (!blok) throw new Error(`Blok #${blokNo} okunamadı`);
+    blokSaatleri.set(anahtar, blok.timestamp);
+  }
+  return blokSaatleri.get(anahtar);
+}
+
+// ---------------------------------------------------------------------------
 // SEÇMEN LİSTESİ: zincirdeki notlardan yeniden kurma
 // ---------------------------------------------------------------------------
 
@@ -66,10 +118,7 @@ export async function bolgeListesiniOku(bolgeId, { kayitlariDogrula = false } = 
   const bolge = await sozlesme.bolgeler(bolgeId);
   if (n(bolge.listeSurumu) === 0) return { adresler: [], tutarli: false };
 
-  const notlar = await sozlesme.queryFilter(
-    sozlesme.filters.SecmenlerYayinlandi(bolgeId, bolge.listeSurumu),
-    dagitim.yuklemeBlogu,
-  );
+  const notlar = await olaylariOku(sozlesme.filters.SecmenlerYayinlandi(bolgeId, bolge.listeSurumu));
   const adresler = notlar.flatMap((not) => [...not.args.adresler]);
   const sayiTutuyor =
     adresler.length > 0 && BigInt(adresler.length) === bolge.yayinlananSayisi && bolge.yayinlananSayisi === bolge.secmenSayisi;
@@ -195,9 +244,9 @@ export async function secimleriGetir() {
 export async function platformOyIstatistigi() {
   const { sozlesme, saglayici, dagitim } = await baglan();
   const [acikOylar, zarflar, gizliSecimler] = await Promise.all([
-    sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu),
-    sozlesme.queryFilter(sozlesme.filters.ZarfAtildi(), dagitim.yuklemeBlogu),
-    sozlesme.queryFilter(sozlesme.filters.GizliSecimAyarlandi(), dagitim.yuklemeBlogu),
+    olaylariOku(sozlesme.filters.OyVerildi()),
+    olaylariOku(sozlesme.filters.ZarfAtildi()),
+    olaylariOku(sozlesme.filters.GizliSecimAyarlandi()),
   ]);
   // Gizli seçimde oy, zarf atıldığında kullanılmış sayılır; zarf açılınca düşen not iki kez sayılmasın
   const gizli = new Set(gizliSecimler.map((o) => n(o.args.secimId)));
@@ -205,7 +254,7 @@ export async function platformOyIstatistigi() {
     (a, b) => a.blockNumber - b.blockNumber || a.index - b.index,
   );
   const son = oylar.at(-1);
-  const sonOyZamani = son ? (await saglayici.getBlock(son.blockNumber)).timestamp : null;
+  const sonOyZamani = son ? await blokSaati(son.blockNumber) : null;
   return { toplamOy: oylar.length, sonOyZamani };
 }
 
@@ -269,8 +318,7 @@ export async function oyVerebilecegimSecimler(adres, secimler) {
 export async function kayitNotlariGetir(secimId) {
   const { sozlesme, saglayici, dagitim } = await baglan();
   const f = sozlesme.filters;
-  const bas = dagitim.yuklemeBlogu;
-  const sorgu = (filtre) => sozlesme.queryFilter(filtre, bas);
+  const sorgu = (filtre) => olaylariOku(filtre);
 
   const bolgeIdleri = (await sozlesme.secimBolgeleri(secimId)).map(n);
   const bolgeAdlari = Object.fromEntries(
@@ -357,10 +405,10 @@ export async function oyZamanSerisi(secimId) {
   const filtre = (await sozlesme.gizliOy(secimId))
     ? sozlesme.filters.ZarfAtildi(null, secimId)
     : sozlesme.filters.OyVerildi(null, secimId);
-  const oylar = await sozlesme.queryFilter(filtre, dagitim.yuklemeBlogu);
+  const oylar = await olaylariOku(filtre);
   const bloklar = new Map();
   for (const o of oylar) {
-    if (!bloklar.has(o.blockNumber)) bloklar.set(o.blockNumber, (await saglayici.getBlock(o.blockNumber)).timestamp);
+    if (!bloklar.has(o.blockNumber)) bloklar.set(o.blockNumber, await blokSaati(o.blockNumber));
   }
   let toplam = 0;
   return oylar
@@ -425,7 +473,7 @@ export async function oyMakbuzuGetir(islemKodu) {
 /** Demo için: zincirdeki en son oyun işlem kodu (yoksa null). */
 export async function sonOyIslemKodu() {
   const { sozlesme, dagitim } = await baglan();
-  const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), dagitim.yuklemeBlogu);
+  const oylar = await olaylariOku(sozlesme.filters.OyVerildi());
   return oylar.at(-1)?.transactionHash ?? null;
 }
 
@@ -482,7 +530,7 @@ export function katilimHesapla(secim) {
  */
 export async function secimOylariniOku(secimId, { zamanlar = false } = {}) {
   const { sozlesme, saglayici, dagitim } = await baglan();
-  const olaylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(null, secimId), dagitim.yuklemeBlogu);
+  const olaylar = await olaylariOku(sozlesme.filters.OyVerildi(null, secimId));
   const oylar = olaylar
     .map((o) => ({
       pusulaId: n(o.args.pusulaId),
@@ -497,7 +545,7 @@ export async function secimOylariniOku(secimId, { zamanlar = false } = {}) {
   if (zamanlar) {
     const saatler = new Map();
     await Promise.all(
-      [...new Set(oylar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, (await saglayici.getBlock(b)).timestamp)),
+      [...new Set(oylar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, await blokSaati(b))),
     );
     oylar.forEach((o) => (o.zaman = saatler.get(o.blokNo)));
   }
@@ -554,7 +602,7 @@ export function bolgeKatilimi(secim, bolgeId) {
  */
 export async function secimZarflariniOku(secimId, { zamanlar = false } = {}) {
   const { sozlesme, saglayici, dagitim } = await baglan();
-  const olaylar = await sozlesme.queryFilter(sozlesme.filters.ZarfAtildi(null, secimId), dagitim.yuklemeBlogu);
+  const olaylar = await olaylariOku(sozlesme.filters.ZarfAtildi(null, secimId));
   const zarflar = olaylar
     .map((o) => ({
       pusulaId: n(o.args.pusulaId),
@@ -568,7 +616,7 @@ export async function secimZarflariniOku(secimId, { zamanlar = false } = {}) {
   if (zamanlar) {
     const saatler = new Map();
     await Promise.all(
-      [...new Set(zarflar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, (await saglayici.getBlock(b)).timestamp)),
+      [...new Set(zarflar.map((o) => o.blokNo))].map(async (b) => saatler.set(b, await blokSaati(b))),
     );
     zarflar.forEach((o) => (o.zaman = saatler.get(o.blokNo)));
   }
