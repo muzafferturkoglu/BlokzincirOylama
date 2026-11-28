@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { secimleriGetir, secimOylariniOku, secimZarflariniOku, secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
-import { AsamaRozeti, GizliRozet, Yukleniyor } from "../bilesenler/Ortak.jsx";
+import { AsamaRozeti, GizliRozet, Yukleniyor, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { kisaAdres, sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 /** Cüzdanın her seçimdeki durumu. Listede olmadığı seçimler atlanır. */
@@ -104,7 +104,7 @@ function SecimSatiri({ satir }) {
 }
 
 export default function Cuzdanim() {
-  const { adres, cuzdanVar, bagla, bekleniyor } = useCuzdan();
+  const { adres, cuzdanVar, bagla, baglantiyiKes, bekleniyor } = useCuzdan();
   const { veri: satirlar, yukleniyor, hata } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres]);
 
   if (!adres)
@@ -121,9 +121,7 @@ export default function Cuzdanim() {
               {bekleniyor ? "Bağlanıyor…" : "Cüzdan bağla"}
             </button>
           ) : (
-            <a className="dugme" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
-              MetaMask kur
-            </a>
+            <MetaMaskKur />
           )}
         </div>
       </>
@@ -141,6 +139,10 @@ export default function Cuzdanim() {
         <div>
           <h1>Cüzdanım</h1>
           <p className="cuzdanim-adres">{adres}</p>
+          <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={baglantiyiKes}>
+            Bağlantıyı kes
+          </button>
+          <span className="kucuk soluk"> Site bu cüzdanı unutur; yeniden bağlanmak için “Cüzdan bağla”ya basmanız yeterli.</span>
         </div>
       </div>
 

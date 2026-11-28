@@ -101,6 +101,16 @@ export function Yukleniyor({ satir = 3 }) {
   );
 }
 
+/** MetaMask kurulu değilse gösterilen resmî indirme bağlantısı (yeni sekmede açılır). */
+export const METAMASK_INDIRME = "https://metamask.io/download/";
+export function MetaMaskKur({ children = "MetaMask'i kur" }) {
+  return (
+    <a className="dugme" href={METAMASK_INDIRME} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  );
+}
+
 export function HataKutusu({ children }) {
   return <div className="bilgi-kutusu hata">{children}</div>;
 }

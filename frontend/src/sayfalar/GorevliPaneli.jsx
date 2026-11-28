@@ -10,7 +10,7 @@
 import { Check, Upload } from "lucide-react";
 import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
+import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { onayBekle } from "../veri/islem.js";
@@ -280,7 +280,12 @@ export default function GorevliPaneli() {
           <>
             {!baglandi ? (
               <div className="bilgi-kutusu satir">
-                <span>Seçmen listesi yüklemek için cüzdanınızı bağlayın. Yetkili olduğunuz bölgeler otomatik belirlenir.</span>
+                <span>
+                  {cuzdanVar
+                    ? "Seçmen listesi yüklemek için cüzdanınızı bağlayın. Yetkili olduğunuz bölgeler otomatik belirlenir."
+                    : "Seçmen listesi yüklemek için tarayıcınızda MetaMask cüzdanı kurulu olmalı; kurduktan sonra bu sayfayı yenileyin."}
+                </span>
+                {!cuzdanVar && <MetaMaskKur />}
                 {cuzdanVar && !adres && (
                   <button className="dugme" onClick={bagla}>
                     Cüzdan bağla

@@ -4,7 +4,7 @@
 // Kullanıcı MetaMask'te hesap veya ağ değiştirirse sayfalar otomatik güncellenir.
 //
 // Kullanım (herhangi bir sayfada):
-//   const { adres, cuzdanVar, agDogru, bagla, agiDegistir } = useCuzdan();
+//   const { adres, cuzdanVar, agDogru, bagla, baglantiyiKes, agiDegistir } = useCuzdan();
 // -----------------------------------------------------------------------------
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
@@ -13,6 +13,25 @@ import { baglan } from "./zincir.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 
 const Baglam = createContext(null);
+
+// "Bağlantıyı kes" sonrası site, cüzdan izin verse bile adresi kendiliğinden kullanmaz;
+// kullanıcı yeniden "Cüzdan bağla"ya basana kadar bu tarayıcıda hatırlanır.
+const KESIK_ANAHTARI = "aciksandik-cuzdan-kesik";
+const kesikMi = () => {
+  try {
+    return localStorage.getItem(KESIK_ANAHTARI) === "1";
+  } catch {
+    return false;
+  }
+};
+const kesikYaz = (deger) => {
+  try {
+    if (deger) localStorage.setItem(KESIK_ANAHTARI, "1");
+    else localStorage.removeItem(KESIK_ANAHTARI);
+  } catch {
+    /* gizli sekme: yalnızca bu oturum için geçerli */
+  }
+};
 
 export function CuzdanSaglayici({ children }) {
   const [adres, setAdres] = useState(null);
@@ -33,7 +52,7 @@ export function CuzdanSaglayici({ children }) {
   useEffect(() => {
     if (!cuzdanVar) return;
     const eth = window.ethereum;
-    const hesapDegisti = (hesaplar) => setAdres(hesaplar[0] ?? null);
+    const hesapDegisti = (hesaplar) => setAdres(kesikMi() ? null : (hesaplar[0] ?? null));
     const agDegisti = (id) => setChainId(Number(id));
 
     eth.request({ method: "eth_accounts" }).then(hesapDegisti).catch(() => {});
@@ -63,11 +82,24 @@ export function CuzdanSaglayici({ children }) {
       // için böylece izin baştan demo ağı için verilir.
       await demoAginaGec();
       const hesaplar = await window.ethereum.request({ method: "eth_requestAccounts" });
+      kesikYaz(false);
       setAdres(hesaplar[0] ?? null);
     } catch (e) {
       setHata(hataMesaji(e));
     }
     setBekleniyor(false);
+  }, []);
+
+  // Siteyi cüzdandan ayırır: site adresi unutur; MetaMask destekliyorsa bu sitenin hesap izni de kaldırılır.
+  const baglantiyiKes = useCallback(async () => {
+    kesikYaz(true);
+    setAdres(null);
+    setHata(null);
+    try {
+      await window.ethereum?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] });
+    } catch {
+      /* eski cüzdan sürümleri izni kaldırmayı desteklemez; site yine de adresi kullanmaz */
+    }
   }, []);
 
   const deger = {
@@ -78,6 +110,7 @@ export function CuzdanSaglayici({ children }) {
     bekleniyor,
     hata,
     bagla,
+    baglantiyiKes,
     agiDegistir,
   };
   return <Baglam.Provider value={deger}>{children}</Baglam.Provider>;

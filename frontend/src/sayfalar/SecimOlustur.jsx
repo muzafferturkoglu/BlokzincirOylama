@@ -7,7 +7,7 @@ import { ArrowRight, Check, Circle, Eye, LoaderCircle, Lock, X } from "lucide-re
 import { useEffect, useRef, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
 import { Link } from "react-router";
-import { HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
+import { HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK, EN_GEC_TARIH } from "../yardimcilar/dogrulama.js";
 import { secimGetir, simdikiZaman, zincirSaatiniOku } from "../veri/kaynak.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -656,7 +656,12 @@ export default function SecimOlustur() {
           )}
           {denendi && hatalar.length === 0 && (!cuzdanVar || !adres || !agDogru) && (
             <div className="bilgi-kutusu uyari satir">
-              <span>Form kurallara uygun. Seçimi kurmak için cüzdanınızı bağlayın; seçimi kuran hesap yönetici olur.</span>
+              <span>
+                {cuzdanVar
+                  ? "Form kurallara uygun. Seçimi kurmak için cüzdanınızı bağlayın; seçimi kuran hesap yönetici olur."
+                  : "Form kurallara uygun. Seçimi kurmak için tarayıcınızda MetaMask cüzdanı kurulu olmalı; kurduktan sonra bu sayfayı yenileyin."}
+              </span>
+              {!cuzdanVar && <MetaMaskKur />}
               {cuzdanVar && !adres && (
                 <button type="button" className="dugme" onClick={bagla}>
                   Cüzdan bağla

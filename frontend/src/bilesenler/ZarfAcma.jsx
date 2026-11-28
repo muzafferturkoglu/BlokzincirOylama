@@ -14,7 +14,7 @@ import { onayBekle } from "../veri/islem.js";
 import { acmaKodunuCoz, sakliZarf } from "../veri/zarf.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { kisaAdres } from "../yardimcilar/bicim.js";
-import { HataKutusu, CamEtiket } from "./Ortak.jsx";
+import { HataKutusu, CamEtiket, MetaMaskKur } from "./Ortak.jsx";
 import { OyMakbuzu } from "./OyMakbuzu.jsx";
 
 /** Zarfı zincirde açar; açılınca OyVerildi notunun işlem kodu ve bloğu döner. */
@@ -177,7 +177,10 @@ export default function ZarfAcma({ secim }) {
       </div>
 
       {!cuzdanVar ? (
-        <p className="soluk">Zarf açmak için MetaMask gerekli (işlemi cüzdanınız gönderir).</p>
+        <div className="bilgi-kutusu satir">
+          <span>Zarf açmak için tarayıcınızda MetaMask cüzdanı kurulu olmalı (işlemi cüzdanınız gönderir); kurduktan sonra bu sayfayı yenileyin.</span>
+          <MetaMaskKur />
+        </div>
       ) : !baglandi ? (
         <div className="bilgi-kutusu satir">
           <span>Zarflarınızı görmek ve açmak için cüzdanınızı bağlayın.</span>
