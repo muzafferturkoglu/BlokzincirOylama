@@ -508,6 +508,8 @@ export async function secimOylariniOku(secimId, { zamanlar = false } = {}) {
 export async function blokAyrintisi(blokNo) {
   const { sozlesme, saglayici, dagitim } = await baglan();
   const blok = await saglayici.getBlock(blokNo, true);
+  // Henüz oluşmamış (zincirin ucundan sonraki) bir blok istendiyse anlaşılır bir hata ver
+  if (!blok) throw new Error(`Blok #${blokNo} henüz oluşmadı. Zincire birkaç saniyede bir yeni blok eklenir.`);
   const oylar = await sozlesme.queryFilter(sozlesme.filters.OyVerildi(), blokNo, blokNo);
   const oyIslemleri = new Map(oylar.map((o) => [o.transactionHash, o]));
   const islemler = blok.prefetchedTransactions.map((t) => {

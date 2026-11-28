@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
-import { blokAyrintisi } from "../veri/kaynak.js";
+import { blokAyrintisi, sonBlokNumarasi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { kisaAdres, tarihSaat } from "../yardimcilar/bicim.js";
 import { KopyalaDugmesi, Yukleniyor } from "./Ortak.jsx";
@@ -33,6 +33,8 @@ const kisaKod = (k) => `${k.slice(0, 10)}…${k.slice(-6)}`;
 
 export default function BlokPaneli({ blokNo, kapat, degistir }) {
   const { veri: blok, hata } = useVeri(() => blokAyrintisi(blokNo), [blokNo]);
+  // Zincirin ucu: "Sonraki blok" yalnızca var olan bir bloğa götürür
+  const { veri: sonBlok } = useVeri(sonBlokNumarasi, [], 3000);
 
   useEffect(() => {
     const tus = (e) => e.key === "Escape" && kapat();
@@ -62,7 +64,18 @@ export default function BlokPaneli({ blokNo, kapat, degistir }) {
           </button>
         </div>
 
-        {hata && <div className="bilgi-kutusu hata">Blok okunamadı: {hata.message}</div>}
+        {hata && (
+          <div className="bilgi-kutusu hata">
+            Blok okunamadı: {hata.message}
+            {sonBlok != null && blokNo > sonBlok && (
+              <div className="bosluk-ust">
+                <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => degistir(sonBlok)}>
+                  Son bloğa git (#{sonBlok})
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {!blok && !hata && <Yukleniyor satir={4} />}
         {blok && blok.no === blokNo && (
           <div key={blok.no} className="blok-paneli-govde">
@@ -118,9 +131,15 @@ export default function BlokPaneli({ blokNo, kapat, degistir }) {
                 </li>
               ))}
             </ul>
-            <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => degistir(blok.no + 1)}>
-              Sonraki blok #{blok.no + 1} <ArrowRight className="ikon" aria-hidden="true" />
-            </button>
+            {sonBlok != null && blok.no >= sonBlok ? (
+              <p className="soluk kucuk" role="status">
+                Bu, zincirin en son bloğu. Yeni blok eklenince “Sonraki blok” düğmesi açılır.
+              </p>
+            ) : (
+              <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => degistir(blok.no + 1)}>
+                Sonraki blok #{blok.no + 1} <ArrowRight className="ikon" aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
       </aside>
