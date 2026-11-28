@@ -51,8 +51,8 @@ export function ayniSecenek(secenekler) {
 
 /** Bir tarih kutusunun değeri (saniye) geçerli mi? Değilse açıklama döner. */
 export function tarihHatasi(saniye, ad) {
+  if (Number.isNaN(saniye) || saniye === Infinity || saniye >= EN_GEC_SANIYE) return `${ad} geçerli bir tarih değil.`;
   if (!saniye) return `${ad} seçilmeli.`;
-  if (!Number.isFinite(saniye) || saniye >= EN_GEC_SANIYE) return `${ad} geçerli bir tarih değil.`;
   return null;
 }
 
