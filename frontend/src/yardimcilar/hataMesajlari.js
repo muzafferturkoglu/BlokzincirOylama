@@ -52,6 +52,13 @@ const SOZLESME_HATALARI = {
  * @param {any} hata  ethers veya cüzdandan gelen hata
  * @param {import("ethers").Interface} [arayuz]  sözleşmenin arayüzü (hata adını çözmek için)
  */
+/** Kullanıcıya olduğu gibi gösterilecek bir hata (önüne "İşlem başarısız oldu…" eklenmez). */
+export function bilgiHatasi(mesaj) {
+  const hata = new Error(mesaj);
+  hata.kullaniciMesaji = true;
+  return hata;
+}
+
 export function hataMesaji(hata, arayuz) {
   // İşlem gönderildi ama süre içinde onaylanmadı: başarısız DEĞİL, durumu belirsiz
   if (hata?.name === "IslemBeklemede")
@@ -59,6 +66,8 @@ export function hataMesaji(hata, arayuz) {
       ? `İşleminiz gönderildi ama henüz bloğa eklenmedi. Bu, işlemin başarısız olduğu anlamına gelmez; ağ yoğun olabilir. Aynı işlemi yeniden göndermeyin; durumunu biraz sonra kontrol edin. İşlem kodu: ${hata.islemKodu}`
       : `İşleminiz gönderildi ama blokzincir düğümü bu işlemi şu an göstermiyor. Kaydedilip kaydedilmediği henüz bilinmiyor; yeniden göndermeden önce durumunu kontrol edin. İşlem kodu: ${hata.islemKodu}`;
   if (hata?.geriCevrildi) return hata.message;
+  // Sitenin kendisinin ürettiği, kullanıcıya doğrudan gösterilecek açıklamalar
+  if (hata?.kullaniciMesaji) return hata.message;
 
   // Kullanıcı cüzdanda "Reddet"e bastı
   if (hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001)

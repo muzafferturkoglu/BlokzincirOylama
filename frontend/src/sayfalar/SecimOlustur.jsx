@@ -14,10 +14,16 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { bekleyenIslemVar, islemGonder, makbuzuOku, olaydanNumara } from "../veri/islem.js";
 import { baglan } from "../veri/zincir.js";
 import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
-import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { bilgiHatasi, hataMesaji } from "../yardimcilar/hataMesajlari.js";
 import { tarihSaat, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_NO = { aday: 0, referandum: 1 }; // sözleşmedeki PusulaTuru sırası
+
+// Kurulumun her adımı ayrı bir işlemdir ve cüzdanda ayrı onay ister. Sözleşme, oylama başladıktan
+// sonra hiçbir kurulum adımını kabul etmez (SecimBasladi); başlangıç saati kurulum bitmeden gelirse
+// seçim yarım kalır. Bu yüzden her kalan adım için en az bu kadar süre bırakılması istenir
+// (cüzdanda onaylama + bloğa girme süresi için pay).
+const ADIM_SURESI = 60; // saniye
 
 // Yarım kalan kurulum bu tarayıcıda hatırlanır (sözleşme + yönetici adresine göre).
 // Sayfa yenilense ya da kapansa bile kurulum AYNI seçim üzerinden sürdürülür; yeni seçim açılmaz.
@@ -69,6 +75,7 @@ export default function SecimOlustur() {
   const [denendi, setDenendi] = useState(false);
   const [zincirSaati, setZincirSaati] = useState(null);
   const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], secimId, hata }
+  const [kapananKurulum, setKapananKurulum] = useState(null); // sürdürülemeyen yarım kurulum (bilgi için)
   const [sablon, setSablon] = useState(null); // seçilen şablonun anahtarı
   const [gizli, setGizli] = useState(false); // gizli oy (kapalı zarf)
   const [acmaSaat, setAcmaSaat] = useState(24); // gizli oyda zarf açma süresi (saat)
@@ -112,6 +119,13 @@ export default function SecimOlustur() {
 
   // Seçimi kurmak birkaç ayrı işlem gerektirir (sözleşmede her adım ayrı işlev)
   const islemSayisi = 1 + bolgeler.length + bolgeler.filter((b) => b.gorevli.trim()).length + pusulalar.length;
+  // Başlangıç, tüm kurulum adımları için yeterince ileride olmalı (aksi hâlde kalan adımlar reddedilir)
+  const enErkenBaslangic = Math.max(zincirSaati ?? 0, simdikiZaman()) + islemSayisi * ADIM_SURESI;
+  if (saniyeye(baslangic) && saniyeye(baslangic) > simdikiZaman() && saniyeye(baslangic) < enErkenBaslangic) {
+    hatalar.push(
+      `Kurulum ${islemSayisi} ayrı işlemden oluşuyor ve hepsi oylama başlamadan bitmeli (başlangıçtan sonra sözleşme ayar değişikliğini reddeder). Başlangıç en erken ${tarihSaat(enErkenBaslangic)} olabilir.`,
+    );
+  }
 
   // ---- Değişiklik yardımcıları ----
   const bolgeDegistir = (i, alan, deger) => setBolgeler(bolgeler.map((b, j) => (j === i ? { ...b, [alan]: deger } : b)));
@@ -162,12 +176,30 @@ export default function SecimOlustur() {
     setKurulum({ taslak: t, adimlar, secimId, hata: null });
 
     let sira = 0;
+    let baslangicZamani = t.baslangic; // seçim zincirdeyse zincirdeki (güncellenmiş olabilir) saat kullanılır
     const adim = (degisiklik) => adimiGuncelle(sira, degisiklik);
+    // Her adımdan önce: başlangıca, kalan adımlar için yeterli süre var mı? Yoksa güvenle dur.
+    const zamaniKontrolEt = async () => {
+      const simdi = await zincirSaatiniOku();
+      const kalan = adimlar.length - sira;
+      if (baslangicZamani - simdi >= kalan * ADIM_SURESI) return;
+      const kalanSure = baslangicZamani - simdi;
+      if (kalanSure <= 0)
+        throw bilgiHatasi(`Oylamanın başlangıç saati geldi; ayarlar kilitlendi ve kalan ${kalan} adım artık yapılamaz.`);
+      const ne = kalanSure < 120 ? "Oylamanın başlamasına 2 dakikadan az kaldı" : `Oylamanın başlamasına ${Math.floor(kalanSure / 60)} dakika kaldı`;
+      throw bilgiHatasi(
+        `${ne} ama kurulumda ${kalan} adım daha var. Başlangıç saati gelince sözleşme kalan adımları reddeder ve seçim yarım kalır. ` +
+          (secimId
+            ? "Önce “Yönetici ayarlarında düzenle” ile oylama saatlerini ileri alın, sonra “Kaldığı yerden devam et”e basın."
+            : "“Bu kaydı unut”a basın, formda başlangıç saatini ileri alıp seçimi yeniden oluşturun."),
+      );
+    };
     const atla = () => {
       adim({ durum: "tamam", atlandi: true });
       sira++;
     };
     const calistir = async (cagri) => {
+      await zamaniKontrolEt();
       adim({ durum: "imza" });
       const sonuc = await islemGonder(cagri);
       adim({ durum: "tamam" });
@@ -178,18 +210,19 @@ export default function SecimOlustur() {
     try {
       // Önceki denemeden onaylanmamış bir işlem kaldıysa beklenir; yoksa aynı adım iki kez yapılabilir.
       if (await bekleyenIslemVar(adres)) {
-        throw new Error("Cüzdanınızın henüz onaylanmamış bir işlemi var. Onaylanmasını bekleyip yeniden deneyin.");
+        throw bilgiHatasi("Cüzdanınızın henüz onaylanmamış bir işlemi var. Onaylanmasını bekleyip yeniden deneyin.");
       }
 
       // 1) Seçim: daha önce gönderildiyse YENİSİ açılmaz; numarası o işlemden okunur
       if (!secimId && secimIslemKodu) {
         const eski = await makbuzuOku(secimIslemKodu);
         if (eski && eski.makbuz.status === 1) secimId = olaydanNumara(eski.arayuz, eski.makbuz, "SecimOlusturuldu");
-        else if (!eski) throw new Error("Seçimi oluşturan işlem henüz onaylanmadı. Biraz bekleyip yeniden deneyin.");
+        else if (!eski) throw bilgiHatasi("Seçimi oluşturan işlem henüz onaylanmadı. Biraz bekleyip yeniden deneyin.");
       }
       if (secimId) {
         atla();
       } else {
+        await zamaniKontrolEt();
         adim({ durum: "imza" });
         const s = await islemGonder(
           (c) => (t.gizli ? c.gizliSecimOlustur(t.ad, t.baslangic, t.bitis, t.acmaSure) : c.secimOlustur(t.ad, t.baslangic, t.bitis)),
@@ -209,9 +242,10 @@ export default function SecimOlustur() {
 
       // Zincirdeki güncel durum: hangi adımlar zaten yapılmış?
       const mevcut = await secimGetir(secimId);
-      if (!mevcut) throw new Error("Seçim zincirde bulunamadı.");
+      if (!mevcut) throw bilgiHatasi("Seçim zincirde bulunamadı.");
+      baslangicZamani = mevcut.baslangic;
       if (mevcut.asama !== "hazirlik") {
-        throw new Error(
+        throw bilgiHatasi(
           mevcut.asama === "iptal"
             ? "Bu seçim iptal edilmiş; kurulum sürdürülemez."
             : "Seçimin başlangıç saati geldi; ayarlar kilitlendi ve kurulum sürdürülemez.",
@@ -279,6 +313,7 @@ export default function SecimOlustur() {
         const s = await secimGetir(kayit.secimId).catch(() => null);
         if (!s || s.asama !== "hazirlik") {
           await kurulumuSil(adres); // seçim başlamış/iptal edilmiş: sürdürülecek bir şey yok
+          if (!iptal && s) setKapananKurulum({ ad: kayit.taslak.ad, secimId: kayit.secimId, asama: s.asama });
           return;
         }
         durum = s;
@@ -374,7 +409,8 @@ export default function SecimOlustur() {
             {zincirSaati && (
               <>
                 {" "}
-                Blokzincirin şu anki saati: <strong>{tarihSaat(zincirSaati)}</strong> (başlangıç bundan sonra olmalı).
+                Blokzincirin şu anki saati: <strong>{tarihSaat(zincirSaati)}</strong>. Kurulum ve seçmen listeleri oylama
+                başlamadan tamamlanmalı: başlangıçtan sonra ayarlar kilitlenir ve listesi eksik seçimde kimse oy veremez.
               </>
             )}
           </p>
@@ -633,6 +669,15 @@ export default function SecimOlustur() {
             </div>
           )}
 
+          {kapananKurulum && !kurulum && (
+            <div className="bilgi-kutusu uyari bosluk-ust" role="status">
+              <strong>Yarım kalan “{kapananKurulum.ad}” kurulumu sürdürülemiyor:</strong>{" "}
+              {kapananKurulum.asama === "iptal"
+                ? "seçim iptal edilmiş."
+                : "oylamanın başlangıç saati geldi ve ayarlar kilitlendi. Eksik adımlar artık yapılamaz."}{" "}
+              <Link to={`/secim/${kapananKurulum.secimId}`}>Seçime git</Link>
+            </div>
+          )}
           {kurulum && (
             <div className="alt-kart bosluk-ust">
               <strong>Blokzincire kaydediliyor</strong>
