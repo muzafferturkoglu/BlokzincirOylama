@@ -35,7 +35,7 @@ function TemaDugmesi() {
 }
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { kisaAdres } from "../yardimcilar/bicim.js";
-import ZincirDurumu from "./ZincirDurumu.jsx";
+import ZincirDurumu, { BaglantiUyarisi } from "./ZincirDurumu.jsx";
 import AltBilgi from "./AltBilgi.jsx";
 import Logo from "./Logo.jsx";
 import KayanHap from "./KayanHap.jsx";
@@ -132,6 +132,7 @@ export default function Duzen() {
         </div>
       </header>
       <CuzdanHatasi />
+      <BaglantiUyarisi />
 
       <main className="kapsayici icerik">
         <div key={gecisAnahtari(pathname)} className="sayfa-gecisi">

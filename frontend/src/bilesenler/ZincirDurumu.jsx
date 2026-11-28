@@ -1,35 +1,14 @@
-// ÜST MENÜDEKİ ZİNCİR DURUMU: "● Zincire bağlı · #346"
-// Blokzincir kütüphanesi yüklenmeden, düz bir istekle son blok numarasını sorar
-// (sitenin ilk açılışı hızlı kalsın diye). 4 saniyede bir yenilenir.
+// ÜST MENÜDEKİ ZİNCİR DURUMU: "● Blok 346"
+// Bilgi, sitenin tek bağlantı durumu kaynağından gelir (veri/baglantiDurumu.js):
+// blokzincir kütüphanesi yüklenmeden, düz bir istekle son blok numarası sorulur.
+//
+// BaglantiUyarisi: bağlantı koptuğunda menünün altında çıkar; ekrandaki bilgilerin
+// en son ne zaman okunduğunu söyler (eski veri uyarısız gösterilmesin diye).
 
-import { useEffect, useState } from "react";
-
-async function sonBlok() {
-  const dagitim = await fetch("/dagitim.json", { cache: "no-store" }).then((r) => r.json());
-  const yanit = await fetch(dagitim.rpcAdresi, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
-  }).then((r) => r.json());
-  return parseInt(yanit.result, 16);
-}
+import { useBaglantiDurumu } from "../veri/baglantiDurumu.js";
 
 export default function ZincirDurumu() {
-  const [blok, setBlok] = useState(null);
-  const [bagli, setBagli] = useState(null);
-  useEffect(() => {
-    let iptal = false;
-    const oku = () =>
-      sonBlok()
-        .then((b) => !iptal && (setBlok(b), setBagli(true)))
-        .catch(() => !iptal && setBagli(false));
-    oku();
-    const z = setInterval(() => !document.hidden && oku(), 4000);
-    return () => {
-      iptal = true;
-      clearInterval(z);
-    };
-  }, []);
+  const { bagli, blok } = useBaglantiDurumu();
   if (bagli === null) return null;
   return (
     <span className={`zincir-durumu ${bagli ? "bagli" : "kopuk"}`} role="status" title={bagli ? "Demo blokzincirine bağlı" : "Demo blokzincirine ulaşılamıyor"}>
@@ -42,5 +21,23 @@ export default function ZincirDurumu() {
         <span className="zincir-yazi">Zincir kapalı</span>
       )}
     </span>
+  );
+}
+
+export function BaglantiUyarisi() {
+  const { bagli, sonBasarili } = useBaglantiDurumu();
+  if (bagli !== false) return null;
+  const saat = sonBasarili ? new Date(sonBasarili).toLocaleTimeString("tr-TR") : null;
+  return (
+    <div className="kapsayici" style={{ paddingTop: 16 }}>
+      <div className="bilgi-kutusu hata" role="alert">
+        <strong>Blokzincire bağlantı koptu.</strong>{" "}
+        {saat
+          ? `Ekrandaki bilgiler en son ${saat} itibarıyla okundu ve güncel olmayabilir.`
+          : "Bilgiler blokzincirden okunamıyor."}{" "}
+        Bu sırada oy verme ve diğer işlemler yapılamaz. Bağlantı geri gelince sayfa kendiliğinden güncellenir. (Demo
+        zinciri kapandıysa <code>Demoyu-Baslat.cmd</code> dosyasını yeniden çalıştırın.)
+      </div>
+    </div>
   );
 }
