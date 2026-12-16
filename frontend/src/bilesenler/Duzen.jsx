@@ -1,6 +1,6 @@
 // Tüm sayfaların ortak düzeni: üst menü, sayfa içeriği ve alt bilgi.
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Moon, Sun, SunMoon } from "lucide-react";
 import { kayitliTema, temayiUygula, TEMALAR } from "../yardimcilar/tema.js";
@@ -103,6 +103,20 @@ const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/
 export default function Duzen() {
   const menuRef = useRef(null);
   const { pathname } = useLocation();
+  const sayfaAnahtari = gecisAnahtari(pathname);
+  // Başka bir sayfaya geçilince yeni sayfa en üstten açılır. Aynı seçimin sekmeleri arasında
+  // (Genel bakış, Oy ver…) bu çalışmaz; orada okuyucu bulunduğu yerde kalır (SecimSayfasi).
+  // Menü ve okuma çizgisi aynı karede "en üstte" hâline geçer; menünün boy değişimi o an
+  // animasyonsuz yapılır ki büyürken içeriği aşağı itip sayfayı zıplatmasın.
+  useLayoutEffect(() => {
+    const kok = document.documentElement;
+    kok.classList.add("sayfa-degisiyor");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    kok.style.setProperty("--okuma", "0");
+    document.body.classList.remove("kaydirildi");
+    const kare = requestAnimationFrame(() => requestAnimationFrame(() => kok.classList.remove("sayfa-degisiyor")));
+    return () => cancelAnimationFrame(kare);
+  }, [sayfaAnahtari]);
   // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi koyar)
   useEffect(() => {
     if (/^\/secim\/\d+/.test(pathname)) return;

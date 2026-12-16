@@ -1,5 +1,6 @@
 // SEÇİM DETAYI: seçimin bölgeleri, pusulaları ve aşamaya göre yapılabilecekler.
 
+import { ArrowRight, Check, X } from "lucide-react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
 import { Adres } from "../bilesenler/Ortak.jsx";
@@ -7,96 +8,89 @@ import { sayi } from "../yardimcilar/bicim.js";
 import OyAkisi from "../bilesenler/OyAkisi.jsx";
 import KatilimPaneli from "../bilesenler/KatilimPaneli.jsx";
 
+/** Aşamaya göre tek satırlık durum: renkli nokta + kısa yazı + (varsa) asıl eylem düğmesi. */
 function AsamaMesaji({ secim }) {
   const yol = `/secim/${secim.id}`;
-  switch (secim.asama) {
-    case "acilis":
-      return (
-        <div className="bilgi-kutusu uyari satir">
-          <span>
-            <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim kapalı zarf yöntemiyle oylandı: oylar, seçmenler zarflarını açtıkça
-            sayılır. Zarf atıp henüz açmadıysanız şimdi açın; açılmayan zarf sayılmaz.
-          </span>
-          <Link to={`${yol}/oy-ver`} className="dugme">
-            Zarfımı aç
-          </Link>
-        </div>
-      );
-    case "hazirlik":
-      return (
-        <div className="bilgi-kutusu uyari">
-          <strong>Hazırlık aşaması.</strong> Yönetici bölge ve pusula ekleyebilir, görevliler seçmen listelerini
-          yükleyebilir. Oylama başladığında tüm ayarlar <strong>kilitlenir</strong> ve kimse değiştiremez.
-        </div>
-      );
-    case "oylama":
-      return (
-        <div className="bilgi-kutusu basari satir">
-          <span>
-            <strong>Oylama sürüyor.</strong> Seçmen listesindeyseniz oyunuzu kullanabilirsiniz.
-          </span>
-          <Link to={`${yol}/oy-ver`} className="dugme">
-            Oy ver
-          </Link>
-        </div>
-      );
-    case "bitti":
-      return (
-        <div className="bilgi-kutusu satir">
-          <span>
-            <strong>Oylama bitti.</strong> Sonuçlar kesinleşti.
-          </span>
-          <Link to={`${yol}/sonuclar`} className="dugme">
-            Sonuçları gör
-          </Link>
-        </div>
-      );
-    default:
-      return (
-        <div className="bilgi-kutusu">
-          <strong>Bu seçim iptal edildi.</strong> İptal, oylama başlamadan önce yönetici tarafından yapıldı ve zincirde
-          kayıtlıdır.
-        </div>
-      );
-  }
+  const satir = {
+    acilis: {
+      ton: "uyari",
+      baslik: "Oylama bitti, zarflar açılıyor.",
+      metin: "Zarf attıysanız şimdi açın; açılmayan zarf sayılmaz.",
+      eylem: { yol: `${yol}/oy-ver`, ad: "Zarfımı aç" },
+    },
+    hazirlik: {
+      ton: "uyari",
+      baslik: "Hazırlık aşaması.",
+      metin: "Bölge, pusula ve seçmen listeleri hazırlanıyor; oylama başlayınca hepsi kilitlenir.",
+    },
+    oylama: {
+      ton: "canli",
+      baslik: "Oylama sürüyor.",
+      metin: "Seçmen listesindeyseniz oyunuzu kullanabilirsiniz.",
+      eylem: { yol: `${yol}/oy-ver`, ad: "Oy ver" },
+    },
+    bitti: {
+      ton: "bitti",
+      baslik: "Oylama bitti.",
+      metin: "Sonuçlar kesinleşti.",
+      eylem: { yol: `${yol}/sonuclar`, ad: "Sonuçları gör" },
+    },
+  }[secim.asama] ?? {
+    ton: "bitti",
+    baslik: "Bu seçim iptal edildi.",
+    metin: "İptal, oylama başlamadan önce yönetici tarafından yapıldı ve zincirde kayıtlıdır.",
+  };
+  return (
+    <div className={`genel-durum ${satir.ton}`}>
+      <span className="genel-durum-nokta" aria-hidden="true" />
+      <span className="genel-durum-metin">
+        <strong>{satir.baslik}</strong> {satir.metin}
+      </span>
+      {satir.eylem && (
+        <Link to={satir.eylem.yol} className="dugme dugme-kucuk">
+          {satir.eylem.ad} <ArrowRight className="ikon" aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  );
 }
 
 function BolgeTablosu({ secim }) {
   if (secim.bolgeler.length === 0) return <p className="soluk">Bu seçimde bölge yok.</p>;
+  const durum = (b) =>
+    b.listeTamam && b.listeTutarli === false ? (
+      <span className="sayim-durum farkli" title="Zincirdeki notlar sözleşmedeki kayıtlarla uyuşmuyor">
+        <X className="ikon" aria-hidden="true" strokeWidth={3} /> Tutarsız
+      </span>
+    ) : b.listeTamam ? (
+      <span className="sayim-durum ayni" title="Tüm adresler sözleşmeye kaydedildi ve notlarla tutarlı">
+        <Check className="ikon" aria-hidden="true" strokeWidth={3} /> Tamam
+      </span>
+    ) : b.secmenSayisi === 0 ? (
+      <span className="soluk">Yüklenmedi</span>
+    ) : (
+      <span className="sayim-durum farkli">
+        <X className="ikon" aria-hidden="true" strokeWidth={3} /> Yarım ({sayi(b.yayinlananSayisi)}/{sayi(b.secmenSayisi)})
+      </span>
+    );
   return (
-    <div className="kart tablo-kabi">
-      <table>
+    <div className="kart sayim-kart">
+      <table className="sayim-tablosu" style={{ marginTop: 0 }}>
         <thead>
           <tr>
             <th>Bölge</th>
             <th>Görevli</th>
             <th className="sayi">Seçmen</th>
-            <th>Seçmen listesi</th>
+            <th className="sayi">Seçmen listesi</th>
           </tr>
         </thead>
         <tbody>
           {secim.bolgeler.map((b) => (
             <tr key={b.id}>
-              <td>{b.ad}</td>
-              <td>{b.gorevli ? <Adres adres={b.gorevli} /> : <span className="soluk">Yok (yönetici)</span>}</td>
-              <td className="sayi">{sayi(b.secmenSayisi)}</td>
-              <td>
-                {b.listeTamam && b.listeTutarli === false ? (
-                  <span className="rozet rozet-durum-kotu" title="Zincirdeki notlar sözleşmedeki kayıtlarla uyuşmuyor">
-                    Tutarsız
-                  </span>
-                ) : b.listeTamam ? (
-                  <span className="rozet rozet-durum-iyi" title="Tüm adresler sözleşmeye kaydedildi ve notlarla tutarlı">
-                    Tamam
-                  </span>
-                ) : b.secmenSayisi === 0 ? (
-                  <span className="rozet rozet-notr">Yüklenmedi</span>
-                ) : (
-                  <span className="rozet rozet-durum-kotu">
-                    Yarım ({sayi(b.yayinlananSayisi)}/{sayi(b.secmenSayisi)})
-                  </span>
-                )}
-              </td>
+              <td className="sayim-ad">{b.ad}</td>
+              <td>{b.gorevli ? <Adres adres={b.gorevli} /> : <span className="soluk">Yok · yönetici</span>}</td>
+              <td className="sayi sayim-sayi">{sayi(b.secmenSayisi)}</td>
+              <td className="sayi">{durum(b)}</td>
             </tr>
           ))}
         </tbody>

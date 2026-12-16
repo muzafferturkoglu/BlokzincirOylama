@@ -27,6 +27,8 @@ export function grafikRenkleri() {
   return {
     seriler: [al("--seri-1"), al("--seri-2"), al("--seri-3"), al("--seri-4")],
     metin: al("--metin"),
+    vurgu: al("--vurgu"),
+    basari: al("--basari"),
     soluk: al("--metin-soluk"),
     cizgi: al("--grafik-cizgi"),
     eksen: al("--grafik-eksen"),

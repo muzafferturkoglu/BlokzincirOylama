@@ -5,7 +5,7 @@
 //   <SecimSayfasi>{(secim) => <div>…sayfanın içeriği…</div>}</SecimSayfasi>
 
 import { Maximize2, QrCode } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import YeniOyBildirimi from "./YeniOyBildirimi.jsx";
 import { NavLink, useParams, Link, useLocation } from "react-router";
 import { secimGetir, simdikiZaman } from "../veri/kaynak.js";
@@ -49,15 +49,51 @@ const sekmeKodlari = () =>
   ]).catch(() => {});
 
 /**
- * Sekme değişirken sayfa yüksekliğini kısa süre sabitler: yeni sekmenin içeriği yüklenirken
- * sayfa kısalıp tarayıcı en üste atlamasın, okuyucu bulunduğu yerde kalsın.
+ * Sekmeye basılınca sekme çubuğunun ekrandaki yeri burada saklanır.
+ * Her sekme ayrı bir sayfa olduğu için üst bölüm yeniden kurulur; bu sırada sayfa bir an
+ * kısalıp tarayıcı en üste atlayabilir. Yeni sekme açılınca çubuk tam bu yere geri getirilir.
  */
-function yerindeKal() {
+let bekleyenKonum = null;
+
+/**
+ * Sekme değişirken sayfa yüksekliğini kısa süre sabitler ve çubuğun yerini kaydeder:
+ * okuyucu bulunduğu yerde kalsın.
+ */
+function yerindeKal(e) {
+  const cubuk = e?.currentTarget?.closest?.(".sekmeler");
+  if (cubuk) bekleyenKonum = { ust: cubuk.getBoundingClientRect().top, zaman: Date.now() };
   const ana = document.querySelector("main");
   if (!ana) return;
   ana.style.minHeight = `${ana.offsetHeight}px`;
   clearTimeout(yerindeKal.z);
   yerindeKal.z = setTimeout(() => (ana.style.minHeight = ""), 1500);
+}
+
+/** Yeni açılan sekmede, sekme çubuğunu tıklandığı andaki ekran konumuna getirir. */
+function useSekmeKonumu(sekmeRef, pathname, hazir) {
+  useLayoutEffect(() => {
+    if (!hazir || !bekleyenKonum) return;
+    if (Date.now() - bekleyenKonum.zaman > 5000) {
+      bekleyenKonum = null;
+      return;
+    }
+    const { ust } = bekleyenKonum;
+    bekleyenKonum = null;
+    const yerlestir = () => {
+      const cubuk = sekmeRef.current;
+      if (!cubuk) return;
+      const fark = cubuk.getBoundingClientRect().top - ust;
+      if (Math.abs(fark) > 1) window.scrollTo({ top: window.scrollY + fark, behavior: "instant" });
+    };
+    yerlestir();
+    // İçerik ilk karede tam oturmamış olabilir: kısa bir süre sonra bir kez daha düzelt
+    const kare = requestAnimationFrame(yerlestir);
+    const z = setTimeout(yerlestir, 150);
+    return () => {
+      cancelAnimationFrame(kare);
+      clearTimeout(z);
+    };
+  }, [sekmeRef, pathname, hazir]);
 }
 
 export default function SecimSayfasi({ children }) {
@@ -77,6 +113,7 @@ export default function SecimSayfasi({ children }) {
     const z = setTimeout(sekmeKodlari, 600);
     return () => clearTimeout(z);
   }, []);
+  useSekmeKonumu(sekmeRef, pathname, Boolean(secim));
   // Sayfalar bir işlemden sonra seçimi zincirden yeniden okumak için bunu çağırır
   const yenile = () => setYenilemeSayaci((s) => s + 1);
   const [buyukEkran, setBuyukEkran] = useState(false);

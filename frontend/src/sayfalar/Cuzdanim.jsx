@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { secimleriGetir, secimOylariniOku, secimZarflariniOku, secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
-import { AsamaRozeti, GizliRozet, Yukleniyor, MetaMaskKur } from "../bilesenler/Ortak.jsx";
+import { Adres, AsamaRozeti, GizliRozet, Yukleniyor, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { kisaAdres, sayi, tarihSaat, avatarStili } from "../yardimcilar/bicim.js";
 
 /** Cüzdanın her seçimdeki durumu. Listede olmadığı seçimler atlanır. */
@@ -131,19 +131,22 @@ export default function Cuzdanim() {
   return (
     <>
       <div className="sayfa-basligi cuzdanim-baslik">
-        <span
-          className="cuzdan-avatar cuzdanim-avatar"
-          aria-hidden="true"
-          style={avatarStili(adres)}
-        />
-        <div>
+        <span className="cuzdan-avatar cuzdanim-avatar" aria-hidden="true" style={avatarStili(adres)} />
+        <div className="cuzdanim-kimlik">
           <h1>Cüzdanım</h1>
-          <p className="cuzdanim-adres">{adres}</p>
-          <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={baglantiyiKes}>
-            Bağlantıyı kes
-          </button>
-          <span className="kucuk soluk"> Site bu cüzdanı unutur; yeniden bağlanmak için “Cüzdan bağla”ya basmanız yeterli.</span>
+          <div className="cuzdanim-adres-satiri">
+            <Adres adres={adres} />
+            <span className="soluk kucuk">Demo ağında bağlı</span>
+          </div>
         </div>
+        <button
+          type="button"
+          className="dugme dugme-ikincil dugme-kucuk cuzdanim-kes"
+          onClick={baglantiyiKes}
+          title="Site bu cüzdanı unutur; yeniden bağlanmak için “Cüzdan bağla”ya basmanız yeterli."
+        >
+          Bağlantıyı kes
+        </button>
       </div>
 
       {hata ? (
@@ -154,13 +157,27 @@ export default function Cuzdanim() {
         <div className="bilgi-kutusu">Bu cüzdan hiçbir seçimin seçmen listesinde yok.</div>
       ) : (
         <>
-          <div className="cuzdanim-sayilar">
-            <div><strong>{sayi(toplam("kullanilan"))}</strong><span>Verilen oy</span></div>
-            <div className={toplam("bekleyenZarf") > 0 ? "vurgulu" : ""}><strong>{sayi(toplam("bekleyenZarf"))}</strong><span>Açılmayı bekleyen zarf</span></div>
-            <div className={toplam("bekleyenPusula") > 0 ? "vurgulu" : ""}><strong>{sayi(toplam("bekleyenPusula"))}</strong><span>Bekleyen pusula</span></div>
+          <div className="sonuc-pano cuzdanim-pano">
+            <div className="sonuc-kpi cuzdanim-kpi">
+              <div>
+                <small>Verilen oy</small>
+                <span className="sonuc-kpi-deger">{sayi(toplam("kullanilan"))}</span>
+                <span className="ozet-baglam">{satirlar.length} seçimde</span>
+              </div>
+              <div className={toplam("bekleyenPusula") > 0 ? "bekliyor" : ""}>
+                <small>Bekleyen pusula</small>
+                <span className="sonuc-kpi-deger">{sayi(toplam("bekleyenPusula"))}</span>
+                <span className="ozet-baglam">{toplam("bekleyenPusula") > 0 ? "Oy vermeniz gerekiyor" : "Hepsini kullandınız"}</span>
+              </div>
+              <div className={toplam("bekleyenZarf") > 0 ? "bekliyor" : ""}>
+                <small>Açılmayı bekleyen zarf</small>
+                <span className="sonuc-kpi-deger">{sayi(toplam("bekleyenZarf"))}</span>
+                <span className="ozet-baglam">{toplam("bekleyenZarf") > 0 ? "Oylama bitince açılacak" : "Bekleyen zarf yok"}</span>
+              </div>
+            </div>
           </div>
-          <section className="bolum">
-            <div className="bolum-basligi bolum-cizgili">
+          <section className="bolum cuzdanim-bolum">
+            <div className="bolum-basligi">
               <h2>Oy hakkım olan seçimler</h2>
               <span className="soluk kucuk">{satirlar.length} seçim</span>
             </div>

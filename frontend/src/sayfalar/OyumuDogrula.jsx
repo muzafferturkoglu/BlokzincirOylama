@@ -3,10 +3,10 @@
 // otomatik arar; adresteki kod değişirse (geri/ileri, yeni bağlantı) yeniden arar.
 // Kapalı zarf atma işleminin kodu girilirse bunun bir zarf olduğu ve açılıp açılmadığı söylenir.
 
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Adres, HataKutusu, KopyalaDugmesi, CamEtiket } from "../bilesenler/Ortak.jsx";
+import { Adres, HataKutusu, KopyalaDugmesi } from "../bilesenler/Ortak.jsx";
 import { islemKaydiGetir, ISLEM_KODU_BICIMI, secimGetir, sonOyIslemKodu, sonBlokNumarasi, zarfAcilisKodu } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { SayanSayi } from "../bilesenler/Canli.jsx";
@@ -130,6 +130,15 @@ export default function OyumuDogrula() {
         </div>
       </form>
 
+      <p className="seffaf-not dogrula-not">
+        <ShieldCheck className="ikon" aria-hidden="true" />
+        <span>
+          <strong>Bu neden önemli?</strong> Oy verdiğiniz site sahte olsa ve size yanlış bir aday gösterse bile, oyunuz
+          blokzincire hangi seçenek için kaydedildiyse burada o görünür. Bilgi sitenin kendisinden değil, doğrudan
+          blokzincirden okunur.
+        </span>
+      </p>
+
       {sonuc?.mesaj && (
         <div className="bosluk-ust">
           <HataKutusu>{sonuc.mesaj}</HataKutusu>
@@ -138,13 +147,6 @@ export default function OyumuDogrula() {
       {sonuc?.kayit?.tur === "oy" && <DogrulamaAkisi key={sonuc.kayit.islemKodu} makbuz={sonuc.kayit} secim={sonuc.secim} />}
       {sonuc?.kayit?.tur === "zarf" && <ZarfKaydi key={sonuc.kayit.islemKodu} zarf={sonuc.kayit} secim={sonuc.secim} />}
 
-      <div className="kart bosluk-ust">
-        <h2>Bu neden önemli?</h2>
-        <p className="soluk" style={{ marginBottom: 0 }}>
-          Oy verdiğiniz site sahte olsa ve size yanlış bir aday gösterse bile, oyunuz blokzincire hangi seçenek için
-          kaydedildiyse burada o görünür. Bu bilgi sitenin kendisinden değil, doğrudan blokzincirden okunur.
-        </p>
-      </div>
     </>
   );
 }
@@ -168,9 +170,9 @@ function ZarfKaydi({ zarf, secim }) {
   ];
   return (
     <div className="pusula bosluk-ust dogrulama-kaydi">
-      <div className="pusula-ust">
+      <div className="pusula-ust-satir">
         <span>Kapalı zarf kaydı</span>
-        <span className="ikonlu">
+        <span className="pusula-tur">
           <Lock className="ikon" aria-hidden="true" /> Blokzincirde kayıtlı
         </span>
       </div>
@@ -256,19 +258,18 @@ function DogrulamaSonucu({ makbuz, secim }) {
     ["Zaman", tarihSaat(makbuz.zaman)],
     ["Blok", sayi(makbuz.blokNumarasi)],
   ];
-  // Resmî bir makbuz gibi: üstte siyah şerit, ortada verilen oy dev harflerle, altında ayrıntılar
+  // Oy pusulasıyla aynı dil: sade üst satır, ortada verilen oy büyük harflerle, altında ayrıntılar
   return (
     <div className="pusula bosluk-ust dogrulama-kaydi">
-      <div className="pusula-ust">
+      <div className="pusula-ust-satir">
         <span>Oy kaydı · doğrulandı</span>
-        <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Blokzincirde kayıtlı</span>
+        <span className="pusula-tur dogrulandi">
+          <Check className="ikon" strokeWidth={2.5} aria-hidden="true" /> Blokzincirde kayıtlı · değiştirilemez
+        </span>
       </div>
       <div className="pusula-govde">
-        <div className="etiket-mono kucuk soluk">Verilen oy</div>
+        <div className="dogrulama-etiket">Verilen oy</div>
         <div className="dogrulama-oy">{pusula.secenekler[makbuz.secenekNo]}</div>
-        <div style={{ margin: "4px 0 8px" }}>
-          <CamEtiket buyuk>Blokzincirde kayıtlı · değiştirilemez</CamEtiket>
-        </div>
         <dl className="dogrulama-ayrinti">
           {satirlar.map(([etiket, deger]) => (
             <div key={etiket}>
@@ -277,12 +278,14 @@ function DogrulamaSonucu({ makbuz, secim }) {
             </div>
           ))}
         </dl>
-        <div className="etiket-mono kucuk soluk" style={{ marginTop: 16 }}>İşlem kodu</div>
-        <div className="kod-satiri">
-          <code className="makbuz-kod">{makbuz.islemKodu}</code>
-          <KopyalaDugmesi metin={makbuz.islemKodu} etiket="İşlem kodunu kopyala" />
+        <div className="dogrulama-kod">
+          <div className="dogrulama-etiket">İşlem kodu</div>
+          <div className="kod-satiri">
+            <code className="makbuz-kod">{makbuz.islemKodu}</code>
+            <KopyalaDugmesi metin={makbuz.islemKodu} etiket="İşlem kodunu kopyala" />
+          </div>
         </div>
-        <p className="kucuk soluk" style={{ margin: 0 }}>
+        <p className="dogrulama-not">
           Bu oy blokzincirde kayıtlıdır ve değiştirilemez. Bilgiler sitenin kendisinden değil, doğrudan blokzincirden okundu.
           {secim.gizli
             ? " Bu oy bir kapalı zarfın açılmasıyla sayıldı; zarf açıldığı için seçim artık herkese açıktır."

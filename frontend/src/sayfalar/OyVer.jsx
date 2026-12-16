@@ -8,10 +8,10 @@
 
 import { avatarStili } from "../yardimcilar/bicim.js";
 import { ArrowRight, Check, Lock, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, Yukleniyor, HataKutusu, CamEtiket } from "../bilesenler/Ortak.jsx";
+import { Adres, Yukleniyor, HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { secmenDurumuGetir, secimleriGetir, oyVerebilecegimSecimler } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -24,14 +24,30 @@ import { zarfHazirla, zarfiSakla, sakliZarf } from "../veri/zarf.js";
 import Terim from "../bilesenler/Terim.jsx";
 import { SecimKarti } from "../bilesenler/SecimKartlari.jsx";
 
-/** Pusulanın siyah üst şeridi: "OY PUSULASI · 004" ve türü. */
-function PusulaUst({ pusula, sag }) {
+/** Kullanıcı "hareketi azalt" ayarını açtıysa geçiş animasyonları atlanır. */
+const hareketAzalt = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Pusulanın üst satırı: "Oy pusulası · 1 / 3" ve sağda türünü gösteren küçük etiket. */
+function PusulaUst({ pusula, sag, sira, toplam }) {
   return (
-    <div className="pusula-ust">
-      <span>Oy pusulası · {String(pusula.id).padStart(3, "0")}</span>
-      <span>{sag ?? (pusula.tur === "referandum" ? "Referandum" : "Aday seçimi")}</span>
+    <div className="pusula-ust-satir">
+      <span>Oy pusulası · {sira && toplam ? `${sira} / ${toplam}` : String(pusula.id).padStart(3, "0")}</span>
+      <span className="pusula-tur">{sag ?? (pusula.tur === "referandum" ? "Referandum" : "Aday seçimi")}</span>
     </div>
   );
+}
+
+/** Seçeneğin solundaki daire: adayın baş harfleri; referandumda Evet için ✓, Hayır için ✗. */
+function secenekSimgesi(ad, referandum) {
+  const temiz = ad.trim();
+  if (referandum && /^evet$/i.test(temiz)) return <Check className="ikon" />;
+  if (referandum && /^hay[ıi]r$/i.test(temiz)) return <X className="ikon" />;
+  return temiz
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((kelime) => kelime[0])
+    .join("")
+    .toLocaleUpperCase("tr-TR");
 }
 
 /** Gizli seçimde, daha önce zarf atılmış pusula: saklı açma kodu varsa makbuzu yeniden gösterir. */
@@ -46,46 +62,114 @@ function AtilmisZarf({ pusula, secimId, secimAd, adres }) {
   );
 }
 
-function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, makbuz, oyVerildi }) {
+/**
+ * Oy gönderilirken pusula kartını ekranda olduğu yerde tutar.
+ * Gönderim sürerken sayfa değişir: form kalkar, adımlar ve makbuz gelir; MetaMask yan paneli
+ * kapanınca sayfa genişler. Bunların hiçbiri kartı ekranda oynatmasın diye, kilit açıkken her
+ * boyut değişiminde sayfa kartı kilitlendiği ekran konumuna geri getirir.
+ * Kullanıcı kendisi kaydırırsa (tekerlek, dokunma, klavye) kilit hemen bırakılır.
+ */
+function useKonumKilidi(kartRef) {
+  const kilit = useRef(null);
+  useEffect(() => {
+    const duzelt = () => {
+      const k = kilit.current;
+      const kart = kartRef.current;
+      if (!k || !kart) return;
+      if (Date.now() > k.bitis) {
+        kilit.current = null;
+        return;
+      }
+      const fark = kart.getBoundingClientRect().top - k.ust;
+      if (Math.abs(fark) > 1) window.scrollTo({ top: window.scrollY + fark, behavior: "instant" });
+    };
+    const birak = () => (kilit.current = null);
+    const gozcu = new ResizeObserver(duzelt);
+    gozcu.observe(document.body);
+    window.addEventListener("resize", duzelt);
+    window.addEventListener("wheel", birak, { passive: true });
+    window.addEventListener("touchmove", birak, { passive: true });
+    window.addEventListener("keydown", birak);
+    return () => {
+      gozcu.disconnect();
+      window.removeEventListener("resize", duzelt);
+      window.removeEventListener("wheel", birak);
+      window.removeEventListener("touchmove", birak);
+      window.removeEventListener("keydown", birak);
+    };
+  }, [kartRef]);
+  return useMemo(
+    () => ({
+      kilitle: (sure = 120000) => {
+        const kart = kartRef.current;
+        if (kart) kilit.current = { ust: kart.getBoundingClientRect().top, bitis: Date.now() + sure };
+      },
+      birak: () => (kilit.current = null),
+    }),
+    [kartRef],
+  );
+}
+
+function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, makbuz, oyVerildi, sira, toplam }) {
   const [secilen, setSecilen] = useState(null);
   const [makbuzGorunsun, setMakbuzGorunsun] = useState(false);
   const [onayAsamasi, setOnayAsamasi] = useState(false);
   const [gonderim, setGonderim] = useState({ durum: "bos" }); // bos | imza | yaziliyor | hata
+  // Oy zincire yazılınca form kaybolur, makbuz ise ~2 sn sonra gelir. Arada kart kısalıp sayfa
+  // yukarı kaymasın diye formun yüksekliği saklanır; kart bu pusulada bu boydan hiç kısalmaz.
+  const kartRef = useRef(null);
+  const [sabitYukseklik, setSabitYukseklik] = useState(null);
+  const konumKilidi = useKonumKilidi(kartRef);
+  // Oy zincire yazılınca form bir anda kaybolmasın: önce sakince solar, sonra adımlar ve makbuz gelir
+  const [gidiyor, setGidiyor] = useState(false);
+  const gecisZamanlayici = useRef(null);
+  useEffect(() => () => clearTimeout(gecisZamanlayici.current), []);
+  // Makbuz göründükten kısa süre sonra kilit bırakılır (makbuz yerine oturmuş olur)
+  useEffect(() => {
+    if (!makbuzGorunsun) return;
+    const z = setTimeout(konumKilidi.birak, 1200);
+    return () => clearTimeout(z);
+  }, [makbuzGorunsun, konumKilidi]);
 
-  // Daha önce kullanılmış pusula: soluk görünür, köşesinde yeşil mühür (içeriğin üstüne binmez)
+  // Daha önce kullanılmış pusula (sayfa yenilenince ya da sonradan dönülünce): oy verdikten hemen sonraki
+  // sonuç görünümüyle aynı dil. Üstte "✓ Oy kullanıldı", altında kayıt satırı ve makbuz bağlantısı.
   if (oyKullanildi && !makbuz) {
     return (
-      <div className="pusula pusula-muhurlu">
-        <div className="pusula-muhurlu-ust">
-          <span className="soluk kucuk">Oy pusulası · {String(pusula.id).padStart(3, "0")}</span>
-          <span className="soluk kucuk">{pusula.tur === "referandum" ? "Referandum" : "Aday seçimi"}</span>
-        </div>
-        <h3>{pusula.baslik}</h3>
-        <div className="pusula-muhurlu-onay">
-          <span className="pusula-muhurlu-tik" aria-hidden="true"><Check className="ikon" /></span>
-          <div>
-            <strong>{gizli ? "Zarfınız sandıkta" : "Oyunuz zincire kaydedildi"}</strong>
-            <span>{gizli ? "Oylama bitince zarfınızı açma koduyla açarsınız." : "Bu kayıt silinemez ve değiştirilemez."}</span>
+      <div className="pusula">
+        <PusulaUst
+          pusula={pusula}
+          sira={sira}
+          toplam={toplam}
+          sag={gizli ? <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Zarf atıldı</span> : <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Oy kullanıldı</span>}
+        />
+        <div className="pusula-govde">
+          <h3>{pusula.baslik}</h3>
+          <div className="sayim-ozet ayni pusula-kayit-satiri">
+            <span className="sayim-ozet-simge" aria-hidden="true"><Check className="ikon" strokeWidth={3} /></span>
+            <span>
+              <strong>{gizli ? "Zarfınız sandıkta." : "Oyunuz zincire kaydedildi."}</strong>{" "}
+              {gizli ? "Oylama bitince zarfınızı açma koduyla açarsınız." : "Bu kayıt silinemez ve değiştirilemez."}
+            </span>
           </div>
+          {gizli ? (
+            <AtilmisZarf pusula={pusula} secimId={secimId} secimAd={secimAd} adres={adres} />
+          ) : (
+            <div className="pusula-alt">
+              <span className="pusula-secim-ozeti">Her pusulada yalnızca bir kez oy verilebilir.</span>
+              <Link to="/cuzdanim" className="dugme dugme-kucuk dugme-ikincil">
+                Makbuzu gör
+              </Link>
+            </div>
+          )}
         </div>
-        {gizli ? (
-          <AtilmisZarf pusula={pusula} secimId={secimId} secimAd={secimAd} adres={adres} />
-        ) : (
-          <div className="pusula-muhurlu-alt">
-            <span className="soluk kucuk">Her pusulada yalnızca bir kez oy verilebilir.</span>
-            <Link to="/cuzdanim" className="ikonlu">
-              Makbuzu gör <ArrowRight className="ikon" aria-hidden="true" />
-            </Link>
-          </div>
-        )}
       </div>
     );
   }
 
   if (oyKullanildi || makbuz) {
     return (
-      <div className="pusula">
-        <PusulaUst pusula={pusula} sag={gizli ? <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Zarf atıldı</span> : <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Oy kullanıldı</span>} />
+      <div className={`pusula${makbuz ? " pusula-yeni-sonuc" : ""}`} ref={kartRef} style={sabitYukseklik ? { minHeight: sabitYukseklik } : undefined}>
+        <PusulaUst pusula={pusula} sira={sira} toplam={toplam} sag={gizli ? <span className="ikonlu"><Lock className="ikon" aria-hidden="true" /> Zarf atıldı</span> : <span className="ikonlu"><Check className="ikon" aria-hidden="true" /> Oy kullanıldı</span>} />
         <div className="pusula-govde">
           <h3>{pusula.baslik}</h3>
           {gizli ? (
@@ -140,18 +224,26 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
     );
   }
 
-  const tamamla = (islemKodu, makbuz, zarf) =>
-    oyVerildi(pusula.id, {
+  const tamamla = (islemKodu, makbuz, zarf) => {
+    if (kartRef.current) setSabitYukseklik(kartRef.current.offsetHeight);
+    const bilgi = {
       islemKodu,
       blokNo: makbuz?.blockNumber,
       secenek: pusula.secenekler[secilen],
       acmaKodu: zarf?.acmaKodu,
-    });
+    };
+    if (hareketAzalt()) return oyVerildi(pusula.id, bilgi);
+    // Önce form solar (0,35 sn), sonra kart sonuç görünümüne geçer
+    setGidiyor(true);
+    clearTimeout(gecisZamanlayici.current);
+    gecisZamanlayici.current = setTimeout(() => oyVerildi(pusula.id, bilgi), 350);
+  };
 
   const gonder = async () => {
     let arayuz;
     let zarf = null;
     try {
+      konumKilidi.kilitle(); // gönderim boyunca kart ekranda olduğu yerde kalsın
       setGonderim({ durum: "imza" });
       // Gizli oy: zarfı tarayıcıda hazırla ve açma kodunu GÖNDERMEDEN ÖNCE sakla
       zarf = gizli ? zarfHazirla(pusula.id, adres, secilen) : null;
@@ -166,7 +258,10 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
     } catch (hata) {
       if (hata?.name === "IslemBeklemede")
         setGonderim({ durum: "beklemede", islemKodu: hata.islemKodu, zarf, mesaj: hataMesaji(hata) });
-      else setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
+      else {
+        konumKilidi.birak();
+        setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
+      }
     }
   };
 
@@ -193,28 +288,60 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
   const beklemede = gonderim.durum === "beklemede";
 
   return (
-    <div className="pusula">
-      <PusulaUst pusula={pusula} />
+    <div className={`pusula${gidiyor ? " pusula-gidiyor" : ""}`} ref={kartRef}>
+      <PusulaUst pusula={pusula} sira={sira} toplam={toplam} />
       <div className="pusula-govde">
       <h3>{pusula.baslik}</h3>
-      <p className="soluk" style={{ margin: 0 }}>Tek bir seçenek işaretleyin.</p>
+      <p className="pusula-yonerge">
+        Tek bir seçenek işaretleyin.{" "}
+        {gizli
+          ? "Onayladığınızda zarfınız blokzincire atılır; oylama bitene kadar seçiminizi kimse göremez."
+          : "Onayladığınızda oyunuz blokzincire yazılır ve değiştirilemez."}
+      </p>
 
-      <fieldset className="pusula-secenekleri" disabled={onayAsamasi} style={{ borderLeft: 0, borderRight: 0, borderBottom: 0, padding: 0 }}>
+      <fieldset className="pusula-adaylar" disabled={onayAsamasi}>
         <legend className="sr-only">{pusula.baslik} seçenekleri</legend>
         {pusula.secenekler.map((s, i) => (
-          <label key={s} className="secenek">
-            <input type="radio" name={`pusula-${pusula.id}`} checked={secilen === i} onChange={() => setSecilen(i)} />
-            <span className="secenek-no">{String(i + 1).padStart(2, "0")}</span>
-            <span>{s}</span>
-            <span key={secilen === i ? "secili" : "bos"} className="secenek-isaret" aria-hidden="true">{secilen === i ? <X className="ikon" strokeWidth={3} /> : ""}</span>
+          <label key={s} className={`pusula-aday${secilen === i ? " secili" : ""}`}>
+            <input
+              type="radio"
+              className="sr-only"
+              name={`pusula-${pusula.id}`}
+              checked={secilen === i}
+              onChange={() => setSecilen(i)}
+            />
+            <span className="pusula-aday-simge" aria-hidden="true">
+              {secenekSimgesi(s, pusula.tur === "referandum")}
+            </span>
+            <span className="pusula-aday-ad">
+              <b>{s}</b>
+              <small>
+                {pusula.tur === "referandum" ? "Seçenek" : "Aday"} {String(i + 1).padStart(2, "0")}
+              </small>
+            </span>
+            <span className="pusula-aday-isaret" aria-hidden="true">
+              {secilen === i && <Check className="ikon" strokeWidth={3} />}
+            </span>
           </label>
         ))}
       </fieldset>
 
       {!onayAsamasi ? (
-        <button className="dugme" disabled={secilen === null} onClick={() => setOnayAsamasi(true)}>
-          Devam et
-        </button>
+        <div className="pusula-alt">
+          <span className="pusula-secim-ozeti">
+            <Lock className="ikon" aria-hidden="true" />
+            {secilen === null ? (
+              "Henüz bir seçenek işaretlemediniz."
+            ) : (
+              <span>
+                Seçiminiz: <b>{pusula.secenekler[secilen]}</b>
+              </span>
+            )}
+          </span>
+          <button className="dugme" disabled={secilen === null} onClick={() => setOnayAsamasi(true)}>
+            Devam et <ArrowRight className="ikon" aria-hidden="true" />
+          </button>
+        </div>
       ) : (
         <div className="alt-kart">
           <p style={{ marginTop: 0 }}>
@@ -286,7 +413,11 @@ function ListedeDegil({ adres, secimId }) {
       const secimler = await secimleriGetir();
       const liste = (await oyVerebilecegimSecimler(adres, secimler)).filter((s) => s.secimId !== secimId);
       // Kart tasarımı için seçimin tüm bilgisini de ekle
-      return liste.map((s) => ({ ...s, secim: secimler.find((x) => x.id === s.secimId) })).filter((s) => s.secim);
+      // Yalnızca bekleyen pusulası olan seçimler: oyunu kullanmış olduğu seçime yönlendirmenin anlamı yok
+      return liste
+        .filter((s) => s.bekleyen > 0)
+        .map((s) => ({ ...s, secim: secimler.find((x) => x.id === s.secimId) }))
+        .filter((s) => s.secim);
     },
     [adres, secimId],
     0,
@@ -295,15 +426,14 @@ function ListedeDegil({ adres, secimId }) {
   );
   return (
     <>
-      <div className="bilgi-kutusu">
-        <strong>Bu seçimde oy hakkınız yok.</strong> Bağlı cüzdan (<Adres adres={adres} />) bu seçimin seçmen listesinde
-        kayıtlı değil. Yalnızca seçmen listesindeki cüzdanlar oy verebilir; listeyi seçimin yöneticisi veya bölge görevlisi
-        hazırlar.
-      </div>
+      <DurumSatiri ton="hata" baslik="Bu seçimde oy hakkınız yok.">
+        Bağlı cüzdan (<Adres adres={adres} />) bu seçimin seçmen listesinde kayıtlı değil. Listeyi seçimin yöneticisi veya
+        bölge görevlisi hazırlar.
+      </DurumSatiri>
       {digerleri && digerleri.length > 0 && (
-        <section className="bolum bosluk-ust">
-          <div className="bolum-basligi bolum-cizgili">
-            <h2>Bu cüzdanla oy verebileceğiniz seçimler</h2>
+        <section className="bolum diger-secimler">
+          <div className="bolum-basligi">
+            <h2>Oy verebileceğiniz diğer seçimler</h2>
           </div>
           <div className="secim-kartlari">
             {digerleri.map((s, i) => (
@@ -313,9 +443,25 @@ function ListedeDegil({ adres, secimId }) {
         </section>
       )}
       {digerleri && digerleri.length === 0 && (
-        <p className="soluk bosluk-ust">Bu cüzdan, oylaması süren başka bir seçimin listesinde de yok.</p>
+        <p className="seffaf-not diger-yok">
+          <span>Oylaması süren başka bir seçimde bekleyen oyunuz yok.</span>
+          <Link to="/cuzdanim">Cüzdanım</Link>
+        </p>
       )}
     </>
+  );
+}
+
+/** Diğer sayfalardaki gibi tek satırlık durum: renkli nokta + kalın başlık + kısa açıklama + (varsa) düğme. */
+function DurumSatiri({ ton = "", baslik, children, eylem }) {
+  return (
+    <div className={`genel-durum ${ton}`} role="status">
+      <span className="genel-durum-nokta" aria-hidden="true" />
+      <span className="genel-durum-metin">
+        <strong>{baslik}</strong> {children}
+      </span>
+      {eylem}
+    </div>
   );
 }
 
@@ -323,31 +469,37 @@ function CuzdanGerekli() {
   const { cuzdanVar, adres, agDogru, bekleniyor, bagla, agiDegistir } = useCuzdan();
   if (!cuzdanVar)
     return (
-      <div className="bilgi-kutusu uyari">
-        Oy vermek için tarayıcınızda <strong>MetaMask</strong> cüzdanı kurulu olmalı.{" "}
-        <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">
-          MetaMask'i indirin
-        </a>
-        , ardından bu sayfayı yenileyin.
-      </div>
+      <DurumSatiri ton="uyari" baslik="Cüzdan bulunamadı." eylem={<MetaMaskKur />}>
+        Oy vermek için tarayıcınızda MetaMask cüzdanı kurulu olmalı; kurduktan sonra bu sayfayı yenileyin.
+      </DurumSatiri>
     );
   if (!adres)
     return (
-      <div className="bilgi-kutusu satir">
-        <span>Oy vermek için cüzdanınızı bağlayın. Site, seçmen listesinde olup olmadığınızı kendisi kontrol edecek.</span>
-        <button className="dugme" onClick={bagla} disabled={bekleniyor}>
-          Cüzdan bağla
-        </button>
-      </div>
+      <DurumSatiri
+        ton="uyari"
+        baslik="Cüzdan bağlı değil."
+        eylem={
+          <button className="dugme dugme-kucuk" onClick={bagla} disabled={bekleniyor}>
+            Cüzdan bağla
+          </button>
+        }
+      >
+        Bağlayınca site, seçmen listesinde olup olmadığınızı kendisi kontrol eder.
+      </DurumSatiri>
     );
   if (!agDogru)
     return (
-      <div className="bilgi-kutusu uyari satir">
-        <span>Cüzdanınız başka bir ağda. Oy vermek için demo ağına geçin.</span>
-        <button className="dugme" onClick={agiDegistir}>
-          Demo ağına geç
-        </button>
-      </div>
+      <DurumSatiri
+        ton="uyari"
+        baslik="Cüzdanınız başka bir ağda."
+        eylem={
+          <button className="dugme dugme-kucuk" onClick={agiDegistir}>
+            Demo ağına geç
+          </button>
+        }
+      >
+        Oy vermek için AçıkSandık demo ağına geçin.
+      </DurumSatiri>
     );
   return null;
 }
@@ -366,15 +518,26 @@ function OyVerIcerik({ secim }) {
   );
 
   if (secim.asama === "hazirlik")
-    return <div className="bilgi-kutusu uyari">Oylama henüz başlamadı. Seçim başladığında bu sayfadan oy verebilirsiniz.</div>;
+    return (
+      <DurumSatiri ton="uyari" baslik="Oylama henüz başlamadı.">
+        Seçim başladığında bu sayfadan oy verebilirsiniz.
+      </DurumSatiri>
+    );
   if (secim.asama === "acilis") return <ZarfAcma secim={secim} />;
   if (secim.asama === "bitti")
     return (
-      <div className="bilgi-kutusu">
-        Oylama bitti; artık oy verilemez. <Link to={`/secim/${secim.id}/sonuclar`}>Sonuçları görün <ArrowRight className="ikon" aria-hidden="true" /></Link>
-      </div>
+      <DurumSatiri
+        baslik="Oylama bitti."
+        eylem={
+          <Link to={`/secim/${secim.id}/sonuclar`} className="dugme dugme-kucuk">
+            Sonuçları gör <ArrowRight className="ikon" aria-hidden="true" />
+          </Link>
+        }
+      >
+        Artık oy verilemez.
+      </DurumSatiri>
     );
-  if (secim.asama === "iptal") return <div className="bilgi-kutusu">Bu seçim iptal edildi.</div>;
+  if (secim.asama === "iptal") return <DurumSatiri baslik="Bu seçim iptal edildi.">Oy verilemez.</DurumSatiri>;
 
   if (!adres || !agDogru) return <CuzdanGerekli />;
   if (yukleniyor && !durum) return <Yukleniyor />;
@@ -429,6 +592,9 @@ function OyVerIcerik({ secim }) {
               {kullanilan} / {gecerliPusulalar.length}
             </strong>
           </div>
+          <div className="kabin-ilerleme" aria-hidden="true">
+            <i style={{ width: `${gecerliPusulalar.length ? (kullanilan / gecerliPusulalar.length) * 100 : 0}%` }} />
+          </div>
           <ol className="kabin-liste">
             {sirali.map((p, i) => {
               const kullanildi = kullanildiMi(p.id);
@@ -466,6 +632,8 @@ function OyVerIcerik({ secim }) {
             oyKullanildi={durum.oyKullandigiPusulalar.includes(secili.id)}
             makbuz={makbuzlar[secili.id]}
             oyVerildi={oyVerildi}
+            sira={sirali.findIndex((p) => p.id === secili.id) + 1}
+            toplam={sirali.length}
           />
           {(() => {
             const sonraki = sirali.find((p) => p.id !== secili.id && !kullanildiMi(p.id));

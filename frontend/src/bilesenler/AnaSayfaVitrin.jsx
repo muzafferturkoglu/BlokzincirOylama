@@ -1,5 +1,6 @@
 // ANA SAYFA VİTRİN PARÇALARI
-// - PusulaGorseli: girişin sağında hafifçe süzülen, kendi kendine işaretlenen bir oy pusulası
+// - PusulaGorseli: girişin sağında hafifçe süzülen, kendi kendine işaretlenen bir oy pusulası (eski tasarım, yedek)
+// - PusulaGorseliKocanli: aynı pusulanın sitenin güncel diliyle (pusula + koçan) yeni hâli
 // - GuvenSeridi:   canlı sayılar + projenin güvence sayıları (test, kapsam, sunucu)
 // - OzellikIzgarasi: farklı boyutlu kutulardan oluşan özellik ızgarası
 // - BagliAdimlar:  "Kur → Listeyi yükle → Oy ver, doğrula" (kırmızı çizgiyle bağlı)
@@ -66,6 +67,77 @@ export function PusulaGorseli() {
   );
 }
 
+/** Adın baş harfleri: "Deniz Arslan" → "DA". */
+const basHarfler = (ad) =>
+  ad
+    .split(" ")
+    .map((k) => k[0])
+    .join("")
+    .slice(0, 2)
+    .toLocaleUpperCase("tr-TR");
+
+/**
+ * Girişteki canlı pusula (yeni tasarım): oy verme sayfasındaki pusulanın aynısı ve sağında seçim
+ * kartlarındaki gibi kesik çizgili koçan (blok numarası, katılım). Sırayla bir aday seçilir, blok ve katılım artar.
+ * Eski tasarım PusulaGorseli olarak yukarıda duruyor; geri dönmek için AnaSayfa.jsx'te onu kullanmak yeter.
+ */
+export function PusulaGorseliKocanli() {
+  const [secili, setSecili] = useState(0);
+  const [adim, setAdim] = useState(0);
+  useEffect(() => {
+    if (hareketAzalt()) return;
+    const z = setInterval(() => {
+      setSecili((s) => (s + 1) % ORNEK.secenekler.length);
+      setAdim((a) => a + 1);
+    }, 2800);
+    return () => clearInterval(z);
+  }, []);
+  const blok = 1976 + adim;
+  const TOPLAM = 60;
+  const oy = 40 + (adim % 15);
+  const yuzde = Math.round((oy / TOPLAM) * 100);
+
+  return (
+    <div className="vitrin-pusula-kabi" aria-hidden="true">
+      <div className="vitrin-kocanli">
+        <div className="vitrin-kocanli-govde">
+          <div className="vitrin-kocanli-ust">
+            <span>Oy pusulası · 004</span>
+            <span className="pusula-tur"><Lock className="ikon" aria-hidden="true" /> Kapalı zarf</span>
+          </div>
+          <div className="vitrin-kocanli-baslik">{ORNEK.baslik}</div>
+          <div className="vitrin-adaylar">
+            {ORNEK.secenekler.map((ad, i) => (
+              <div key={ad} className={`vitrin-aday${i === secili ? " secili" : ""}`}>
+                <span className="vitrin-aday-simge">{basHarfler(ad)}</span>
+                <span className="vitrin-aday-ad">{ad}</span>
+                <span className="vitrin-aday-isaret">{i === secili && <Check className="ikon" strokeWidth={3} aria-hidden="true" />}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="kocan vitrin-kocan">
+          <div>
+            <div className="kocan-etiket">Son blok</div>
+            <div className="kocan-deger">#{blok}</div>
+          </div>
+          <div className="katilim-yuksek">
+            <div className="kocan-etiket">Katılım</div>
+            <div className="kocan-deger kocan-yuzde">%{yuzde}</div>
+            <div className="kocan-alt">{oy}/{TOPLAM} seçmen</div>
+            <div className="kocan-cubuk"><i style={{ width: `${yuzde}%` }} /></div>
+          </div>
+          <div className="kocan-no">No 000004</div>
+        </div>
+      </div>
+      <div className="vitrin-makbuz">
+        <span className="vitrin-makbuz-tik"><Check className="ikon" aria-hidden="true" strokeWidth={3} /></span>
+        Zincire kaydedildi
+      </div>
+    </div>
+  );
+}
+
 /** Canlı sayılar ve projenin güvence sayıları: iki gruplu cam şerit. */
 export function GuvenSeridi({ secimler }) {
   const { veri: oy } = useVeri(platformOyIstatistigi, [secimler?.length], 10000);
@@ -83,7 +155,7 @@ export function GuvenSeridi({ secimler }) {
     {
       ad: "Güvence",
       hucreler: [
-        { simge: <FlaskConical className="ikon" />, deger: "95", etiket: "Otomatik test" },
+        { simge: <FlaskConical className="ikon" />, deger: "146", etiket: "Otomatik test" },
         { simge: <ShieldCheck className="ikon" />, deger: "%100", etiket: "Kod kapsamı" },
         { simge: <ServerOff className="ikon" />, deger: "0", etiket: "Sunucu · veritabanı" },
       ],
@@ -198,7 +270,11 @@ function AdimOnizleme({ i }) {
     );
   return (
     <div className="adim-onizleme">
-      <span className="adim-oy">Aday B <i /></span>
+      <span className="adim-aday">
+        <b className="adim-aday-simge" aria-hidden="true">AY</b>
+        Ayşe Yılmaz
+        <span className="adim-aday-isaret" aria-hidden="true"><Check className="ikon" strokeWidth={3} /></span>
+      </span>
       <span className="adim-oy">Makbuz <code>0x8a…f2</code></span>
       <span className="adim-tamam"><Check className="ikon" aria-hidden="true" /> Zincire kaydedildi</span>
     </div>

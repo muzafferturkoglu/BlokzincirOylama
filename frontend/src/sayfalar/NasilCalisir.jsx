@@ -205,10 +205,13 @@ function YetkiTablosu() {
         <tbody>
           {YETKILER.map(([is, izin], i) => (
             <tr key={is} style={{ "--sira": i }} className={izin.every((x) => !x) ? "kimse" : ""}>
-              <th scope="row">{is}</th>
+              <th scope="row">
+                {is}
+                {izin.every((x) => !x) && <span className="yetki-kimse">kimse yapamaz</span>}
+              </th>
               {izin.map((x, j) => (
                 <td key={j} data-rol={ROLLER[j]} className={x ? "var" : "yok"} aria-label={`${ROLLER[j]}: ${x ? "evet" : "hayır"}`}>
-                  {x ? <span className="yetki-var" /> : <span className="yetki-yok">–</span>}
+                  {x ? <Check className="ikon yetki-tik" strokeWidth={3} aria-hidden="true" /> : <span className="yetki-yok">–</span>}
                 </td>
               ))}
             </tr>

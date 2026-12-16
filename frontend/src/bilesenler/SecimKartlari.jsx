@@ -6,36 +6,12 @@
 import { ArrowRight, LayoutGrid, List, Star } from "lucide-react";
 import { Link } from "react-router";
 import { GecisLink } from "./GecisLink.jsx";
-import { useSaniye, KayanRakam } from "./Canli.jsx";
+import { useSaniye } from "./Canli.jsx";
 import { AsamaRozeti, GizliRozet } from "./Ortak.jsx";
 import { katilimHesapla } from "../veri/kaynak.js";
 import { sayi } from "../yardimcilar/bicim.js";
-import OyGrafigiMini from "./OyGrafigiMini.jsx";
 
-const RENKLER = ["var(--aksan-1)", "var(--aksan-2)", "var(--aksan-3)", "var(--aksan-4)"];
-const renk = (secim) => (secim.asama === "hazirlik" ? "var(--amber)" : RENKLER[(secim.id - 1) % 4]);
 const no = (id) => String(id).padStart(3, "0");
-
-/** Kısa geri sayım: "1 gün 02:10:44" ya da "23:41:09" (siyah kutucuklarla). */
-function KisaSayac({ hedef }) {
-  const simdi = useSaniye();
-  const kalan = Math.max(0, hedef - simdi);
-  const gun = Math.floor(kalan / 86400);
-  const parcalar = [Math.floor((kalan % 86400) / 3600), Math.floor((kalan % 3600) / 60), kalan % 60].map((v) =>
-    String(v).padStart(2, "0"),
-  );
-  return (
-    <span className="kisa-sayac" role="timer">
-      {gun > 0 && <span className="kisa-sayac-gun">{gun} gün</span>}
-      {parcalar.map((p, i) => (
-        <span key={i} className="kisa-sayac-parca">
-          {i > 0 && <b>:</b>}
-          <span className="kisa-sayac-hane"><KayanRakam metin={p} /></span>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** Aşamaya göre zaman bilgisi: [etiket, hedef zaman] ya da [etiket, null]. */
 function zaman(secim) {
@@ -46,17 +22,66 @@ function zaman(secim) {
   return ["İptal edildi", null];
 }
 
-const pusulaAdlari = (secim) =>
-  secim.pusulalar
-    .map((p) => p.baslik)
-    .filter(Boolean)
-    .join(" · ");
+/**
+ * Pusulaların kimi kapsadığı: herkesin oy verdiği ortak pusulalar ve bölgeye göre değişenler.
+ * Bölgeye özel pusulalar adlarının ilk kısmına göre gruplanır ("Milletvekili – Ankara 1" → "Milletvekili").
+ */
+function pusulaKapsami(secim) {
+  const tumBolgeSayisi = secim.bolgeler.length;
+  const bolgeAdi = Object.fromEntries(secim.bolgeler.map((b) => [b.id, b.ad]));
+  const herkes = [];
+  const gruplar = new Map();
+  for (const p of secim.pusulalar) {
+    if (!p.baslik) continue;
+    const bolgeler = p.bolgeler ?? [];
+    if (bolgeler.length === 0 || bolgeler.length >= tumBolgeSayisi) {
+      herkes.push(p.baslik);
+      continue;
+    }
+    const ad = p.baslik.split(/\s[–-]\s/)[0];
+    if (!gruplar.has(ad)) gruplar.set(ad, []);
+    const liste = gruplar.get(ad);
+    bolgeler.forEach((id) => {
+      const bolge = bolgeAdi[id];
+      if (bolge && !liste.includes(bolge)) liste.push(bolge);
+    });
+  }
+  return { herkes, gruplar: [...gruplar] };
+}
+
+/** İki satır: "Herkes" → ortak pusulalar, "Bölgeye göre" → bölgeye özel pusulalar ve bölgeleri. */
+export function PusulaKapsami({ secim }) {
+  const { herkes, gruplar } = pusulaKapsami(secim);
+  if (herkes.length === 0 && gruplar.length === 0) return null;
+  return (
+    <dl className="pusula-kapsami">
+      {herkes.length > 0 && (
+        <div>
+          <dt>Herkes:</dt>{" "}
+          <dd>{herkes.join(" · ")}</dd>
+        </div>
+      )}
+      {gruplar.map(([ad, bolgeler]) => (
+        <div key={ad}>
+          <dt>Bölgeye göre:</dt>{" "}
+          <dd>
+            {ad}
+            {bolgeler.length > 0 && <span> · {bolgeler.join(", ")}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Katılıma göre renk sınıfı: %60 ve üstü yüksek (yeşil), %30–60 orta (sarı), altı düşük (gri). */
+const katilimSeviyesi = (oran) => (oran >= 0.6 ? "katilim-yuksek" : oran >= 0.3 ? "katilim-orta" : "katilim-dusuk");
 
 function KatilimCubugu({ secim }) {
   const k = katilimHesapla(secim);
   if (!k || secim.asama === "hazirlik") return null;
   return (
-    <div className="kart-katilim">
+    <div className={`kart-katilim ${katilimSeviyesi(k.oran)}`}>
       <div className="kart-katilim-ust etiket-mono">
         <span>Katılım</span>
         <strong>%{(k.oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</strong>
@@ -68,7 +93,7 @@ function KatilimCubugu({ secim }) {
   );
 }
 
-function Eylemler({ secim, bekleyen }) {
+function Eylemler({ secim, bekleyen, children }) {
   const yol = `/secim/${secim.id}`;
   return (
     <div className="kart-eylemler">
@@ -90,6 +115,62 @@ function Eylemler({ secim, bekleyen }) {
       <GecisLink to={yol} className="dugme dugme-ikincil dugme-kucuk">
         Ayrıntı
       </GecisLink>
+      {children}
+    </div>
+  );
+}
+
+/** Kalan süre kısa yazıyla: "2 gün 4 sa", "23 sa 38 dk" ya da son saatte "12 dk 5 sn". */
+function KalanSure({ hedef }) {
+  const simdi = useSaniye();
+  const kalan = Math.max(0, hedef - simdi);
+  const gun = Math.floor(kalan / 86400);
+  const sa = Math.floor((kalan % 86400) / 3600);
+  const dk = Math.floor((kalan % 3600) / 60);
+  const parcalar =
+    gun > 0 ? [[gun, "gün"], [sa, "sa"]] : sa > 0 ? [[sa, "sa"], [dk, "dk"]] : [[dk, "dk"], [kalan % 60, "sn"]];
+  return (
+    <div className="kocan-deger" role="timer">
+      {parcalar.map(([deger, birim]) => (
+        <span key={birim}>
+          {deger}
+          <small>{birim}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Pusula koçanı: kartın sağında kesik çizgiyle ayrılan bölüm.
+ * Gerçek oy pusulasındaki koçandan esinlenir: kalan süre, katılım ve seçim numarası.
+ */
+function Kocan({ secim, buyuk = false }) {
+  const [etiket, hedef] = zaman(secim);
+  const k = secim.asama === "hazirlik" ? null : katilimHesapla(secim);
+  return (
+    <div className={`kocan${buyuk ? " kocan-buyuk" : ""}`}>
+      <div>
+        <div className="kocan-etiket">{etiket}</div>
+        {hedef && <KalanSure hedef={hedef} />}
+      </div>
+      {k && (
+        <div className={katilimSeviyesi(k.oran)}>
+          <div className="kocan-etiket">Katılım</div>
+          <div className="kocan-deger kocan-yuzde">
+            %{(k.oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
+          </div>
+          {buyuk && (
+            <div className="kocan-alt">
+              {sayi(k.oyKullanan)}/{sayi(secim.toplamSecmen)} seçmen
+            </div>
+          )}
+          <div className="kocan-cubuk">
+            <i style={{ width: `${k.oran * 100}%` }} />
+          </div>
+        </div>
+      )}
+      <div className="kocan-no">No {String(secim.id).padStart(6, "0")}</div>
     </div>
   );
 }
@@ -97,19 +178,17 @@ function Eylemler({ secim, bekleyen }) {
 function Olcu({ secim }) {
   return (
     <div className="kart-olcu">
-      <span>{secim.bolgeler.length} bölge</span>
-      <span>{secim.pusulalar.length} pusula</span>
-      <span>{sayi(secim.toplamSecmen)} seçmen</span>
+      <span><b>{secim.bolgeler.length}</b> bölge</span>
+      <span><b>{secim.pusulalar.length}</b> pusula</span>
+      <span><b>{sayi(secim.toplamSecmen)}</b> seçmen</span>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
 
-/** Öne çıkan seçim: büyük pano, geri sayım ve katılım halkası. */
+/** Öne çıkan seçim: büyük pano; sağında kalan süre ve katılımı gösteren koçan. */
 export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
-  const k = katilimHesapla(secim);
-  const [etiket, hedef] = zaman(secim);
   return (
     <article className="one-cikan kart-tabani">
       <div className="one-cikan-sol">
@@ -124,32 +203,11 @@ export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
             {secim.ad}
           </GecisLink>
         </h3>
-        {pusulaAdlari(secim) && <div className="etiket-mono soluk one-cikan-pusulalar">{pusulaAdlari(secim)}</div>}
+        <PusulaKapsami secim={secim} />
         <Olcu secim={secim} />
         <Eylemler secim={secim} />
       </div>
-      <div className="one-cikan-sag">
-        <div>
-          <div className="etiket-mono soluk">{etiket}</div>
-          {hedef && (
-            <div className="one-cikan-sayac">
-              <KisaSayac hedef={hedef} />
-            </div>
-          )}
-        </div>
-        {k && (
-          <div className="one-cikan-halka">
-            <div>
-              <div className="one-cikan-yuzde">%{(k.oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</div>
-              <div className="etiket-mono soluk">
-                katılım · {sayi(k.oyKullanan)}/{sayi(secim.toplamSecmen)} seçmen
-              </div>
-              <div className="one-cikan-cubuk"><i style={{ width: `${k.oran * 100}%` }} /></div>
-            </div>
-          </div>
-        )}
-        <OyGrafigiMini secim={secim} />
-      </div>
+      <Kocan secim={secim} buyuk />
     </article>
   );
 }
@@ -160,10 +218,8 @@ export function OneCikanSecim({ secim, yonetici, gecisAdi = true }) {
  * bekleyen verilirse (cüzdana göre oy verilmemiş pusula sayısı) kartta rozet olarak gösterilir.
  */
 export function SecimKarti({ secim, yonetici, sira, bekleyen, gecisAdi = false }) {
-  const [etiket, hedef] = zaman(secim);
   return (
-    <article className="secim-karti kart-tabani" style={{ "--sira": sira, "--renk": renk(secim) }}>
-      <div className="secim-karti-serit" />
+    <article className="secim-karti kart-tabani" style={{ "--sira": sira }}>
       <div className="secim-karti-govde">
         <div className="secim-karti-ust">
           <span className="etiket-mono soluk">Seçim {no(secim.id)}</span>
@@ -176,24 +232,17 @@ export function SecimKarti({ secim, yonetici, sira, bekleyen, gecisAdi = false }
           </GecisLink>
         </h3>
         {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
-        {bekleyen != null && (
-          <span className={`rozet ${bekleyen > 0 ? "rozet-oylama" : "rozet-durum-iyi"} kart-bekleyen`}>
-            {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "Tüm oylarınızı kullandınız"}
-          </span>
-        )}
-        <div className="secim-karti-zaman">
-          <div className="etiket-mono soluk">{etiket}</div>
-          {hedef && (
-            <div className="secim-karti-sayac">
-              <KisaSayac hedef={hedef} />
-            </div>
-          )}
-        </div>
-        <KatilimCubugu secim={secim} />
-        <OyGrafigiMini secim={secim} />
         <Olcu secim={secim} />
-        <Eylemler secim={secim} bekleyen={bekleyen} />
+        <Eylemler secim={secim} bekleyen={bekleyen}>
+          {/* Harekete geçilecek yerde dursun: düğmelerin hemen yanında */}
+          {bekleyen != null && (
+            <span className={`rozet ${bekleyen > 0 ? "rozet-oylama" : "rozet-durum-iyi"} kart-bekleyen`}>
+              {bekleyen > 0 ? `${bekleyen} pusula sizi bekliyor` : "Tüm oylarınızı kullandınız"}
+            </span>
+          )}
+        </Eylemler>
       </div>
+      <Kocan secim={secim} />
     </article>
   );
 }
@@ -205,7 +254,7 @@ export function SecimSatiriZengin({ secim, yonetici, sira, gecisAdi = true }) {
   const [etiket, hedef] = zaman(secim);
   const tarih = new Date((secim.asama === "hazirlik" ? secim.baslangic : secim.bitis) * 1000);
   return (
-    <article className="zengin-satir kart-tabani" style={{ "--sira": sira, "--renk": renk(secim) }}>
+    <article className="zengin-satir kart-tabani" style={{ "--sira": sira }}>
       <div className="zengin-tarih" aria-label={secim.asama === "hazirlik" ? "Başlangıç tarihi" : "Bitiş tarihi"}>
         <span className="zengin-gun">{tarih.getDate()}</span>
         <span className="etiket-mono">{AYLAR[tarih.getMonth()]}</span>
@@ -221,7 +270,7 @@ export function SecimSatiriZengin({ secim, yonetici, sira, gecisAdi = true }) {
           {secim.gizli && <GizliRozet />}
           {yonetici && <span className="etiket-mono soluk">Yöneticisiniz</span>}
         </div>
-        {pusulaAdlari(secim) && <div className="etiket-mono soluk zengin-pusulalar">{pusulaAdlari(secim)}</div>}
+        <PusulaKapsami secim={secim} />
         <div className="zengin-alt">
           <KatilimCubugu secim={secim} />
           <span className="etiket-mono soluk">
@@ -230,8 +279,8 @@ export function SecimSatiriZengin({ secim, yonetici, sira, gecisAdi = true }) {
         </div>
       </div>
       <div className="zengin-sag">
-        <div className="etiket-mono soluk">{etiket}</div>
-        {hedef && <KisaSayac hedef={hedef} />}
+        <div className="kocan-etiket">{etiket}</div>
+        {hedef && <KalanSure hedef={hedef} />}
         <Eylemler secim={secim} />
       </div>
     </article>

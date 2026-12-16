@@ -365,7 +365,10 @@ export default function SecimOlustur() {
       </div>
 
       <section className="sablonlar" aria-label="Hazır şablonlar">
-        <div className="etiket-mono soluk">Hızlı başlangıç · bir şablon seçin, sonra istediğiniz gibi düzenleyin</div>
+        <div className="sablonlar-baslik">
+          <strong>Hızlı başlangıç</strong>
+          <span>Bir şablon seçin, sonra istediğiniz gibi düzenleyin.</span>
+        </div>
         <div className="sablon-izgarasi">
           {SABLONLAR.map((sb) => (
             <button

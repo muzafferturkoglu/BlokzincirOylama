@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import Logo from "./Logo.jsx";
 import { KopyalaDugmesi } from "./Ortak.jsx";
+import { PusulaKapsami } from "./SecimKartlari.jsx";
 import { tarihSaat } from "../yardimcilar/bicim.js";
 
 export default function SecimAfisi({ secim, kapat }) {
@@ -67,11 +68,9 @@ export default function SecimAfisi({ secim, kapat }) {
             </div>
           </div>
           {secim.pusulalar.some((p) => p.baslik) && (
-            <ul className="afis-pusulalar">
-              {secim.pusulalar.map((p) => (
-                <li key={p.id}>{p.baslik}</li>
-              ))}
-            </ul>
+            <div className="afis-pusula-kapsami">
+              <PusulaKapsami secim={secim} />
+            </div>
           )}
           <div className="afis-qr-alani">
             {qr && <div className="afis-qr" role="img" aria-label="Oy verme sayfasının QR kodu" dangerouslySetInnerHTML={{ __html: qr }} />}

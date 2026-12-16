@@ -90,67 +90,91 @@ export default function SayimiKendinYap({ secim }) {
         {durum !== "bos" && durum !== "hata" && (
           <>
             <div className="sayim-ilerleme">
-              <div className="etiket-mono soluk">
-                {durum === "okunuyor" ? (zarfSayimi ? "Zarf kayıtları zincirden okunuyor…" : "Oy kayıtları zincirden okunuyor…") : `${sayi(okunan)} / ${sayi(toplamKayit)} ${kayitAdi} sayıldı`}
+              <div className="sayim-ilerleme-ust">
+                <span>
+                  {durum === "okunuyor"
+                    ? zarfSayimi
+                      ? "Zarf kayıtları zincirden okunuyor…"
+                      : "Oy kayıtları zincirden okunuyor…"
+                    : `${sayi(okunan)} / ${sayi(toplamKayit)} ${kayitAdi} sayıldı`}
+                </span>
+                <span>{durum === "bitti" ? "tamamlandı" : "sayılıyor…"}</span>
               </div>
-              <div className="cubuk-zemin">
-                <div
-                  className="cubuk-dolu sayim-dolu"
-                  style={{ width: `${toplamKayit ? (okunan / toplamKayit) * 100 : 0}%` }}
-                />
+              <div className="sayim-cubuk" aria-hidden="true">
+                <i style={{ width: `${toplamKayit ? (okunan / toplamKayit) * 100 : 0}%` }} />
               </div>
             </div>
 
-            <div className="sayim-pusulalar">
-              {secim.pusulalar.map((p) => (
-                <div key={p.id} className={`sayim-pusula ${durum === "bitti" ? (ayniMi(p) ? "ayni" : "farkli") : ""}`}>
-                  <div className="sayim-pusula-ust">
-                    <strong>{p.baslik}</strong>
-                    {durum === "bitti" && (
-                      <span className={`rozet ${ayniMi(p) ? "rozet-durum-iyi" : "rozet-durum-kotu"}`}>
-                        {ayniMi(p) ? <><Check className="ikon" aria-hidden="true" /> Aynı</> : <><X className="ikon" aria-hidden="true" /> Fark var</>}
+            <table className="sayim-tablosu">
+              <thead>
+                <tr>
+                  <th>{bitti ? "Pusula ve seçenek" : "Pusula"}</th>
+                  <th className="sayi">Sizin sayımınız</th>
+                  <th className="sayi">Sözleşme</th>
+                  <th className="sayi">Sonuç</th>
+                </tr>
+              </thead>
+              {secim.pusulalar.map((p) => {
+                const sonucHucresi =
+                  durum === "bitti" ? (
+                    ayniMi(p) ? (
+                      <span className="sayim-durum ayni">
+                        <Check className="ikon" aria-hidden="true" strokeWidth={3} /> Aynı
                       </span>
-                    )}
-                  </div>
-                  {bitti ? (
-                    <table className="sayim-tablo">
-                      <thead>
-                        <tr>
-                          <th>Seçenek</th>
-                          <th className="sayi">Sizin sayımınız</th>
-                          <th className="sayi">Sözleşme</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {p.secenekler.map((ad, i) => (
-                          <tr key={ad}>
-                            <td>{ad}</td>
-                            <td className="sayi sayim-sayi">{sayi(sayac[p.id]?.[i] ?? 0)}</td>
-                            <td className="sayi soluk">{durum === "bitti" ? sayi(p.sonuclar[i]) : "…"}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    ) : (
+                      <span className="sayim-durum farkli">
+                        <X className="ikon" aria-hidden="true" strokeWidth={3} /> Fark var
+                      </span>
+                    )
                   ) : (
-                    <div className="sayim-toplam">
-                      <span>
-                        Sizin sayımınız <strong className="sayim-sayi">{sayi(sayac[p.id] ?? 0)}</strong>
-                      </span>
-                      <span className="soluk">Sözleşme {durum === "bitti" ? sayi(zarfSayimi ? p.toplamZarf : p.toplamOy) : "…"}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    <span className="soluk">…</span>
+                  );
+                return bitti ? (
+                  <tbody key={p.id}>
+                    <tr className="sayim-grup">
+                      <th scope="rowgroup" colSpan={3}>
+                        {p.baslik}
+                      </th>
+                      <td className="sayi">{sonucHucresi}</td>
+                    </tr>
+                    {p.secenekler.map((ad, i) => (
+                      <tr key={ad} className="sayim-secenek">
+                        <td>{ad}</td>
+                        <td className="sayi sayim-sayi">{sayi(sayac[p.id]?.[i] ?? 0)}</td>
+                        <td className="sayi soluk">{durum === "bitti" ? sayi(p.sonuclar[i]) : "…"}</td>
+                        <td />
+                      </tr>
+                    ))}
+                  </tbody>
+                ) : (
+                  <tbody key={p.id}>
+                    <tr>
+                      <td className="sayim-ad">{p.baslik}</td>
+                      <td className="sayi sayim-sayi">{sayi(sayac[p.id] ?? 0)}</td>
+                      <td className="sayi soluk">{durum === "bitti" ? sayi(zarfSayimi ? p.toplamZarf : p.toplamOy) : "…"}</td>
+                      <td className="sayi">{sonucHucresi}</td>
+                    </tr>
+                  </tbody>
+                );
+              })}
+            </table>
 
             {durum === "bitti" && (
-              <div className={`sayim-sonuc ${hepsiAyni ? "ayni" : "farkli"}`} role="status">
-                <span className="sayim-sonuc-simge" aria-hidden="true">
+              <div className={`sayim-ozet ${hepsiAyni ? "ayni" : "farkli"}`} role="status">
+                <span className="sayim-ozet-simge" aria-hidden="true">
                   {hepsiAyni ? <Check className="ikon" strokeWidth={3} /> : <X className="ikon" strokeWidth={3} />}
                 </span>
-                {hepsiAyni
-                  ? `Birebir aynı. ${sayi(toplamKayit)} ${zarfSayimi ? "zarfı" : "oy kaydını"} kendiniz saydınız; sözleşmenin açıkladığı sonuçla tam olarak örtüşüyor.`
-                  : "Fark bulundu! Sizin sayımınız sözleşmenin açıkladığı sonuçla örtüşmüyor."}
+                {hepsiAyni ? (
+                  <span>
+                    <strong>Birebir aynı.</strong> {sayi(toplamKayit)} {zarfSayimi ? "zarfı" : "oy kaydını"} kendiniz
+                    saydınız; sözleşmenin açıkladığı sonuçla tam örtüşüyor.
+                  </span>
+                ) : (
+                  <span>
+                    <strong>Fark bulundu.</strong> Sizin sayımınız sözleşmenin açıkladığı sonuçla örtüşmüyor; farklı
+                    satırlar yukarıda işaretli.
+                  </span>
+                )}
               </div>
             )}
           </>

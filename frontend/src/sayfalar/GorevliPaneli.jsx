@@ -7,10 +7,10 @@
 //      500'lük parçalar hâlinde sözleşmeye kaydedilir (her parça 1 işlem).
 //   4) Kaydedilen sayı = beyan edilen sayı olunca liste TAMAM olur.
 
-import { Check, Upload, ArrowRight } from "lucide-react";
+import { Check, Upload, ArrowRight, ShieldCheck, Wallet, X, Info } from "lucide-react";
 import { useState } from "react";
 import SecimSayfasi from "../bilesenler/SecimSayfasi.jsx";
-import { Adres, IlerlemeCubugu, HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
+import { Adres, HataKutusu, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { onayBekle } from "../veri/islem.js";
@@ -86,8 +86,8 @@ function ListeYukleyici({ secim, bolge, yenile }) {
   const yukleniyor = yukleme && !yukleme.bitti && !yukleme.hata;
 
   return (
-    <div className="alt-kart bosluk-ust">
-      <strong>Seçmen listesi yükle</strong>
+    <div className="kart gorevli-yukle">
+      <h3>{bolge.ad} · seçmen listesi yükle</h3>
       <p className="soluk kucuk">
         Yalnızca <strong>cüzdan adresleri</strong> (her satıra bir adres; CSV'de ilk sütun). İsim, kimlik numarası gibi kişisel
         bilgiler blokzincire <strong>yazılmaz</strong>. Yeni liste öncekinin yerine geçer.
@@ -146,14 +146,17 @@ function ListeYukleyici({ secim, bolge, yenile }) {
 
       {onizleme && (
         <div className="bosluk-ust">
-          <div className={`bilgi-kutusu ${onizleme.adresler.length > 0 ? "basari" : "hata"}`}>
-            <strong>{sayi(onizleme.adresler.length)} geçerli adres</strong> bulundu.
-            {onizleme.tekrarlar.length > 0 && <> {onizleme.tekrarlar.length} tekrar eden adres çıkarıldı.</>}
-            {onizleme.adresler.length > 0 && (
-              <div className="kucuk">
-                Blokzincire {1 + Math.ceil(onizleme.adresler.length / PARCA)} işlemle yüklenecek (cüzdanda her biri ayrı onaylanır).
-              </div>
-            )}
+          <div className={`sayim-ozet ${onizleme.adresler.length > 0 ? "ayni" : "farkli"}`}>
+            <span className="sayim-ozet-simge" aria-hidden="true">
+              {onizleme.adresler.length > 0 ? <Check className="ikon" strokeWidth={3} /> : <X className="ikon" strokeWidth={3} />}
+            </span>
+            <span>
+              <strong>{sayi(onizleme.adresler.length)} geçerli adres bulundu.</strong>
+              {onizleme.tekrarlar.length > 0 && <> {onizleme.tekrarlar.length} tekrar eden adres çıkarıldı.</>}
+              {onizleme.adresler.length > 0 && (
+                <> Blokzincire {1 + Math.ceil(onizleme.adresler.length / PARCA)} işlemle yüklenecek; cüzdanda her biri ayrı onaylanır.</>
+              )}
+            </span>
           </div>
           {onizleme.hataliSatirlar.length > 0 && (
             <div className="bilgi-kutusu uyari">
@@ -190,17 +193,19 @@ function ListeYukleyici({ secim, bolge, yenile }) {
 
       {yukleme && (
         <div className="bosluk-ust">
-          <div className="cubuk-ust">
-            <span>{yukleme.bitti ? "Yükleme tamamlandı" : "İşlemler"}</span>
-            <span className="cubuk-deger">
-              {yukleme.yapilan} / {yukleme.toplam}
+          <div className="sayim-ilerleme-ust">
+            <span>{yukleme.bitti ? "Yükleme tamamlandı" : "Cüzdanınızda sıradaki işlemi onaylayın"}</span>
+            <span>
+              {yukleme.yapilan} / {yukleme.toplam} işlem
             </span>
           </div>
-          <IlerlemeCubugu deger={yukleme.yapilan} toplam={yukleme.toplam} etiket="Liste yükleme ilerlemesi" />
-          {yukleniyor && <p className="soluk kucuk">Cüzdanınızda sıradaki işlemi onaylayın.</p>}
+          <div className="sayim-cubuk" role="progressbar" aria-label="Liste yükleme ilerlemesi" aria-valuemin={0} aria-valuemax={yukleme.toplam} aria-valuenow={yukleme.yapilan}>
+            <i style={{ width: `${(yukleme.yapilan / yukleme.toplam) * 100}%` }} />
+          </div>
           {yukleme.bitti && (
-            <div className="bosluk-ust">
-              <CamEtiket buyuk>Liste blokzincire yüklendi ve tamamlandı</CamEtiket>
+            <div className="sayim-ozet ayni" role="status">
+              <span className="sayim-ozet-simge" aria-hidden="true"><Check className="ikon" strokeWidth={3} /></span>
+              <span><strong>Liste blokzincire yüklendi ve tamamlandı.</strong></span>
             </div>
           )}
           {yukleme.hata && (
@@ -217,52 +222,54 @@ function ListeYukleyici({ secim, bolge, yenile }) {
   );
 }
 
-function BolgeKarti({ secim, bolge, yetkili, yenile }) {
-  const kilitli = secim.asama !== "hazirlik";
-  const durum = bolge.listeTamam
-    ? { sinif: "rozet-durum-iyi", metin: "Liste tamam" }
-    : bolge.secmenSayisi === 0
-      ? { sinif: "rozet-notr", metin: "Liste yüklenmedi" }
-      : { sinif: "rozet-durum-kotu", metin: "Yayın yarım kaldı" };
-
+/** Bütün bölgeler tek tabloda: görevli, sözleşmeye kaydedilen adres sayısı ve listenin durumu. */
+function BolgeTablosu({ secim, yetkiliMi }) {
+  const durum = (b) =>
+    b.listeTamam ? (
+      <span className="sayim-durum ayni"><Check className="ikon" aria-hidden="true" strokeWidth={3} /> Liste tamam</span>
+    ) : b.secmenSayisi === 0 ? (
+      <span className="soluk">Yüklenmedi</span>
+    ) : (
+      <span className="sayim-durum farkli"><X className="ikon" aria-hidden="true" strokeWidth={3} /> Yarım kaldı</span>
+    );
+  const eksikVar = secim.bolgeler.some((b) => !b.listeTamam);
   return (
-    <div className="kart">
-      <div className="bolum-basligi">
-        <h3 style={{ margin: 0 }}>{bolge.ad}</h3>
-        <span className={`rozet ${durum.sinif}`}>{durum.metin}</span>
-      </div>
-      <p className="soluk kucuk">
-        Görevli: {bolge.gorevli ? <Adres adres={bolge.gorevli} /> : "atanmamış (listeyi yönetici yükler)"}
+    <div className="kart sayim-kart">
+      <table className="sayim-tablosu" style={{ marginTop: 0 }}>
+        <thead>
+          <tr>
+            <th>Bölge</th>
+            <th>Görevli</th>
+            <th className="sayi">Kayıtlı adres</th>
+            <th className="sayi">Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          {secim.bolgeler.map((b) => (
+            <tr key={b.id} className={yetkiliMi(b) ? "gorevli-benim" : ""}>
+              <td className="sayim-ad">
+                {b.ad}
+                {yetkiliMi(b) && <span className="gorevli-etiket">sizin</span>}
+              </td>
+              <td>{b.gorevli ? <Adres adres={b.gorevli} /> : <span className="soluk">Atanmadı · yönetici yükler</span>}</td>
+              <td className="sayi">
+                <span className="sayim-sayi">{sayi(b.yayinlananSayisi)}</span>
+                <span className="soluk"> / {sayi(b.secmenSayisi)}</span>
+              </td>
+              <td className="sayi">{durum(b)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="gorevli-not">
+        {secim.asama === "hazirlik"
+          ? eksikVar
+            ? "Bütün bölgelerin listesi tamamlanmadan seçimde kimse oy kullanamaz."
+            : "Bütün listeler tamam. Oylama başlayınca listeler kilitlenir."
+          : secim.asama === "iptal"
+            ? "Seçim iptal edildi; seçmen listeleri artık değiştirilemez."
+            : "Oylama başladı; seçmen listeleri artık değiştirilemez."}
       </p>
-
-      {bolge.secmenSayisi > 0 && (
-        <>
-          <div className="cubuk-ust">
-            <span>Sözleşmeye kaydedilen adresler</span>
-            <span className="cubuk-deger">
-              {sayi(bolge.yayinlananSayisi)} / {sayi(bolge.secmenSayisi)}
-            </span>
-          </div>
-          <IlerlemeCubugu deger={bolge.yayinlananSayisi} toplam={bolge.secmenSayisi} etiket="Liste yayın ilerlemesi" />
-          {!bolge.listeTamam && (
-            <p className="kucuk" style={{ color: "var(--hata)" }}>
-              Seçimin tüm bölgelerinin listesi tamamlanmadan seçimde kimse oy kullanamaz.
-            </p>
-          )}
-        </>
-      )}
-
-      {kilitli ? (
-        <p className="soluk kucuk" style={{ marginBottom: 0 }}>
-          {secim.asama === "iptal" ? "Seçim iptal edildi." : "Oylama başladı;"} seçmen listesi artık değiştirilemez.
-        </p>
-      ) : yetkili ? (
-        <ListeYukleyici secim={secim} bolge={bolge} yenile={yenile} />
-      ) : (
-        <p className="soluk kucuk" style={{ marginBottom: 0 }}>
-          Bu bölgenin listesini yalnızca seçimin yöneticisi veya bölgenin görevlisi yükleyebilir.
-        </p>
-      )}
     </div>
   );
 }
@@ -279,7 +286,8 @@ export default function GorevliPaneli() {
         return (
           <>
             {!baglandi ? (
-              <div className="bilgi-kutusu satir">
+              <div className="seffaf-not gorevli-rol">
+                <Wallet className="ikon soluk-ikon" aria-hidden="true" />
                 <span>
                   {cuzdanVar
                     ? "Seçmen listesi yüklemek için cüzdanınızı bağlayın. Yetkili olduğunuz bölgeler otomatik belirlenir."
@@ -287,24 +295,33 @@ export default function GorevliPaneli() {
                 </span>
                 {!cuzdanVar && <MetaMaskKur />}
                 {cuzdanVar && !adres && (
-                  <button className="dugme" onClick={bagla}>
+                  <button className="dugme dugme-kucuk" onClick={bagla}>
                     Cüzdan bağla
                   </button>
                 )}
                 {cuzdanVar && adres && !agDogru && (
-                  <button className="dugme" onClick={agiDegistir}>
+                  <button className="dugme dugme-kucuk" onClick={agiDegistir}>
                     Demo ağına geç
                   </button>
                 )}
               </div>
             ) : !yonetici && yetkiliBolgeler.length === 0 ? (
-              <div className="bilgi-kutusu uyari">
-                Bağlı cüzdan (<Adres adres={adres} />) bu seçimin yöneticisi veya herhangi bir bölgesinin görevlisi değil.
-              </div>
+              <p className="seffaf-not gorevli-rol">
+                <Info className="ikon soluk-ikon" aria-hidden="true" />
+                <span>
+                  Bağlı cüzdan (<Adres adres={adres} />) bu seçimin yöneticisi veya herhangi bir bölgesinin görevlisi değil.
+                </span>
+              </p>
             ) : (
-              <div className="bilgi-kutusu basari">
-                {yonetici ? "Bu seçimin yöneticisisiniz: tüm bölgelerde yetkilisiniz." : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} bölgesinin görevlisisiniz.`}
-              </div>
+              <p className="seffaf-not gorevli-rol">
+                <ShieldCheck className="ikon" aria-hidden="true" />
+                <span>
+                  <strong>
+                    {yonetici ? "Bu seçimin yöneticisisiniz." : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} bölgesinin görevlisisiniz.`}
+                  </strong>{" "}
+                  {yonetici ? "Bütün bölgelerde yetkilisiniz." : "Bu bölgenin seçmen listesini siz yüklersiniz."}
+                </span>
+              </p>
             )}
 
             {yonetici && secim.asama === "hazirlik" && (
@@ -313,16 +330,16 @@ export default function GorevliPaneli() {
               </div>
             )}
 
-            <div className="bosluk-ust">
-              {secim.bolgeler.length === 0 ? (
-                <p className="soluk">Bu seçimde bölge yok.</p>
-              ) : (
-                // Yetkili olunan bölgeler önce
-                [...secim.bolgeler]
-                  .sort((a, b) => Number(yetkiliMi(b)) - Number(yetkiliMi(a)))
-                  .map((b) => <BolgeKarti key={b.id} secim={secim} bolge={b} yetkili={yetkiliMi(b)} yenile={yenile} />)
-              )}
-            </div>
+            {secim.bolgeler.length === 0 ? (
+              <p className="soluk bosluk-ust">Bu seçimde bölge yok.</p>
+            ) : (
+              <section className="bolum gorevli-bolum">
+                <h2>Bölgeler ve seçmen listeleri</h2>
+                <BolgeTablosu secim={secim} yetkiliMi={yetkiliMi} />
+                {secim.asama === "hazirlik" &&
+                  secim.bolgeler.filter(yetkiliMi).map((b) => <ListeYukleyici key={b.id} secim={secim} bolge={b} yenile={yenile} />)}
+              </section>
+            )}
           </>
         );
       }}

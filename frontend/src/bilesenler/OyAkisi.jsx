@@ -44,7 +44,7 @@ export default function OyAkisi({ secim, adet = 8 }) {
       {son.length === 0 ? (
         <p className="soluk">Henüz oy kullanılmadı. İlk oy geldiğinde burada görünecek.</p>
       ) : (
-        <ol className="oy-akisi">
+        <ol className="oy-akisi kart">
           {son.map((o) => (
             <li key={o.islemKodu + o.pusulaId} className="oy-akisi-satir">
               <span className="oy-akisi-simge" aria-hidden="true" />
