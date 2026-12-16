@@ -11,6 +11,8 @@
     "maliyet": "hardhat run scripts/maliyet-olcumu.js",
     "olcek": "hardhat run scripts/olceklenebilirlik.js",
     "demo:dugum": "hardhat node --network demo",
+    "sandik:dugum": "hardhat node --network demo --port 8546",
+    "sandik:kur": "hardhat run --network sandikDeneme scripts/sandik/kur.js",
     "demo:kur": "hardhat run --network localhost scripts/demo/kur.js",
     "demo:baslat": "hardhat run --network localhost scripts/demo/baslat.js",
     "demo:ornek-oylar": "hardhat run --network localhost scripts/demo/ornek-oylar.js",

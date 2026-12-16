@@ -37,6 +37,13 @@ export default {
       chainType: "l1",
       url: "http://127.0.0.1:8545",
     },
+    // SANDIK DENEME AĞI: sandık yöntemi geliştirilirken kullanılan AYRI deneme zinciri.
+    // Asıl demo ağına (8545) dokunmamak için 8546'da çalışır:  npm run sandik:dugum
+    sandikDeneme: {
+      type: "http",
+      chainType: "l1",
+      url: "http://127.0.0.1:8546",
+    },
   },
 
   solidity: {
