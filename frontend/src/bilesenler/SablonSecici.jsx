@@ -1,11 +1,12 @@
 // HIZLI BAŞLANGIÇ: şablon seçici ("Seçim oluştur" ve "Sandıklı seçim kur" ortak kullanır).
 // Kartlar yerine tek bir liste: her satırda şablonun adı ve kısa açıklaması, sağında da seçince
-// ne oluşacağının yapısı (kaç bölge/sandık, kaç pusula). Seçili satırın solunda siyah bir çizgi ve
-// sağında onay işareti olur.
+// ne oluşacağının yapısı: bölge/sandık sayısı kadar küçük kutu, pusula sayısı kadar üst üste duran
+// pusula kâğıdı (deste). Seçili satırın solunda siyah bir çizgi ve sağında onay işareti olur.
 
 import { ArrowRight, Check } from "lucide-react";
 
 const EN_COK_KUTU = 6;
+const EN_COK_PUSULA = 5;
 
 /**
  * @param {{ sablonlar: Array, secili: string|null, sec: (sb) => void, kilitli?: boolean,
@@ -43,8 +44,18 @@ export default function SablonSecici({ sablonlar, secili, sec, kilitli = false, 
                     ))}
                   </span>
                   <span className="sablon-yapi-metin">
-                    {sayi} {birim} · {pusula} pusula
+                    {sayi} {birim}
                   </span>
+                  <span
+                    className="sablon-deste"
+                    aria-hidden="true"
+                    style={{ "--n": Math.min(pusula, EN_COK_PUSULA) }}
+                  >
+                    {Array.from({ length: Math.min(pusula, EN_COK_PUSULA) }, (_, i) => (
+                      <i key={i} style={{ "--i": i }} />
+                    ))}
+                  </span>
+                  <span className="sablon-yapi-metin">{pusula} pusula</span>
                 </span>
                 <span className="sablon-isaret" aria-hidden="true">
                   {seciliMi ? (

@@ -7022,3 +7022,29 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
   .sablon-isaret { grid-column: 2; grid-row: 1 / span 2; }
   .sablon-yapi-metin { min-width: 0; }
 }
+
+/* Şablon listesi · pusula destesi: pusula sayısı kadar kâğıt, her biri öncekinin üstüne biraz sağa ve
+   yukarı kayarak durur. Sütunlar sabit genişlikte: satırlar arasında kutular, deste ve yazılar hizalı */
+.sablon-yapi { gap: 8px; }
+.sablon-kutular { width: 92px; justify-content: flex-end; }
+.sablon-yapi-metin { min-width: 4.4em; }
+.sablon-deste {
+  position: relative; display: inline-block; flex: none; width: 26px; margin-left: 10px;
+  height: calc(13px + (var(--n) - 1) * 2px);
+}
+.sablon-deste i {
+  position: absolute; left: calc(var(--i) * 4px); top: calc((var(--n) - 1 - var(--i)) * 2px);
+  width: 10px; height: 13px; box-sizing: border-box; border-radius: 2px; background: var(--yuzey);
+  border: 1.5px solid color-mix(in srgb, var(--metin) 32%, var(--yuzey)); transition: border-color 0.2s, background-color 0.2s;
+}
+.sablon-deste i::after {
+  content: ""; position: absolute; top: 3px; left: 2px; right: 2px; height: 1.5px;
+  background: color-mix(in srgb, var(--metin) 32%, var(--yuzey)); transition: background-color 0.2s;
+}
+.sablon-satiri:hover:not(:disabled) .sablon-deste i { background: color-mix(in srgb, var(--metin) 3%, var(--yuzey)); }
+.sablon-satiri.secili .sablon-deste i { border-color: var(--metin); }
+.sablon-satiri.secili .sablon-deste i::after { background: var(--metin); }
+@media (max-width: 600px) {
+  .sablon-kutular { width: auto; justify-content: flex-start; }
+  .sablon-yapi-metin { min-width: 0; }
+}
