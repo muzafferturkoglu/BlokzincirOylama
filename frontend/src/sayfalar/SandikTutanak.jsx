@@ -4,7 +4,7 @@
 
 import { Check, ImageUp } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import {
   sandikliSecimGetir,
   tutanakNotlari,
@@ -21,8 +21,7 @@ import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 const kucuk = (a) => (a ?? "").toLowerCase();
 
-/** Kurul üyelerinin bu sandık/pusula için girdiği sayılar (her üyenin son girişi). */
-/** Bu sandık/pusula için kurul üyelerinin girdikleri (8 saniyede bir yenilenir). */
+/** Bu sandık/pusula için kurul üyelerinin girdikleri: her üyenin son girişi (8 saniyede bir yenilenir). */
 function Girisler({ pusula, sandikId, adres, yenile, kesinOzet }) {
   const { veri: notlar } = useVeri(() => tutanakNotlari(pusula.id, sandikId), [pusula.id, sandikId, yenile], 8000);
   if (!notlar || notlar.length === 0) return null;
@@ -46,7 +45,7 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
         <table className="sayim-tablosu tutanak-kesin">
           <tbody>
             {pusula.secenekler.map((ad, i) => (
-              <tr key={ad}>
+              <tr key={i}>
                 <td className="sayim-ad">{ad}</td>
                 <td className="sayi sayim-sayi">{sayi(tutanak.oylar[i])}</td>
               </tr>
@@ -115,7 +114,7 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
       )}
       <fieldset className="form-kilidi tutanak-alanlar" disabled={durum?.tur === "imza"}>
         {pusula.secenekler.map((ad, i) => (
-          <label className="tutanak-satir" key={ad}>
+          <label className="tutanak-satir" key={i}>
             <span>{ad}</span>
             <input
               type="number"
@@ -196,8 +195,11 @@ export default function SandikTutanak() {
   const { secimId } = useParams();
   const { adres, agDogru } = useCuzdan();
   const [yenile, setYenile] = useState(0);
-  const { veri: secim, hata, yukleniyor } = useVeri(() => sandikliSecimGetir(Number(secimId)), [secimId, yenile], 8000);
-  const [seciliSandik, setSeciliSandik] = useState(null);
+  const { veri: secim, hata, yukleniyor } = useVeri(() => sandikliSecimGetir(secimId), [secimId, yenile], 8000);
+  // Seçili sandık adres çubuğunda durur (?sandik=5): Cüzdanım'daki bağlantı doğru sandığı açar, yenileyince kaybolmaz
+  const [arama, setArama] = useSearchParams();
+  const seciliSandik = Number(arama.get("sandik"));
+  const setSeciliSandik = (id) => setArama({ sandik: String(id) }, { replace: true });
 
   if (hata) return <HataKutusu>{hata.message}</HataKutusu>;
   if (!secim) return yukleniyor ? <Yukleniyor /> : <p className="soluk">Böyle bir sandıklı seçim yok.</p>;

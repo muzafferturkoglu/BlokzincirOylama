@@ -2,11 +2,12 @@
 // Seçimin adı ve zamanları, sandıklar (kayıtlı seçmen sayısı + kurul üyeleri) ve pusulalar girilir;
 // sonra işlemler cüzdanda sırayla onaylanır: önce seçim, sonra her sandık, sonra her pusula.
 
-import { Check, Circle, LoaderCircle, X } from "lucide-react";
+import { Check, Circle, LoaderCircle, RotateCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { isAddress, getAddress } from "ethers";
-import { sandikIslemi, sandikHataMesaji, olayNumarasi, sandikZincirSaati } from "../veri/sandik.js";
+import { isAddress, getAddress, ZeroAddress } from "ethers";
+import { sandikIslemi, sandikHataMesaji, olayNumarasi, sandikZincirSaati, reddedildiMi } from "../veri/sandik.js";
+import { bilgiHatasi } from "../yardimcilar/hataMesajlari.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { HataKutusu } from "../bilesenler/Ortak.jsx";
 import { CuzdanGerekli } from "../bilesenler/SandikOrtak.jsx";
@@ -16,6 +17,8 @@ import SablonSecici from "../bilesenler/SablonSecici.jsx";
 
 const ADAY = 0;
 const REFERANDUM = 1;
+const EN_FAZLA_METIN = 200; // bayt (sözleşmedeki EN_FAZLA_METIN)
+const EN_FAZLA = 100; // bir seçimde en fazla sandık ve en fazla pusula sayısı
 const bayt = (m) => new TextEncoder().encode(m).length;
 const satirlar = (m) =>
   m
@@ -44,7 +47,8 @@ export default function SandikOlustur() {
   const [sandiklar, setSandiklar] = useState([yeniSandik()]);
   const [pusulalar, setPusulalar] = useState([yeniPusula()]);
   const [denendi, setDenendi] = useState(false);
-  const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], hata, secimId, bitti }
+  // { adimlar: [{ad, durum}], adim (sıradaki/hatalı adım), hata, secimId, sandikIdleri, bitti }
+  const [kurulum, setKurulum] = useState(null);
   const [sablon, setSablon] = useState(null); // seçilen şablonun anahtarı
 
   useEffect(() => {
@@ -66,7 +70,7 @@ export default function SandikOlustur() {
   // ---- Kurallar (sözleşmenin reddedeceği her şeyi göndermeden önce yakala) ----
   const hatalar = [];
   if (!ad.trim()) hatalar.push("Seçimin adı boş.");
-  else if (bayt(ad.trim()) > 200) hatalar.push("Seçimin adı çok uzun.");
+  else if (bayt(ad.trim()) > EN_FAZLA_METIN) hatalar.push("Seçimin adı çok uzun (en fazla 200 bayt).");
   const bas = saniyeye(baslangic);
   const bit = saniyeye(bitis);
   if (!bas || !bit) hatalar.push("Başlangıç ve bitiş zamanını seçin.");
@@ -78,22 +82,27 @@ export default function SandikOlustur() {
   const saat = Number(sayimSaat);
   if (!Number.isInteger(saat) || saat < 1 || saat > 720) hatalar.push("Sayım süresi 1 ile 720 saat arasında olmalı.");
   if (!Number.isInteger(esikSayi) || esikSayi < 1 || esikSayi > 5) hatalar.push("Onay eşiği 1 ile 5 arasında olmalı.");
+  if (sandiklar.length > EN_FAZLA) hatalar.push(`Bir seçimde en fazla ${EN_FAZLA} sandık olabilir.`);
+  if (pusulalar.length > EN_FAZLA) hatalar.push(`Bir seçimde en fazla ${EN_FAZLA} pusula olabilir.`);
   sandiklar.forEach((s, i) => {
-    const no = s.ad.trim() || `Sandık ${i + 1}`;
+    const no = s.ad.trim() && bayt(s.ad.trim()) <= EN_FAZLA_METIN ? s.ad.trim() : `Sandık ${i + 1}`;
     if (!s.ad.trim()) hatalar.push(`Sandık ${i + 1}: adı boş.`);
+    else if (bayt(s.ad.trim()) > EN_FAZLA_METIN) hatalar.push(`Sandık ${i + 1}: adı çok uzun (en fazla 200 bayt).`);
     const n = Number(s.secmen);
     if (!Number.isInteger(n) || n < 1) hatalar.push(`${no}: kayıtlı seçmen sayısı en az 1 olmalı.`);
     const kurul = satirlar(s.kurulMetni);
-    if (kurul.some((a) => !isAddress(a))) hatalar.push(`${no}: kurul adreslerinden biri geçersiz.`);
+    if (kurul.some((a) => !isAddress(a) || a.toLowerCase() === ZeroAddress)) hatalar.push(`${no}: kurul adreslerinden biri geçersiz.`);
     else if (new Set(kurul.map((a) => a.toLowerCase())).size !== kurul.length) hatalar.push(`${no}: aynı kurul üyesi iki kez yazılmış.`);
     if (kurul.length < esikSayi) hatalar.push(`${no}: kurulda en az ${esikSayi} üye (onay eşiği kadar) olmalı.`);
     if (kurul.length > 5) hatalar.push(`${no}: kurulda en fazla 5 üye olabilir.`);
   });
   pusulalar.forEach((p, i) => {
-    const no = p.baslik.trim() || `Pusula ${i + 1}`;
+    const no = p.baslik.trim() && bayt(p.baslik.trim()) <= EN_FAZLA_METIN ? p.baslik.trim() : `Pusula ${i + 1}`;
     if (!p.baslik.trim()) hatalar.push(`Pusula ${i + 1}: başlığı boş.`);
+    else if (bayt(p.baslik.trim()) > EN_FAZLA_METIN) hatalar.push(`Pusula ${i + 1}: başlığı çok uzun (en fazla 200 bayt).`);
     const sec = satirlar(p.seceneklerMetni);
     if (sec.length < 2 || sec.length > 50) hatalar.push(`${no}: 2 ile 50 arasında seçenek olmalı.`);
+    if (sec.some((x) => bayt(x) > EN_FAZLA_METIN)) hatalar.push(`${no}: bir seçenek çok uzun (en fazla 200 bayt).`);
     if (new Set(sec.map((x) => x.toLocaleLowerCase("tr-TR"))).size !== sec.length) hatalar.push(`${no}: aynı seçenek iki kez yazılmış.`);
     if (!p.tumSandiklar && p.sandiklar.length === 0) hatalar.push(`${no}: en az bir sandık seçin.`);
   });
@@ -123,50 +132,77 @@ export default function SandikOlustur() {
     setSablon(sb.anahtar);
   };
 
-  const gonder = async (e) => {
+  // Kurulum adımları sırayla: 0 = seçim, sonra her sandık, sonra her pusula. "onceki" verilirse
+  // (bir adım reddedildi ya da hata verdi) kaldığı yerden devam edilir: biten adımlar tekrarlanmaz.
+  const kur = async (onceki = null) => {
+    const adimlar = onceki
+      ? onceki.adimlar.map((a, i) => (i >= onceki.adim ? { ...a, durum: "bekliyor" } : a))
+      : [
+          { ad: "Seçimi oluştur", durum: "bekliyor" },
+          ...sandiklar.map((s) => ({ ad: `Sandık: ${s.ad.trim()}`, durum: "bekliyor" })),
+          ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}`, durum: "bekliyor" })),
+        ];
+    let adim = onceki?.adim ?? 0;
+    let secimId = onceki?.secimId ?? null;
+    const sandikIdleri = [...(onceki?.sandikIdleri ?? [])];
+    const guncelle = (i, durum, ek = {}) =>
+      setKurulum((k) => ({ ...k, ...ek, adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, durum } : a)) }));
+    setKurulum({ adimlar, adim, hata: null, secimId, sandikIdleri, bitti: false });
+
+    try {
+      // Saat sayfa açıldığından beri ilerledi: başlangıç hâlâ yeterince ileride mi? (zincir saatiyle)
+      const zincirSimdi = await sandikZincirSaati();
+      setSimdi(zincirSimdi);
+      const kalan = adimlar.length - adim;
+      if (!secimId && bas < zincirSimdi + kalan * 60)
+        throw bilgiHatasi(
+          `Başlangıç en az ${kalan} dakika sonra olmalı (her işlem için bir dakika pay). Başlangıç saatini ileri alıp yeniden deneyin.`,
+        );
+      if (secimId && zincirSimdi >= bas)
+        throw bilgiHatasi(
+          `Oylamanın başlangıç saati geldi; sözleşme artık sandık ve pusula eklenmesine izin vermiyor. Kalan ${kalan} adım yapılamaz.`,
+        );
+
+      for (; adim < adimlar.length; adim += 1) {
+        guncelle(adim, "imza", { adim });
+        if (adim === 0) {
+          const r = await sandikIslemi((c) => c.sandikliSecimOlustur(ad.trim(), bas, bit, saat * 3600, esikSayi));
+          secimId = olayNumarasi(r.sozlesme, r.makbuz, "SandikliSecimOlusturuldu");
+          guncelle(adim, "tamam", { secimId });
+        } else if (adim <= sandiklar.length) {
+          const s = sandiklar[adim - 1];
+          const kurul = satirlar(s.kurulMetni).map((a) => getAddress(a));
+          const r = await sandikIslemi((c) => c.sandikEkle(secimId, s.ad.trim(), Number(s.secmen), kurul));
+          sandikIdleri.push(olayNumarasi(r.sozlesme, r.makbuz, "SandikEklendi"));
+          guncelle(adim, "tamam", { sandikIdleri: [...sandikIdleri] });
+        } else {
+          const p = pusulalar[adim - 1 - sandiklar.length];
+          const hangi = p.tumSandiklar ? [] : p.sandiklar.map((i) => sandikIdleri[i]);
+          await sandikIslemi((c) =>
+            c.pusulaEkle(secimId, p.baslik.trim(), p.tur === "referandum" ? REFERANDUM : ADAY, satirlar(p.seceneklerMetni), hangi),
+          );
+          guncelle(adim, "tamam");
+        }
+      }
+      setKurulum((k) => ({ ...k, adim, bitti: true }));
+      setTimeout(() => git(`/sandik/${secimId}`), 900);
+    } catch (hata) {
+      // Seçim zincirdeyse "hiçbir şey kaydedilmedi" demek yanlış olur: yalnızca bu adım kaydedilmedi
+      const metin = secimId && reddedildiMi(hata) ? "Bu adımı cüzdanınızda reddettiniz; bu adım kaydedilmedi." : sandikHataMesaji(hata);
+      guncelle(adim, "hata", { hata: metin, adim, secimId, sandikIdleri: [...sandikIdleri] });
+    }
+  };
+
+  const gonder = (e) => {
     e.preventDefault();
     setDenendi(true);
     if (hatalar.length || !adres || !agDogru || kilitli) return;
-    const adimlar = [
-      { ad: "Seçimi oluştur", durum: "bekliyor" },
-      ...sandiklar.map((s) => ({ ad: `Sandık: ${s.ad.trim()}`, durum: "bekliyor" })),
-      ...pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik.trim()}`, durum: "bekliyor" })),
-    ];
-    const guncelle = (i, durum, ek = {}) =>
-      setKurulum((k) => ({ ...k, ...ek, adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, durum } : a)) }));
-    setKurulum({ adimlar, hata: null, secimId: null });
-
-    let adim = 0;
-    try {
-      guncelle(adim, "imza");
-      let r = await sandikIslemi((s) => s.sandikliSecimOlustur(ad.trim(), bas, bit, saat * 3600, esikSayi));
-      const secimId = olayNumarasi(r.sozlesme, r.makbuz, "SandikliSecimOlusturuldu");
-      guncelle(adim, "tamam", { secimId });
-
-      const sandikIdleri = [];
-      for (const s of sandiklar) {
-        adim += 1;
-        guncelle(adim, "imza");
-        const kurul = satirlar(s.kurulMetni).map((a) => getAddress(a));
-        r = await sandikIslemi((c) => c.sandikEkle(secimId, s.ad.trim(), Number(s.secmen), kurul));
-        sandikIdleri.push(olayNumarasi(r.sozlesme, r.makbuz, "SandikEklendi"));
-        guncelle(adim, "tamam");
-      }
-      for (const p of pusulalar) {
-        adim += 1;
-        guncelle(adim, "imza");
-        const hangi = p.tumSandiklar ? [] : p.sandiklar.map((i) => sandikIdleri[i]);
-        await sandikIslemi((c) =>
-          c.pusulaEkle(secimId, p.baslik.trim(), p.tur === "referandum" ? REFERANDUM : ADAY, satirlar(p.seceneklerMetni), hangi),
-        );
-        guncelle(adim, "tamam");
-      }
-      setKurulum((k) => ({ ...k, bitti: true }));
-      setTimeout(() => git(`/sandik/${secimId}`), 900);
-    } catch (hata) {
-      guncelle(adim, "hata", { hata: sandikHataMesaji(hata) });
-    }
+    kur();
   };
+
+  // Yarım kalan kurulum: seçim zincirde, bir adım reddedildi ya da hata verdi
+  const yarim = Boolean(kurulum?.hata && kurulum.secimId);
+  const kalanAdim = yarim ? kurulum.adimlar.length - kurulum.adim : 0;
 
   const sec = (pusula, i, isaretli) =>
     pusulaDegistir(pusula, {
@@ -224,7 +260,11 @@ export default function SandikOlustur() {
               <div className="alan">
                 <label htmlFor="s-esik">Onay eşiği (kurul üyesi)</label>
                 <input id="s-esik" type="number" min="1" max="5" value={esik} onChange={(e) => setEsik(e.target.value)} />
-                <span className="aciklama">Tutanak, bu kadar üye birebir aynı sayıları girince kesinleşir.</span>
+                <span className="aciklama">
+                  {esikSayi === 1
+                    ? "Eşik 1: tek üyenin girdiği tutanak hemen kesinleşir; çoklu imza güvencesi olmaz."
+                    : "Tutanak, bu kadar üye birebir aynı sayıları girince kesinleşir."}
+                </span>
               </div>
             </div>
           </section>
@@ -388,20 +428,33 @@ export default function SandikOlustur() {
                 ))}
               </ol>
               {kurulum.hata && <HataKutusu>{kurulum.hata}</HataKutusu>}
-              {kurulum.hata && kurulum.secimId && (
-                <p className="soluk kucuk">
-                  Seçim zincire kaydedildi ama bazı adımlar eksik kaldı. <Link to={`/sandik/${kurulum.secimId}`}>Seçime git</Link>
-                </p>
+              {yarim && (
+                <>
+                  <p className="soluk kucuk">
+                    Seçim zincire kaydedildi ama {kalanAdim} adım eksik kaldı. Kaldığı yerden devam edebilir ya da{" "}
+                    <Link to={`/sandik/${kurulum.secimId}`}>seçim sayfasında</Link> seçimi iptal edebilirsiniz (oylama
+                    başlayana kadar).
+                  </p>
+                  {adres && agDogru ? (
+                    <button type="button" className="dugme bosluk-ust" onClick={() => kur(kurulum)}>
+                      <RotateCw className="ikon" aria-hidden="true" /> Kaldığı yerden devam et ({kalanAdim} adım)
+                    </button>
+                  ) : (
+                    <CuzdanGerekli amac="Devam etmek" />
+                  )}
+                </>
               )}
               {kurulum.bitti && <p className="soluk kucuk">Tamamlandı; seçim sayfasına geçiliyor…</p>}
             </div>
           )}
 
-          <div className="satir bosluk-ust">
-            <button className="dugme" type="submit" disabled={kilitli}>
-              Seçimi kur
-            </button>
-          </div>
+          {!yarim && (
+            <div className="satir bosluk-ust">
+              <button className="dugme" type="submit" disabled={kilitli}>
+                Seçimi kur
+              </button>
+            </div>
+          )}
         </section>
       </form>
     </>

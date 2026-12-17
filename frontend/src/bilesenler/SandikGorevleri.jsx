@@ -19,6 +19,9 @@ function gorevMetni(g, secim) {
   return "Girdiniz; diğer üyeler bekleniyor";
 }
 
+/** Bir sandığın tutanak sayfası (birden çok sandık kurulundaysanız o sandık seçili açılır). */
+const tutanakYolu = (g) => `/sandik/${g.secim.id}/tutanak?sandik=${g.sandik.id}`;
+
 /** Sayfanın üstündeki uyarı: sayım sürüyor ve bu cüzdanın girmesi gereken tutanak var. */
 export function KurulGorevUyarisi({ gorevler }) {
   const bekleyen = (gorevler ?? []).filter((g) => g.bekleyen > 0);
@@ -28,9 +31,17 @@ export function KurulGorevUyarisi({ gorevler }) {
       <span className="genel-durum-nokta" aria-hidden="true" />
       <span className="genel-durum-metin">
         <strong>Girmeniz gereken tutanak var.</strong>{" "}
-        {bekleyen.map((g) => `${g.sandik.ad} (${g.secim.ad})`).join(", ")} sandık kurulundasınız ve sayım sürüyor.
+        {bekleyen.map((g, i) => (
+          <span key={`${g.secim.id}-${g.sandik.id}`}>
+            {i > 0 && ", "}
+            <Link to={tutanakYolu(g)}>
+              {g.sandik.ad} ({g.secim.ad})
+            </Link>
+          </span>
+        ))}{" "}
+        sandık kurulundasınız ve sayım sürüyor.
       </span>
-      <Link to={`/sandik/${bekleyen[0].secim.id}/tutanak`} className="dugme dugme-kucuk">
+      <Link to={tutanakYolu(bekleyen[0])} className="dugme dugme-kucuk">
         Tutanak gir <ArrowRight className="ikon" aria-hidden="true" />
       </Link>
     </div>
@@ -65,6 +76,11 @@ export default function SandikGorevleri({ gorevler }) {
                       <span>
                         {g.sandik.ad} · {ASAMA_ADLARI[g.secim.asama]}
                       </span>
+                      {g.bekleyen > 0 && (
+                        <Link to={tutanakYolu(g)} className="sandik-gorev-git">
+                          Tutanak gir <ArrowRight className="ikon" aria-hidden="true" />
+                        </Link>
+                      )}
                     </td>
                   )}
                   <td>

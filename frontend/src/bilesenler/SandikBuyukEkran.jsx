@@ -67,29 +67,37 @@ function Sonuclar({ secim }) {
   return (
     <main className="ce-sonuclar">
       {secim.pusulalar.map((p) => {
-        const sirali = p.secenekler.map((ad, i) => ({ ad, oy: p.sonuclar[i] ?? 0 })).sort((a, b) => b.oy - a.oy);
+        const sirali = p.secenekler.map((ad, i) => ({ ad, oy: p.sonuclar[i] ?? 0, sira: i })).sort((a, b) => b.oy - a.oy);
         const kazanan = sirali[0];
         const esitler = sirali.filter((x) => x.oy === kazanan.oy);
         const esitlik = p.gecerli > 0 && esitler.length > 1;
+        // Bütün sandıklar kesinleştiyse sonuç artık değişemez (sayım sürse de kesin sonuçtur)
         const tamami = p.kesinSandik === p.gecerliSandiklar.length;
+        // Geçerli oy yoksa: tutanak hiç kesinleşmedi mi, yoksa kesinleşenlerde geçerli oy mu yok?
+        const bosMetin =
+          p.kesinSandik > 0
+            ? ["Geçerli oy yok", "Kesinleşen tutanaklarda geçerli oy yok"]
+            : bitti
+              ? ["Sonuç çıkmadı", "Hiçbir tutanak kesinleşmedi"]
+              : ["Tutanak bekleniyor", "Henüz kesinleşen tutanak yok"];
         return (
           <section key={p.id} className="ce-kart ce-pusula">
             <div className="ce-etiket">
-              {p.baslik} · {bitti && tamami ? "kesin sonuç" : `${p.kesinSandik}/${p.gecerliSandiklar.length} sandık`}
+              {p.baslik} · {tamami ? "kesin sonuç" : `${p.kesinSandik}/${p.gecerliSandiklar.length} sandık`}
             </div>
             <div className="ce-kazanan">
-              {p.gecerli === 0 ? "Tutanak bekleniyor" : esitlik ? esitler.map((x) => x.ad).join(" = ") : kazanan.ad}
+              {p.gecerli === 0 ? bosMetin[0] : esitlik ? esitler.map((x) => x.ad).join(" = ") : kazanan.ad}
             </div>
             <div className="ce-aciklama">
               {p.gecerli === 0
-                ? "Henüz kesinleşen tutanak yok"
+                ? bosMetin[1]
                 : esitlik
                   ? `Eşitlik · ${sayi(kazanan.oy)} oy`
                   : `${yuzdeMetni(kazanan.oy / p.gecerli)} · ${sayi(kazanan.oy)} / ${sayi(p.gecerli)} geçerli oy`}
             </div>
             <div className="ce-satirlar">
               {sirali.map((s) => (
-                <div key={s.ad} className={`ce-satir${p.gecerli > 0 && s.oy === kazanan.oy ? " onde" : ""}`}>
+                <div key={s.sira} className={`ce-satir${p.gecerli > 0 && s.oy === kazanan.oy ? " onde" : ""}`}>
                   <span className="ce-satir-ad">{s.ad}</span>
                   <span className="ce-ray">
                     <i style={{ width: `${p.gecerli ? (s.oy / p.gecerli) * 100 : 0}%` }} />
@@ -135,7 +143,8 @@ export default function SandikBuyukEkran({ secim, kapat }) {
   const hedefEtiket = { hazirlik: "Oylamanın başlamasına", oylama: "Oylamanın bitmesine", sayim: "Sayımın kapanmasına" }[
     secim.asama
   ];
-  const saat = new Date().toLocaleTimeString("tr-TR");
+  // Alttaki saat de geri sayımla aynı saate, BLOKZİNCİRİN saatine göre (demoda saat ileri sarılmış olabilir)
+  const saat = new Date(simdi * 1000).toLocaleTimeString("tr-TR");
 
   return createPortal(
     <div className="canli-ekran sandik-ekran" ref={kap} role="dialog" aria-label={`${secim.ad} büyük ekran görünümü`}>

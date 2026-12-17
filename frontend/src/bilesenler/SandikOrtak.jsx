@@ -82,11 +82,15 @@ export function SandikSonucu({ pusula, ara }) {
   if (pusula.gecerli === 0)
     return (
       <p className="soluk" style={{ margin: 0 }}>
-        {ara ? "Henüz kesinleşen tutanak yok." : "Kesinleşen tutanak olmadığı için bu pusulada sonuç çıkmadı."}
+        {pusula.kesinSandik > 0
+          ? "Kesinleşen tutanaklarda geçerli oy yok."
+          : ara
+            ? "Henüz kesinleşen tutanak yok."
+            : "Kesinleşen tutanak olmadığı için bu pusulada sonuç çıkmadı."}
       </p>
     );
   const referandum = pusula.tur === "referandum";
-  const sirali = pusula.secenekler.map((ad, i) => ({ ad, oy: pusula.sonuclar[i] })).sort((a, b) => b.oy - a.oy);
+  const sirali = pusula.secenekler.map((ad, i) => ({ ad, oy: pusula.sonuclar[i], sira: i })).sort((a, b) => b.oy - a.oy);
   const enYuksek = sirali[0].oy;
   const esitlik = sirali.filter((s) => s.oy === enYuksek).length > 1;
   const fark = esitlik ? 0 : enYuksek - (sirali[1]?.oy ?? 0);
@@ -110,7 +114,7 @@ export function SandikSonucu({ pusula, ara }) {
       </div>
       <ol className="sonuc-sira">
         {sirali.map((s, i) => (
-          <li key={s.ad} className={!esitlik && i === 0 ? "birinci" : ""} style={{ "--sira": i }}>
+          <li key={s.sira} className={!esitlik && i === 0 ? "birinci" : ""} style={{ "--sira": i }}>
             <span className="sonuc-avatar" aria-hidden="true">{simge(s.ad, referandum)}</span>
             <div className="sonuc-sira-govde">
               <div className="sonuc-sira-ust">

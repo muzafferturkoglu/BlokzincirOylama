@@ -40,7 +40,15 @@ function SecimSatiri({ secim, sira }) {
               <span className="sonuc-katilim-cubuk" aria-hidden="true">
                 <i style={{ width: `${oran * 100}%`, background: "var(--basari)" }} />
               </span>
-              {t.uyusmazlik > 0 && <small className="sandik-uyari">{t.uyusmazlik} uyuşmazlık</small>}
+              {/* Sayım bittiyse uyuşmazlık artık çözülemez: kaç tutanağın hiç kesinleşmediği yazılır */}
+              {secim.asama === "bitti"
+                ? t.kesinlesmedi > 0 && <small className="sandik-uyari">{t.kesinlesmedi} tutanak kesinleşmedi</small>
+                : t.uyusmazlik > 0 && <small className="sandik-uyari">{t.uyusmazlik} uyuşmazlık</small>}
+            </>
+          ) : secim.asama === "iptal" ? (
+            <>
+              <small>Oylama yapılmadı</small>
+              <span className="sandik-secim-tarih">Başlamadan iptal edildi</span>
             </>
           ) : (
             <>
@@ -68,8 +76,8 @@ export default function SandikListesi() {
         <h1>Kâğıtla oy, zincirde tutanak</h1>
         <p>
           Seçmenler sandığa kâğıtla oy atar; cüzdan gerekmez. Oylama bitince her sandığın kurulu oyları sayar ve
-          sonucu zincire yazar. Tutanak, kurulun en az iki üyesi birebir aynı sayıları girince kesinleşir ve bir daha
-          değiştirilemez.
+          sonucu zincire yazar. Tutanak, kurulun onay eşiği kadar üyesi (ör. üç kişilik kurulda ikisi) birebir aynı
+          sayıları girince kesinleşir ve bir daha değiştirilemez.
         </p>
         <div className="satir">
           <Link to="/sandik/yeni" className="dugme">

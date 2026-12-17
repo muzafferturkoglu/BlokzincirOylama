@@ -7048,3 +7048,14 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
   .sablon-kutular { width: auto; justify-content: flex-start; }
   .sablon-yapi-metin { min-width: 0; }
 }
+
+/* Sandık · seçim sayfası, oylama başlamadan önce: yarım kurulum uyarısı ve yöneticinin "Seçimi iptal et"i */
+.sandik-hazirlik { display: grid; gap: 4px; margin-top: 4px; }
+.sandik-hazirlik .genel-durum .satir { gap: 8px; margin: 0; }
+
+/* Cüzdanım · görev uyarısındaki sandık bağlantıları ve görev tablosundaki "Tutanak gir" */
+.sandik-gorev-uyari .genel-durum-metin a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.sandik-gorev-secim a.sandik-gorev-git { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.8125rem; font-weight: 600; text-decoration: none; }
+.sandik-gorev-secim a.sandik-gorev-git .ikon { width: 14px; height: 14px; transition: transform 0.2s ease; }
+.sandik-gorev-secim a.sandik-gorev-git:hover { text-decoration: none; }
+.sandik-gorev-secim a.sandik-gorev-git:hover .ikon { transform: translateX(2px); }

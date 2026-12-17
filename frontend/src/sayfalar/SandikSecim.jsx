@@ -4,10 +4,20 @@
 import { ArrowRight, Check, ChevronDown, ImageUp, Maximize2, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
-import { sandikliSecimGetir, secimTutanakNotlari, sonGirisler, tutanakSayilari, dosyaOzeti, BOS_OZET } from "../veri/sandik.js";
+import {
+  sandikliSecimGetir,
+  secimTutanakNotlari,
+  sonGirisler,
+  tutanakSayilari,
+  dosyaOzeti,
+  sandikIslemi,
+  sandikHataMesaji,
+  BOS_OZET,
+} from "../veri/sandik.js";
 import { useVeri } from "../veri/useVeri.js";
+import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { Adres, HataKutusu, Yukleniyor } from "../bilesenler/Ortak.jsx";
-import { KurulGirisleri, SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
+import { DurumSatiri, KurulGirisleri, SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
 import SandikSayimi from "../bilesenler/SandikSayimi.jsx";
 import SandikBuyukEkran from "../bilesenler/SandikBuyukEkran.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
@@ -143,9 +153,76 @@ function FotografDogrula({ secim }) {
   );
 }
 
+/**
+ * Oylama başlamadan önce: kurulum yarım kaldıysa (sandık ya da pusula yok) herkese uyarı; bağlı cüzdan
+ * seçimin yöneticisiyse "Seçimi iptal et" (sözleşme yalnızca oylama başlamadan önce izin verir; geri alınamaz).
+ */
+function HazirlikPaneli({ secim, yenilendi }) {
+  const { adres } = useCuzdan();
+  const [durum, setDurum] = useState(null); // null | "onay" | "imza" | { hata }
+  const yonetici = Boolean(adres) && adres.toLowerCase() === secim.yonetici.toLowerCase();
+  const eksik = secim.sandiklar.length === 0 || secim.pusulalar.length === 0;
+  if (!eksik && !yonetici) return null;
+
+  const iptalEt = async () => {
+    setDurum("imza");
+    try {
+      await sandikIslemi((s) => s.secimiIptalEt(secim.id));
+      setDurum(null);
+      yenilendi();
+    } catch (hata) {
+      setDurum({ hata: sandikHataMesaji(hata) });
+    }
+  };
+
+  return (
+    <div className="sandik-hazirlik">
+      {eksik && (
+        <DurumSatiri ton="hata" baslik="Kurulum yarım kalmış.">
+          Bu seçimde {secim.sandiklar.length} sandık ve {secim.pusulalar.length} pusula var. Sandığı ya da pusulası
+          olmayan seçimde tutanak girilemez.
+          {yonetici && " Seçimi iptal edip yeniden kurabilirsiniz."}
+        </DurumSatiri>
+      )}
+      {yonetici && (
+        <DurumSatiri
+          baslik="Bu seçimin yöneticisisiniz."
+          eylem={
+            durum === "onay" ? (
+              <span className="satir">
+                <button type="button" className="dugme dugme-tehlike dugme-kucuk" onClick={iptalEt}>
+                  Evet, iptal et
+                </button>
+                <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => setDurum(null)}>
+                  Vazgeç
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="dugme dugme-ikincil dugme-kucuk"
+                onClick={() => setDurum("onay")}
+                disabled={durum === "imza"}
+              >
+                {durum === "imza" ? "Cüzdanda onaylayın…" : "Seçimi iptal et"}
+              </button>
+            )
+          }
+        >
+          {durum === "onay"
+            ? "Seçim iptal edilsin mi? Bu geri alınamaz; seçim listede “İptal edildi” olarak kalır."
+            : `Oylama başlayana kadar (${tarihSaat(secim.baslangic)}) seçimi iptal edebilirsiniz.`}
+        </DurumSatiri>
+      )}
+      {durum?.hata && <HataKutusu>{durum.hata}</HataKutusu>}
+    </div>
+  );
+}
+
 export default function SandikSecim() {
   const { secimId } = useParams();
-  const { veri: secim, hata, yukleniyor } = useVeri(() => sandikliSecimGetir(Number(secimId)), [secimId], 8000);
+  const [yenile, setYenile] = useState(0);
+  const { veri: secim, hata, yukleniyor } = useVeri(() => sandikliSecimGetir(secimId), [secimId, yenile], 8000);
   // Tutanak girişleri (kim, ne zaman, hangi sayılar): seçim okununca ve sonra 8 saniyede bir
   const { veri: notlar } = useVeri(
     () => (secim ? secimTutanakNotlari(secim) : Promise.resolve(null)),
@@ -192,6 +269,7 @@ export default function SandikSecim() {
           )
         }
       />
+      {secim.asama === "hazirlik" && <HazirlikPaneli secim={secim} yenilendi={() => setYenile((y) => y + 1)} />}
 
       <section className="sonuc-pano sandik-pano">
         <div className="sonuc-kpi">
@@ -243,14 +321,17 @@ export default function SandikSecim() {
             {(bitti || (sayimdaMi && p.kesinSandik > 0)) && (
               <div className="kart sandik-sonuc-karti">
                 <div className="sandik-sonuc-baslik">
-                  {bitti
-                    ? p.kesinSandik === 0
-                      ? "Sonuç"
-                      : `Kesin sonuç${eksik > 0 ? ` · kesinleşmeyen ${eksik} sandık dahil değil` : ""}`
-                    : `Ara sonuç · kesinleşen ${p.kesinSandik} / ${p.gecerliSandiklar.length} sandık`}
+                  {/* Bütün sandıklar kesinleştiyse sonuç artık değişemez: sayım sürse de kesin sonuçtur */}
+                  {p.kesinSandik === 0
+                    ? "Sonuç"
+                    : eksik === 0
+                      ? "Kesin sonuç · bütün sandıkların tutanağı kesinleşti"
+                      : bitti
+                        ? `Kesin sonuç · kesinleşmeyen ${eksik} sandık dahil değil`
+                        : `Ara sonuç · kesinleşen ${p.kesinSandik} / ${p.gecerliSandiklar.length} sandık`}
                   {p.gecersiz > 0 && <span className="soluk"> · {sayi(p.gecersiz)} geçersiz oy</span>}
                 </div>
-                <SandikSonucu pusula={p} ara={sayimdaMi} />
+                <SandikSonucu pusula={p} ara={sayimdaMi && eksik > 0} />
               </div>
             )}
           </section>
@@ -259,12 +340,14 @@ export default function SandikSecim() {
 
       {(sayimdaMi || bitti) && <SandikSayimi secim={secim} />}
 
-      <section className="bolum">
-        <div className="bolum-basligi">
-          <h2>Tutanak fotoğrafını doğrula</h2>
-        </div>
-        <FotografDogrula secim={secim} />
-      </section>
+      {(sayimdaMi || bitti) && (
+        <section className="bolum">
+          <div className="bolum-basligi">
+            <h2>Tutanak fotoğrafını doğrula</h2>
+          </div>
+          <FotografDogrula secim={secim} />
+        </section>
+      )}
     </>
   );
 }

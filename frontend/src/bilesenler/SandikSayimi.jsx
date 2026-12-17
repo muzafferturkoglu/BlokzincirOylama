@@ -89,7 +89,7 @@ export default function SandikSayimi({ secim: ilkSecim }) {
                       </td>
                     </tr>
                     {p.secenekler.map((ad, i) => (
-                      <tr key={ad} className="sayim-secenek">
+                      <tr key={i} className="sayim-secenek">
                         <td>{ad}</td>
                         <td className="sayi sayim-sayi">{sayi(benim.oylar[i])}</td>
                         <td className="sayi soluk">{sayi(p.sonuclar[i])}</td>

@@ -126,7 +126,7 @@ Oylar açık oyda gizli değil (gizli oyda oylama süresince gizli, zarf açıl�
 | 11. (İsteğe bağlı) | İnternette yayınlama | ⏳ |
 | 12. Denetim düzeltmeleri (P1) | Seçmen kaydı sözleşmede (Merkle kaldırıldı), yarım kalan kurulum, açıklamalar, bağımlılık açıkları | ✅ (111 test, sürüm 0.3.0) |
 | 13. Denetim düzeltmeleri (P2/P3) | Bağlantı kopması uyarısı, bekleyen işlem, kurulum zamanı, geçmiş önbelleği, Oyumu doğrula, Türkçe arama, sınırlar, cüzdan bağlantısını kesme, ESLint, arayüz testleri | ✅ (122 sözleşme + 24 arayüz testi, sürüm 0.3.1) |
-| 14. Sandık tutanağı yöntemi | Ayrı sözleşme (`SandikPlatformu`): kâğıtla oy, kurulun çoklu onaylı tutanağı, uyuşmazlık, fotoğraf parmak izi; Sandık bölümü (seçim kurma, tutanak girme, herkese açık girişler, sayımı kendin yap, büyük ekran, Cüzdanım uyarısı), demo verisi | ✅ (155 sözleşme + 36 arayüz testi, sürüm 0.4.0; ana sözleşme 0.3.1 olarak değişmedi) |
+| 14. Sandık tutanağı yöntemi | Ayrı sözleşme (`SandikPlatformu`): kâğıtla oy, kurulun çoklu onaylı tutanağı, uyuşmazlık, fotoğraf parmak izi; Sandık bölümü (seçim kurma ve yarım kalan kurulumu sürdürme, yöneticinin iptali, tutanak girme, herkese açık girişler, sayımı kendin yap, büyük ekran, Cüzdanım uyarısı), demo verisi | ✅ (155 sözleşme + 41 arayüz testi, sürüm 0.4.0; ana sözleşme 0.3.1 olarak değişmedi) |
 
 ## 13. Değişiklik kuralı
 

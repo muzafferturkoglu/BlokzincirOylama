@@ -1,8 +1,13 @@
 // Sandık yöntemi: aşama, özet sayılar ve "Sayımı kendin yap" hesabı (tarayıcı tarafı).
 import { describe, expect, it } from "vitest";
-import { AbiCoder, keccak256 } from "ethers";
+import { readFileSync } from "node:fs";
+import { AbiCoder, Interface, keccak256 } from "ethers";
 import {
   BOS_OZET,
+  SANDIK_HATALARI,
+  gecerliSecimNo,
+  reddedildiMi,
+  sandikHataMesaji,
   sandikAsamasi,
   sandikOzetleri,
   sonGirisler,
@@ -149,5 +154,45 @@ describe("Sayımı kendin yap (tutanaklardan yeniden hesap)", () => {
     const belge = "0x" + "ab".repeat(32);
     const beklenen = keccak256(AbiCoder.defaultAbiCoder().encode(["uint256[]", "uint256", "bytes32"], [[1, 2], 3, belge]));
     expect(tutanakOzeti([1, 2], 3, belge)).toBe(beklenen);
+  });
+});
+
+describe("Adres çubuğundaki seçim numarası", () => {
+  it("yalnızca 1, 2, 3 … geçerli; ötekiler 'böyle bir seçim yok' sayılır", () => {
+    expect(gecerliSecimNo("1")).toBe(1);
+    expect(gecerliSecimNo("42")).toBe(42);
+    expect(gecerliSecimNo(7)).toBe(7);
+    for (const kotu of ["abc", "0", "-1", "1.5", "1e3", "", " ", NaN, null, undefined, "99999999999999999999"])
+      expect(gecerliSecimNo(kotu)).toBeNull();
+  });
+});
+
+describe("Hata mesajları", () => {
+  const arayuz = new Interface(["error AyniTutanakZatenGirildi()", "error SayimSuresiDoldu()"]);
+
+  it("sözleşmedeki her hatanın Türkçe karşılığı var", () => {
+    const kaynak = readFileSync(new URL("../../../blockchain/contracts/SandikPlatformu.sol", import.meta.url), "utf8");
+    const adlar = [...kaynak.matchAll(/^\s*error (\w+)\(\);/gm)].map((m) => m[1]);
+    expect(adlar.length).toBeGreaterThan(25);
+    expect(adlar.filter((ad) => !SANDIK_HATALARI[ad])).toEqual([]);
+  });
+
+  it("cüzdanın döndürdüğü ham hata verisi sözleşmenin arayüzüyle çözülür", () => {
+    const veri = arayuz.encodeErrorResult("AyniTutanakZatenGirildi", []);
+    expect(sandikHataMesaji({ data: veri }, arayuz)).toBe("Bu sayıları zaten girdiniz.");
+    expect(sandikHataMesaji({ info: { error: { data: { data: veri } } } }, arayuz)).toBe("Bu sayıları zaten girdiniz.");
+  });
+
+  it("veri yoksa hatanın adı metinden okunur", () => {
+    const hata = new Error("VM Exception while processing transaction: reverted with custom error 'SayimSuresiDoldu()'");
+    expect(sandikHataMesaji(hata)).toBe("Sayım süresi doldu; artık tutanak girilemez.");
+  });
+
+  it("cüzdanda reddetme tanınır", () => {
+    expect(reddedildiMi({ code: 4001 })).toBe(true);
+    expect(reddedildiMi({ code: "ACTION_REJECTED" })).toBe(true);
+    expect(reddedildiMi({ info: { error: { code: 4001 } } })).toBe(true);
+    expect(reddedildiMi({ code: -32603 })).toBe(false);
+    expect(sandikHataMesaji({ code: 4001 })).toContain("reddettiniz");
   });
 });

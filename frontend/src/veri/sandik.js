@@ -13,6 +13,8 @@ import { demoAginaGec, izinIste } from "./cuzdan.js";
 import { bilgiHatasi, hataMesaji } from "../yardimcilar/hataMesajlari.js";
 
 let baglantiSozu = null;
+// Sözleşmenin arayüzü (ABI): reddedilen işlemlerin hata kodunu ("AyniTutanakZatenGirildi" gibi) çözmek için
+let sonArayuz = null;
 
 /** Sandık sözleşmesine (yalnızca okuma) bağlanır; bağlantı bir kez kurulur. */
 export function sandikBaglan() {
@@ -49,7 +51,14 @@ async function baglantiKur() {
     );
   }
   const sozlesme = new Contract(dagitim.sozlesmeAdresi, dagitim.abi, saglayici);
+  sonArayuz = sozlesme.interface;
   return { dagitim, saglayici, sozlesme };
+}
+
+/** Adres çubuğundaki seçim numarası geçerli mi (1, 2, 3 …)? "abc", "1.5", "-1" gibi değerler geçersizdir. */
+export function gecerliSecimNo(deger) {
+  const sayi = Number(deger);
+  return /^\d+$/.test(String(deger ?? "").trim()) && Number.isSafeInteger(sayi) && sayi >= 1 ? sayi : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -169,10 +178,12 @@ export async function sandikliSecimleriGetir() {
   return (await Promise.all(idler.map((id) => secimOku(sozlesme, id, simdi)))).filter(Boolean);
 }
 
-/** Tek bir sandıklı seçim (bulunamazsa null). */
+/** Tek bir sandıklı seçim (bulunamazsa ya da numara geçersizse null). */
 export async function sandikliSecimGetir(secimId) {
+  const no = gecerliSecimNo(secimId);
+  if (no === null) return null;
   const { sozlesme, saglayici } = await sandikBaglan();
-  return secimOku(sozlesme, secimId, await zincirSaati(saglayici));
+  return secimOku(sozlesme, no, await zincirSaati(saglayici));
 }
 
 /** Bir kurul üyesinin bir pusula/sandık için girdiği tutanağın özeti (girmediyse null). */
@@ -458,10 +469,24 @@ export async function sandikZincirSaati() {
   return zincirSaati(saglayici);
 }
 
-const SANDIK_HATALARI = {
+// Sözleşmenin BÜTÜN hata adlarının karşılığı (SandikPlatformu.sol → HATALAR)
+export const SANDIK_HATALARI = {
+  AdBosOlamaz: "Ad ya da başlık boş bırakılamaz.",
+  MetinCokUzun: "Ad, başlık ya da seçenek çok uzun: en fazla 200 bayt olabilir (Türkçe harflerin bir kısmı 2 bayt sayılır).",
+  BaslangicGelecekteOlmali: "Oylamanın başlangıcı gelecekte olmalı.",
+  BitisBaslangictanSonraOlmali: "Oylamanın bitişi başlangıçtan sonra olmalı.",
+  SecimBulunamadi: "Böyle bir sandıklı seçim yok.",
+  YalnizcaYonetici: "Bu işlemi yalnızca seçimi kuran yönetici yapabilir.",
+  SecimIptalEdilmis: "Bu seçim iptal edilmiş.",
+  SecimBasladi: "Oylama başladı; seçimin sandıkları ve pusulaları artık değiştirilemez.",
+  CokFazlaPusula: "Bir seçimde en fazla 100 pusula olabilir.",
+  GecersizSecenekSayisi: "Pusulada 2 ile 50 arasında seçenek olmalı.",
+  SecenekBosOlamaz: "Boş seçenek olamaz.",
+  PusulaBulunamadi: "Böyle bir pusula yok.",
   GecersizSayimSuresi: "Sayım süresi 1 saat ile 30 gün arasında olmalı.",
   GecersizOnayEsigi: "Onay eşiği 1 ile 5 arasında olmalı.",
   CokFazlaSandik: "Bir seçimde en fazla 100 sandık olabilir.",
+  SecmenSayisiSifirOlamaz: "Sandığa kayıtlı seçmen sayısı en az 1 olmalı.",
   KurulEsiktenKucuk: "Sandık kurulunda en az onay eşiği kadar üye olmalı.",
   KurulCokBuyuk: "Bir sandık kurulunda en fazla 5 üye olabilir.",
   GecersizKurulUyesi: "Kurul üyesi adreslerinden biri geçersiz.",
@@ -479,17 +504,32 @@ const SANDIK_HATALARI = {
   AyniTutanakZatenGirildi: "Bu sayıları zaten girdiniz.",
 };
 
-/** Sandık sözleşmesinin hatalarını Türkçeye çevirir; diğerlerini genel çeviriciye bırakır. */
-export function sandikHataMesaji(hata, arayuz) {
+/**
+ * Sandık sözleşmesinin hatalarını Türkçeye çevirir; diğerlerini genel çeviriciye bırakır.
+ * Arayüz verilmezse sözleşmeye bağlanırken saklanan arayüz kullanılır: cüzdan, reddedilen işlemin
+ * hata kodunu yalnızca ham veri ("0x…") olarak döndürür; ad, ancak sözleşmenin arayüzüyle çözülür.
+ */
+export function sandikHataMesaji(hata, arayuz = sonArayuz) {
   let ad = hata?.revert?.name;
-  const veri = hata?.data ?? hata?.info?.error?.data?.data ?? hata?.info?.error?.data ?? hata?.error?.data;
-  if (!ad && arayuz && typeof veri === "string" && veri.startsWith("0x")) {
+  const veriler = [hata?.data, hata?.info?.error?.data?.data, hata?.info?.error?.data, hata?.error?.data];
+  for (const veri of veriler) {
+    if (ad || !arayuz || typeof veri !== "string" || !veri.startsWith("0x")) continue;
     try {
       ad = arayuz.parseError(veri)?.name;
     } catch {
       /* çözülemedi */
     }
   }
+  if (!ad) {
+    // Son çare: bazı cüzdanlar hatanın adını yalnızca metinde verir ("custom error 'AyniTutanakZatenGirildi()'")
+    const metin = `${hata?.message ?? ""} ${hata?.info?.error?.message ?? ""} ${hata?.error?.message ?? ""}`;
+    ad = metin.match(/custom error '?(\w+)\(/)?.[1];
+  }
   if (ad && SANDIK_HATALARI[ad]) return SANDIK_HATALARI[ad];
   return hataMesaji(hata, arayuz);
+}
+
+/** Hata, kullanıcının işlemi cüzdanda reddetmesinden mi kaynaklanıyor? */
+export function reddedildiMi(hata) {
+  return hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001 || hata?.error?.code === 4001;
 }
