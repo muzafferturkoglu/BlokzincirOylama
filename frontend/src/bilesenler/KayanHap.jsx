@@ -43,10 +43,13 @@ export default function KayanHap({ kapRef, ad }) {
     const yeniden = () => olc(false);
     window.addEventListener("resize", yeniden);
     if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(yeniden);
+    // Menü dar ekranda kısa/tam adlara geçince bağlantıların yeri değişir: hap yeniden hizalanır (Duzen.jsx)
+    window.addEventListener("menu-adlari-degisti", yeniden);
     return () => {
       cancelAnimationFrame(kare);
       clearTimeout(zaman);
       window.removeEventListener("resize", yeniden);
+      window.removeEventListener("menu-adlari-degisti", yeniden);
     };
   }, [pathname, kapRef, ad]);
 

@@ -6891,3 +6891,7 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
 .tutanak-satir input[type="number"] { width: 110px; padding: 8px 12px; text-align: right; font: 600 1rem var(--sayi); }
 /* Dar ekranda tutanak tablosunda yalnızca sandık, kullanılan oy ve durum kalır */
 @media (max-width: 560px) { .sandik-ikincil { display: none; } }
+/* Menü sığmadığında (yalnızca o zaman; bkz. Duzen.jsx useMenuSigdir) uzun adların kısası gösterilir */
+.menu-kisa { display: none; }
+.menu-baglantilari.kisa-adlar .menu-uzun { display: none; }
+.menu-baglantilari.kisa-adlar .menu-kisa { display: inline; }

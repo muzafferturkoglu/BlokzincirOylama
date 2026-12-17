@@ -98,12 +98,52 @@ function gecisAnahtari(yol) {
   return m ? `/secim/${m[1]}` : yol;
 }
 
+/** Menü bağlantısının adı: menü sığmadığında (yalnızca o zaman) kısa adı gösterilir. */
+function MenuAdi({ uzun, kisa }) {
+  return (
+    <>
+      <span className="menu-uzun">{uzun}</span>
+      <span className="menu-kisa">{kisa}</span>
+    </>
+  );
+}
+
+/**
+ * Menü tam adlarla sığmıyorsa (dar telefonlar) "kisa-adlar" sınıfını ekler; sığıyorsa kaldırır.
+ * Her ölçümde önce tam adlar denenir: yer açılınca (ekran döndürülünce, pencere büyüyünce) tam adlara
+ * geri dönülür. Ölçüm ekrana çizilmeden önce yapıldığından titreme olmaz.
+ */
+function useMenuSigdir(menuRef, pathname) {
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const olc = () => {
+      const onceKisa = menu.classList.contains("kisa-adlar");
+      menu.classList.remove("kisa-adlar");
+      // Yalnızca bağlantılar ölçülür (menüdeki kayan hap hesaba katılmaz): son bağlantının sağ kenarı sığıyor mu?
+      const linkler = menu.querySelectorAll("a");
+      const son = linkler[linkler.length - 1];
+      const gereken = son ? son.offsetLeft + son.offsetWidth + parseFloat(getComputedStyle(menu).paddingRight || 0) : 0;
+      const kisa = gereken > menu.clientWidth + 1;
+      menu.classList.toggle("kisa-adlar", kisa);
+      // Adlar değiştiyse bağlantıların yeri de değişti: kayan hap kendini yeniden hizalasın (KayanHap.jsx)
+      if (kisa !== onceKisa) window.dispatchEvent(new Event("menu-adlari-degisti"));
+    };
+    olc();
+    const gozcu = typeof ResizeObserver !== "undefined" ? new ResizeObserver(olc) : null;
+    gozcu?.observe(menu);
+    document.fonts?.ready.then(olc);
+    return () => gozcu?.disconnect();
+  }, [menuRef, pathname]);
+}
+
 const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır", "/cuzdanim": "Cüzdanım", "/sandik": "Sandık", "/sandik/yeni": "Sandıklı seçim kur" };
 
 export default function Duzen() {
   const menuRef = useRef(null);
   const { pathname } = useLocation();
   const sayfaAnahtari = gecisAnahtari(pathname);
+  useMenuSigdir(menuRef, pathname);
   // Başka bir sayfaya geçilince yeni sayfa en üstten açılır. Aynı seçimin sekmeleri arasında
   // (Genel bakış, Oy ver…) bu çalışmaz; orada okuyucu bulunduğu yerde kalır (SecimSayfasi).
   // Menü ve okuma çizgisi aynı karede "en üstte" hâline geçer; menünün boy değişimi o an
@@ -134,8 +174,8 @@ export default function Duzen() {
 
           <nav ref={menuRef} className="menu-baglantilari" aria-label="Ana menü">
             <GecisNavLink to="/" end>Seçimler</GecisNavLink>
-            <GecisNavLink to="/secim/yeni">Seçim oluştur</GecisNavLink>
-            <GecisNavLink to="/dogrula">Oyumu doğrula</GecisNavLink>
+            <GecisNavLink to="/secim/yeni"><MenuAdi uzun="Seçim oluştur" kisa="Oluştur" /></GecisNavLink>
+            <GecisNavLink to="/dogrula"><MenuAdi uzun="Oyumu doğrula" kisa="Doğrula" /></GecisNavLink>
             <GecisNavLink to="/nasil-calisir">Nasıl çalışır</GecisNavLink>
             <GecisNavLink to="/sandik">Sandık</GecisNavLink>
             <KayanHap kapRef={menuRef} />
