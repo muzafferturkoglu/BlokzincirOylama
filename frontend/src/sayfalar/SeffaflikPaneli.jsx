@@ -105,7 +105,7 @@ function ListeDogrulama({ secim }) {
     );
   return (
     <div className="kart sayim-kart">
-      <table className="sayim-tablosu" style={{ marginTop: 0 }}>
+      <table className="sayim-tablosu liste-tablosu" style={{ marginTop: 0 }}>
         <thead>
           <tr>
             <th>Bölge</th>

@@ -157,10 +157,11 @@ export default function Duzen() {
     const kare = requestAnimationFrame(() => requestAnimationFrame(() => kok.classList.remove("sayfa-degisiyor")));
     return () => cancelAnimationFrame(kare);
   }, [sayfaAnahtari]);
-  // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi koyar)
+  // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi, sandıklı seçiminkini SandikSecim ve
+  // SandikTutanak koyar: sekmede seçimin adı görünür)
   useEffect(() => {
-    if (/^\/secim\/\d+/.test(pathname)) return;
-    const baslik = SABIT_BASLIKLAR[pathname] ?? (/^\/sandik\/\d+/.test(pathname) ? "Sandıklı seçim" : "Sayfa bulunamadı");
+    if (/^\/(secim|sandik)\/\d+/.test(pathname)) return;
+    const baslik = SABIT_BASLIKLAR[pathname] ?? "Sayfa bulunamadı";
     document.title = `${baslik} — AçıkSandık`;
   }, [pathname]);
   return (

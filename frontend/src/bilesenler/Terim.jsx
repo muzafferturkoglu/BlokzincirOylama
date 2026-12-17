@@ -2,6 +2,13 @@
 // (ya da dokununca / klavyeyle odaklanınca) kısa, sade bir açıklama kutusu çıkar.
 //
 // Kullanım: <Terim ad="akilliSozlesme">akıllı sözleşme</Terim>
+//
+// Kutu kelimenin tam üstünde ortalanır; ama kelime ekranın kenarına yakınsa (özellikle telefonda) kutu
+// ekrandan taşmasın diye açılırken yana kaydırılır. Kutunun oku yine kelimeyi gösterir.
+
+import { useRef, useState } from "react";
+
+const KENAR_PAYI = 8; // kutunun ekran kenarına en fazla yaklaşabileceği mesafe (px)
 
 const SOZLUK = {
   blokzincir:
@@ -18,12 +25,31 @@ const SOZLUK = {
 };
 
 export default function Terim({ ad, children }) {
+  const kutuRef = useRef(null);
+  const [kaydir, setKaydir] = useState(0);
   const aciklama = SOZLUK[ad];
   if (!aciklama) return children;
+
+  // Kutu açılırken: kaydırmasız hâliyle ekrandan taşıyor mu? Taşıyorsa o kadar yana kaydır.
+  // Kutunun ekrandaki GERÇEK yeri ölçülür (o anki kaydırma çıkarılarak): kelime telefonda iki satıra
+  // bölündüğünde tarayıcı kutuyu kelimenin ortasına koymaz, bu yüzden ortadan hesap yanlış çıkar.
+  const hizala = () => {
+    const kutu = kutuRef.current;
+    if (!kutu) return;
+    const r = kutu.getBoundingClientRect();
+    const sol = r.left - kaydir;
+    const sag = r.right - kaydir;
+    const ekran = document.documentElement.clientWidth;
+    let fark = 0;
+    if (sol < KENAR_PAYI) fark = KENAR_PAYI - sol;
+    else if (sag > ekran - KENAR_PAYI) fark = ekran - KENAR_PAYI - sag;
+    setKaydir(Math.round(fark));
+  };
+
   return (
-    <span className="terim" tabIndex={0}>
+    <span className="terim" tabIndex={0} onMouseEnter={hizala} onFocus={hizala} style={{ "--kaydir": `${kaydir}px` }}>
       {children}
-      <span className="terim-kutu" role="tooltip">
+      <span ref={kutuRef} className="terim-kutu" role="tooltip">
         {aciklama}
       </span>
     </span>

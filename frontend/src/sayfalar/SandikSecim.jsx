@@ -2,7 +2,7 @@
 // açık), sonuçlar, "Sayımı kendin yap", "Tutanak fotoğrafını doğrula" ve büyük ekran.
 
 import { ArrowRight, Check, ChevronDown, ImageUp, Maximize2, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
   sandikliSecimGetir,
@@ -20,7 +20,7 @@ import { Adres, HataKutusu, Yukleniyor } from "../bilesenler/Ortak.jsx";
 import { DurumSatiri, KurulGirisleri, SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
 import SandikSayimi from "../bilesenler/SandikSayimi.jsx";
 import SandikBuyukEkran from "../bilesenler/SandikBuyukEkran.jsx";
-import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
+import { sayi, tarihSaat, zamanAraligi } from "../yardimcilar/bicim.js";
 
 /**
  * Bir pusulanın sandık sandık tutanakları. Her satır açılınca kurul üyelerinin girdiği sayılar,
@@ -42,7 +42,10 @@ function TutanakTablosu({ secim, pusula, notlar }) {
         <tr>
           <th>Sandık</th>
           <th className="sayi sandik-ikincil">Kayıtlı seçmen</th>
-          <th className="sayi">Kullanılan oy</th>
+          <th className="sayi">
+            <span className="tutanak-uzun">Kullanılan oy</span>
+            <span className="tutanak-kisa">Oy</span>
+          </th>
           <th className="sayi sandik-ikincil">Geçersiz</th>
           <th className="sayi">Durum</th>
           <th className="sayi">Girişler</th>
@@ -74,7 +77,8 @@ function TutanakTablosu({ secim, pusula, notlar }) {
                     onClick={() => degistir(sid)}
                     title="Kurul üyelerinin girdiği sayıları göster"
                   >
-                    {uyeSayisi}/{s?.kurul.length ?? 0} üye
+                    {uyeSayisi}/{s?.kurul.length ?? 0}
+                    <span className="tutanak-uzun"> üye</span>
                     <ChevronDown className="ikon" aria-hidden="true" />
                   </button>
                 ) : (
@@ -231,6 +235,12 @@ export default function SandikSecim() {
   );
   const [buyukEkran, setBuyukEkran] = useState(false);
   const buyukEkraniKapat = useCallback(() => setBuyukEkran(false), []);
+  // Tarayıcı sekmesinde seçimin adı (ana sitedeki seçim sayfaları gibi)
+  const secimAdi = secim?.ad;
+  const bulunamadi = !secim && !yukleniyor;
+  useEffect(() => {
+    document.title = `${secimAdi ?? (bulunamadi ? "Sandıklı seçim bulunamadı" : "Sandıklı seçim")} — AçıkSandık`;
+  }, [secimAdi, bulunamadi]);
 
   if (hata) return <HataKutusu>{hata.message}</HataKutusu>;
   if (!secim) return yukleniyor ? <Yukleniyor /> : <p className="soluk">Böyle bir sandıklı seçim yok.</p>;
@@ -253,7 +263,7 @@ export default function SandikSecim() {
         </div>
         <h1>{secim.ad}</h1>
         <p className="sandik-zamanlar">
-          Oylama {tarihSaat(secim.baslangic)} → {tarihSaat(secim.bitis)} · sayım bitişi {tarihSaat(secim.sayimBitis)} ·
+          Oylama {zamanAraligi(secim.baslangic, secim.bitis)} · sayım bitişi {tarihSaat(secim.sayimBitis)} ·
           onay eşiği {secim.onayEsigi} üye · yönetici <Adres adres={secim.yonetici} />
         </p>
       </div>

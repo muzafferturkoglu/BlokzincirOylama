@@ -174,10 +174,57 @@ const SORULAR = [
       de hesaplanabilir. <strong>Kapalı zarfta</strong> seçimler oylama süresince gizlidir, ama zarf açılınca o cüzdanın
       seçimi herkese açık olur. Zincirde isim yazmaz; yine de cüzdan ile kişi arasındaki bağı listeyi hazırlayan görevli
       bilir ve cüzdan başka işlemlerle de tanınabilir. Bu yüzden AçıkSandık <strong>anonimlik garantisi vermez</strong>;
-      amacı gizlilik değil, herkesin denetleyebildiği doğru bir sayımdır.
+      amacı gizlilik değil, herkesin denetleyebildiği doğru bir sayımdır. Oyun hiçbir kişiyle eşleşmemesi gerekiyorsa{" "}
+      <Link to="/sandik">Sandık yöntemi</Link> kullanılır: oy kâğıtla atılır, zincire yalnızca sandık toplamları yazılır.
     </>,
   ],
 ];
+
+// İKİ YÖNTEM: doğrudan oy (Seçimler) ve sandık tutanağı (Sandık bölümü). Her satır: soru, doğrudan oy, sandık.
+const YONTEMLER = ["Doğrudan oy", "Sandık tutanağı"];
+const KARSILASTIRMA = [
+  ["Seçmen nasıl oy verir?", "Cüzdanıyla, oyu doğrudan zincire yazılır", "Kâğıtla, sandığa atar"],
+  ["Seçmenin cüzdanı gerekir mi?", "Evet", "Hayır"],
+  ["Zincirde ne var?", "Her oy tek tek", "Yalnızca sandık toplamları (tutanak)"],
+  ["Oy gizliliği", "Açık oy ya da kapalı zarf; oy bir cüzdanla eşleşir", "Kâğıt sandıktaki gibi; oy kimseyle eşleşmez"],
+  ["Seçmen kendi oyunu doğrulayabilir mi?", "Evet, oy makbuzuyla", "Hayır; güvence, kurulun birebir aynı tutanağıdır"],
+  ["Sonucu kim denetler?", "Herkes: bütün oylar ve “Sayımı kendin yap”", "Herkes: bütün tutanak girişleri ve “Sayımı kendin yap”"],
+];
+
+/** Doğrudan oy ile sandık tutanağı yöntemini yan yana karşılaştırır (telefonda alt alta). */
+function YontemKarsilastirmasi() {
+  return (
+    <div className="kart yontem-kabi">
+      <table className="yontem-tablosu">
+        <thead>
+          <tr>
+            <th scope="col"><span className="sr-only">Soru</span></th>
+            {YONTEMLER.map((y) => (
+              <th key={y} scope="col">{y}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {KARSILASTIRMA.map(([soru, ...cevaplar], i) => (
+            <tr key={soru} style={{ "--sira": i }}>
+              <th scope="row">{soru}</th>
+              {cevaplar.map((c, j) => (
+                <td key={j} data-yontem={YONTEMLER[j]}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="soluk kucuk yontem-not">
+        Sandık yöntemi, kâğıt oyun gizliliğini korur; blokzincir sayımı ve tutanakları herkese açık, değiştirilemez
+        kılar. Bir tutanak, sandık kurulunun onay eşiği kadar üyesi birebir aynı sayıları girince kesinleşir.{" "}
+        <Link to="/sandik" className="yontem-git">
+          Sandık bölümüne git <ArrowRight className="ikon" aria-hidden="true" />
+        </Link>
+      </p>
+    </div>
+  );
+}
 
 const ROLLER = ["Yönetici", "Bölge görevlisi", "Seçmen", "Gözlemci"];
 // Her satır: yapılan iş ve sırasıyla dört rolün bunu yapıp yapamadığı
@@ -246,6 +293,14 @@ export default function NasilCalisir() {
           <h2>Kim ne yapar?</h2>
         </div>
         <YetkiTablosu />
+      </section>
+
+      <section className="bolum">
+        <div className="bolum-basligi bolum-cizgili">
+          <h2>İki yöntem</h2>
+          <span className="soluk kucuk">Doğrudan oy ya da sandık tutanağı</span>
+        </div>
+        <YontemKarsilastirmasi />
       </section>
 
       <section className="bolum">

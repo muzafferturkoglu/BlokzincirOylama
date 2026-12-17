@@ -11,6 +11,21 @@ export function tarihSaat(saniye) {
   return new Date(saniye * 1000).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
 }
 
+/**
+ * İki an arasındaki süre, okunaklı biçimde:
+ *   bir dakikadan kısa → "17 Ara 2026 20:48 · 15 saniye"  (demodaki kısa oylamalar "20:48 → 20:48" görünmesin)
+ *   aynı gün içinde    → "17 Ara 2026 20:48 → 21:48"
+ *   farklı günlerde    → "17 Ara 2026 20:48 → 18 Ara 2026 20:48"
+ */
+export function zamanAraligi(bas, bit) {
+  if (bit - bas < 60) return `${tarihSaat(bas)} · ${Math.max(0, bit - bas)} saniye`;
+  const b = new Date(bas * 1000);
+  const s = new Date(bit * 1000);
+  if (b.toDateString() === s.toDateString())
+    return `${tarihSaat(bas)} → ${s.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+  return `${tarihSaat(bas)} → ${tarihSaat(bit)}`;
+}
+
 /** 1.240 */
 export function sayi(n) {
   return Number(n).toLocaleString("tr-TR");

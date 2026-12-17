@@ -3,7 +3,7 @@
 // girince kesinleşir. Farklı sayılar girilirse "uyuşmazlık" görünür; üye sayılarını düzeltebilir.
 
 import { Check, ImageUp } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import {
   sandikliSecimGetir,
@@ -200,6 +200,12 @@ export default function SandikTutanak() {
   const [arama, setArama] = useSearchParams();
   const seciliSandik = Number(arama.get("sandik"));
   const setSeciliSandik = (id) => setArama({ sandik: String(id) }, { replace: true });
+  // Tarayıcı sekmesinde: "Tutanak gir · Seçimin adı"
+  const secimAdi = secim?.ad;
+  const bulunamadi = !secim && !yukleniyor;
+  useEffect(() => {
+    document.title = `${secimAdi ? `Tutanak gir · ${secimAdi}` : bulunamadi ? "Sandıklı seçim bulunamadı" : "Tutanak gir"} — AçıkSandık`;
+  }, [secimAdi, bulunamadi]);
 
   if (hata) return <HataKutusu>{hata.message}</HataKutusu>;
   if (!secim) return yukleniyor ? <Yukleniyor /> : <p className="soluk">Böyle bir sandıklı seçim yok.</p>;

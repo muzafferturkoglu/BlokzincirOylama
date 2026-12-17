@@ -7059,3 +7059,79 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
 .sandik-gorev-secim a.sandik-gorev-git .ikon { width: 14px; height: 14px; transition: transform 0.2s ease; }
 .sandik-gorev-secim a.sandik-gorev-git:hover { text-decoration: none; }
 .sandik-gorev-secim a.sandik-gorev-git:hover .ikon { transform: translateX(2px); }
+
+/* Telefonda sandık tutanak tablosu: uzun sandık adlarında (ör. "Mühendislik Fakültesi") son sütun ekrandan
+   taşıyordu. Dar ekranda başlık "Oy" olur, düğmede "üye" kelimesi düşer ve sütun aralıkları daralır. */
+.tutanak-kisa { display: none; }
+@media (max-width: 560px) {
+  .tutanak-tablosu .tutanak-uzun { display: none; }
+  .tutanak-tablosu .tutanak-kisa { display: inline; }
+  .tutanak-tablosu th.sayi, .tutanak-tablosu td.sayi { padding-left: 8px; }
+  .tutanak-tablosu .sayim-ad { overflow-wrap: anywhere; }
+  .tutanak-tablosu .sayim-durum, .tutanak-tablosu .sandik-kesinlesmedi { font-size: 0.75rem; }
+  .tutanak-ac { padding: 4px 6px 4px 8px; }
+}
+
+/* Terim kutusu ekran kenarında taşmasın: Terim.jsx kutunun ne kadar kayacağını (--kaydir) hesaplar;
+   ok ters yöne kayarak yine kelimeyi gösterir. */
+.terim-kutu { transform: translate(calc(-50% + var(--kaydir, 0px)), 6px); }
+.terim:hover .terim-kutu,
+.terim:focus .terim-kutu { transform: translate(calc(-50% + var(--kaydir, 0px)), 0); }
+.terim-kutu::after { left: clamp(16px, calc(50% - var(--kaydir, 0px)), calc(100% - 16px)); }
+
+/* Şeffaflık paneli · seçmen listesi tablosu: telefonda uzun sütun başlıkları ("Sözleşmede kayıtlı") alt
+   satıra geçer, aralıklar daralır; tablo kartın dışına taşmaz. */
+@media (max-width: 560px) {
+  .liste-tablosu thead th.sayi { white-space: normal; }
+  .liste-tablosu th.sayi, .liste-tablosu td.sayi { padding-left: 8px; }
+  .liste-tablosu .sayim-ad { overflow-wrap: anywhere; }
+}
+
+/* Nasıl çalışır · İki yöntem: doğrudan oy ile sandık tutanağının karşılaştırması ("Kim ne yapar?" tablosunun
+   görünüşüyle). Telefonda her soru bir blok olur, iki yöntemin cevabı altında etiketiyle yazılır. */
+.yontem-kabi { padding: var(--b1) var(--b3) var(--b2); }
+.yontem-tablosu { width: 100%; border-collapse: collapse; }
+.yontem-tablosu th, .yontem-tablosu td { padding: 14px 10px; border-bottom: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); text-align: left; vertical-align: top; }
+.yontem-tablosu thead th { font-weight: 600; color: var(--metin); font-size: 0.875rem; border-bottom-color: color-mix(in srgb, var(--metin) 20%, transparent); }
+.yontem-tablosu thead th:not(:first-child) { width: 36%; }
+.yontem-tablosu tbody th { font-weight: 500; color: var(--metin); }
+.yontem-tablosu tbody td { color: var(--metin-soluk); }
+.yontem-tablosu tbody tr { animation: belir 0.5s var(--akis) both; animation-delay: calc(var(--sira) * 0.06s); transition: background 0.2s; }
+.yontem-tablosu tbody tr:hover { background: color-mix(in srgb, var(--metin) 3%, transparent); }
+.yontem-not { margin: 14px 0 0; line-height: 1.6; }
+.yontem-git { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--metin); white-space: nowrap; }
+.yontem-git .ikon { width: 14px; height: 14px; transition: transform 0.2s ease; }
+.yontem-git:hover .ikon { transform: translateX(2px); }
+@media (max-width: 640px) {
+  .yontem-kabi { padding: var(--b1) var(--b2); }
+  .yontem-tablosu thead { display: none; }
+  .yontem-tablosu tbody tr { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+  .yontem-tablosu tbody th, .yontem-tablosu tbody td { padding: 0; border: 0; }
+  .yontem-tablosu tbody td::before { content: attr(data-yontem) " · "; font-weight: 600; color: var(--metin); }
+}
+
+/* Ana sayfa · Sandık tanıtımı: solda kısa anlatım, sağda örnek tutanak (cam kart, "Neden AçıkSandık?" gibi) */
+.sandik-tanitim {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--b4); align-items: center;
+  padding: var(--b3); border-radius: 20px; background: var(--cam-kart); border: 1px solid var(--cam-kart-kenar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 18px 40px -26px rgba(10, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.sandik-tanitim-metin h3 { font-size: 1.75rem; margin: 6px 0 var(--b1); letter-spacing: -0.02em; }
+.sandik-tanitim-metin p { margin: 0 0 var(--b2); color: var(--metin-soluk); line-height: 1.65; max-width: 48ch; }
+.sandik-tanitim-tutanak {
+  padding: 18px 20px; border-radius: 14px; background: var(--yuzey);
+  border: 1px solid color-mix(in srgb, var(--metin) 10%, transparent);
+  box-shadow: 0 14px 30px -22px rgba(10, 10, 10, 0.45); transform: rotate(-1.2deg);
+}
+.stt-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px dashed color-mix(in srgb, var(--metin) 18%, transparent); font-size: 0.8125rem; font-weight: 600; }
+.stt-satir { display: flex; justify-content: space-between; padding: 7px 0; font-size: 0.9375rem; border-bottom: 1px solid color-mix(in srgb, var(--metin) 6%, transparent); }
+.stt-satir b { font: 700 1rem var(--sayi); font-variant-numeric: tabular-nums; }
+.stt-gecersiz { color: var(--metin-soluk); }
+.stt-gecersiz b { font-weight: 500; }
+.stt-alt { display: grid; gap: 4px; padding-top: 10px; font-size: 0.75rem; color: var(--metin-soluk); }
+.stt-alt code { font-size: 0.75rem; }
+@media (max-width: 760px) {
+  .sandik-tanitim { grid-template-columns: 1fr; gap: var(--b3); }
+  .sandik-tanitim-tutanak { transform: none; }
+}

@@ -304,6 +304,65 @@ export function BagliAdimlar() {
   );
 }
 
+/**
+ * İkinci yöntemin tanıtımı: Sandık bölümü (kâğıtla oy, zincirde tutanak). Sağdaki örnek tutanak süstür;
+ * demodaki "9-A sınıfı" tutanağının sayılarını gösterir.
+ */
+export function SandikTanitimi() {
+  return (
+    <section className="bolum">
+      <div className="bolum-basligi bolum-cizgili">
+        <h2>Kâğıtla oy, zincirde tutanak</h2>
+        <Link to="/sandik" className="etiket-mono vitrin-baglanti">
+          Sandık <ArrowRight className="ikon" aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="sandik-tanitim">
+        <div className="sandik-tanitim-metin">
+          <span className="soluk kucuk">İkinci yöntem</span>
+          <h3>Seçmenin cüzdanı gerekmez</h3>
+          <p>
+            Seçmenler sandığa kâğıtla oy atar. Oylama bitince her sandığın kurulu oyları sayar ve tutanağı zincire
+            yazar. Kurul üyeleri birebir aynı sayıları girince tutanak kesinleşir; bir daha değiştirilemez ve herkes
+            denetleyebilir.
+          </p>
+          <Link to="/sandik" className="dugme dugme-ikincil">
+            Sandıklı seçimlere bak <ArrowRight className="ikon" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="sandik-tanitim-tutanak" aria-hidden="true">
+          <div className="stt-ust">
+            <span>Tutanak · 9-A sınıfı</span>
+            <span className="sayim-durum ayni">
+              <Check className="ikon" strokeWidth={3} /> Kesinleşti
+            </span>
+          </div>
+          {[
+            ["Ayşe Kaya", 12],
+            ["Mehmet Demir", 9],
+            ["Zeynep Çelik", 6],
+          ].map(([ad, oy]) => (
+            <div key={ad} className="stt-satir">
+              <span>{ad}</span>
+              <b>{oy}</b>
+            </div>
+          ))}
+          <div className="stt-satir stt-gecersiz">
+            <span>Geçersiz</span>
+            <b>1</b>
+          </div>
+          <div className="stt-alt">
+            <span>
+              <code>0x7099…79C8</code> <code>0x3C44…93BC</code>
+            </span>
+            <span>2/2 kurul üyesi aynı sayıları girdi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Sayfa sonundaki çağrı bandı. */
 export function KapanisBandi() {
   return (

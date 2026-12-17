@@ -18,7 +18,7 @@ import { SayanSayi, CanliBlokSeridi } from "../bilesenler/Canli.jsx";
 import KayanCizgi from "../bilesenler/KayanCizgi.jsx";
 import { OneCikanSecim, SecimKarti, SecimSatiriZengin, GorunumDugmesi } from "../bilesenler/SecimKartlari.jsx";
 import { sadeMetin } from "../yardimcilar/bicim.js";
-import { PusulaGorseliKocanli, GuvenSeridi, OzellikIzgarasi, BagliAdimlar, KapanisBandi } from "../bilesenler/AnaSayfaVitrin.jsx";
+import { PusulaGorseliKocanli, GuvenSeridi, OzellikIzgarasi, BagliAdimlar, SandikTanitimi, KapanisBandi } from "../bilesenler/AnaSayfaVitrin.jsx";
 
 const ayni = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
@@ -222,6 +222,7 @@ export default function AnaSayfa() {
 
       <OzellikIzgarasi />
       <BagliAdimlar />
+      <SandikTanitimi />
       <KapanisBandi />
     </>
   );

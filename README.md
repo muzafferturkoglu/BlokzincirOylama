@@ -46,7 +46,7 @@ npm run sandik:kur     # sözleşme + örnek okul, öğrenci konseyi (6 sandık)
 | Ne | Nerede | Komut |
 |---|---|---|
 | Akıllı sözleşme testleri (155: platform 122 + sandık 33) ve iki sözleşmede de %100 kapsama | `blockchain` | `npm test` · `npm run kapsama` |
-| Web sitesi testleri (41, Vitest) | `frontend` | `npm test` |
+| Web sitesi testleri (44, Vitest) | `frontend` | `npm test` |
 | Web sitesi kod denetimi (ESLint) | `frontend` | `npm run denetle` |
 | Üretim derlemesi | `frontend` | `npm run derle` |
 
