@@ -6980,3 +6980,6 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
 .sandik-secim-karti:hover .sandik-secim-ok .ikon { transform: translateX(2px); }
 .sandik-secim-karti:focus-visible .sandik-secim-ok { background: var(--metin); border-color: var(--metin); color: var(--yuzey); }
 @media (max-width: 700px) { .sandik-secim-ok { display: none; } }
+/* Şablon kartı: içerik her zaman üstten başlar. Açıklaması tek satır olan kartta başlık aşağı kaymasın
+   (aynı sıradaki kartlar eşit yükseklikte; boşluk satırlar arasına dağılmasın) */
+.sablon-karti { align-content: start; }
