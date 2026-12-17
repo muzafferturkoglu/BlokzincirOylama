@@ -11,6 +11,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { HataKutusu } from "../bilesenler/Ortak.jsx";
 import { CuzdanGerekli } from "../bilesenler/SandikOrtak.jsx";
 import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
+import { SANDIK_SABLONLARI } from "../yardimcilar/sandikSablonlari.js";
 
 const ADAY = 0;
 const REFERANDUM = 1;
@@ -30,33 +31,6 @@ const yeniPusula = (tur = "aday") => ({
   sandiklar: [],
 });
 
-// Hardhat'in herkesçe bilinen DENEME hesapları (#1–#6): örnek formu doldurmak için.
-const DENEME = [
-  "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-  "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
-  "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
-  "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-  "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
-  "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
-];
-
-function ornekForm(simdi) {
-  const bas = Math.ceil((simdi + 15 * 60) / 300) * 300;
-  return {
-    ad: "Sınıf Temsilcisi Seçimi",
-    baslangic: kutuBicimi(bas),
-    bitis: kutuBicimi(bas + 6 * 3600),
-    sandiklar: [
-      { ad: "11-A sınıfı", secmen: "30", kurulMetni: DENEME.slice(0, 3).join("\n") },
-      { ad: "11-B sınıfı", secmen: "28", kurulMetni: DENEME.slice(3, 6).join("\n") },
-    ],
-    pusulalar: [
-      { baslik: "Okul temsilcisi", tur: "aday", seceneklerMetni: "Ece Arslan\nKaan Öztürk", tumSandiklar: true, sandiklar: [] },
-      { baslik: "Kantin fiyatları sabitlensin mi?", tur: "referandum", seceneklerMetni: "Evet\nHayır", tumSandiklar: true, sandiklar: [] },
-    ],
-  };
-}
-
 export default function SandikOlustur() {
   const git = useNavigate();
   const { adres, agDogru } = useCuzdan();
@@ -70,6 +44,7 @@ export default function SandikOlustur() {
   const [pusulalar, setPusulalar] = useState([yeniPusula()]);
   const [denendi, setDenendi] = useState(false);
   const [kurulum, setKurulum] = useState(null); // { adimlar: [{ad, durum}], hata, secimId, bitti }
+  const [sablon, setSablon] = useState(null); // seçilen şablonun anahtarı
 
   useEffect(() => {
     sandikZincirSaati()
@@ -132,15 +107,19 @@ export default function SandikOlustur() {
     );
   };
 
-  const ornekDoldur = () => {
-    const o = ornekForm(simdi ?? Math.floor(Date.now() / 1000));
-    setAd(o.ad);
-    setBaslangic(o.baslangic);
-    setBitis(o.bitis);
+  // Şablon: formu örnek bir sandıklı seçimle doldurur (saatler zincir saatine göre "yarın", tam saatte)
+  const sablonUygula = (sb) => {
+    const s = simdi ?? Math.floor(Date.now() / 1000);
+    const ertesi = s + 24 * 3600 - ((s + 24 * 3600) % 3600);
+    setAd(sb.secimAdi);
+    setBaslangic(kutuBicimi(ertesi));
+    setBitis(kutuBicimi(ertesi + sb.sureSaat * 3600));
     setSayimSaat("24");
     setEsik("2");
-    setSandiklar(o.sandiklar);
-    setPusulalar(o.pusulalar);
+    setSandiklar(sb.sandiklar.map((x) => ({ ...x })));
+    setPusulalar(sb.pusulalar.map((p) => ({ ...p, sandiklar: [...p.sandiklar] })));
+    setDenendi(false);
+    setSablon(sb.anahtar);
   };
 
   const gonder = async (e) => {
@@ -204,12 +183,37 @@ export default function SandikOlustur() {
           Seçmenler kâğıtla oy atar; her sandığın kurulu oylama bitince tutanağı zincire yazar. Burada sandıkları,
           kurul üyelerini ve pusulaları belirleyin.
         </p>
-        <div className="satir">
-          <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={ornekDoldur} disabled={kilitli}>
-            Örnekle doldur
-          </button>
-        </div>
       </div>
+
+      <section className="sablonlar" aria-label="Hazır şablonlar">
+        <div className="sablonlar-baslik">
+          <strong>Hızlı başlangıç</strong>
+          <span>Bir şablon seçin, sonra istediğiniz gibi düzenleyin.</span>
+        </div>
+        <div className="sablon-izgarasi">
+          {SANDIK_SABLONLARI.map((sb) => (
+            <button
+              key={sb.anahtar}
+              type="button"
+              className={`sablon-karti${sablon === sb.anahtar ? " secili" : ""}`}
+              onClick={() => sablonUygula(sb)}
+              disabled={kilitli}
+              aria-pressed={sablon === sb.anahtar}
+            >
+              <span className="sablon-simge" aria-hidden="true">
+                <sb.simge className="ikon" />
+              </span>
+              <span className="sablon-ad">{sb.ad}</span>
+              <span className="sablon-aciklama">{sb.aciklama}</span>
+              {sablon === sb.anahtar && (
+                <span className="sablon-tik" aria-hidden="true">
+                  <Check className="ikon" strokeWidth={3} />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <form onSubmit={gonder} noValidate>
         <fieldset className="form-kilidi" disabled={kilitli}>

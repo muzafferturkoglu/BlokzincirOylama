@@ -51,6 +51,9 @@ function SecimSatiri({ secim, sira }) {
             </>
           )}
         </div>
+        <span className="sandik-secim-ok" aria-hidden="true">
+          <ArrowRight className="ikon" />
+        </span>
       </Link>
     </li>
   );

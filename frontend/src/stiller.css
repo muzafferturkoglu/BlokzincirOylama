@@ -6963,3 +6963,20 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
   .canli-ekran.sandik-ekran { grid-template-rows: auto auto auto auto !important; }
   .ce-sandik-serit .ce-sandik-listesi { flex: 1 1 100%; order: 3; }
 }
+
+/* Sandık listesi kartı: üzerine gelince başlık kırmızıya dönmez (sitenin genel bağlantı rengi);
+   bunun yerine sağdaki ok dairesi siyaha dolar ve ok hafifçe kayar, kartın gölgesi derinleşir */
+.sandik-secim-karti, .sandik-secim-karti:hover { color: inherit; }
+.sandik-secim-karti { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+.sandik-secim-karti:hover { box-shadow: 0 22px 44px -24px rgba(10, 10, 10, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85); }
+:root[data-tema="gece"] .sandik-secim-karti:hover { box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.sandik-secim-ok {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--metin) 14%, transparent); color: var(--metin-soluk);
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+.sandik-secim-ok .ikon { width: 17px; height: 17px; transition: transform 0.35s ease; }
+.sandik-secim-karti:hover .sandik-secim-ok { background: var(--metin); border-color: var(--metin); color: var(--yuzey); }
+.sandik-secim-karti:hover .sandik-secim-ok .ikon { transform: translateX(2px); }
+.sandik-secim-karti:focus-visible .sandik-secim-ok { background: var(--metin); border-color: var(--metin); color: var(--yuzey); }
+@media (max-width: 700px) { .sandik-secim-ok { display: none; } }
