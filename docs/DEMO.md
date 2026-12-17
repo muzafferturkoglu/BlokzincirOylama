@@ -22,9 +22,10 @@ Menüdeki **Sandık** bölümü ayrı bir sözleşmeyle (`SandikPlatformu`) çal
 | Seçim | Durum | Sandıklar (kurul) | Pusulalar |
 |---|---|---|---|
 | **Okul Temsilciliği Seçimi** | Sayım sürüyor (2 gün) | **9-A** (#1–#3): kesin, kâğıt tutanağın fotoğraf parmak izi zincirde · **9-B** (#4–#6): kesin, bir üye önce yanlış girip düzeltti · **10-A** (#7–#9): **uyuşmazlık**, #7 ile #8 farklı sayı girdi | Okul temsilcisi (tüm sandıklar) · Sınıf başkanı – 9-A |
+| **Öğrenci Konseyi Seçimi** (6 sandık) | Sayım sürüyor (2 gün) | Her fakülte bir sandık, toplam 520 seçmen. **Mühendislik** (#1, #2), **Tıp** (#3, #4), **Hukuk** (#5, #6), **İktisat** (#7, #8): kesin · **Eğitim** (#10–#12): başkan pusulasında **uyuşmazlık** · **Fen-Edebiyat** (#13, #9): **1/2 onay** | Öğrenci konseyi başkanı (3 aday) · "Kampüse yeni kütüphane yapılsın mı?" |
 | **Apartman Yönetim Kurulu (Sandıklı)** | Kâğıtla oylama sürüyor (1 gün) | Apartman toplantı salonu (#1, #2) | Apartman yöneticisi · "Asansör yenilensin mi?" |
 
-10-A kurulunun üçüncü üyesi **#9** (MetaMask'teki demo hesabı): sunumda doğru sayıları girip uyuşmazlığı çözer. `demo:sandik` ayrıca `blockchain/demo-cikti/` klasörüne iki örnek tutanak görseli yazar: `tutanak-9A.svg` (zincirdeki parmak iziyle eşleşir) ve `tutanak-9A-degistirilmis.svg` (bir sayısı değiştirilmiş, eşleşmez).
+10-A kurulunun üçüncü üyesi ve Fen-Edebiyat kurulunun ikinci üyesi **#9** (MetaMask'teki demo hesabı): sunumda okulda uyuşmazlığı çözer, üniversitede eksik onayı tamamlar. `demo:sandik` ayrıca `blockchain/demo-cikti/` klasörüne iki örnek tutanak görseli yazar: `tutanak-9A.svg` (zincirdeki parmak iziyle eşleşir) ve `tutanak-9A-degistirilmis.svg` (bir sayısı değiştirilmiş, eşleşmez).
 
 ### Hesaplar ve rolleri
 
@@ -39,7 +40,7 @@ Demo ağı açılırken 20 test hesabını (`Account #0` … `#19`) ve özel ana
 | #10 – #13 | Ankara 1 seçmenleri |
 | #14 – #16 | İzmir 1 seçmenleri |
 | #17 – #19 | İstanbul 1 seçmenleri |
-| #1 – #9 | Ayrıca Sandık bölümündeki okul seçiminde sandık kurulu üyeleri (9-A: #1–#3 · 9-B: #4–#6 · 10-A: #7–#9) |
+| #1 – #13 | Ayrıca Sandık bölümünde sandık kurulu üyeleri. Okul: 9-A #1–#3 · 9-B #4–#6 · 10-A #7–#9. Öğrenci konseyi: yukarıdaki tabloya bakın |
 
 `demo:ornek-oylar` komutu her bölgenin **son seçmenini** (#9, #13, #16, #19) bilerek oy vermeden bırakır; sunumda bu seçmenlerle canlı oy verilir.
 
@@ -89,7 +90,8 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
 | `npm run demo:cift-kayit` | Görevlinin bir seçmeni iki bölgeye kaydetmeye çalıştığı örnek seçim kurar; sözleşme ikinci kaydı reddeder (`SecmenBaskaBolgedeKayitli`, tehdit modeli T-14) |
 | `npm run demo:zarflari-ac` | Gizli seçimde örnek zarfları açar (oylama bittikten sonra); sonuncusunu canlı açmak için kapalı bırakır. Açma kodları yalnızca `blockchain/demo-cikti/zarflar.json` dosyasındadır |
-| `npm run demo:sandik` | Sandık bölümünü kurar: `SandikPlatformu` sözleşmesi, örnek okul ve apartman seçimleri, tutanaklar ve örnek tutanak görselleri. Saati ileri sarmaz; okul seçiminin birkaç saniyelik oylamasının bitmesini bekler (`Demoyu-Baslat.cmd` bunu kendisi yapar) |
+| `npm run demo:sandik` | Sandık bölümünü kurar: `SandikPlatformu` sözleşmesi, örnek okul, 6 sandıklı öğrenci konseyi ve apartman seçimleri, tutanaklar ve örnek tutanak görselleri. Saati ileri sarmaz; okul seçiminin birkaç saniyelik oylamasının bitmesini bekler (`Demoyu-Baslat.cmd` bunu kendisi yapar) |
+| `npm run demo:sandik-universite` | Yalnızca 6 sandıklı öğrenci konseyi seçimini **mevcut** sandık sözleşmesine ekler (sözleşme yeniden kurulmaz, diğer sandıklı seçimler olduğu gibi kalır). Yeni kurulan demolarda gerekmez |
 | `npm run demo:sayac` | Demo hesaplarının işlem sayacını MetaMask'in hatırladığından büyük bir değere çıkarır ("nonce" hatasını önler; `Demoyu-Baslat.cmd` bunu kendisi yapar) |
 
 Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv](ornek-secmen-listesi.csv) (#10–#13 hesapları).
@@ -108,6 +110,7 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
    - **Sayımı kendin yap**: tarayıcı bütün tutanak girişlerini okuyup sonucu kendisi hesaplar.
    - **Tutanak fotoğrafını doğrula**: önce `tutanak-9A.svg` (eşleşir), sonra `tutanak-9A-degistirilmis.svg` (eşleşmez).
    - **Büyük ekran**: kesinleşen sandık sayısı ve sandıkların durumu.
+8. *(Sandık bölümü, 6 sandık)* **Öğrenci Konseyi Seçimi**: daha büyük bir seçimde tablo ve büyük ekran ("Kesinleşen sandık 4 / 6"). #9 hesabıyla **Tutanak gir** → Fen-Edebiyat: başkan **35 · 33 · 22**, geçersiz **3**; kütüphane **58 · 32**, geçersiz **3** → iki tutanak da kesinleşir, büyük ekranda 5 / 6 olur. Eğitim'deki uyuşmazlık açık kalır (#12'nin hesabıyla çözülür).
 
 ### Sitede gösterilecek yerler
 

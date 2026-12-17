@@ -22,7 +22,8 @@
     "demo:cift-kayit": "hardhat run --network localhost scripts/demo/cift-kayit-ornegi.js",
     "demo:sayac": "hardhat run --network localhost scripts/demo/sayac-esitle.js",
     "demo:zarflari-ac": "hardhat run --network localhost scripts/demo/zarflari-ac.js",
-    "demo:sandik": "hardhat run --network localhost scripts/sandik/kur.js"
+    "demo:sandik": "hardhat run --network localhost scripts/sandik/kur.js",
+    "demo:sandik-universite": "hardhat run --network localhost scripts/sandik/universite-ekle.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "4.2.2",

@@ -38,7 +38,7 @@ Geliştirme için asıl demoya dokunmadan 8546'da ayrı bir deneme zinciri de ku
 
 ```
 npm run sandik:dugum   # ayrı deneme zinciri (127.0.0.1:8546)
-npm run sandik:kur     # sözleşme + örnek okul ve apartman seçimleri
+npm run sandik:kur     # sözleşme + örnek okul, öğrenci konseyi (6 sandık) ve apartman seçimleri
 ```
 
 ## Testler

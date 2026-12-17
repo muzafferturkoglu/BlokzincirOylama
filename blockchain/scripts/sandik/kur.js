@@ -7,10 +7,12 @@
 //        9-B  : KESİNLEŞTİ (bir üye önce yanlış girdi, sonra düzeltti)
 //        10-A : iki üye FARKLI sayılar girdi → UYUŞMAZLIK. Kurulun üçüncü üyesi #9 hesabıdır
 //               (MetaMask'teki demo hesabı): sunumda doğru sayıları girerek uyuşmazlığı çözebilir.
-//   2) "Apartman Yönetim Kurulu (Sandıklı)" – kâğıtla oylama sürüyor (1 gün).
+//   2) "Öğrenci Konseyi Seçimi" – 6 SANDIKLI (her fakülte bir sandık), SAYIM sürüyor: 4 fakülte kesin,
+//        Eğitim'de uyuşmazlık, Fen-Edebiyat'ta 1/2 onay (#9 tamamlayabilir). Ayrıntı: ornekler.js
+//   3) "Apartman Yönetim Kurulu (Sandıklı)" – kâğıtla oylama sürüyor (1 gün).
 //
-// Saat İLERİ SARILMAZ: okul seçiminin oylaması birkaç saniye sürer ve betik bitmesini gerçekten
-// bekler (yaklaşık yarım dakika). Böylece çalışan bir demo zincirinde diğer seçimlerin saatleri değişmez.
+// Saat İLERİ SARILMAZ: okul ve üniversite seçimlerinin oylaması birkaç saniye sürer ve betik bitmesini
+// gerçekten bekler (yaklaşık yarım dakika). Böylece çalışan bir demo zincirinde diğer seçimlerin saatleri değişmez.
 //
 // Ayrıca blockchain/demo-cikti/ klasörüne iki örnek tutanak görseli yazar:
 //   tutanak-9A.svg              → 9-A tutanağının fotoğrafı (parmak izi zincirdekiyle EŞLEŞİR)
@@ -30,6 +32,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { network } from "hardhat";
+import {
+  GUN,
+  ADAY_SECIMI,
+  REFERANDUM,
+  TUM_SANDIKLAR,
+  BELGE_YOK,
+  bekle,
+  zincirSaatiniBekle,
+  universiteSecimiKur,
+  universiteTutanaklari,
+} from "./ornekler.js";
 
 const baglanti = await network.getOrCreate();
 const { ethers, networkHelpers, provider } = baglanti;
@@ -40,29 +53,9 @@ const agAdresi = baglanti.networkConfig?.url;
 const rpcAdresi =
   typeof agAdresi === "string" ? agAdresi : ((await agAdresi?.get?.()) ?? "http://127.0.0.1:8546");
 
-const SAAT = 60 * 60;
-const GUN = 24 * SAAT;
-const ADAY_SECIMI = 0;
-const REFERANDUM = 1;
-const TUM_SANDIKLAR = [];
-const BELGE_YOK = ethers.ZeroHash;
-
 const h = await ethers.getSigners();
 const yonetici = h[0];
-const bekle = async (islem) => (await islem).wait();
 const buKlasor = dirname(fileURLToPath(import.meta.url));
-
-/** Zincir saati hedefe gelene kadar bekler. Her saniye bir boş blok üretilir; saat ileri sarılmaz. */
-async function zincirSaatiniBekle(hedef) {
-  for (;;) {
-    await provider.request({ method: "evm_mine", params: [] });
-    const simdi = await time.latest();
-    if (simdi >= hedef) break;
-    process.stdout.write(`\r   Okul seçiminin oylaması bitiyor… ${hedef - simdi} sn   `);
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  process.stdout.write("\r   Okul seçiminin oylaması bitti.                \n");
-}
 
 /** Örnek kâğıt tutanağın görseli (SVG). İçeriği sabittir; parmak izi her kurulumda aynıdır. */
 function tutanakGorseli({ sandik, pusula, satirlar, gecersiz, kayitli }) {
@@ -133,6 +126,11 @@ const [pTemsilci, pBaskan] = (await platform.secimPusulalari(okul)).map(Number);
 console.log("✓ Okul seçimi kuruldu: 3 sandık, 2 pusula");
 
 simdi = await time.latest();
+const universiteBitis = simdi + 20 + 15;
+const universite = await universiteSecimiKur(platform, h, simdi + 20, universiteBitis);
+console.log("✓ Öğrenci Konseyi Seçimi kuruldu: 6 sandık (fakülte), 2 pusula");
+
+simdi = await time.latest();
 await bekle(platform.sandikliSecimOlustur("Apartman Yönetim Kurulu (Sandıklı)", simdi + 10, simdi + GUN, GUN, 2));
 const apartman = Number(await platform.secimSayisi());
 await bekle(platform.sandikEkle(apartman, "Apartman toplantı salonu", 18, [h[1].address, h[2].address]));
@@ -140,8 +138,8 @@ await bekle(platform.pusulaEkle(apartman, "Apartman yöneticisi", ADAY_SECIMI, [
 await bekle(platform.pusulaEkle(apartman, "Asansör yenilensin mi?", REFERANDUM, ["Evet", "Hayır"], TUM_SANDIKLAR));
 console.log("✓ Apartman seçimi kuruldu (kâğıtla oylama birazdan başlar, 1 gün sürer)");
 
-// Seçmenler sandığa kâğıtla oy atar; zincirde işlem olmaz. Oylamanın bitmesi beklenir.
-await zincirSaatiniBekle(okulBitis);
+// Seçmenler sandığa kâğıtla oy atar; zincirde işlem olmaz. Oylamaların bitmesi beklenir.
+await zincirSaatiniBekle({ provider, time }, Math.max(okulBitis, universiteBitis), "Örnek seçimlerin oylaması");
 
 // ---------------------------------------------------------------------------
 // 3) Tutanaklar (oylama bitti, sayım dönemi)
@@ -187,6 +185,8 @@ await bekle(platform.connect(h[5]).tutanakGir(pTemsilci, s9B, [9, 10, 7], 0, BEL
 await bekle(platform.connect(h[7]).tutanakGir(pTemsilci, s10A, [10, 14, 6], 2, BELGE_YOK));
 await bekle(platform.connect(h[8]).tutanakGir(pTemsilci, s10A, [10, 13, 6], 2, BELGE_YOK));
 console.log("✓ Tutanaklar: 9-A kesin · 9-B kesin (düzeltmeli) · 10-A uyuşmazlık (#9 çözebilir)");
+await universiteTutanaklari(platform, h, universite);
+console.log("✓ Öğrenci konseyi tutanakları: 4 fakülte kesin · Eğitim uyuşmazlık · Fen-Edebiyat 1/2 onay (#9 tamamlayabilir)");
 console.log(`✓ Örnek tutanak görselleri: ${ciktiKlasoru}`);
 
 // ---------------------------------------------------------------------------
