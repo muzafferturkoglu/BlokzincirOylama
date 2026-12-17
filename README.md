@@ -20,11 +20,26 @@ Ayrıntılar ve demo hesapları: [docs/DEMO.md](docs/DEMO.md)
 - **Canlı:** blok gezgini, canlı oy akışı, geri sayımlar ve bölge bölge katılım paneli; blokzincir bağlantısı koparsa ekrandaki bilgilerin ne zaman okunduğu uyarısı.
 - **Sunucu ve veritabanı yok:** site tüm veriyi doğrudan blokzincirden okur; ücretli hizmet kullanılmaz.
 
+## Sandık tutanağı yöntemi (ayrı bölüm, deneme)
+
+Sitede menüdeki **Sandık** bölümü, ayrı bir sözleşmeyle (`SandikPlatformu.sol`) çalışan ikinci bir yöntemdir:
+seçmenler sandığa **kâğıtla** oy atar (cüzdan gerekmez, oy kimseyle eşleşmez); oylama bitince her sandığın
+kurulu sayımı zincire **tutanak** olarak yazar. Tutanak, kurulun "onay eşiği" kadar üyesi birebir aynı
+sayıları girince kesinleşir ve bir daha değiştirilemez; farklı sayılar "uyuşmazlık" olarak görünür. Kurul
+isterse kâğıt tutanağın fotoğrafının parmak izini de yazar; herkes elindeki fotoğrafı sitede doğrulayabilir.
+
+Deneme için (blockchain klasöründe, asıl demoya dokunmadan 8546'da ayrı zincir):
+
+```
+npm run sandik:dugum   # ayrı deneme zinciri (127.0.0.1:8546)
+npm run sandik:kur     # sözleşme + örnek okul ve apartman seçimleri
+```
+
 ## Testler
 
 | Ne | Nerede | Komut |
 |---|---|---|
-| Akıllı sözleşme testleri (122) ve %100 kapsama | `blockchain` | `npm test` · `npm run kapsama` |
+| Akıllı sözleşme testleri (155: platform 122 + sandık 33) ve iki sözleşmede de %100 kapsama | `blockchain` | `npm test` · `npm run kapsama` |
 | Web sitesi testleri (24, Vitest) | `frontend` | `npm test` |
 | Web sitesi kod denetimi (ESLint) | `frontend` | `npm run denetle` |
 | Üretim derlemesi | `frontend` | `npm run derle` |

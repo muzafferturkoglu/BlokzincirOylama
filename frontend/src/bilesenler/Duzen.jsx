@@ -98,7 +98,7 @@ function gecisAnahtari(yol) {
   return m ? `/secim/${m[1]}` : yol;
 }
 
-const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır", "/cuzdanim": "Cüzdanım" };
+const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır", "/cuzdanim": "Cüzdanım", "/sandik": "Sandık", "/sandik/yeni": "Sandıklı seçim kur" };
 
 export default function Duzen() {
   const menuRef = useRef(null);
@@ -120,7 +120,8 @@ export default function Duzen() {
   // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi koyar)
   useEffect(() => {
     if (/^\/secim\/\d+/.test(pathname)) return;
-    document.title = `${SABIT_BASLIKLAR[pathname] ?? "Sayfa bulunamadı"} — AçıkSandık`;
+    const baslik = SABIT_BASLIKLAR[pathname] ?? (/^\/sandik\/\d+/.test(pathname) ? "Sandıklı seçim" : "Sayfa bulunamadı");
+    document.title = `${baslik} — AçıkSandık`;
   }, [pathname]);
   return (
     <div className="sayfa-cercevesi">
@@ -136,6 +137,7 @@ export default function Duzen() {
             <GecisNavLink to="/secim/yeni">Seçim oluştur</GecisNavLink>
             <GecisNavLink to="/dogrula">Oyumu doğrula</GecisNavLink>
             <GecisNavLink to="/nasil-calisir">Nasıl çalışır</GecisNavLink>
+            <GecisNavLink to="/sandik">Sandık</GecisNavLink>
             <KayanHap kapRef={menuRef} />
           </nav>
 

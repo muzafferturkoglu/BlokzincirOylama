@@ -9,6 +9,10 @@
 //   /secim/:secimId/gorevli        Görevli paneli
 //   /dogrula                       Oyumu doğrula
 //   /nasil-calisir                 Nasıl çalışır (anlatım)
+//   /sandik                        Sandık tutanağı yöntemi: sandıklı seçimler (ayrı sözleşme)
+//   /sandik/yeni                   Sandıklı seçim kur
+//   /sandik/:secimId               Sandıklı seçim: tutanaklar ve sonuçlar
+//   /sandik/:secimId/tutanak       Sandık kurulu: tutanak gir
 
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
@@ -28,6 +32,10 @@ const OyumuDogrula = lazy(() => import("./sayfalar/OyumuDogrula.jsx"));
 const NasilCalisir = lazy(() => import("./sayfalar/NasilCalisir.jsx"));
 const Cuzdanim = lazy(() => import("./sayfalar/Cuzdanim.jsx"));
 const Bulunamadi = lazy(() => import("./sayfalar/Bulunamadi.jsx"));
+const SandikListesi = lazy(() => import("./sayfalar/SandikListesi.jsx"));
+const SandikOlustur = lazy(() => import("./sayfalar/SandikOlustur.jsx"));
+const SandikSecim = lazy(() => import("./sayfalar/SandikSecim.jsx"));
+const SandikTutanak = lazy(() => import("./sayfalar/SandikTutanak.jsx"));
 
 export default function Uygulama() {
   return (
@@ -45,6 +53,10 @@ export default function Uygulama() {
         <Route path="dogrula" element={<OyumuDogrula />} />
         <Route path="nasil-calisir" element={<NasilCalisir />} />
         <Route path="cuzdanim" element={<Cuzdanim />} />
+        <Route path="sandik" element={<SandikListesi />} />
+        <Route path="sandik/yeni" element={<SandikOlustur />} />
+        <Route path="sandik/:secimId" element={<SandikSecim />} />
+        <Route path="sandik/:secimId/tutanak" element={<SandikTutanak />} />
         <Route path="*" element={<Bulunamadi />} />
       </Route>
     </Routes>

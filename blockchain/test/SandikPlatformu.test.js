@@ -322,4 +322,127 @@ describe("SandikPlatformu", function () {
       expect(await platform.tutanakOzeti([1, 2], 3, belge)).to.equal(beklenen);
     });
   });
+
+  // ---------------------------------------------------------------------
+  //  KURALLARIN REDDETTİĞİ İŞLEMLER (her kural ayrı ayrı denenir)
+  // ---------------------------------------------------------------------
+
+  describe("Kural ihlalleri", function () {
+    it("başlangıç gelecekte, bitiş başlangıçtan sonra olmalı; ad boş ya da çok uzun olamaz", async function () {
+      const { platform, simdi } = await kurulum();
+      await expect(platform.sandikliSecimOlustur("S", simdi - 10, simdi + GUN, GUN, 2)).to.be.revertedWithCustomError(
+        platform,
+        "BaslangicGelecekteOlmali",
+      );
+      await expect(
+        platform.sandikliSecimOlustur("S", simdi + GUN, simdi + GUN, GUN, 2),
+      ).to.be.revertedWithCustomError(platform, "BitisBaslangictanSonraOlmali");
+      await expect(
+        platform.sandikliSecimOlustur("", simdi + GUN, simdi + 2 * GUN, GUN, 2),
+      ).to.be.revertedWithCustomError(platform, "AdBosOlamaz");
+      await expect(
+        platform.sandikliSecimOlustur("a".repeat(201), simdi + GUN, simdi + 2 * GUN, GUN, 2),
+      ).to.be.revertedWithCustomError(platform, "MetinCokUzun");
+    });
+
+    it("olmayan ya da iptal edilmiş seçime sandık eklenemez", async function () {
+      const { platform, h } = await okulSecimi();
+      await expect(platform.sandikEkle(99, "X", 10, [h[1].address, h[2].address])).to.be.revertedWithCustomError(
+        platform,
+        "SecimBulunamadi",
+      );
+      await platform.secimiIptalEt(1);
+      await expect(platform.sandikEkle(1, "X", 10, [h[1].address, h[2].address])).to.be.revertedWithCustomError(
+        platform,
+        "SecimIptalEdilmis",
+      );
+    });
+
+    it("kurul en fazla 5 üyeli olur ve sıfır adres içeremez", async function () {
+      const { platform, h } = await okulSecimi();
+      const alti = h.slice(1, 7).map((x) => x.address);
+      await expect(platform.sandikEkle(1, "X", 10, alti)).to.be.revertedWithCustomError(platform, "KurulCokBuyuk");
+      await expect(platform.sandikEkle(1, "X", 10, [h[1].address, ethers.ZeroAddress])).to.be.revertedWithCustomError(
+        platform,
+        "GecersizKurulUyesi",
+      );
+    });
+
+    it("bir seçimde en fazla 100 sandık ve 100 pusula olabilir", async function () {
+      const { platform, h, simdi } = await kurulum();
+      await platform.sandikliSecimOlustur("Büyük seçim", simdi + 30 * GUN, simdi + 31 * GUN, GUN, 1);
+      for (let i = 0; i < 100; i++) await platform.sandikEkle(1, `S${i}`, 10, [h[1].address]);
+      await expect(platform.sandikEkle(1, "Fazla", 10, [h[1].address])).to.be.revertedWithCustomError(
+        platform,
+        "CokFazlaSandik",
+      );
+      for (let i = 0; i < 100; i++) await platform.pusulaEkle(1, `P${i}`, ADAY_SECIMI, ["A", "B"], TUM_SANDIKLAR);
+      await expect(platform.pusulaEkle(1, "Fazla", ADAY_SECIMI, ["A", "B"], TUM_SANDIKLAR)).to.be.revertedWithCustomError(
+        platform,
+        "CokFazlaPusula",
+      );
+    });
+
+    it("pusulada 2–50 seçenek olur; seçenek boş ya da çok uzun olamaz", async function () {
+      const { platform } = await okulSecimi();
+      const ekle = (secenekler) => platform.pusulaEkle(1, "P", ADAY_SECIMI, secenekler, TUM_SANDIKLAR);
+      await expect(ekle(["Tek"])).to.be.revertedWithCustomError(platform, "GecersizSecenekSayisi");
+      await expect(ekle(Array.from({ length: 51 }, (_, i) => `A${i}`))).to.be.revertedWithCustomError(
+        platform,
+        "GecersizSecenekSayisi",
+      );
+      await expect(ekle(["A", ""])).to.be.revertedWithCustomError(platform, "SecenekBosOlamaz");
+      await expect(ekle(["A", "b".repeat(201)])).to.be.revertedWithCustomError(platform, "MetinCokUzun");
+    });
+
+    it("pusulanın sandık listesinde olmayan ya da tekrarlanan sandık olamaz", async function () {
+      const { platform } = await okulSecimi();
+      await expect(platform.pusulaEkle(1, "P", ADAY_SECIMI, ["A", "B"], [99])).to.be.revertedWithCustomError(
+        platform,
+        "SandikBulunamadi",
+      );
+      await expect(platform.pusulaEkle(1, "P", ADAY_SECIMI, ["A", "B"], [1, 1])).to.be.revertedWithCustomError(
+        platform,
+        "SandikTekrarlandi",
+      );
+    });
+
+    it("tutanak olmayan pusulaya, olmayan sandığa ya da başka seçimin sandığına girilemez", async function () {
+      const { platform, h, simdi } = await okulSecimi();
+      // İkinci seçim ve onun sandığı (sandık 3)
+      await platform.sandikliSecimOlustur("Başka seçim", simdi + 2 * GUN, simdi + 3 * GUN, GUN, 1);
+      await platform.sandikEkle(2, "Başka sandık", 10, [h[1].address]);
+      await time.increaseTo(simdi + GUN + 8 * SAAT);
+      const gir = (pusula, sandik) => platform.connect(h[1]).tutanakGir(pusula, sandik, [1, 1, 1], 0, BELGE_YOK);
+      await expect(gir(99, 1)).to.be.revertedWithCustomError(platform, "PusulaBulunamadi");
+      await expect(gir(1, 99)).to.be.revertedWithCustomError(platform, "SandikBulunamadi");
+      await expect(gir(1, 3)).to.be.revertedWithCustomError(platform, "SandikBaskaSecimde");
+    });
+  });
+
+  // ---------------------------------------------------------------------
+  //  OKUMA FONKSİYONLARI
+  // ---------------------------------------------------------------------
+
+  describe("Okuma", function () {
+    it("pusula bilgisi, geçerlilik, kesin olmayan tutanak ve üye özeti doğru okunur", async function () {
+      const { platform, h, bitis } = await okulSecimi();
+      const p = await platform.pusulaBilgisi(2);
+      expect(p.secimId).to.equal(1n);
+      expect(p.baslik).to.equal("Sınıf başkanı – 9-A");
+      expect(p.secenekler).to.deep.equal(["Elif", "Deniz"]);
+      expect(p.sandiklar).to.deep.equal([1n]);
+      expect(await platform.pusulaSandiktaGecerliMi(99, 1)).to.equal(false);
+      expect(await platform.pusulaSandiktaGecerliMi(1, 99)).to.equal(false);
+
+      const bos = await platform.kesinTutanak(1, 1);
+      expect(bos.kesin).to.equal(false);
+      expect(bos.oylar).to.deep.equal([]);
+
+      await time.increaseTo(bitis);
+      expect(await platform.uyeTutanakOzeti(1, 1, h[1].address)).to.equal(ethers.ZeroHash);
+      await platform.connect(h[1]).tutanakGir(1, 1, [3, 2, 1], 0, BELGE_YOK);
+      expect(await platform.uyeTutanakOzeti(1, 1, h[1].address)).to.equal(await platform.tutanakOzeti([3, 2, 1], 0, BELGE_YOK));
+    });
+  });
 });
