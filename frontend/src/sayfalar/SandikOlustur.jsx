@@ -12,6 +12,7 @@ import { HataKutusu } from "../bilesenler/Ortak.jsx";
 import { CuzdanGerekli } from "../bilesenler/SandikOrtak.jsx";
 import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
 import { SANDIK_SABLONLARI } from "../yardimcilar/sandikSablonlari.js";
+import SablonSecici from "../bilesenler/SablonSecici.jsx";
 
 const ADAY = 0;
 const REFERANDUM = 1;
@@ -185,35 +186,14 @@ export default function SandikOlustur() {
         </p>
       </div>
 
-      <section className="sablonlar" aria-label="Hazır şablonlar">
-        <div className="sablonlar-baslik">
-          <strong>Hızlı başlangıç</strong>
-          <span>Bir şablon seçin, sonra istediğiniz gibi düzenleyin.</span>
-        </div>
-        <div className="sablon-izgarasi">
-          {SANDIK_SABLONLARI.map((sb) => (
-            <button
-              key={sb.anahtar}
-              type="button"
-              className={`sablon-karti${sablon === sb.anahtar ? " secili" : ""}`}
-              onClick={() => sablonUygula(sb)}
-              disabled={kilitli}
-              aria-pressed={sablon === sb.anahtar}
-            >
-              <span className="sablon-simge" aria-hidden="true">
-                <sb.simge className="ikon" />
-              </span>
-              <span className="sablon-ad">{sb.ad}</span>
-              <span className="sablon-aciklama">{sb.aciklama}</span>
-              {sablon === sb.anahtar && (
-                <span className="sablon-tik" aria-hidden="true">
-                  <Check className="ikon" strokeWidth={3} />
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </section>
+      <SablonSecici
+        sablonlar={SANDIK_SABLONLARI}
+        secili={sablon}
+        sec={sablonUygula}
+        kilitli={kilitli}
+        birim="sandık"
+        yapi={(sb) => ({ sayi: sb.sandiklar.length, pusula: sb.pusulalar.length })}
+      />
 
       <form onSubmit={gonder} noValidate>
         <fieldset className="form-kilidi" disabled={kilitli}>

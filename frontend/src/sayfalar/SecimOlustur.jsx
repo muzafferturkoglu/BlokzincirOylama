@@ -6,6 +6,7 @@
 import { ArrowRight, Check, Circle, Eye, LoaderCircle, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SABLONLAR } from "../yardimcilar/sablonlar.js";
+import SablonSecici from "../bilesenler/SablonSecici.jsx";
 import { Link } from "react-router";
 import { HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
 import { secimFormunuDogrula, secenekleriAyir, adresMi, EN_FAZLA_SECENEK, EN_GEC_TARIH } from "../yardimcilar/dogrulama.js";
@@ -364,29 +365,14 @@ export default function SecimOlustur() {
         <p>Seçimi kuran kişi o seçimin yöneticisi olur. Oylama başladığında tüm ayarlar kilitlenir.</p>
       </div>
 
-      <section className="sablonlar" aria-label="Hazır şablonlar">
-        <div className="sablonlar-baslik">
-          <strong>Hızlı başlangıç</strong>
-          <span>Bir şablon seçin, sonra istediğiniz gibi düzenleyin.</span>
-        </div>
-        <div className="sablon-izgarasi">
-          {SABLONLAR.map((sb) => (
-            <button
-              key={sb.anahtar}
-              type="button"
-              className={`sablon-karti${sablon === sb.anahtar ? " secili" : ""}`}
-              onClick={() => sablonUygula(sb)}
-              disabled={Boolean(kurulum)}
-              aria-pressed={sablon === sb.anahtar}
-            >
-              <span className="sablon-simge" aria-hidden="true"><sb.simge className="ikon" /></span>
-              <span className="sablon-ad">{sb.ad}</span>
-              <span className="sablon-aciklama">{sb.aciklama}</span>
-              {sablon === sb.anahtar && <span className="sablon-tik" aria-hidden="true"><Check className="ikon" strokeWidth={3} /></span>}
-            </button>
-          ))}
-        </div>
-      </section>
+      <SablonSecici
+        sablonlar={SABLONLAR}
+        secili={sablon}
+        sec={sablonUygula}
+        kilitli={Boolean(kurulum)}
+        birim="bölge"
+        yapi={(sb) => ({ sayi: sb.bolgeler.length, pusula: sb.pusulalar.length })}
+      />
 
       <form key={sablon ?? "bos"} onSubmit={gonder} noValidate>
         <fieldset className="form-kilidi" disabled={Boolean(kurulum)}>

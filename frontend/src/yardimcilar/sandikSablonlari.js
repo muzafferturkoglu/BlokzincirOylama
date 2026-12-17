@@ -3,7 +3,6 @@
 // Kurul üyeleri, demo ağının herkesçe bilinen DENEME hesaplarıdır (Hardhat #1–#14); gerçek bir seçimde
 // her sandığın kurul üyeleri kendi cüzdan adreslerini yazar.
 
-import { Building2, GraduationCap, Landmark, Users } from "lucide-react";
 import { getAddress } from "ethers";
 
 // Hardhat deneme hesapları (#1–#14); yalnızca bilgisayardaki demo ağında geçerlidir
@@ -37,67 +36,64 @@ const pusula = (baslik, tur, secenekler, sandiklar = null) => ({
   sandiklar: sandiklar ?? [], // sandık sıra numaraları
 });
 
+// İçerik "Seçim oluştur"daki şablonlarla (yardimcilar/sablonlar.js) aynıdır; bölgelerin yerine sandıklar var.
 export const SANDIK_SABLONLARI = [
   {
-    anahtar: "okul",
-    ad: "Okul temsilciliği",
-    simge: GraduationCap,
-    aciklama: "Sınıf sınıf sandık · okul temsilcisi",
-    secimAdi: "Okul Temsilciliği Seçimi",
-    sureSaat: 6,
-    sandiklar: [
-      sandik("9-A sınıfı", 30, [1, 2]),
-      sandik("9-B sınıfı", 28, [3, 4]),
-      sandik("10-A sınıfı", 32, [5, 6]),
-      sandik("10-B sınıfı", 29, [7, 8]),
-    ],
-    pusulalar: [pusula("Okul temsilcisi", "aday", ["Ayşe Kaya", "Mehmet Demir", "Zeynep Çelik"])],
-  },
-  {
-    anahtar: "site",
-    ad: "Site yönetimi",
-    simge: Building2,
-    aciklama: "Blok blok sandık · yönetici + aidat referandumu",
-    secimAdi: "Lale Sitesi Yıllık Genel Kurulu",
+    anahtar: "apartman",
+    ad: "Apartman yönetimi",
+    aciklama: "Tek sandık · yönetici seçimi + aidat referandumu",
+    secimAdi: "Çınar Apartmanı Yıllık Genel Kurul",
     sureSaat: 8,
-    sandiklar: [sandik("A Blok", 24, [1, 2]), sandik("B Blok", 24, [3, 4]), sandik("C Blok", 16, [5, 6])],
+    sandiklar: [sandik("Toplantı salonu", 20, [1, 2])],
     pusulalar: [
-      pusula("Site yöneticisi", "aday", ["Ali Yılmaz", "Ayşe Demir", "Hasan Koç"]),
-      pusula("Aylık aidat 900 TL'ye çıkarılsın mı?", "referandum", ["Evet", "Hayır"]),
+      pusula("Apartman yöneticisi", "aday", ["Ayşe Yılmaz", "Mehmet Kaya", "Zeynep Demir"]),
+      pusula("Aylık aidat 750 TL'ye çıkarılsın mı?", "referandum", ["Evet", "Hayır"]),
     ],
   },
   {
-    anahtar: "dernek",
-    ad: "Dernek genel kurulu",
-    simge: Users,
-    aciklama: "Şube şube sandık · başkan + tüzük oylaması",
-    secimAdi: "Doğa Dostları Derneği Genel Kurulu",
-    sureSaat: 10,
-    sandiklar: [
-      sandik("İstanbul şubesi", 140, [1, 2, 3]),
-      sandik("Ankara şubesi", 90, [4, 5]),
-      sandik("İzmir şubesi", 70, [6, 7]),
-    ],
+    anahtar: "kulup",
+    ad: "Kulüp başkanlığı",
+    aciklama: "Tek sandık · başkan + yönetim kurulu",
+    secimAdi: "Satranç Kulübü Başkanlık Seçimi",
+    sureSaat: 24,
+    sandiklar: [sandik("Kulüp lokali", 40, [3, 4])],
     pusulalar: [
-      pusula("Genel başkan", "aday", ["Elif Şahin", "Burak Aydın"]),
-      pusula("Tüzük değişikliği kabul edilsin mi?", "referandum", ["Evet", "Hayır"]),
+      pusula("Kulüp başkanı", "aday", ["Deniz Arslan", "Can Öztürk"]),
+      pusula("Yönetim kurulu listesi", "aday", ["A Listesi", "B Listesi", "C Listesi"]),
     ],
   },
   {
-    anahtar: "muhtarlik",
-    ad: "Muhtarlık seçimi",
-    simge: Landmark,
-    aciklama: "6 numaralı sandık · muhtar adayları",
-    secimAdi: "Yeşiltepe Mahallesi Muhtarlık Seçimi",
+    anahtar: "okul",
+    ad: "Öğrenci temsilciliği",
+    aciklama: "Bölüm bölüm sandık · her bölüme ayrı temsilci",
+    secimAdi: "Mühendislik Fakültesi Öğrenci Temsilciliği",
+    sureSaat: 48,
+    sandiklar: [sandik("Bilgisayar Müh.", 120, [1, 2]), sandik("Elektrik-Elektronik Müh.", 110, [3, 4])],
+    pusulalar: [
+      pusula("Fakülte temsilcisi", "aday", ["Elif Şahin", "Burak Aydın", "Selin Koç"]),
+      pusula("Bilgisayar Müh. bölüm temsilcisi", "aday", ["Ahmet Polat", "Ece Kurt"], [0]),
+      pusula("Elektrik-Elektronik Müh. bölüm temsilcisi", "aday", ["Mert Doğan", "İrem Aksoy"], [1]),
+    ],
+  },
+  {
+    anahtar: "genel",
+    ad: "Genel seçim",
+    aciklama: "Çevre çevre sandık · ortak + çevreye özel pusulalar",
+    secimAdi: "Genel Seçim",
     sureSaat: 10,
     sandiklar: [
-      sandik("1001 numaralı sandık", 300, [1, 2]),
-      sandik("1002 numaralı sandık", 300, [3, 4]),
-      sandik("1003 numaralı sandık", 280, [5, 6]),
-      sandik("1004 numaralı sandık", 260, [7, 8]),
-      sandik("1005 numaralı sandık", 240, [9, 10]),
-      sandik("1006 numaralı sandık", 220, [11, 12]),
+      sandik("Ankara 1 · 1001 numaralı sandık", 300, [1, 2]),
+      sandik("Ankara 1 · 1002 numaralı sandık", 280, [3, 4]),
+      sandik("İzmir 1 · 2001 numaralı sandık", 300, [5, 6]),
+      sandik("İzmir 1 · 2002 numaralı sandık", 260, [7, 8]),
+      sandik("İstanbul 1 · 3001 numaralı sandık", 300, [9, 10]),
+      sandik("İstanbul 1 · 3002 numaralı sandık", 290, [11, 12]),
     ],
-    pusulalar: [pusula("Mahalle muhtarı", "aday", ["Kemal Arslan", "Fatma Yıldırım", "Osman Çetin"])],
+    pusulalar: [
+      pusula("Cumhurbaşkanlığı", "aday", ["Aday A", "Aday B", "Aday C"]),
+      pusula("Milletvekili – Ankara 1", "aday", ["Mavi Parti", "Yeşil Parti", "Turuncu Parti"], [0, 1]),
+      pusula("Milletvekili – İzmir 1", "aday", ["Mavi Parti", "Yeşil Parti", "Turuncu Parti"], [2, 3]),
+      pusula("Milletvekili – İstanbul 1", "aday", ["Mavi Parti", "Yeşil Parti", "Turuncu Parti"], [4, 5]),
+    ],
   },
 ];

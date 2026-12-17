@@ -6983,3 +6983,42 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
 /* Şablon kartı: içerik her zaman üstten başlar. Açıklaması tek satır olan kartta başlık aşağı kaymasın
    (aynı sıradaki kartlar eşit yükseklikte; boşluk satırlar arasına dağılmasın) */
 .sablon-karti { align-content: start; }
+
+/* HIZLI BAŞLANGIÇ · şablon listesi (Seçim oluştur ve Sandıklı seçim kur): kartlar yerine tek liste;
+   sağda seçince oluşacak yapı (bölge/sandık ve pusula sayısı), seçili satırda solda siyah çizgi */
+.sablon-listesi {
+  margin: 0; padding: 0; list-style: none; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--metin) 12%, transparent); border-radius: 14px;
+  background: var(--yuzey);
+}
+.sablon-listesi li + li { border-top: 1px solid color-mix(in srgb, var(--metin) 8%, transparent); }
+.sablon-satiri {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; gap: 20px;
+  width: 100%; padding: 15px 20px 15px 22px; border: 0; border-radius: 0; background: transparent;
+  font: inherit; color: var(--metin); text-align: left; cursor: pointer; transition: background-color 0.2s ease;
+}
+.sablon-satiri::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--metin);
+  transform: scaleY(0); transition: transform 0.25s var(--akis);
+}
+.sablon-satiri.secili::before { transform: scaleY(1); }
+.sablon-satiri:hover:not(:disabled) { background: color-mix(in srgb, var(--metin) 3%, transparent); }
+.sablon-satiri:disabled { opacity: 0.5; cursor: default; }
+.sablon-metin { display: grid; gap: 2px; min-width: 0; }
+.sablon-satiri .sablon-ad { font-size: 1rem; font-weight: 700; }
+.sablon-satiri .sablon-aciklama { font-size: 0.85rem; color: var(--metin-soluk); }
+.sablon-yapi { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.sablon-kutular { display: flex; gap: 4px; }
+.sablon-kutular i { width: 12px; height: 12px; border: 1.5px solid color-mix(in srgb, var(--metin) 32%, transparent); border-radius: 3px; transition: border-color 0.2s; }
+.sablon-satiri.secili .sablon-kutular i { border-color: var(--metin); }
+.sablon-yapi-metin { min-width: 9.5em; font-size: 0.82rem; color: var(--metin-soluk); font-variant-numeric: tabular-nums; }
+.sablon-isaret { display: grid; place-items: center; width: 20px; height: 20px; color: var(--metin); }
+.sablon-isaret .ikon { width: 18px; height: 18px; }
+.sablon-ok { color: var(--metin-soluk); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.25s var(--akis); }
+.sablon-satiri:hover:not(:disabled) .sablon-ok { opacity: 1; transform: none; }
+@media (max-width: 600px) {
+  .sablon-satiri { grid-template-columns: minmax(0, 1fr) 20px; gap: 8px 12px; padding: 13px 16px 13px 18px; }
+  .sablon-yapi { grid-column: 1; grid-row: 2; }
+  .sablon-isaret { grid-column: 2; grid-row: 1 / span 2; }
+  .sablon-yapi-metin { min-width: 0; }
+}
