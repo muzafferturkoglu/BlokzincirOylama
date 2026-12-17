@@ -2,10 +2,10 @@
 // Sandık bölümünün sayfalarında kullanılan küçük parçalar. Görünüş, sitenin geri kalanıyla aynı
 // sınıfları kullanır (durum satırı, tablo, kazanan kartı), böylece bölüm ayrı ama tanıdık durur.
 
-import { Check, X } from "lucide-react";
-import { ASAMA_ADLARI } from "../veri/sandik.js";
+import { Check, Image as ResimSimgesi, Minus, X } from "lucide-react";
+import { ASAMA_ADLARI, BOS_OZET, sonGirisler } from "../veri/sandik.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
-import { MetaMaskKur } from "./Ortak.jsx";
+import { Adres, MetaMaskKur } from "./Ortak.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 /** Aşamaya göre tek satırlık durum: renkli nokta + kısa açıklama (+ isteğe bağlı düğme). */
@@ -29,13 +29,22 @@ export function SandikAsamaSatiri({ secim, eylem }) {
   );
 }
 
-/** Bir sandığın bir pusuladaki tutanak durumu: kesin / uyuşmazlık / x/eşik onay / bekliyor. */
-export function TutanakDurumu({ tutanak, esik }) {
+/**
+ * Bir sandığın bir pusuladaki tutanak durumu: kesin / uyuşmazlık / x/eşik onay / bekliyor.
+ * Sayım süresi dolmuşsa (asama "bitti") kesinleşmeyen tutanak artık hiç kesinleşemez: "Kesinleşmedi".
+ */
+export function TutanakDurumu({ tutanak, esik, asama }) {
   if (!tutanak) return <span className="soluk">—</span>;
   if (tutanak.kesin)
     return (
       <span className="sayim-durum ayni">
         <Check className="ikon" aria-hidden="true" strokeWidth={3} /> Kesinleşti
+      </span>
+    );
+  if (asama === "bitti")
+    return (
+      <span className="sandik-kesinlesmedi" title="Sayım süresi doldu; bu tutanak sonuca dahil edilmedi">
+        <Minus className="ikon" aria-hidden="true" strokeWidth={3} /> Kesinleşmedi
       </span>
     );
   if (tutanak.uyusmazlik)
@@ -70,7 +79,12 @@ const yuzde = (pay, payda) => (payda ? ((pay / payda) * 100).toLocaleString("tr-
 
 /** Pusulanın (kesinleşen tutanaklardan toplanan) sonucu: kazanan kartı + sıralama. */
 export function SandikSonucu({ pusula, ara }) {
-  if (pusula.gecerli === 0) return <p className="soluk" style={{ margin: 0 }}>Henüz kesinleşen tutanak yok.</p>;
+  if (pusula.gecerli === 0)
+    return (
+      <p className="soluk" style={{ margin: 0 }}>
+        {ara ? "Henüz kesinleşen tutanak yok." : "Kesinleşen tutanak olmadığı için bu pusulada sonuç çıkmadı."}
+      </p>
+    );
   const referandum = pusula.tur === "referandum";
   const sirali = pusula.secenekler.map((ad, i) => ({ ad, oy: pusula.sonuclar[i] })).sort((a, b) => b.oy - a.oy);
   const enYuksek = sirali[0].oy;
@@ -167,4 +181,58 @@ export function CuzdanGerekli({ amac = "Bu işlem" }) {
       </DurumSatiri>
     );
   return null;
+}
+
+/**
+ * Kurul üyelerinin bir sandık/pusula için girdiği sayılar (her üyenin SON girişi).
+ * Üyelerin birbirinden farklı yazdığı sayılar kırmızı görünür: uyuşmazlığın nerede olduğu anlaşılır.
+ * Tutanak kesinleştiyse, kesin tutanakla aynı sayıları girenler "onayladı" diye işaretlenir.
+ */
+export function KurulGirisleri({ girisler = [], pusula, kesinOzet, adres, baslik = "Kurul girişleri" }) {
+  const son = sonGirisler(girisler);
+  if (son.length === 0) return <p className="soluk kucuk tutanak-girisler-bos">Bu tutanağa henüz giriş yapılmadı.</p>;
+  const farkliMi = (secici) => new Set(son.map(secici)).size > 1;
+  const duzeltilen = girisler.length - son.length;
+  return (
+    <div className="tutanak-girisler">
+      {baslik && <div className="tutanak-girisler-baslik">{baslik}</div>}
+      <ul>
+        {son.map((g) => (
+          <li key={g.uye}>
+            <Adres adres={g.uye} />
+            {adres && g.uye.toLowerCase() === adres.toLowerCase() && <span className="sandik-sizin">siz</span>}
+            <span className="tutanak-giris-sayilar">
+              {g.oylar.map((o, i) => (
+                <span key={i} title={pusula.secenekler[i]} className={farkliMi((x) => x.oylar[i]) ? "farkli" : ""}>
+                  {sayi(o)}
+                </span>
+              ))}
+              <span className={farkliMi((x) => x.gecersiz) ? "farkli" : "soluk"} title="Geçersiz oy">
+                {sayi(g.gecersiz)} geç.
+              </span>
+            </span>
+            {g.belgeOzeti && g.belgeOzeti !== BOS_OZET && (
+              <span
+                className={`tutanak-foto${farkliMi((x) => x.belgeOzeti) ? " farkli" : ""}`}
+                title={`Tutanak fotoğrafının parmak izi: ${g.belgeOzeti}`}
+              >
+                <ResimSimgesi className="ikon" aria-hidden="true" /> fotoğraf
+              </span>
+            )}
+            {kesinOzet && g.ozet.toLowerCase() === kesinOzet.toLowerCase() && (
+              <span className="tutanak-onay" title="Kesinleşen tutanakla aynı sayıları girdi">
+                <Check className="ikon" aria-hidden="true" strokeWidth={3} /> onayladı
+              </span>
+            )}
+            <time className="soluk">{tarihSaat(g.zaman)}</time>
+          </li>
+        ))}
+      </ul>
+      {duzeltilen > 0 && (
+        <p className="soluk kucuk tutanak-duzeltme">
+          {duzeltilen} giriş sonradan düzeltildi; yalnızca her üyenin son girişi geçerlidir.
+        </p>
+      )}
+    </div>
+  );
 }

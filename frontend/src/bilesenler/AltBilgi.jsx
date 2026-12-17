@@ -56,7 +56,7 @@ export default function AltBilgi() {
         </div>
       </div>
       <div className="kapsayici alt-bilgi-alt etiket-mono">
-        <span>Bitirme projesi · sürüm 0.1.0</span>
+        <span>Bitirme projesi · sürüm 0.4.0</span>
         <span>Açık kaynak kütüphanelerle yapıldı · ücretli hizmet kullanılmaz</span>
       </div>
     </footer>

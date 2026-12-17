@@ -1,19 +1,33 @@
-// SANDIK · SEÇİM SAYFASI: aşama, temel sayılar, sandık sandık tutanaklar, sonuçlar ve
-// "Tutanak fotoğrafını doğrula" (fotoğrafın parmak izi zincirdekiyle karşılaştırılır).
+// SANDIK · SEÇİM SAYFASI: aşama, temel sayılar, sandık sandık tutanaklar (kimin ne girdiği herkese
+// açık), sonuçlar, "Sayımı kendin yap", "Tutanak fotoğrafını doğrula" ve büyük ekran.
 
-import { ArrowRight, Check, ImageUp, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Check, ChevronDown, ImageUp, Maximize2, X } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
-import { sandikliSecimGetir, tutanakSayilari, dosyaOzeti, BOS_OZET } from "../veri/sandik.js";
+import { sandikliSecimGetir, secimTutanakNotlari, sonGirisler, tutanakSayilari, dosyaOzeti, BOS_OZET } from "../veri/sandik.js";
 import { useVeri } from "../veri/useVeri.js";
 import { Adres, HataKutusu, Yukleniyor } from "../bilesenler/Ortak.jsx";
-import { SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
+import { KurulGirisleri, SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
+import SandikSayimi from "../bilesenler/SandikSayimi.jsx";
+import SandikBuyukEkran from "../bilesenler/SandikBuyukEkran.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
-function TutanakTablosu({ secim, pusula }) {
+/**
+ * Bir pusulanın sandık sandık tutanakları. Her satır açılınca kurul üyelerinin girdiği sayılar,
+ * saatleri ve kimlerin onayladığı görünür (herkes görebilir: şeffaflık).
+ */
+function TutanakTablosu({ secim, pusula, notlar }) {
+  const [acik, setAcik] = useState(() => new Set());
   const sandikAdi = Object.fromEntries(secim.sandiklar.map((s) => [s.id, s]));
+  const degistir = (sid) =>
+    setAcik((a) => {
+      const yeni = new Set(a);
+      if (yeni.has(sid)) yeni.delete(sid);
+      else yeni.add(sid);
+      return yeni;
+    });
   return (
-    <table className="sayim-tablosu" style={{ marginTop: 0 }}>
+    <table className="sayim-tablosu tutanak-tablosu" style={{ marginTop: 0 }}>
       <thead>
         <tr>
           <th>Sandık</th>
@@ -21,26 +35,53 @@ function TutanakTablosu({ secim, pusula }) {
           <th className="sayi">Kullanılan oy</th>
           <th className="sayi sandik-ikincil">Geçersiz</th>
           <th className="sayi">Durum</th>
+          <th className="sayi">Girişler</th>
         </tr>
       </thead>
-      <tbody>
-        {pusula.gecerliSandiklar.map((sid) => {
-          const s = sandikAdi[sid];
-          const t = pusula.tutanaklar[sid];
-          const kullanilan = t?.kesin ? t.oylar.reduce((a, b) => a + b, 0) + t.gecersiz : null;
-          return (
-            <tr key={sid}>
+      {pusula.gecerliSandiklar.map((sid) => {
+        const s = sandikAdi[sid];
+        const t = pusula.tutanaklar[sid];
+        const kullanilan = t?.kesin ? t.oylar.reduce((a, b) => a + b, 0) + t.gecersiz : null;
+        const girisler = notlar?.[`${pusula.id}-${sid}`] ?? [];
+        const uyeSayisi = sonGirisler(girisler).length;
+        const acikMi = acik.has(sid);
+        return (
+          <tbody key={sid}>
+            <tr>
               <td className="sayim-ad">{s?.ad}</td>
               <td className="sayi soluk sandik-ikincil">{sayi(s?.kayitliSecmen ?? 0)}</td>
               <td className="sayi sayim-sayi">{kullanilan == null ? "—" : sayi(kullanilan)}</td>
               <td className="sayi soluk sandik-ikincil">{t?.kesin ? sayi(t.gecersiz) : "—"}</td>
               <td className="sayi">
-                <TutanakDurumu tutanak={t} esik={secim.onayEsigi} />
+                <TutanakDurumu tutanak={t} esik={secim.onayEsigi} asama={secim.asama} />
+              </td>
+              <td className="sayi">
+                {uyeSayisi > 0 ? (
+                  <button
+                    type="button"
+                    className={`tutanak-ac${acikMi ? " acik" : ""}`}
+                    aria-expanded={acikMi}
+                    onClick={() => degistir(sid)}
+                    title="Kurul üyelerinin girdiği sayıları göster"
+                  >
+                    {uyeSayisi}/{s?.kurul.length ?? 0} üye
+                    <ChevronDown className="ikon" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="soluk">{notlar ? "—" : "…"}</span>
+                )}
               </td>
             </tr>
-          );
-        })}
-      </tbody>
+            {acikMi && (
+              <tr className="tutanak-ayrinti">
+                <td colSpan={6}>
+                  <KurulGirisleri girisler={girisler} pusula={pusula} kesinOzet={t?.ozet} baslik={null} />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        );
+      })}
     </table>
   );
 }
@@ -104,26 +145,42 @@ function FotografDogrula({ secim }) {
 
 export default function SandikSecim() {
   const { secimId } = useParams();
-  const { veri: secim, hata } = useVeri(() => sandikliSecimGetir(Number(secimId)), [secimId], 8000);
+  const { veri: secim, hata, yukleniyor } = useVeri(() => sandikliSecimGetir(Number(secimId)), [secimId], 8000);
+  // Tutanak girişleri (kim, ne zaman, hangi sayılar): seçim okununca ve sonra 8 saniyede bir
+  const { veri: notlar } = useVeri(
+    () => (secim ? secimTutanakNotlari(secim) : Promise.resolve(null)),
+    [secimId, Boolean(secim)],
+    8000,
+  );
+  const [buyukEkran, setBuyukEkran] = useState(false);
+  const buyukEkraniKapat = useCallback(() => setBuyukEkran(false), []);
 
   if (hata) return <HataKutusu>{hata.message}</HataKutusu>;
-  if (secim === undefined || (secim === null && !hata && secim !== null)) return <Yukleniyor />;
-  if (!secim) return secim === null ? <p className="soluk">Böyle bir sandıklı seçim yok.</p> : <Yukleniyor />;
+  if (!secim) return yukleniyor ? <Yukleniyor /> : <p className="soluk">Böyle bir sandıklı seçim yok.</p>;
 
   const t = tutanakSayilari(secim);
   const sayimdaMi = secim.asama === "sayim";
+  const bitti = secim.asama === "bitti";
   return (
     <>
       <div className="sayfa-basligi sandik-baslik">
-        <Link to="/sandik" className="sandik-geri">
-          ← Sandıklı seçimler
-        </Link>
+        <div className="sandik-baslik-ust">
+          <Link to="/sandik" className="sandik-geri">
+            ← Sandıklı seçimler
+          </Link>
+          {secim.asama !== "iptal" && (
+            <button type="button" className="afis-dugmesi" onClick={() => setBuyukEkran(true)}>
+              <Maximize2 className="ikon" aria-hidden="true" /> Büyük ekran
+            </button>
+          )}
+        </div>
         <h1>{secim.ad}</h1>
         <p className="sandik-zamanlar">
           Oylama {tarihSaat(secim.baslangic)} → {tarihSaat(secim.bitis)} · sayım bitişi {tarihSaat(secim.sayimBitis)} ·
           onay eşiği {secim.onayEsigi} üye · yönetici <Adres adres={secim.yonetici} />
         </p>
       </div>
+      {buyukEkran && <SandikBuyukEkran secim={secim} kapat={buyukEkraniKapat} />}
 
       <SandikAsamaSatiri
         secim={secim}
@@ -149,38 +206,58 @@ export default function SandikSecim() {
             <span className="sonuc-kpi-birim"> / {t.toplam}</span>
             <span className="ozet-baglam">pusula × sandık</span>
           </div>
-          <div className={t.uyusmazlik ? "sandik-kpi-uyari" : ""}>
-            <small>Uyuşmazlık</small>
-            <span className="sonuc-kpi-deger">{t.uyusmazlik}</span>
-            <span className="ozet-baglam">{t.uyusmazlik ? "Kurul üyeleri farklı sayı girdi" : "Yok"}</span>
-          </div>
+          {bitti ? (
+            <div className={t.kesinlesmedi ? "sandik-kpi-uyari" : ""}>
+              <small>Kesinleşmeyen</small>
+              <span className="sonuc-kpi-deger">{t.kesinlesmedi}</span>
+              <span className="ozet-baglam">{t.kesinlesmedi ? "Sayım süresi doldu; sonuca dahil değil" : "Hepsi kesinleşti"}</span>
+            </div>
+          ) : (
+            <div className={t.uyusmazlik ? "sandik-kpi-uyari" : ""}>
+              <small>Uyuşmazlık</small>
+              <span className="sonuc-kpi-deger">{t.uyusmazlik}</span>
+              <span className="ozet-baglam">{t.uyusmazlik ? "Kurul üyeleri farklı sayı girdi" : "Yok"}</span>
+            </div>
+          )}
         </div>
       </section>
 
-      {secim.pusulalar.map((p) => (
-        <section className="bolum sandik-pusula-bolumu" key={p.id}>
-          <div className="bolum-basligi">
-            <h2>{p.baslik}</h2>
-            <span className="soluk kucuk">
-              {p.kesinSandik} / {p.gecerliSandiklar.length} sandığın tutanağı kesin
-            </span>
-          </div>
-          <div className="kart sayim-kart">
-            <TutanakTablosu secim={secim} pusula={p} />
-          </div>
-          {(secim.asama === "bitti" || (secim.asama === "sayim" && p.kesinSandik > 0)) && (
-            <div className="kart sandik-sonuc-karti">
-              <div className="sandik-sonuc-baslik">
-                {secim.asama === "bitti" && p.kesinSandik === p.gecerliSandiklar.length
-                  ? "Kesin sonuç"
-                  : `Ara sonuç · yalnızca kesinleşen ${p.kesinSandik} sandık`}
-                {p.gecersiz > 0 && <span className="soluk"> · {sayi(p.gecersiz)} geçersiz oy</span>}
-              </div>
-              <SandikSonucu pusula={p} ara={secim.asama === "sayim"} />
+      {secim.pusulalar.map((p) => {
+        const eksik = p.gecerliSandiklar.length - p.kesinSandik;
+        return (
+          <section className="bolum sandik-pusula-bolumu" key={p.id}>
+            <div className="bolum-basligi">
+              <h2>{p.baslik}</h2>
+              <span className="soluk kucuk">
+                {p.kesinSandik} / {p.gecerliSandiklar.length} sandığın tutanağı kesin
+              </span>
             </div>
-          )}
-        </section>
-      ))}
+            <div className="kart sayim-kart">
+              <TutanakTablosu secim={secim} pusula={p} notlar={notlar} />
+              {bitti && eksik > 0 && (
+                <p className="seffaf-not sandik-eksik-not">
+                  Sayım süresi doldu. Tutanağı kesinleşmeyen {eksik} sandık sonuca dahil edilmedi.
+                </p>
+              )}
+            </div>
+            {(bitti || (sayimdaMi && p.kesinSandik > 0)) && (
+              <div className="kart sandik-sonuc-karti">
+                <div className="sandik-sonuc-baslik">
+                  {bitti
+                    ? p.kesinSandik === 0
+                      ? "Sonuç"
+                      : `Kesin sonuç${eksik > 0 ? ` · kesinleşmeyen ${eksik} sandık dahil değil` : ""}`
+                    : `Ara sonuç · kesinleşen ${p.kesinSandik} / ${p.gecerliSandiklar.length} sandık`}
+                  {p.gecersiz > 0 && <span className="soluk"> · {sayi(p.gecersiz)} geçersiz oy</span>}
+                </div>
+                <SandikSonucu pusula={p} ara={sayimdaMi} />
+              </div>
+            )}
+          </section>
+        );
+      })}
+
+      {(sayimdaMi || bitti) && <SandikSayimi secim={secim} />}
 
       <section className="bolum">
         <div className="bolum-basligi">

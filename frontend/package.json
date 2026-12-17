@@ -1,6 +1,6 @@
 {
   "name": "blokzincir-oylama-arayuz",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Oylama platformunun web arayüzü",
   "private": true,
   "type": "module",

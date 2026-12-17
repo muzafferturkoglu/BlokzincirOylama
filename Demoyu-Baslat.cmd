@@ -2,7 +2,8 @@
 rem ===========================================================================
 rem  AcikSandik - Demoyu tek tikla baslat
 rem  1) Demo blokzincirini kendi penceresinde baslatir
-rem  2) Zincir hazir olunca ornek secimleri kurar, oylamayi baslatir, ornek oylari verir
+rem  2) Zincir hazir olunca ornek secimleri kurar, oylamayi baslatir, ornek oylari verir;
+rem     Sandik bolumu icin sandikli ornek secimleri ve tutanaklari kurar
 rem  3) Web sitesini kendi penceresinde baslatir
 rem  4) Tarayicida siteyi acar
 rem  Kapatmak icin: acilan "Demo zinciri" ve "Web sitesi" pencerelerini kapatin.
@@ -37,6 +38,8 @@ pushd "%~dp0blockchain"
 call npm.cmd run --silent demo:kur
 call npm.cmd run --silent demo:baslat
 call npm.cmd run --silent demo:ornek-oylar
+echo        Sandikli ornek secimler kuruluyor (yaklasik yarim dakika)...
+call npm.cmd run --silent demo:sandik
 call npm.cmd run --silent demo:sayac
 popd
 echo.

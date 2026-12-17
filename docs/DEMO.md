@@ -15,6 +15,17 @@ Kapalı zarflı seçimde oylama sürerken seçimler zarftadır (zarf açılınca
 
 Aday ve parti adları hayalidir.
 
+### Sandık bölümü (sandık tutanağı yöntemi)
+
+Menüdeki **Sandık** bölümü ayrı bir sözleşmeyle (`SandikPlatformu`) çalışır: seçmenler sandığa kâğıtla oy atar, oylama bitince her sandığın kurulu sayımı zincire **tutanak** olarak yazar. Tutanak, kurulun 2 üyesi birebir aynı sayıları girince kesinleşir.
+
+| Seçim | Durum | Sandıklar (kurul) | Pusulalar |
+|---|---|---|---|
+| **Okul Temsilciliği Seçimi** | Sayım sürüyor (2 gün) | **9-A** (#1–#3): kesin, kâğıt tutanağın fotoğraf parmak izi zincirde · **9-B** (#4–#6): kesin, bir üye önce yanlış girip düzeltti · **10-A** (#7–#9): **uyuşmazlık**, #7 ile #8 farklı sayı girdi | Okul temsilcisi (tüm sandıklar) · Sınıf başkanı – 9-A |
+| **Apartman Yönetim Kurulu (Sandıklı)** | Kâğıtla oylama sürüyor (1 gün) | Apartman toplantı salonu (#1, #2) | Apartman yöneticisi · "Asansör yenilensin mi?" |
+
+10-A kurulunun üçüncü üyesi **#9** (MetaMask'teki demo hesabı): sunumda doğru sayıları girip uyuşmazlığı çözer. `demo:sandik` ayrıca `blockchain/demo-cikti/` klasörüne iki örnek tutanak görseli yazar: `tutanak-9A.svg` (zincirdeki parmak iziyle eşleşir) ve `tutanak-9A-degistirilmis.svg` (bir sayısı değiştirilmiş, eşleşmez).
+
 ### Hesaplar ve rolleri
 
 Demo ağı açılırken 20 test hesabını (`Account #0` … `#19`) ve özel anahtarlarını listeler. Bu hesaplar **yalnızca deneme ağında** geçerlidir ve herkesçe bilinir; gerçek ağda asla kullanılmamalıdır.
@@ -28,6 +39,7 @@ Demo ağı açılırken 20 test hesabını (`Account #0` … `#19`) ve özel ana
 | #10 – #13 | Ankara 1 seçmenleri |
 | #14 – #16 | İzmir 1 seçmenleri |
 | #17 – #19 | İstanbul 1 seçmenleri |
+| #1 – #9 | Ayrıca Sandık bölümündeki okul seçiminde sandık kurulu üyeleri (9-A: #1–#3 · 9-B: #4–#6 · 10-A: #7–#9) |
 
 `demo:ornek-oylar` komutu her bölgenin **son seçmenini** (#9, #13, #16, #19) bilerek oy vermeden bırakır; sunumda bu seçmenlerle canlı oy verilir.
 
@@ -36,7 +48,7 @@ Demo ağı açılırken 20 test hesabını (`Account #0` … `#19`) ve özel ana
 Proje klasöründeki **`Demoyu-Baslat.cmd`** dosyasına çift tıklayın. Dosya sırayla:
 
 1. Demo zincirini kendi penceresinde başlatır,
-2. Örnek seçimleri kurar, oylamayı başlatır ve örnek oyları verir,
+2. Örnek seçimleri kurar, oylamayı başlatır ve örnek oyları verir; Sandık bölümünün örnek seçimlerini ve tutanaklarını kurar (yaklaşık yarım dakika),
 3. Web sitesini kendi penceresinde başlatır,
 4. Tarayıcıda **http://localhost:5173** adresini açar.
 
@@ -77,6 +89,7 @@ Kurulumdan sonra seçimler **Hazırlık** aşamasındadır ve 10 dakika sonra ba
 | `npm run demo:sonraki-asama` | Saati, **herhangi bir** seçimin (siteden kurulanlar dahil) en yakın başlangıç/bitiş anına ileri sarar |
 | `npm run demo:cift-kayit` | Görevlinin bir seçmeni iki bölgeye kaydetmeye çalıştığı örnek seçim kurar; sözleşme ikinci kaydı reddeder (`SecmenBaskaBolgedeKayitli`, tehdit modeli T-14) |
 | `npm run demo:zarflari-ac` | Gizli seçimde örnek zarfları açar (oylama bittikten sonra); sonuncusunu canlı açmak için kapalı bırakır. Açma kodları yalnızca `blockchain/demo-cikti/zarflar.json` dosyasındadır |
+| `npm run demo:sandik` | Sandık bölümünü kurar: `SandikPlatformu` sözleşmesi, örnek okul ve apartman seçimleri, tutanaklar ve örnek tutanak görselleri. Saati ileri sarmaz; okul seçiminin birkaç saniyelik oylamasının bitmesini bekler (`Demoyu-Baslat.cmd` bunu kendisi yapar) |
 | `npm run demo:sayac` | Demo hesaplarının işlem sayacını MetaMask'in hatırladığından büyük bir değere çıkarır ("nonce" hatasını önler; `Demoyu-Baslat.cmd` bunu kendisi yapar) |
 
 Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv](ornek-secmen-listesi.csv) (#10–#13 hesapları).
@@ -89,6 +102,12 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 4. Web sitesinden kalan seçmenlerle (#9, #13, #16, #19) canlı oy verilir.
 5. `demo:bitir` → açık oylu seçimlerin sonuçları açıklanır; sonuç sayfası ilk açılışta kazanan anonsunu oynatır. Gizli seçim **"Zarflar açılıyor"** aşamasına geçer.
 6. *(Kapalı zarf)* Oylama sırasında #9 hesabıyla kulüp seçiminde **zarf atın** (makbuzda açma kodu ve QR çıkar). `demo:bitir`'den sonra aynı hesapla "Oy ver" sayfasında **"Zarfı aç"** deyin; `demo:zarflari-ac` diğer zarfları açar. `demo:sonraki-asama` açma süresini bitirir, kesin sonuç ve anons görünür.
+7. *(Sandık bölümü)* Menü → **Sandık** → Okul Temsilciliği Seçimi:
+   - Tutanak tablosunda bir satırın **"üye"** düğmesine basın: kurul üyelerinin girdiği sayılar ve saatler herkese açık. 9-B'de düzeltilen giriş, 10-A'da farklı yazılan sayılar kırmızı görünür.
+   - #9 hesabıyla **"Tutanak gir"** → 10-A, okul temsilcisi: **10 · 14 · 6**, geçersiz **2** → tutanak kesinleşir, sonuç güncellenir. (Cüzdanım sayfası da #9'a "Girmeniz gereken tutanak var" uyarısı gösterir.)
+   - **Sayımı kendin yap**: tarayıcı bütün tutanak girişlerini okuyup sonucu kendisi hesaplar.
+   - **Tutanak fotoğrafını doğrula**: önce `tutanak-9A.svg` (eşleşir), sonra `tutanak-9A-degistirilmis.svg` (eşleşmez).
+   - **Büyük ekran**: kesinleşen sandık sayısı ve sandıkların durumu.
 
 ### Sitede gösterilecek yerler
 
@@ -105,6 +124,11 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 | Liste doğrulaması, çift kayıt kontrolü, oyların zaman içindeki birikimi, kayıt notları | Seçim → Şeffaflık paneli |
 | Adım adım kontroller ve canlı onay sayısı; kapalı zarf işlem kodu girilirse zarfın açılıp açılmadığı | Oyumu doğrula |
 | Verilen oylar, açılmayı bekleyen zarflar, makbuzlar ve **Bağlantıyı kes** | Cüzdan rozeti → Cüzdanım |
+| **Sandık tutanağı yöntemi:** kesinleşen / uyuşmazlık / kesinleşmedi durumları, herkese açık kurul girişleri, ara ve kesin sonuç | Sandık → seçim |
+| Kurul üyesinin tutanak formu (toplam kontrolü, fotoğraf parmak izi, uyuşmazlıkta farklı sayılar kırmızı) | Sandık → seçim → Tutanak gir |
+| Sandık için **Sayımı kendin yap**, **Tutanak fotoğrafını doğrula**, **Büyük ekran** | Sandık → seçim |
+| Sandıklı seçim kurma (sandıklar, kurul adresleri, onay eşiği, sayım süresi, "Örnekle doldur") | Sandık → Sandıklı seçim kur |
+| Kurul üyesine "Girmeniz gereken tutanak var" uyarısı ve görev listesi | Cüzdanım (#9 ile) |
 
 ### Baştan başlamak
 
@@ -127,6 +151,7 @@ Hayır. Saati ileri sarmak **yalnızca bilgisayardaki deneme ağında** mümkün
 | Bağlantı hatası (`ECONNREFUSED`) | 1. terminalde `npm run demo:dugum` çalışmıyor; başlatın. |
 | Sitede "Demo blokzincirine bağlanılamadı" | 1. terminalde demo ağı çalışmıyor; başlatın ve `npm run demo:kur` çalıştırın. |
 | Sitede "Sözleşme bilgisi bulunamadı" | Henüz `npm run demo:kur` çalıştırılmamış. |
+| Sandık sayfasında "Sandık sözleşmesinin bilgisi bulunamadı" ya da "bu ağda bulunamadı" | `npm run demo:sandik` çalıştırın (Demoyu-Baslat.cmd bunu kendisi yapar). |
 | Site eski aşamayı gösteriyor | Saat ileri sarıldıktan sonra sayfayı yenileyin. |
 | Menünün altında "Blokzincire bağlantı koptu" uyarısı | Demo zinciri kapanmış; `Demoyu-Baslat.cmd` dosyasını yeniden çalıştırın. Bağlantı gelince uyarı kendiliğinden kalkar. |
 | Oy verdikten sonra "İşleminiz gönderildi ama henüz bloğa eklenmedi" | İşlem başarısız değil, yalnızca 60 sn içinde onaylanmadı. Aynı oyu yeniden göndermeyin; "Durumu kontrol et"e basın. |

@@ -16,44 +16,17 @@ import {
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { Adres, HataKutusu, Yukleniyor } from "../bilesenler/Ortak.jsx";
-import { CuzdanGerekli, DurumSatiri, SandikAsamaSatiri, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
+import { CuzdanGerekli, DurumSatiri, KurulGirisleri, SandikAsamaSatiri, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
 
 const kucuk = (a) => (a ?? "").toLowerCase();
 
 /** Kurul üyelerinin bu sandık/pusula için girdiği sayılar (her üyenin son girişi). */
-function Girisler({ pusula, sandikId, adres, yenile }) {
+/** Bu sandık/pusula için kurul üyelerinin girdikleri (8 saniyede bir yenilenir). */
+function Girisler({ pusula, sandikId, adres, yenile, kesinOzet }) {
   const { veri: notlar } = useVeri(() => tutanakNotlari(pusula.id, sandikId), [pusula.id, sandikId, yenile], 8000);
   if (!notlar || notlar.length === 0) return null;
-  const son = new Map();
-  for (const n of notlar) son.set(kucuk(n.uye), n);
-  const girisler = [...son.values()];
-  // Üyelerin birbirinden farklı yazdığı sayılar kırmızı gösterilir: uyuşmazlığın nerede olduğu görülsün
-  const farkliMi = (secici) => new Set(girisler.map(secici)).size > 1;
-  return (
-    <div className="tutanak-girisler">
-      <div className="tutanak-girisler-baslik">Kurul girişleri</div>
-      <ul>
-        {girisler.map((n) => (
-          <li key={n.uye}>
-            <Adres adres={n.uye} />
-            {kucuk(n.uye) === kucuk(adres) && <span className="sandik-sizin">siz</span>}
-            <span className="tutanak-giris-sayilar">
-              {n.oylar.map((o, i) => (
-                <span key={i} title={pusula.secenekler[i]} className={farkliMi((g) => g.oylar[i]) ? "farkli" : ""}>
-                  {sayi(o)}
-                </span>
-              ))}
-              <span className={farkliMi((g) => g.gecersiz) ? "farkli" : "soluk"} title="Geçersiz">
-                {sayi(n.gecersiz)} geç.
-              </span>
-            </span>
-            <time className="soluk">{tarihSaat(n.zaman)}</time>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <KurulGirisleri girisler={notlar} pusula={pusula} adres={adres} kesinOzet={kesinOzet} />;
 }
 
 function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
@@ -68,7 +41,7 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
       <div className="kart tutanak-karti">
         <div className="tutanak-ust">
           <h3>{pusula.baslik}</h3>
-          <TutanakDurumu tutanak={tutanak} esik={secim.onayEsigi} />
+          <TutanakDurumu tutanak={tutanak} esik={secim.onayEsigi} asama={secim.asama} />
         </div>
         <table className="sayim-tablosu tutanak-kesin">
           <tbody>
@@ -88,7 +61,7 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
           <Check className="ikon" aria-hidden="true" /> Bu tutanak {tarihSaat(tutanak.zaman)} tarihinde kesinleşti ve
           sonuca eklendi; artık değiştirilemez.
         </p>
-        <Girisler pusula={pusula} sandikId={sandik.id} adres={adres} yenile={yenile} />
+        <Girisler pusula={pusula} sandikId={sandik.id} adres={adres} yenile={yenile} kesinOzet={tutanak.ozet} />
       </div>
     );
 
@@ -132,7 +105,7 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
     <form className="kart tutanak-karti" onSubmit={gonder} noValidate>
       <div className="tutanak-ust">
         <h3>{pusula.baslik}</h3>
-        <TutanakDurumu tutanak={tutanak} esik={secim.onayEsigi} />
+        <TutanakDurumu tutanak={tutanak} esik={secim.onayEsigi} asama={secim.asama} />
       </div>
       {tutanak?.uyusmazlik && durum?.tur !== "tamam" && (
         <p className="tutanak-uyari tutanak-uyusmazlik">

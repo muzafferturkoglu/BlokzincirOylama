@@ -116,6 +116,7 @@ async function secimOku(sozlesme, secimId, simdi) {
           if (d.kesin) {
             const k = await sozlesme.kesinTutanak(id, sid);
             Object.assign(t, { oylar: k.oylar.map(n), gecersiz: n(k.gecersiz), belgeOzeti: k.belgeOzeti, zaman: n(k.zaman) });
+            t.ozet = tutanakOzeti(t.oylar, t.gecersiz, t.belgeOzeti);
           }
           tutanaklar[sid] = t;
         }),
@@ -149,7 +150,8 @@ async function secimOku(sozlesme, secimId, simdi) {
     sandiklar,
     pusulalar,
     toplamSecmen: sandiklar.reduce((t, b) => t + b.kayitliSecmen, 0),
-    simdi,
+    simdi, // okunduğu andaki zincir saati
+    okunma: Date.now(), // okunduğu andaki bilgisayar saati (geri sayımlar zincir saatini buradan yürütür)
   };
   secim.asama = sandikAsamasi(secim, simdi);
   return secim;
@@ -180,23 +182,124 @@ export async function uyeTutanakOzeti(pusulaId, sandikId, uye) {
   return /^0x0+$/.test(ozet) ? null : ozet;
 }
 
-/** Bir sandığın tutanak notlarını (kim, ne zaman, hangi sayılar) zincirden okur. */
+// ---------------------------------------------------------------------------
+// TUTANAK GİRİŞLERİ (zincirdeki "TutanakGirildi" kayıtları: kim, ne zaman, hangi sayılar)
+// ---------------------------------------------------------------------------
+
+const sirala = (liste) => liste.sort((a, b) => a.blok - b.blok || a.sira - b.sira);
+
+/** Zincir kaydını sade bir nesneye çevirir; blok zamanları aynı okumada bir kez sorulur. */
+async function girisNesnesi(o, saglayici, bloklar) {
+  if (!bloklar.has(o.blockNumber)) bloklar.set(o.blockNumber, saglayici.getBlock(o.blockNumber).then((b) => b.timestamp));
+  return {
+    pusulaId: n(o.args.pusulaId),
+    sandikId: n(o.args.sandikId),
+    uye: o.args.uye,
+    ozet: o.args.ozet,
+    oylar: o.args.oylar.map(n),
+    gecersiz: n(o.args.gecersiz),
+    belgeOzeti: o.args.belgeOzeti,
+    zaman: await bloklar.get(o.blockNumber),
+    blok: o.blockNumber,
+    sira: o.index,
+    islemKodu: o.transactionHash,
+  };
+}
+
+/** Bir sandığın bir pusuladaki tutanak girişleri (zaman sırasıyla). */
 export async function tutanakNotlari(pusulaId, sandikId) {
   const { sozlesme, dagitim, saglayici } = await sandikBaglan();
   const olaylar = await sozlesme.queryFilter(sozlesme.filters.TutanakGirildi(pusulaId, sandikId), dagitim.yuklemeBlogu);
-  return Promise.all(
-    olaylar.map(async (o) => ({
-      uye: o.args.uye,
-      ozet: o.args.ozet,
-      oylar: o.args.oylar.map(n),
-      gecersiz: n(o.args.gecersiz),
-      zaman: (await saglayici.getBlock(o.blockNumber)).timestamp,
-      islemKodu: o.transactionHash,
-    })),
-  );
+  const bloklar = new Map();
+  return sirala(await Promise.all(olaylar.map((o) => girisNesnesi(o, saglayici, bloklar))));
 }
 
-/** Bir seçimin bütün (pusula × sandık) tutanaklarından kaçı kesinleşti, kaçında uyuşmazlık var. */
+/** Bir seçimin bütün tutanak girişleri: { "pusulaId-sandikId": [girişler, zaman sırasıyla] }. */
+export async function secimTutanakNotlari(secim) {
+  const { sozlesme, dagitim, saglayici } = await sandikBaglan();
+  const bloklar = new Map();
+  const gruplar = {};
+  await Promise.all(
+    secim.pusulalar.map(async (p) => {
+      const olaylar = await sozlesme.queryFilter(sozlesme.filters.TutanakGirildi(p.id), dagitim.yuklemeBlogu);
+      for (const g of await Promise.all(olaylar.map((o) => girisNesnesi(o, saglayici, bloklar))))
+        (gruplar[`${g.pusulaId}-${g.sandikId}`] ??= []).push(g);
+    }),
+  );
+  for (const anahtar in gruplar) sirala(gruplar[anahtar]);
+  return gruplar;
+}
+
+/** Her kurul üyesinin SON girişi (üye düzeltme yaptıysa eskisi geçmez). */
+export function sonGirisler(girisler = []) {
+  const son = new Map();
+  for (const g of girisler) son.set(g.uye.toLowerCase(), g);
+  return [...son.values()];
+}
+
+// ---------------------------------------------------------------------------
+// SAYIMI KENDİN YAP (bağımsız doğrulama)
+// ---------------------------------------------------------------------------
+
+/**
+ * Tutanak girişlerinden, sözleşmenin sonucuna HİÇ bakmadan, hangi tutanağın kesinleştiğini ve
+ * sonuçları yeniden hesaplar; sonra sözleşmenin açıkladığıyla karşılaştırır. Sözleşmenin kuralı
+ * aynen uygulanır: her üyenin son girişi geçerlidir; aynı sayıları onay eşiği kadar üye girince
+ * tutanak kesinleşir. Ayrıca her girişin özeti, girilen sayılardan yeniden hesaplanıp kayıttakiyle
+ * karşılaştırılır (sayılarla özet tutmuyorsa kayıt "bozuk" sayılır).
+ * @returns {{ pusulalar: Array, girisSayisi: number, bozukOzet: number, hepsiAyni: boolean }}
+ */
+export function tutanaklariYenidenSay(secim, gruplar) {
+  let girisSayisi = 0;
+  let bozukOzet = 0;
+  const pusulalar = secim.pusulalar.map((p) => {
+    const oylar = p.secenekler.map(() => 0);
+    let gecersiz = 0;
+    let kesinSandik = 0;
+    const sandiklar = {};
+    for (const sid of p.gecerliSandiklar) {
+      const uyeOzeti = new Map();
+      const onay = new Map();
+      let kesin = null;
+      for (const g of gruplar[`${p.id}-${sid}`] ?? []) {
+        girisSayisi += 1;
+        if (tutanakOzeti(g.oylar, g.gecersiz, g.belgeOzeti) !== g.ozet.toLowerCase()) {
+          bozukOzet += 1;
+          continue;
+        }
+        if (kesin) continue; // kesinleşen tutanağa sonradan giriş olamaz (sözleşme reddeder)
+        const uye = g.uye.toLowerCase();
+        const eski = uyeOzeti.get(uye);
+        if (eski) onay.set(eski, onay.get(eski) - 1);
+        uyeOzeti.set(uye, g.ozet);
+        onay.set(g.ozet, (onay.get(g.ozet) ?? 0) + 1);
+        if (onay.get(g.ozet) >= secim.onayEsigi) kesin = g;
+      }
+      sandiklar[sid] = kesin ? { kesin: true, oylar: kesin.oylar, gecersiz: kesin.gecersiz } : { kesin: false };
+      if (kesin) {
+        kesinSandik += 1;
+        kesin.oylar.forEach((x, i) => (oylar[i] += x));
+        gecersiz += kesin.gecersiz;
+      }
+    }
+    const ayni =
+      oylar.every((x, i) => x === p.sonuclar[i]) &&
+      gecersiz === p.gecersiz &&
+      kesinSandik === p.kesinSandik &&
+      p.gecerliSandiklar.every((sid) => sandiklar[sid].kesin === Boolean(p.tutanaklar[sid]?.kesin));
+    return { id: p.id, oylar, gecersiz, kesinSandik, sandiklar, ayni };
+  });
+  return { pusulalar, girisSayisi, bozukOzet, hepsiAyni: bozukOzet === 0 && pusulalar.every((p) => p.ayni) };
+}
+
+// ---------------------------------------------------------------------------
+// ÖZET SAYILAR
+// ---------------------------------------------------------------------------
+
+/**
+ * Bir seçimin bütün (pusula × sandık) tutanakları: kaçı kesinleşti, kaçında uyuşmazlık var,
+ * sayım süresi dolduğu için kaçı hiç kesinleşmedi (sonuca dahil edilmedi).
+ */
 export function tutanakSayilari(secim) {
   let toplam = 0;
   let kesin = 0;
@@ -209,7 +312,63 @@ export function tutanakSayilari(secim) {
       else if (t?.uyusmazlik) uyusmazlik += 1;
     }
   }
-  return { toplam, kesin, uyusmazlik };
+  const kesinlesmedi = secim.asama === "bitti" ? toplam - kesin : 0;
+  return { toplam, kesin, uyusmazlik, kesinlesmedi };
+}
+
+/**
+ * Sandık sandık durum: sandıktaki bütün pusulaların tutanağı kesin mi, uyuşmazlık var mı,
+ * kaç oy kullanılmış (kesin tutanaklardaki en yüksek "oylar + geçersiz"; her seçmen her pusulaya oy atar).
+ */
+export function sandikOzetleri(secim) {
+  return secim.sandiklar.map((sandik) => {
+    const tutanaklar = secim.pusulalar
+      .filter((p) => p.gecerliSandiklar.includes(sandik.id))
+      .map((p) => p.tutanaklar[sandik.id] ?? {});
+    const kesin = tutanaklar.filter((t) => t.kesin);
+    const kullanilan = Math.max(0, ...kesin.map((t) => t.oylar.reduce((a, b) => a + b, 0) + t.gecersiz));
+    return {
+      sandik,
+      pusulaSayisi: tutanaklar.length,
+      kesin: kesin.length,
+      tamam: tutanaklar.length > 0 && kesin.length === tutanaklar.length,
+      uyusmazlik: tutanaklar.some((t) => !t.kesin && t.uyusmazlik),
+      giren: tutanaklar.some((t) => t.girenUye > 0),
+      kullanilan,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// KURUL GÖREVLERİ (Cüzdanım)
+// ---------------------------------------------------------------------------
+
+/**
+ * Bir cüzdanın üyesi olduğu sandık kurulları ve her pusulada ne yapması gerektiği.
+ * bekliyor: sayım sürüyor, tutanak kesinleşmedi ve üye ya hiç girmedi ya da uyuşmazlık var.
+ */
+export async function kurulGorevleri(adres) {
+  const kucuk = adres.toLowerCase();
+  const [secimler, { sozlesme }] = await Promise.all([sandikliSecimleriGetir(), sandikBaglan()]);
+  const gorevler = [];
+  for (const secim of secimler) {
+    if (secim.asama === "iptal") continue;
+    for (const sandik of secim.sandiklar) {
+      if (!sandik.kurul.some((u) => u.toLowerCase() === kucuk)) continue;
+      const pusulalar = await Promise.all(
+        secim.pusulalar
+          .filter((p) => p.gecerliSandiklar.includes(sandik.id))
+          .map(async (p) => {
+            const tutanak = p.tutanaklar[sandik.id] ?? {};
+            const girdi = !/^0x0+$/.test(await sozlesme.uyeTutanakOzeti(p.id, sandik.id, adres));
+            const bekliyor = secim.asama === "sayim" && !tutanak.kesin && (!girdi || tutanak.uyusmazlik);
+            return { pusula: p, tutanak, girdi, bekliyor };
+          }),
+      );
+      gorevler.push({ secim, sandik, pusulalar, bekleyen: pusulalar.filter((x) => x.bekliyor).length });
+    }
+  }
+  return gorevler;
 }
 
 // ---------------------------------------------------------------------------

@@ -9,6 +9,8 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { secimleriGetir, secimOylariniOku, secimZarflariniOku, secmenDurumuGetir } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
 import { Adres, AsamaRozeti, GizliRozet, Yukleniyor, MetaMaskKur } from "../bilesenler/Ortak.jsx";
+import SandikGorevleri, { KurulGorevUyarisi } from "../bilesenler/SandikGorevleri.jsx";
+import { kurulGorevleri } from "../veri/sandik.js";
 import { kisaAdres, sayi, tarihSaat, avatarStili } from "../yardimcilar/bicim.js";
 
 /** Cüzdanın her seçimdeki durumu. Listede olmadığı seçimler atlanır. */
@@ -106,6 +108,14 @@ function SecimSatiri({ satir }) {
 export default function Cuzdanim() {
   const { adres, cuzdanVar, bagla, baglantiyiKes, bekleniyor } = useCuzdan();
   const { veri: satirlar, hata } = useVeri(() => (adres ? cuzdanOzeti(adres) : Promise.resolve(null)), [adres], 0, null, { sahip: adres });
+  // Sandık kurulu görevleri. Sandık bölümü kurulmamışsa okuma hata verir; o zaman görevler boş sayılır.
+  const { veri: gorevler } = useVeri(
+    () => (adres ? kurulGorevleri(adres).catch(() => []) : Promise.resolve(null)),
+    [adres],
+    15000,
+    null,
+    { sahip: adres },
+  );
 
   if (!adres)
     return (
@@ -149,6 +159,8 @@ export default function Cuzdanim() {
         </button>
       </div>
 
+      <KurulGorevUyarisi gorevler={gorevler} />
+
       {hata ? (
         <div className="bilgi-kutusu hata">Bilgiler blokzincirden okunamadı: {hata.message}</div>
       ) : !satirlar ? (
@@ -190,6 +202,8 @@ export default function Cuzdanim() {
           </section>
         </>
       )}
+
+      <SandikGorevleri gorevler={gorevler} />
     </>
   );
 }

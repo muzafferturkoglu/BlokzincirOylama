@@ -6895,3 +6895,71 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
 .menu-kisa { display: none; }
 .menu-baglantilari.kisa-adlar .menu-uzun { display: none; }
 .menu-baglantilari.kisa-adlar .menu-kisa { display: inline; }
+
+/* Sandık · seçim sayfası: başlık satırı, açılır kurul girişleri, "Kesinleşmedi" */
+.sandik-baslik-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.sandik-baslik-ust .sandik-geri { margin-bottom: 0; }
+.sandik-baslik-ust .afis-dugmesi { margin-left: 0; }
+.sandik-kesinlesmedi { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--metin-soluk); }
+.sandik-kesinlesmedi .ikon { width: 14px; height: 14px; }
+.sandik-eksik-not { margin-top: 14px; }
+.tutanak-ac {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--metin) 12%, transparent); border-radius: 999px;
+  background: transparent; font: 600 0.8rem var(--yazi); color: var(--metin); cursor: pointer; white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.tutanak-ac:hover { background: color-mix(in srgb, var(--metin) 5%, transparent); border-color: color-mix(in srgb, var(--metin) 22%, transparent); }
+.tutanak-ac .ikon { width: 14px; height: 14px; transition: transform 0.25s ease; }
+.tutanak-ac.acik .ikon { transform: rotate(180deg); }
+.tutanak-tablosu .tutanak-ayrinti td { padding: 0 0 12px; border-top: 0; }
+.tutanak-ayrinti .tutanak-girisler {
+  margin: 0; padding: 8px 14px; border-top: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--metin) 3.5%, transparent);
+  animation: belir 0.3s var(--akis) both;
+}
+.tutanak-foto, .tutanak-onay { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; }
+.tutanak-foto { color: var(--metin-soluk); }
+.tutanak-foto.farkli { color: var(--hata); }
+.tutanak-onay { color: var(--basari); }
+.tutanak-foto .ikon, .tutanak-onay .ikon { width: 13px; height: 13px; }
+.tutanak-duzeltme { margin: 6px 0 0; }
+.tutanak-girisler-bos { margin: 0; padding: 6px 0; }
+.sayim-okunuyor { margin: 16px 0 0; }
+
+/* Cüzdanım · sandık kurulu görevleri */
+.sandik-gorev-uyari { margin: 0 0 20px; }
+.sandik-gorevleri { margin-top: 56px; }
+.sandik-gorev-secim { vertical-align: top; }
+.sandik-gorev-secim a { display: block; font-weight: 600; color: var(--metin); text-decoration: none; }
+.sandik-gorev-secim a:hover { text-decoration: underline; }
+.sandik-gorev-secim span { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--metin-soluk); }
+.sandik-gorev-not { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--metin-soluk); }
+.sandik-gorev-not.bekliyor { font-weight: 600; color: color-mix(in srgb, var(--amber) 80%, var(--metin)); }
+
+/* Sandık · büyük ekran: sayım şeridi (kesinleşen sandık + sandıkların durumu + QR) */
+.canli-ekran .ce-sandik-serit { justify-self: stretch; justify-content: space-between; gap: 3vw; padding: 2vh 2vw; }
+.ce-serit-sayi { flex: none; }
+.ce-serit-sayi .ce-dev { font-size: calc(var(--ce-dev) * 0.8); }
+.ce-serit-sayi .ce-dev small { font-size: 0.45em; font-weight: 600; color: var(--ce-soluk); letter-spacing: 0; }
+.ce-sandik-listesi { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 1vh 1vw; margin: 0; padding: 0; list-style: none; }
+.ce-sandik-listesi li {
+  display: inline-flex; align-items: baseline; gap: 0.6em; padding: 0.6vh 1vw;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; font-size: 0.95em; color: #fff;
+}
+.ce-sandik-listesi li strong { font-size: 0.85em; font-weight: 700; }
+.ce-sandik-listesi li.kesin strong { color: #4cc27e; }
+.ce-sandik-listesi li.uyusmazlik strong { color: var(--ce-kirmizi); }
+.ce-sandik-listesi li.bekliyor strong, .ce-sandik-listesi li.eksik strong { color: var(--ce-soluk); }
+.ce-sandik-serit .ce-qr-yazi { max-width: 16vw; }
+@media (max-width: 900px) {
+  .canli-ekran .ce-sandik-serit { flex-wrap: wrap; }
+  .ce-sandik-serit .ce-qr-yazi { max-width: none; }
+}
+.ce-sandik-listesi li span { white-space: nowrap; }
+/* Sonuç kartları alanından taşmasın: yer yetmezse ızgara içeriği kadar uzar, ekran kaydırılır (üst üste binmez) */
+.sandik-ekran .ce-sonuclar { min-height: auto; }
+@media (max-width: 900px) {
+  .canli-ekran.sandik-ekran { grid-template-rows: auto auto auto auto !important; }
+  .ce-sandik-serit .ce-sandik-listesi { flex: 1 1 100%; order: 3; }
+}
