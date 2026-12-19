@@ -110,7 +110,7 @@ function useKonumKilidi(kartRef) {
   );
 }
 
-function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, makbuz, oyVerildi, sira, toplam }) {
+function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, makbuz, oyVerildi, durumuYenile, sira, toplam }) {
   const [secilen, setSecilen] = useState(null);
   const [makbuzGorunsun, setMakbuzGorunsun] = useState(false);
   const [onayAsamasi, setOnayAsamasi] = useState(false);
@@ -261,6 +261,9 @@ function PusulaKarti({ pusula, secimId, secimAd, gizli, adres, oyKullanildi, mak
       else {
         konumKilidi.birak();
         setGonderim({ durum: "hata", mesaj: hataMesaji(hata, arayuz) });
+        // Seçmen bu pusulada başka bir sekmeden ya da cihazdan zaten oy vermiş olabilir: durumu zincirden
+        // yeniden oku; öyleyse kart "Oy kullanıldı" görünümüne geçer (reddetme gibi diğer hatalarda bir şey değişmez)
+        durumuYenile?.();
       }
     }
   };
@@ -548,6 +551,14 @@ function OyVerIcerik({ secim }) {
   const bolge = secim.bolgeler.find((b) => b.id === durum.bolgeId);
   const eksikListeler = secim.bolgeler.filter((b) => !b.listeTamam);
   const gecerliPusulalar = secim.pusulalar.filter((p) => p.bolgeler.length === 0 || p.bolgeler.includes(bolge.id));
+  // Seçmenin bölgesinde hiçbir pusula geçerli değilse (yönetici o bölgeye pusula tanımlamamışsa) oy verilecek bir şey yok
+  if (gecerliPusulalar.length === 0)
+    return (
+      <DurumSatiri ton="uyari" baslik="Bölgenizde geçerli pusula yok.">
+        Bu cüzdan {bolge.ad} seçmeni olarak kayıtlı, ama seçimin hiçbir pusulası bu bölgede geçerli değil; oy
+        verilecek bir pusula yok. Pusulaların hangi bölgelerde geçerli olduğunu seçimin yöneticisi belirler.
+      </DurumSatiri>
+    );
   const kullanildiMi = (id) => durum.oyKullandigiPusulalar.includes(id) || Boolean(makbuzlar[id]);
   const kullanilan = gecerliPusulalar.filter((p) => kullanildiMi(p.id)).length;
   // Liste sırası sabit kalır (oy verilince pusula yer değiştirmez); ilk açılışta ilk bekleyen pusula seçilir
@@ -632,6 +643,7 @@ function OyVerIcerik({ secim }) {
             oyKullanildi={durum.oyKullandigiPusulalar.includes(secili.id)}
             makbuz={makbuzlar[secili.id]}
             oyVerildi={oyVerildi}
+            durumuYenile={() => setYenile((y) => y + 1)}
             sira={sirali.findIndex((p) => p.id === secili.id) + 1}
             toplam={sirali.length}
           />

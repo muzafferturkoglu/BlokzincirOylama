@@ -7135,3 +7135,14 @@ input[type="number"]:hover { border-color: var(--metin-soluk); }
   .sandik-tanitim { grid-template-columns: 1fr; gap: var(--b3); }
   .sandik-tanitim-tutanak { transform: none; }
 }
+
+/* ==========================================================================
+   SEÇİM BAŞLIĞINDAKİ ZAMAN ÇİZELGESİ: etiketler aşamaya göre
+   Varsayılan (oylama sürerken) "Başladı · … / Bitiyor · …". Başlamamış seçimde "Başlıyor",
+   bitmiş seçimde (zarf açılırken de) "Bitti"; iptal edilen seçim hiç başlamadığı için
+   yalnızca "Başlangıç / Bitiş" yazar.
+   ========================================================================== */
+.secim-canli .zaman-hazirlik .zaman-etiketler span:first-child::before { content: "Başlıyor · "; }
+.secim-canli :is(.zaman-bitti, .zaman-acilis) .zaman-etiketler span:last-child::before { content: "Bitti · "; }
+.secim-canli .zaman-iptal .zaman-etiketler span:first-child::before { content: "Başlangıç · "; }
+.secim-canli .zaman-iptal .zaman-etiketler span:last-child::before { content: "Bitiş · "; }

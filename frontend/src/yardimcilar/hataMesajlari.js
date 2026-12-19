@@ -64,6 +64,11 @@ export function bilgiHatasi(mesaj) {
   return hata;
 }
 
+/** Hata, kullanıcının işlemi cüzdanda reddetmesinden mi kaynaklanıyor? (4001 / ACTION_REJECTED, iç içe gelse de) */
+export function reddedildiMi(hata) {
+  return hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001 || hata?.error?.code === 4001;
+}
+
 export function hataMesaji(hata, arayuz) {
   // İşlem gönderildi ama süre içinde onaylanmadı: başarısız DEĞİL, durumu belirsiz
   if (hata?.name === "IslemBeklemede")
@@ -75,8 +80,7 @@ export function hataMesaji(hata, arayuz) {
   if (hata?.kullaniciMesaji) return hata.message;
 
   // Kullanıcı cüzdanda "Reddet"e bastı
-  if (hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001)
-    return "İşlemi cüzdanınızda reddettiniz. Hiçbir şey kaydedilmedi.";
+  if (reddedildiMi(hata)) return "İşlemi cüzdanınızda reddettiniz. Hiçbir şey kaydedilmedi.";
 
   // Sözleşme kuralı: hatanın adını bul
   const ad = hata?.revert?.name;

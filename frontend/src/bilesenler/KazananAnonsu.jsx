@@ -78,7 +78,9 @@ export function useAnons(secim) {
       /* hatırlanmaz */
     }
   };
-  return { acik, ac: () => setAcik(true), kapat };
+  // Hiçbir pusulada sayılan oy yoksa anons edilecek bir kazanan da yoktur (anons açılmaz, düğmesi gösterilmez)
+  const sonucVar = secim.pusulalar.some((p) => p.toplamOy > 0);
+  return { acik: acik && sonucVar, ac: () => setAcik(true), kapat, sonucVar };
 }
 
 export default function KazananAnonsu({ secim, kapat }) {

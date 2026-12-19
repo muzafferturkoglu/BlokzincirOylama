@@ -15,7 +15,7 @@ import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { bekleyenIslemVar, islemGonder, makbuzuOku, olaydanNumara } from "../veri/islem.js";
 import { baglan } from "../veri/zincir.js";
 import { kutuBicimi, saniyeye } from "../yardimcilar/zamanKutusu.js";
-import { bilgiHatasi, hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { bilgiHatasi, hataMesaji, reddedildiMi } from "../yardimcilar/hataMesajlari.js";
 import { tarihSaat, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_NO = { aday: 0, referandum: 1 }; // sözleşmedeki PusulaTuru sırası
@@ -118,6 +118,14 @@ export default function SecimOlustur() {
   pusulalar.forEach((p, i) => {
     if (!p.tumBolgeler && p.bolgeler.length === 0) hatalar.push(`${i + 1}. pusula için en az bir bölge seçilmeli.`);
   });
+  // Her bölgede en az bir pusula geçerli olmalı; yoksa o bölgenin seçmenleri oy verecek bir pusula bulamaz
+  if (pusulalar.length > 0)
+    bolgeler.forEach((b, i) => {
+      if (!pusulalar.some((p) => p.tumBolgeler || p.bolgeler.includes(i)))
+        hatalar.push(
+          `“${b.ad.trim() || `${i + 1}. bölge`}” bölgesinde geçerli pusula yok; bu bölgenin seçmenleri oy kullanamaz. Bir pusulayı bu bölgede de geçerli yapın ya da bölgeyi kaldırın.`,
+        );
+    });
 
   // Seçimi kurmak birkaç ayrı işlem gerektirir (sözleşmede her adım ayrı işlev)
   const islemSayisi = 1 + bolgeler.length + bolgeler.filter((b) => b.gorevli.trim()).length + pusulalar.length;
@@ -288,7 +296,12 @@ export default function SecimOlustur() {
       await kurulumuSil(adres); // tamamlandı: hatırlanacak yarım kurulum kalmadı
     } catch (hata) {
       adim({ durum: "hata" });
-      setKurulum((k) => ({ ...k, secimId, secimIslemKodu, hata: hataMesaji(hata, hata.arayuz) }));
+      // Önceki adımlar zincire yazıldıysa "Hiçbir şey kaydedilmedi" demek yanlış olur: yalnızca bu adım yapılmadı
+      const mesaj =
+        sira > 0 && reddedildiMi(hata)
+          ? "Bu adımı cüzdanınızda reddettiniz; bu adım kaydedilmedi. Önceki adımlar zincire kaydedildi; eksik adımları “Kaldığı yerden devam et” ile tamamlayabilirsiniz."
+          : hataMesaji(hata, hata.arayuz);
+      setKurulum((k) => ({ ...k, secimId, secimIslemKodu, hata: mesaj }));
     } finally {
       calisiyor.current = false;
     }

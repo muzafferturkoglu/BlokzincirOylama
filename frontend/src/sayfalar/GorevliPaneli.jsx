@@ -16,7 +16,7 @@ import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { onayBekle } from "../veri/islem.js";
 import { bolgeListesiniOku } from "../veri/kaynak.js";
 import { listeyiAyikla, PARCA } from "../yardimcilar/secmenListesi.js";
-import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { hataMesaji, reddedildiMi } from "../yardimcilar/hataMesajlari.js";
 import YoneticiAyarlari from "../bilesenler/YoneticiAyarlari.jsx";
 import { sayi } from "../yardimcilar/bicim.js";
 
@@ -78,7 +78,14 @@ function ListeYukleyici({ secim, bolge, yenile }) {
       setMetin("");
       yenile();
     } catch (hata) {
-      setYukleme((y) => ({ ...y, hata: hataMesaji(hata, arayuz) }));
+      // İlk işlem (seçmen sayısı) zincire yazıldıktan sonra reddedildiyse "Hiçbir şey kaydedilmedi" yanlış olur
+      setYukleme((y) => ({
+        ...y,
+        hata:
+          y.yapilan > 0 && reddedildiMi(hata)
+            ? "Sıradaki işlemi cüzdanınızda reddettiniz; liste yarım kaldı. Yeni liste başlatıldığı için önceki liste (varsa) geçersiz oldu; bu bölgenin listesi tamamlanmadan seçimde kimse oy kullanamaz."
+            : hataMesaji(hata, arayuz),
+      }));
       yenile();
     }
   };
@@ -194,7 +201,15 @@ function ListeYukleyici({ secim, bolge, yenile }) {
       {yukleme && (
         <div className="bosluk-ust">
           <div className="sayim-ilerleme-ust">
-            <span>{yukleme.bitti ? "Yükleme tamamlandı" : "Cüzdanınızda sıradaki işlemi onaylayın"}</span>
+            <span>
+              {yukleme.bitti
+                ? "Yükleme tamamlandı"
+                : yukleme.hata
+                  ? yukleme.yapilan > 0
+                    ? "Yükleme yarıda kaldı"
+                    : "Yükleme yapılamadı"
+                  : "Cüzdanınızda sıradaki işlemi onaylayın"}
+            </span>
             <span>
               {yukleme.yapilan} / {yukleme.toplam} işlem
             </span>
@@ -317,9 +332,15 @@ export default function GorevliPaneli() {
                 <ShieldCheck className="ikon" aria-hidden="true" />
                 <span>
                   <strong>
-                    {yonetici ? "Bu seçimin yöneticisisiniz." : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} bölgesinin görevlisisiniz.`}
+                    {yonetici
+                      ? "Bu seçimin yöneticisisiniz."
+                      : `${yetkiliBolgeler.map((b) => b.ad).join(", ")} ${yetkiliBolgeler.length > 1 ? "bölgelerinin" : "bölgesinin"} görevlisisiniz.`}
                   </strong>{" "}
-                  {yonetici ? "Bütün bölgelerde yetkilisiniz." : "Bu bölgenin seçmen listesini siz yüklersiniz."}
+                  {yonetici
+                    ? "Bütün bölgelerde yetkilisiniz."
+                    : yetkiliBolgeler.length > 1
+                      ? "Bu bölgelerin seçmen listelerini siz yüklersiniz."
+                      : "Bu bölgenin seçmen listesini siz yüklersiniz."}
                 </span>
               </p>
             )}

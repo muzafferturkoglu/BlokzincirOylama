@@ -47,7 +47,13 @@ function secenekSimgesi(ad, referandum) {
  * Eşitlik varsa kazanan gösterilmez, eşit olanlar yazılır.
  */
 function SonucTablosu({ pusula }) {
-  if (pusula.toplamOy === 0) return <p className="soluk">Bu pusulada oy kullanılmadı.</p>;
+  // Gizli seçimde zarf atılmış ama hiçbiri açılmamışsa "oy kullanılmadı" demek yanlış olur
+  if (pusula.toplamOy === 0)
+    return (
+      <p className="soluk">
+        {pusula.toplamZarf > 0 ? "Bu pusulada hiçbir zarf açılmadı; sayılan oy yok." : "Bu pusulada oy kullanılmadı."}
+      </p>
+    );
   const referandum = pusula.tur === "referandum";
   const sirali = pusula.secenekler
     .map((ad, i) => ({ ad, oy: pusula.sonuclar[i] }))
@@ -232,12 +238,13 @@ function BolgeKirilimi({ secim, pusula }) {
 }
 
 /**
- * Seçim geneli toplam: birden fazla pusulada AYNI ADLA geçen seçeneklerin toplamı.
+ * Seçim geneli toplam: birden fazla ADAY pusulasında AYNI ADLA geçen seçeneklerin toplamı.
  * Ör. üç milletvekili pusulasındaki "Mavi Parti" oylarının toplamı.
+ * Referandumlar katılmaz: farklı soruların "Evet" ya da "Hayır" oylarını toplamanın bir anlamı yoktur.
  */
 function SecimGeneliToplam({ secim }) {
   const toplamlar = new Map(); // seçenek adı → { oy, pusulaSayisi }
-  for (const p of secim.pusulalar) {
+  for (const p of secim.pusulalar.filter((x) => x.tur === "aday")) {
     p.secenekler.forEach((ad, i) => {
       const anahtar = ad.trim();
       const kayit = toplamlar.get(anahtar) ?? { oy: 0, pusulaSayisi: 0 };
@@ -251,7 +258,7 @@ function SecimGeneliToplam({ secim }) {
     <section className="bolum">
       <div className="bolum-basligi">
         <h2>Seçim geneli toplam</h2>
-        <span className="soluk kucuk">Birden fazla pusulada aynı adla yer alan seçenekler</span>
+        <span className="soluk kucuk">Birden fazla aday pusulasında aynı adla yer alan seçenekler</span>
       </div>
       <div className="kart">
         <CubukListesi secenekler={ortaklar.map(([ad]) => ad)} oylar={ortaklar.map(([, v]) => v.oy)} />
@@ -274,7 +281,7 @@ function SonuclarIcerik({ secim }) {
   return (
     <>
       {anons.acik && <KazananAnonsu secim={secim} kapat={anons.kapat} />}
-      {bitti && (
+      {bitti && anons.sonucVar && (
         <button type="button" className="anons-tekrar etiket-mono" onClick={anons.ac}>
           <Star className="ikon" aria-hidden="true" /> Kazanan anonsunu oynat
         </button>

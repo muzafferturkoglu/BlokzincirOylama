@@ -121,7 +121,8 @@ export function GeriSayim({ hedef, etiket }) {
 /** Başlangıç → bitiş çizelgesi; "şimdi" işareti saniye saniye ilerler. */
 export function ZamanCizelgesi({ baslangic, bitis, asama, basEtiket, bitEtiket }) {
   const simdi = useSaniye();
-  const oran = Math.min(1, Math.max(0, (simdi - baslangic) / (bitis - baslangic)));
+  // İptal edilen seçim hiç başlamadı: çubuk dolmaz (saati geçmiş olsa bile)
+  const oran = asama === "iptal" ? 0 : Math.min(1, Math.max(0, (simdi - baslangic) / (bitis - baslangic)));
   const yuzdeMetni = `%${(oran * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}`;
   return (
     <div className={`zaman-cizelgesi zaman-${asama}`}>
@@ -131,7 +132,15 @@ export function ZamanCizelgesi({ baslangic, bitis, asama, basEtiket, bitEtiket }
       </div>
       <div className="zaman-etiketler etiket-mono">
         <span>{basEtiket}</span>
-        <strong>{asama === "hazirlik" ? "Henüz başlamadı" : asama === "oylama" ? `${yuzdeMetni} geçti` : "Tamamlandı"}</strong>
+        <strong>
+          {asama === "hazirlik"
+            ? "Henüz başlamadı"
+            : asama === "oylama"
+              ? `${yuzdeMetni} geçti`
+              : asama === "iptal"
+                ? "İptal edildi"
+                : "Tamamlandı"}
+        </strong>
         <span>{bitEtiket}</span>
       </div>
     </div>

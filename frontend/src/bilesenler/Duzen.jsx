@@ -137,6 +137,9 @@ function useMenuSigdir(menuRef, pathname) {
   }, [menuRef, pathname]);
 }
 
+// Başlığını kendisi koyan sayfalar: seçimin ve sandıklı seçimin sayfaları (numara geçersiz olsa da;
+// o zaman "Seçim bulunamadı" yazarlar). Bunların dışındaki her adres burada "Sayfa bulunamadı" olur.
+const SECIM_SAYFASI = /^\/(secim\/[^/]+(\/(oy-ver|sonuclar|seffaflik|gorevli))?|sandik\/[^/]+(\/tutanak)?)\/?$/;
 const SABIT_BASLIKLAR = { "/": "Seçimler", "/secim/yeni": "Seçim oluştur", "/dogrula": "Oyumu doğrula", "/nasil-calisir": "Nasıl çalışır", "/cuzdanim": "Cüzdanım", "/sandik": "Sandık", "/sandik/yeni": "Sandıklı seçim kur" };
 
 export default function Duzen() {
@@ -160,7 +163,7 @@ export default function Duzen() {
   // Tarayıcı sekmesindeki başlık (seçim sayfalarınınkini SecimSayfasi, sandıklı seçiminkini SandikSecim ve
   // SandikTutanak koyar: sekmede seçimin adı görünür)
   useEffect(() => {
-    if (/^\/(secim|sandik)\/\d+/.test(pathname)) return;
+    if (!SABIT_BASLIKLAR[pathname] && SECIM_SAYFASI.test(pathname)) return;
     const baslik = SABIT_BASLIKLAR[pathname] ?? "Sayfa bulunamadı";
     document.title = `${baslik} — AçıkSandık`;
   }, [pathname]);

@@ -6,6 +6,16 @@ export function kisaAdres(adres) {
   return `${adres.slice(0, 6)}…${adres.slice(-4)}`;
 }
 
+/**
+ * Adres çubuğundaki seçim numarası geçerli mi (1, 2, 3 …)? Geçerliyse sayıyı, değilse null döndürür.
+ * "abc", "1.5", "-1", "1e3" ve çok büyük sayılar geçersizdir (çok büyük sayı zincire sorulursa
+ * ethers anlaşılmaz bir "overflow" hatası verir).
+ */
+export function gecerliSecimNo(deger) {
+  const sayi = Number(deger);
+  return /^\d+$/.test(String(deger ?? "").trim()) && Number.isSafeInteger(sayi) && sayi >= 1 ? sayi : null;
+}
+
 /** 21.11.2026 19:54 */
 export function tarihSaat(saniye) {
   return new Date(saniye * 1000).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });

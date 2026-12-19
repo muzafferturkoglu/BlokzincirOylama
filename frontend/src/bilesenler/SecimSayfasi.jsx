@@ -120,12 +120,16 @@ export default function SecimSayfasi({ children }) {
   const buyukEkraniKapat = useCallback(() => setBuyukEkran(false), []);
   // Tarayıcı sekmesindeki başlık: "2028 Genel Seçimi · Sonuçlar — AçıkSandık"
   useEffect(() => {
-    if (!secim) return;
+    if (!secim) {
+      // Böyle bir seçim yoksa (ya da okunamadıysa) sekmede eski sayfanın başlığı kalmasın
+      if (!yukleniyor) document.title = `${hata ? "Seçim yüklenemedi" : "Seçim bulunamadı"} — AçıkSandık`;
+      return;
+    }
     const sekme = { "oy-ver": "Oy ver", sonuclar: "Sonuçlar", seffaflik: "Şeffaflık paneli", gorevli: "Görevli paneli" }[
       pathname.split("/")[3]
     ];
     document.title = `${secim.ad}${sekme ? ` · ${sekme}` : ""} — AçıkSandık`;
-  }, [secim, pathname]);
+  }, [secim, pathname, yukleniyor, hata]);
 
   if (yukleniyor && !secim) return <Yukleniyor />;
   if (hata) return <HataKutusu>Seçim yüklenemedi: {hata.message}</HataKutusu>;

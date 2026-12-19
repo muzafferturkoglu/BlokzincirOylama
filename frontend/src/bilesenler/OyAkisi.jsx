@@ -25,7 +25,17 @@ export default function OyAkisi({ secim, adet = 8 }) {
     5000,
   );
   const simdi = useSaniye();
-  if (!oylar || secim.asama === "hazirlik") return null;
+  // Başlamamış ya da iptal edilmiş (hiç başlamamış) seçimde gösterilecek oy yok
+  if (!oylar || secim.asama === "hazirlik" || secim.asama === "iptal") return null;
+  const canli = secim.asama === "oylama" || secim.asama === "acilis";
+  const bosMetin =
+    secim.asama === "oylama"
+      ? "Henüz oy kullanılmadı. İlk oy geldiğinde burada görünecek."
+      : secim.asama === "acilis"
+        ? "Henüz açılan zarf yok. Açılan her zarf burada görünecek."
+        : secim.gizli
+          ? "Hiçbir zarf açılmadı; bu seçimde sayılan oy yok."
+          : "Bu seçimde oy kullanılmadı.";
 
   const bolgeAdi = Object.fromEntries(secim.bolgeler.map((b) => [b.id, b.ad]));
   const pusulaAdi = Object.fromEntries(secim.pusulalar.map((p) => [p.id, p.baslik]));
@@ -34,15 +44,15 @@ export default function OyAkisi({ secim, adet = 8 }) {
   return (
     <section className="bolum">
       <div className="bolum-basligi bolum-cizgili">
-        <h2>Canlı oy akışı</h2>
+        <h2>{canli ? "Canlı oy akışı" : "Oy akışı"}</h2>
         <span className="etiket-mono soluk">
-          {(secim.asama === "oylama" || secim.asama === "acilis") && <span className="canli-nokta-kucuk" />} Toplam{" "}
+          {canli && <span className="canli-nokta-kucuk" />} Toplam{" "}
           {oylar.length} {zarfla ? "zarf" : secim.gizli ? "açılan zarf" : "oy"}
           {zarfla ? " · zarfların içeriği görünmez" : " · her oyun seçimi zincirde herkese açık"}
         </span>
       </div>
       {son.length === 0 ? (
-        <p className="soluk">Henüz oy kullanılmadı. İlk oy geldiğinde burada görünecek.</p>
+        <p className="soluk">{bosMetin}</p>
       ) : (
         <ol className="oy-akisi kart">
           {son.map((o) => (

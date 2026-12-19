@@ -153,6 +153,10 @@ export default function YoneticiAyarlari({ secim, yenile }) {
   })();
 
   const bolgeAdiHatasi = uzunlukHatasi(yeniBolge, "Bölge adı");
+  // Hiçbir pusulanın geçerli olmadığı bölgeler: bu bölgelerin seçmenleri oy verecek bir pusula bulamaz
+  const pusulasizBolgeler = secim.pusulalar.length
+    ? secim.bolgeler.filter((b) => !secim.pusulalar.some((p) => p.bolgeler.length === 0 || p.bolgeler.includes(b.id)))
+    : [];
 
   const pusulaKaydet = (pusula) => (f) => {
     const secenekler = secenekleriAyir(f.seceneklerMetni);
@@ -231,7 +235,7 @@ export default function YoneticiAyarlari({ secim, yenile }) {
               <button
                 type="button"
                 className="dugme dugme-ikincil dugme-kucuk"
-                disabled={mesgul || gecersiz || (deger.trim() || null) === (b.gorevli ?? null)}
+                disabled={mesgul || gecersiz || (deger.trim().toLowerCase() || null) === (b.gorevli?.toLowerCase() ?? null)}
                 onClick={() => calistir(`Görevli kaydedildi: ${b.ad}`, (c) => c.bolgeGorevlisiAta(b.id, deger.trim() || BOS_ADRES))}
               >
                 Kaydet
@@ -267,6 +271,14 @@ export default function YoneticiAyarlari({ secim, yenile }) {
       <div className="yonetici-blok">
         <strong>Pusulalar</strong>
         {secim.pusulalar.length === 0 && <p className="soluk kucuk" style={{ margin: 0 }}>Bu seçimde henüz pusula yok.</p>}
+        {pusulasizBolgeler.length > 0 && (
+          <p className="kucuk" style={{ color: "var(--hata)", margin: 0 }}>
+            {pusulasizBolgeler.length > 1
+              ? `${pusulasizBolgeler.map((b) => b.ad).join(", ")} bölgelerinde geçerli pusula yok; bu bölgelerin seçmenleri oy kullanamaz.`
+              : `${pusulasizBolgeler[0].ad} bölgesinde geçerli pusula yok; bu bölgenin seçmenleri oy kullanamaz.`}{" "}
+            Bir pusulayı düzenleyip orada da geçerli yapın ya da yeni pusula ekleyin.
+          </p>
+        )}
         {secim.pusulalar.map((p) =>
           duzenlenen === p.id ? (
             <PusulaFormu

@@ -13,7 +13,7 @@ import { cuzdanlaCalistir } from "../veri/cuzdan.js";
 import { onayBekle } from "../veri/islem.js";
 import { acmaKodunuCoz, sakliZarf } from "../veri/zarf.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
-import { kisaAdres } from "../yardimcilar/bicim.js";
+import { kisaAdres, tarihSaat } from "../yardimcilar/bicim.js";
 import { HataKutusu, CamEtiket, MetaMaskKur } from "./Ortak.jsx";
 import { OyMakbuzu } from "./OyMakbuzu.jsx";
 
@@ -32,12 +32,13 @@ async function zarfiAc({ pusulaId, secmen, secenekNo, sifre }) {
   }
 }
 
-function AcilanOy({ secim, pusula, makbuz }) {
+function AcilanOy({ secim, pusula, makbuz, baskasinin = false }) {
   return (
     <div className="zarf-acildi">
       <div className="zarf-acildi-ust">
         <span className="zarf-zarf acik" aria-hidden="true" />
-        <CamEtiket buyuk>Zarf açıldı · oyunuz sayıldı</CamEtiket>
+        {/* Kodu bilen başka biri (ör. seçmenin yakını) açtıysa oy, zarfın sahibine sayılır */}
+        <CamEtiket buyuk>{baskasinin ? "Zarf açıldı · oy sayıldı" : "Zarf açıldı · oyunuz sayıldı"}</CamEtiket>
         <span className="soluk kucuk">{pusula.baslik}</span>
       </div>
       {makbuz && (
@@ -95,7 +96,7 @@ function ZarfSatiri({ secim, pusula, adres, acildi, yenile }) {
 }
 
 /** Açma koduyla (yapıştırılan ya da QR'dan gelen) zarf açma. */
-function KodlaAc({ secim, yenile }) {
+function KodlaAc({ secim, yenile, adres }) {
   const [parametreler, setParametreler] = useSearchParams();
   const [kod, setKod] = useState(parametreler.get("zarf") ?? "");
   const [durum, setDurum] = useState({ ad: "bos" });
@@ -131,7 +132,15 @@ function KodlaAc({ secim, yenile }) {
     }
   };
 
-  if (durum.ad === "acildi") return <AcilanOy secim={secim} pusula={pusula} makbuz={durum.makbuz} />;
+  if (durum.ad === "acildi")
+    return (
+      <AcilanOy
+        secim={secim}
+        pusula={pusula}
+        makbuz={durum.makbuz}
+        baskasinin={Boolean(adres) && cozulen.secmen.toLowerCase() !== adres.toLowerCase()}
+      />
+    );
 
   return (
     <div className="kodla-ac">
@@ -182,7 +191,7 @@ export default function ZarfAcma({ secim }) {
     <section className="zarf-acma">
       <div className="bilgi-kutusu uyari">
         <strong>Oylama bitti, zarflar açılıyor.</strong> Bu seçim kapalı zarf yöntemiyle oylandı: oyunuz, zarfınızı açtığınızda sayılır ve seçiminiz o andan itibaren herkese açık olur.
-        Açılmayan zarf sayılmaz. Son gün: <strong>{new Date(secim.acmaBitis * 1000).toLocaleString("tr-TR")}</strong>
+        Açılmayan zarf sayılmaz. Son gün: <strong>{tarihSaat(secim.acmaBitis)}</strong>
       </div>
 
       {!cuzdanVar ? (
@@ -219,7 +228,7 @@ export default function ZarfAcma({ secim }) {
         )
       )}
 
-      {baglandi && <KodlaAc secim={secim} yenile={() => setYenileme((y) => y + 1)} />}
+      {baglandi && <KodlaAc secim={secim} adres={adres} yenile={() => setYenileme((y) => y + 1)} />}
     </section>
   );
 }

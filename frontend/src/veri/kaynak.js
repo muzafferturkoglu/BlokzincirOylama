@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------------
 
 import { baglan } from "./zincir.js";
-import { kisaAdres, sureMetni } from "../yardimcilar/bicim.js";
+import { gecerliSecimNo, kisaAdres, sureMetni } from "../yardimcilar/bicim.js";
 
 const TUR_ADLARI = ["aday", "referandum"]; // sözleşmedeki PusulaTuru sırası
 const n = (deger) => Number(deger); // BigInt → sayı
@@ -260,8 +260,9 @@ export async function platformOyIstatistigi() {
 
 /** Tek bir seçimin tüm ayrıntıları (bölgeler, pusulalar, sonuçlar, liste doğrulaması). */
 export async function secimGetir(secimId) {
-  const id = Number(secimId);
-  if (!Number.isInteger(id) || id < 1) return null;
+  // Adres çubuğundan gelen "abc", "1.5" ya da çok büyük sayı "böyle bir seçim yok" sayılır
+  const id = gecerliSecimNo(secimId);
+  if (id === null) return null;
   return secimOku(id, { ayrinti: true });
 }
 
@@ -385,8 +386,15 @@ export async function kayitNotlariGetir(secimId) {
   const simdi = simdikiZaman();
   if (!s.iptal && simdi >= n(s.baslangic))
     notlar.push({ tur: "Oylama başladı", ayrinti: "Ayarlar kilitlendi", zaman: n(s.baslangic), kim: null, sira: n(s.baslangic) * 1e9 });
+  // Gizli seçimde oylama sırasında zarf atılır; oylar (OyVerildi) ancak oylama bitince zarflar açıldıkça düşer
   if (!s.iptal && simdi >= n(s.bitis))
-    notlar.push({ tur: "Oylama bitti", ayrinti: `${oylar.length} oy kullanıldı`, zaman: n(s.bitis), kim: null, sira: n(s.bitis) * 1e9 });
+    notlar.push({
+      tur: "Oylama bitti",
+      ayrinti: gizli ? `${zarflar.length} zarf atıldı` : `${oylar.length} oy kullanıldı`,
+      zaman: n(s.bitis),
+      kim: null,
+      sira: n(s.bitis) * 1e9,
+    });
 
   return notlar.sort((a, b) => a.zaman - b.zaman || a.sira - b.sira).map(({ olay: _olay, sira: _sira, ...geri }) => geri);
 }

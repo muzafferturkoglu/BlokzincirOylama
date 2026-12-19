@@ -11,6 +11,11 @@
 import { BrowserProvider, Contract, JsonRpcProvider, AbiCoder, keccak256 } from "ethers";
 import { demoAginaGec, izinIste } from "./cuzdan.js";
 import { bilgiHatasi, hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { gecerliSecimNo } from "../yardimcilar/bicim.js";
+
+// Asıl platformla ortak yardımcılar; sandık sayfaları ve testleri bunları buradan da alabilir
+export { gecerliSecimNo } from "../yardimcilar/bicim.js";
+export { reddedildiMi } from "../yardimcilar/hataMesajlari.js";
 
 let baglantiSozu = null;
 // Sözleşmenin arayüzü (ABI): reddedilen işlemlerin hata kodunu ("AyniTutanakZatenGirildi" gibi) çözmek için
@@ -53,12 +58,6 @@ async function baglantiKur() {
   const sozlesme = new Contract(dagitim.sozlesmeAdresi, dagitim.abi, saglayici);
   sonArayuz = sozlesme.interface;
   return { dagitim, saglayici, sozlesme };
-}
-
-/** Adres çubuğundaki seçim numarası geçerli mi (1, 2, 3 …)? "abc", "1.5", "-1" gibi değerler geçersizdir. */
-export function gecerliSecimNo(deger) {
-  const sayi = Number(deger);
-  return /^\d+$/.test(String(deger ?? "").trim()) && Number.isSafeInteger(sayi) && sayi >= 1 ? sayi : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -527,9 +526,4 @@ export function sandikHataMesaji(hata, arayuz = sonArayuz) {
   }
   if (ad && SANDIK_HATALARI[ad]) return SANDIK_HATALARI[ad];
   return hataMesaji(hata, arayuz);
-}
-
-/** Hata, kullanıcının işlemi cüzdanda reddetmesinden mi kaynaklanıyor? */
-export function reddedildiMi(hata) {
-  return hata?.code === "ACTION_REJECTED" || hata?.code === 4001 || hata?.info?.error?.code === 4001 || hata?.error?.code === 4001;
 }
