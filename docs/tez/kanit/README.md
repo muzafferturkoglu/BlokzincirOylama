@@ -1,33 +1,58 @@
 # Test ve kapsama kanıtı
 
-Tezde verilecek test sayılarının dayanağı. Ham çıktılar bu klasörde, değiştirilmeden duruyor (yalnızca renk kodları ve kullanıcı klasörünün yolu silindi).
+Tezde verilecek test sayılarının dayanağı. Ham çıktılar bu klasörde değiştirilmeden duruyor. Yalnızca renk kodları silindi ve bilgisayardaki klasör yolları `<calisma-kopyasi>` / `<proje>` ile değiştirildi.
 
-## Çalıştırma koşulları
+> Son üretim: **22.12.2026**, işleme **`55dae05`**. Önceki kanıt (21.12.2026) `e53a30b` işlemesine aitti. İki işleme arasında `blockchain` ve `frontend` klasörlerinde değişiklik yoktur (`git diff --stat f35bd10 HEAD -- blockchain frontend` boş çıkıyor; ayrıntı: [00-ortam-ve-surum.txt](00-ortam-ve-surum.txt)).
+
+## Hangi sürüm test edildi?
 
 | Bilgi | Değer |
 |---|---|
-| Tarih | 21.12.2026 |
+| Git işlemesi | `55dae05b7990884cae171f76ac77e39d7e7c8c78` (21.12.2026 23:15, dal `sandik-yontemi`; `tasarim-yenileme` dalı da aynı işlemede) |
+| Çalışma klasörü | Temiz (`git status --short` boş) |
+| Test edilen kopya | `git archive HEAD blockchain frontend` ile çıkarılan temiz kopya. Testler sizin çalışma klasörünüzde değil, bu kopyada çalıştırıldı; böylece işlenmemiş bir değişiklik sonuca karışamaz |
 | Proje sürümü | 0.4.0 (OylamaPlatformu 0.3.1, SandikPlatformu 0.1.0) |
-| Git işlemesi | `e53a30b59ab42d7c28c72fbaa50c190b3c548684`, dal `sandik-yontemi` |
-| İşletim sistemi · Node.js | Windows 11 · 24.19.0 |
+| İşletim sistemi · Node.js · npm | Windows 11 (10.0.26300) · 24.19.0 · 11.17.0 |
 | Sözleşme araçları | Hardhat 3.22.0, Solidity 0.8.28 (iyileştirme açık, 200), ethers 6.17.0, Mocha 12.0.3, Chai 6.3.0 |
 | Arayüz araçları | Vitest 5.1.0, ESLint 10.15.0, Vite 8.3.8, React 19.3.1 |
-| OylamaPlatformu.sol SHA-256 | `d301beaf8026739e59165652dfd7d72e1b2f8f0a5142084cafbdcb4e13663629` |
-| SandikPlatformu.sol SHA-256 | `6f3e1aacd3b8d213c6f32d45a40e459895548e8983c413bffd10f675335ba29e` |
+
+### Sözleşme dosyalarının kimliği
+
+| Dosya | Git nesne kimliği | SHA-256 (depodaki LF içerik) |
+|---|---|---|
+| `OylamaPlatformu.sol` | `2d45d4cb3d53998698982ef68efe5fb688a260a4` | `a2fd3b399b3b836a54fc59787ff691a2be11ad157b77ccb66f97e94903ff7db0` |
+| `SandikPlatformu.sol` | `74f4664f32a049335a2a4b5a2fb60a3bae47c326` | `6f3e1aacd3b8d213c6f32d45a40e459895548e8983c413bffd10f675335ba29e` |
+| `olcum/KlasikListe.sol` | `dcf57d322b79e17e640afbfc4b5e79e9d78a8e47` | `8ed5d22d0a45f51a7fedba5ac9c0c51cb80f7a33f2c5cac788dd568cb23b3715` |
+
+Kendiniz denetlemek için: `git rev-parse 55dae05:blockchain/contracts/OylamaPlatformu.sol`.
+
+**Önceki kanıttaki özetlerle fark:** 21.12.2026 kanıtında OylamaPlatformu için `d301beaf…` yazıyordu. O değer, Windows'un satır sonlarını CRLF'ye çevirdiği çalışma klasörü kopyasının özetiydi (`core.autocrlf=true`); içerik aynıdır. Satır sonundan etkilenmeyen Git nesne kimliği bu yüzden esas alındı.
 
 ## Komutlar ve sonuçlar
 
 | Klasör | Komut | Sonuç | Ham çıktı |
 |---|---|---|---|
-| `blockchain` | `npm run kapsama` (`hardhat test --coverage`) | 155 test geçti, 0 kaldı; satır ve ifade kapsaması %100 | [01-sozlesme-test-ve-kapsama.txt](01-sozlesme-test-ve-kapsama.txt) |
-| `frontend` | `npx vitest run --reporter=verbose` | 6 dosyada 44 test geçti | [02-arayuz-testleri.txt](02-arayuz-testleri.txt) |
-| `frontend` | `npm run denetle` (`eslint .`) | 0 hata, 6 uyarı | [03-arayuz-eslint.txt](03-arayuz-eslint.txt) |
+| `blockchain` | `npm run kapsama` (`hardhat test --coverage`) | 155 test geçti, 0 kaldı; çıkış kodu 0; satır ve ifade kapsaması üç sözleşmede de %100 | [01-sozlesme-test-ve-kapsama.txt](01-sozlesme-test-ve-kapsama.txt) |
+| `frontend` | `npx vitest run --reporter=verbose` | 6 dosyada 44 test geçti; çıkış kodu 0 | [02-arayuz-testleri.txt](02-arayuz-testleri.txt) |
+| `frontend` | `npm run denetle` (`eslint .`) | 0 hata, 6 uyarı; çıkış kodu 0 | [03-arayuz-eslint.txt](03-arayuz-eslint.txt) |
 
-Yeniden üretmek için: `git checkout e53a30b`, iki klasörde `npm ci`, ardından yukarıdaki komutlar.
+Ortam ve sürüm kaydı: [00-ortam-ve-surum.txt](00-ortam-ve-surum.txt).
+
+**Kapsam raporu:** [kapsama-raporu/html/index.html](kapsama-raporu/html/index.html) (tarayıcıda açılır; satır satır hangi kodun çalıştığını gösterir) ve [kapsama-raporu/lcov.info](kapsama-raporu/lcov.info) (makinenin okuyacağı biçim).
+
+Yeniden üretmek için:
+
+```
+git checkout 55dae05
+cd blockchain && npm ci && npm run kapsama
+cd ../frontend && npm ci && npx vitest run --reporter=verbose && npm run denetle
+```
 
 ## Testlerin dağılımı
 
-| Test dosyası | Test | İşlemin reddedildiğini sınayan |
+Sayımlar test kaynak kodu taranarak yapıldı ("reddetme" = işlemin belirli bir hatayla reddedildiğini sınayan test).
+
+| Test dosyası | Test | Reddedilmeyi sınayan |
 |---|---:|---:|
 | OylamaPlatformu.test.js | 96 | 64 |
 | SecmenKaydiGuvenlik.test.js | 15 | 13 |
@@ -35,12 +60,12 @@ Yeniden üretmek için: `git checkout e53a30b`, iki klasörde `npm ci`, ardında
 | SandikPlatformu.test.js | 33 | 20 |
 | **Toplam** | **155** | **105** |
 
-İki sözleşmede tanımlı hata türlerinin tümü (41 ve 31) en az bir testin beklenen hatası olarak geçiyor. Bu iki sayım test kaynak kodu taranarak yapıldı.
+İki sözleşmede tanımlı hata türlerinin tümü (OylamaPlatformu 41, SandikPlatformu 31) en az bir testin beklenen hatası olarak geçiyor.
 
 ## Bu sonuçlar neyi göstermez?
 
-- **%100 kapsama güvenlik kanıtı değildir.** Yalnızca her satırın en az bir kez çalıştığını gösterir. Kapsama ile hata bulma gücü arasında düşük–orta ilişki bulunmuştur (Inozemtseva ve Holmes, 2014). Yüksek ifade kapsamalı sözleşme testlerinin de yüksek mutasyon puanı alamadığı gösterilmiştir (Barboni vd., 2021).
-- **Dal kapsaması ölçülmedi.** Üretilen `lcov.info` dosyasında dal verisi yok.
+- **%100 kapsama güvenlik kanıtı değildir.** Yalnızca her satırın en az bir kez çalıştığını gösterir. Kapsama ile hata bulma gücü arasında düşük–orta düzeyde ilişki bulunmuştur (Inozemtseva ve Holmes, 2014 [K54]). Yüksek ifade kapsamalı sözleşme testlerinin de yüksek mutasyon puanı alamadığı gösterilmiştir (Barboni vd., 2021 [K55]).
+- **Dal kapsaması ölçülmedi.** Üretilen `lcov.info` dosyasında dal verisi (`BRDA`, `BRF`) yok.
 - **Yapılmayanlar:** statik çözümleme (Slither vb.), mutasyon testi, bulanık test (fuzzing), biçimsel doğrulama, bağımsız güvenlik incelemesi, gerçek ağda ya da yük altında deneme.
 - **Arayüzün 44 testi** yalnızca yardımcı mantığı sınar; sayfaların ve cüzdan akışının otomatik uçtan uca testi yoktur.
 

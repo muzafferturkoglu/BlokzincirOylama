@@ -1,0 +1,58 @@
+# Çalıştırma ortamı ve sürüm bilgisi
+Tarih: 2026-12-22T00:03:40+03:00
+
+$ git rev-parse HEAD
+55dae05b7990884cae171f76ac77e39d7e7c8c78
+$ git log -1 --format='%H | %ad | %an | %s' --date=iso
+55dae05b7990884cae171f76ac77e39d7e7c8c78 | 2026-12-21 23:15:59 +0300 | Muzaffer | Bitirme tezi: Aşama 2 literatür havuzu, matris, karşılaştırma ve test kanıtları
+$ git branch --show-current
+sandik-yontemi
+$ git status --short (çalıştırmadan önce; boş = temiz)
+(son)
+$ git diff --stat f35bd10 HEAD -- blockchain frontend   (boş = kod, f35bd10'dan beri değişmedi)
+(son)
+
+Testler, bu işlemenin 'git archive HEAD blockchain frontend' ile çıkarılmış temiz kopyasında çalıştırıldı.
+
+## Sözleşme dosyalarının kimliği
+Git nesne kimliği (satır sonundan bağımsız):
+  blockchain/contracts/OylamaPlatformu.sol  2d45d4cb3d53998698982ef68efe5fb688a260a4
+  blockchain/contracts/SandikPlatformu.sol  74f4664f32a049335a2a4b5a2fb60a3bae47c326
+  blockchain/contracts/olcum/KlasikListe.sol  dcf57d322b79e17e640afbfc4b5e79e9d78a8e47
+Depodaki içeriğin SHA-256 özeti (LF satır sonu):
+  blockchain/contracts/OylamaPlatformu.sol  a2fd3b399b3b836a54fc59787ff691a2be11ad157b77ccb66f97e94903ff7db0
+  blockchain/contracts/SandikPlatformu.sol  6f3e1aacd3b8d213c6f32d45a40e459895548e8983c413bffd10f675335ba29e
+  blockchain/contracts/olcum/KlasikListe.sol  8ed5d22d0a45f51a7fedba5ac9c0c51cb80f7a33f2c5cac788dd568cb23b3715
+Not: Windows'ta core.autocrlf=true olduğu için çalışma klasöründeki kopyanın SHA-256 özeti farklı çıkabilir (CRLF). İçerik aynıdır; karşılaştırmada Git nesne kimliği esas alınmalıdır.
+
+## Araç sürümleri
+$ node -v
+v24.19.0
+$ npm -v
+11.17.0
+$ (blockchain) npm ls --depth=0
+blokzincir-oylama-sozlesme@0.4.0 <calisma-kopyasi>\blockchain
++-- @nomicfoundation/hardhat-ethers-chai-matchers@3.0.13
++-- @nomicfoundation/hardhat-ethers@4.2.2
++-- @nomicfoundation/hardhat-mocha@4.0.1
++-- @nomicfoundation/hardhat-network-helpers@3.0.12
++-- @openzeppelin/contracts@5.6.1
++-- @openzeppelin/merkle-tree@1.0.8
++-- chai@6.3.0
++-- ethers@6.17.0
++-- hardhat@3.22.0
+`-- mocha@12.0.3
+
+$ (frontend) bağımlılık sürümleri (package-lock.json)
+  react@19.3.1
+  react-dom@19.3.1
+  react-router@8.5.2
+  ethers@6.17.0
+  vite@8.3.8
+  vitest@5.1.0
+  eslint@10.15.0
+  chart.js@4.6.1
+  papaparse@5.7.1
+  qrcode@1.5.4
+Solidity derleyicisi: 0.8.28, iyileştirme açık (runs 200) — blockchain/hardhat.config.js
+İşletim sistemi: Microsoft Windows [Version 10.0.26300.10251]

@@ -1,5 +1,7 @@
+$ npx vitest run --reporter=verbose
+2026-12-22T00:02:35+03:00
 
- RUN  v5.1.0 .../BlokzincirOylama/.worktrees/sandik/frontend
+ RUN  v5.1.0 <calisma-kopyasi>/frontend
 
  ✓ src/veri/islem.test.js > onayBekle > işlem süre içinde onaylanırsa makbuzu döner 5ms
  ✓ src/veri/islem.test.js > onayBekle > süre dolup işlem aslında bloğa girmişse makbuzu döner (başarısız demez) 2ms
@@ -7,51 +9,51 @@
  ✓ src/veri/islem.test.js > onayBekle > süre dolup işlem hâlâ bekliyorsa IslemBeklemede fırlatır; mesaj 'başarısız' demez 1ms
  ✓ src/veri/islem.test.js > onayBekle > düğüm işlemi hiç görmüyorsa yine 'bilinmiyor' der, başarısız demez 1ms
  ✓ src/veri/islem.test.js > onayBekle > zaman aşımı dışındaki hatalar olduğu gibi iletilir 1ms
-stderr | src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > bilinmeyen hata ayrıntısıyla birlikte gösterilir
-İşlem hatası: Error: tuhaf bir şey
-    at .../BlokzincirOylama/.worktrees/sandik/frontend/src/yardimcilar/hataMesajlari.test.js:20:23
-    at file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35
-    at file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26
-    at file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20
-    at new Promise (<anonymous>)
-    at runWithCancel (file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
-    at file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20
-    at new Promise (<anonymous>)
-    at runWithTimeout (file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
-    at file:///.../BlokzincirOylama/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3922:64
-
  ✓ src/yardimcilar/dogrulama.test.js > sadeMetin (Türkçe harf ve büyük/küçük harf farkı) > ISTANBUL, istanbul ve İstanbul aynı sayılır 4ms
  ✓ src/yardimcilar/dogrulama.test.js > sadeMetin (Türkçe harf ve büyük/küçük harf farkı) > ş/ğ/ü/ö/ç farkını ve fazla boşlukları yok sayar 1ms
  ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > geçerli form hata vermez 2ms
  ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > boş ad, geçmiş başlangıç ve ters saatleri yakalar 1ms
  ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > seçilmemiş ve geçersiz (5 haneli yıl) tarihleri yakalar 1ms
  ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > zarf açma süresi 1 saat – 30 gün aralığında olmalı 1ms
- ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > bölge ve pusula sayısı en fazla 100 4ms
+ ✓ src/yardimcilar/dogrulama.test.js > Seçim formu kuralları > bölge ve pusula sayısı en fazla 100 3ms
  ✓ src/yardimcilar/dogrulama.test.js > Metin uzunluğu (sözleşmeyle aynı: UTF-8 bayt) > Türkçe harfler 2 bayt sayılır 1ms
  ✓ src/yardimcilar/dogrulama.test.js > Aynı seçenek > 'Evet'/'evet' ve 'İSTANBUL'/'istanbul' aynı sayılır 1ms
  ✓ src/yardimcilar/dogrulama.test.js > Aynı seçenek > pusula kuralları seçenek sayısını ve tekrarı birlikte bildirir 1ms
- ✓ src/veri/zarf.test.js > Açma kodu > hazırlanan zarfın açma kodu çözülünce aynı bilgiler ve aynı zarf çıkar 15ms
+stderr | src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > bilinmeyen hata ayrıntısıyla birlikte gösterilir
+İşlem hatası: Error: tuhaf bir şey
+    at <calisma-kopyasi>/frontend/src/yardimcilar/hataMesajlari.test.js:20:23
+    at <proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35
+    at <proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26
+    at <proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20
+    at new Promise (<anonymous>)
+    at runWithCancel (<proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
+    at <proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (<proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
+    at <proje>/frontend/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3922:64
+
+ ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > bir dakikadan kısa oylama saniyeyle yazılır (20:48 → 20:48 görünmez) 37ms
+ ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > aynı gün içinde bitişte yalnızca saat yazılır 2ms
+ ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > farklı günlerde iki tarih de tam yazılır 2ms
+ ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > cüzdanda reddetme (4001 / ACTION_REJECTED) anlaşılır mesaj verir 4ms
+ ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > sitenin kendi açıklamaları önek eklenmeden gösterilir 1ms
+ ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > bilinmeyen hata ayrıntısıyla birlikte gösterilir 6ms
+ ✓ src/yardimcilar/hataMesajlari.test.js > Sözleşme hataları (derlenmiş sözleşmeden) > sözleşmedeki her hatanın Türkçe karşılığı var 56ms
+ ✓ src/veri/zarf.test.js > Açma kodu > hazırlanan zarfın açma kodu çözülünce aynı bilgiler ve aynı zarf çıkar 16ms
  ✓ src/veri/zarf.test.js > Açma kodu > her zarfın gizli şifresi farklıdır (aynı seçim iki kez aynı zarfı üretmez) 2ms
  ✓ src/veri/zarf.test.js > Açma kodu > zarf, sözleşmedeki zarfKodu ile aynı şekilde kodlanır: keccak256(abi.encode(pusula, seçmen, seçenek, şifre)) 2ms
  ✓ src/veri/zarf.test.js > Açma kodu > biçimi bozuk kodlar reddedilir 1ms
- ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > bir dakikadan kısa oylama saniyeyle yazılır (20:48 → 20:48 görünmez) 36ms
- ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > aynı gün içinde bitişte yalnızca saat yazılır 1ms
- ✓ src/yardimcilar/bicim.test.js > Oylama aralığı > farklı günlerde iki tarih de tam yazılır 1ms
- ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > cüzdanda reddetme (4001 / ACTION_REJECTED) anlaşılır mesaj verir 3ms
- ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > sitenin kendi açıklamaları önek eklenmeden gösterilir 0ms
- ✓ src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > bilinmeyen hata ayrıntısıyla birlikte gösterilir 5ms
- ✓ src/yardimcilar/hataMesajlari.test.js > Sözleşme hataları (derlenmiş sözleşmeden) > sözleşmedeki her hatanın Türkçe karşılığı var 41ms
  ✓ src/veri/sandik.test.js > Aşama > zamana göre hazırlık → oylama → sayım → bitti 3ms
  ✓ src/veri/sandik.test.js > Aşama > iptal edilen seçim her zaman iptal 0ms
  ✓ src/veri/sandik.test.js > Özet sayılar > kesin ve uyuşmazlık sayılır; sayım sürerken kesinleşmeyen yoktur 2ms
  ✓ src/veri/sandik.test.js > Özet sayılar > sayım süresi dolunca kesinleşmeyen tutanaklar 'kesinleşmedi' sayılır 0ms
  ✓ src/veri/sandik.test.js > Özet sayılar > sandık özeti: tamam, uyuşmazlık ve kullanılan oy 2ms
  ✓ src/veri/sandik.test.js > Özet sayılar > her üyenin yalnızca son girişi geçerlidir (adres büyük/küçük harf fark etmez) 11ms
- ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > girişlerden kesin tutanakları ve sonucu kendisi bulur; sözleşmeyle aynıysa 'aynı' der 9ms
+ ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > girişlerden kesin tutanakları ve sonucu kendisi bulur; sözleşmeyle aynıysa 'aynı' der 7ms
  ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > düzeltilen eski giriş onaydan düşer: tek üyenin iki farklı girişi tutanağı kesinleştirmez 8ms
- ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > sözleşmenin açıkladığı sayı farklıysa 'fark var' der 6ms
- ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > sözleşme bir sandığı kesin sayıp girişler bunu desteklemiyorsa 'fark var' der 6ms
- ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > özeti girilen sayılarla tutmayan kayıt 'bozuk' sayılır ve hesaba katılmaz 8ms
+ ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > sözleşmenin açıkladığı sayı farklıysa 'fark var' der 5ms
+ ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > sözleşme bir sandığı kesin sayıp girişler bunu desteklemiyorsa 'fark var' der 5ms
+ ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > özeti girilen sayılarla tutmayan kayıt 'bozuk' sayılır ve hesaba katılmaz 7ms
  ✓ src/veri/sandik.test.js > Sayımı kendin yap (tutanaklardan yeniden hesap) > tutanak özeti sözleşmedeki gibi kodlanır: keccak256(abi.encode(oylar, geçersiz, belgeÖzeti)) 1ms
  ✓ src/veri/sandik.test.js > Adres çubuğundaki seçim numarası > yalnızca 1, 2, 3 … geçerli; ötekiler 'böyle bir seçim yok' sayılır 1ms
  ✓ src/veri/sandik.test.js > Hata mesajları > sözleşmedeki her hatanın Türkçe karşılığı var 2ms
@@ -61,6 +63,7 @@ stderr | src/yardimcilar/hataMesajlari.test.js > Cüzdan ve site hataları > bil
 
  Test Files  6 passed (6)
       Tests  44 passed (44)
-   Start at  23:06:02
-   Duration  1.15s (import 85%, tests 7%, transform 6%, worker 2%)
+   Start at  00:02:41
+   Duration  1.65s (import 77%, transform 17%, tests 5%, worker 1%)
 
+ÇIKIŞ KODU: 0

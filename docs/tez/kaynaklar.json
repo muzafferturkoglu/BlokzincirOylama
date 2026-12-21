@@ -8,14 +8,21 @@
   "baglanti": "10.1145/358549.358563",
   "amac": "Kimin kiminle haberleştiğini gizleyen bir yöntem geliştirmek",
   "yontem": "Açık anahtarlı şifrelemeye dayalı kuramsal tasarım",
-  "bulgu": "Takma adla imzalanmış ve anonim gönderilmiş oylarla, herkesin sayımı doğrulayabileceği seçimlerin mümkün olduğunu belirtir",
+  "bulgu": "Kayıtlı seçmenlerin takma adlarından oluşan bir liste ve karıştırıcı (mix) zinciriyle, oy pusulalarının anonim gönderilebildiğini ve herkesin sayımı listeyle karşılaştırarak yapabileceğini gösterir (s. 86)",
   "iliski": "Oy gizliliği ile herkesçe doğrulanabilir sayımı birlikte ele alan öncü çalışma; projedeki açık adresle oy vermenin neden anonim olmadığını anlatmada başlangıç noktası",
   "bolum": "2.2 – kriptografik oylamanın kökeni",
-  "durum": "Yalnızca özet",
-  "incelenen": "Özet",
-  "surum": "OpenAlex özet kaydı",
+  "durum": "Tam metin (ilgili bölümler)",
+  "incelenen": "s. 84 (özet), s. 86 (dijital takma ad listeleri ve seçimler)",
+  "surum": "Yayımlanmış makalenin taranmış kopyası (Free Haven anonbib arşivi)",
   "oncelik": 2,
-  "no": "K01"
+  "no": "K01",
+  "degisiklik": "Tam metne ulaşıldı ve ilgili bölümler okundu (22.12.2026)",
+  "doi": "10.1145/358549.358563",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 1981, çevrim içi 1981, yayım 1981",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "https://www.freehaven.net/anonbib/cache/chaum-mix.pdf",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -33,7 +40,14 @@
   "incelenen": "s. 244–248 (§1, §2, §3.1–3.4)",
   "surum": "Taranmış yayın metni",
   "oncelik": 1,
-  "no": "K02"
+  "no": "K02",
+  "degisiklik": "",
+  "doi": "10.1007/3-540-57220-1_66",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 1993, çevrim içi 2005, yayım 1993",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -51,7 +65,14 @@
   "incelenen": "PDF s. 1–2 (özet, §1, §1.1)",
   "surum": "Yazar sürümü (uzun metin)",
   "oncelik": 1,
-  "no": "K03"
+  "no": "K03",
+  "degisiklik": "",
+  "doi": "10.1145/1102199.1102213",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2005, çevrim içi 2005, yayım 2005",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -69,7 +90,14 @@
   "incelenen": "s. 335–336 (§1, §2 başı); §5.1 ve §7'nin ilgili paragrafları",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K04"
+  "no": "K04",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – USENIX Security bildirileri DOI almıyor",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -87,7 +115,14 @@
   "incelenen": "s. 3759, 3761–3762 (§1, §3)",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K05"
+  "no": "K05",
+  "degisiklik": "",
+  "doi": "10.1098/rsta.2008.0149",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2008, çevrim içi 2008, yayım 2008",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -98,14 +133,21 @@
   "baglanti": "10.1109/SP.2016.52",
   "amac": "Doğrulanabilirliğin biçimsel tanımlarını tek çerçevede karşılaştırmak",
   "yontem": "Sistematik inceleme, biçimsel çerçeve (KTV)",
-  "bulgu": "Tanımların kapsam ve içerik bakımından farklılaştığını, alanın bu konuda dağınık olduğunu gösterir",
+  "bulgu": "Literatürdeki tüm biçimsel doğrulanabilirlik tanımlarını KTV çerçevesinde yeniden yazar; tanımların kapsadıkları protokol sınıfları ve doğrulanabilirliğin özü bakımından ayrıştığını gösterir, ortak bir genel tanım önerir",
   "iliski": "'Doğrulanabilir' sözcüğünün tezde hangi anlamda kullanıldığını sınırlamak için",
   "bolum": "2.1 – doğrulanabilirlik",
-  "durum": "Yalnızca özet",
-  "incelenen": "Özet",
-  "surum": "OpenAlex özet kaydı",
+  "durum": "Tam metin (ilgili bölümler)",
+  "incelenen": "PDF s. 2 (özet, §I), s. 13 (§IX-E, §X ve X-A)",
+  "surum": "Kabul edilmiş hakemli sürüm (University of Birmingham kurum arşivi)",
   "oncelik": 2,
-  "no": "K06"
+  "no": "K06",
+  "degisiklik": "Tam metne ulaşıldı ve ilgili bölümler okundu (22.12.2026)",
+  "doi": "10.1109/SP.2016.52",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2016, yayım 2016",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "https://pure-oai.bham.ac.uk/ws/files/27967730/main.pdf",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -123,7 +165,14 @@
   "incelenen": "PDF s. 1–3, 7–9 (§1, §2.1, §3.3.6)",
   "surum": "arXiv:1707.08619",
   "oncelik": 1,
-  "no": "K07"
+  "no": "K07",
+  "degisiklik": "",
+  "doi": "10.1007/978-3-319-68687-5_6",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2017, çevrim içi 2017, yayım 2017",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "A. Elektronik oylama kuramı",
@@ -141,7 +190,14 @@
   "incelenen": "PDF s. 1 (§I)",
   "surum": "Yazar sürümü",
   "oncelik": 2,
-  "no": "K08"
+  "no": "K08",
+  "degisiklik": "",
+  "doi": "10.1109/MSP.2012.56",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2012, yayım 2012",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "B. İnternet üzerinden oylama",
@@ -159,7 +215,14 @@
   "incelenen": "s. 703 (özet, §1) ve PDF s. 11 (§7)",
   "surum": "Yazar sürümü",
   "oncelik": 1,
-  "no": "K09"
+  "no": "K09",
+  "degisiklik": "",
+  "doi": "10.1145/2660267.2660315",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2014, çevrim içi 2014, yayım 2014",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "B. İnternet üzerinden oylama",
@@ -177,7 +240,14 @@
   "incelenen": "PDF s. 2–4, 7, 9 (özet, §1, §2, §4)",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K10"
+  "no": "K10",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – USENIX Security bildirileri DOI almıyor",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "B. İnternet üzerinden oylama",
@@ -188,14 +258,21 @@
   "baglanti": "10.1109/SP40000.2020.00048",
   "amac": "Scytl/SwissPost sisteminin doğrulanabilirliğini sınamak",
   "yontem": "Kriptografik bileşenlerin çözümlenmesi",
-  "bulgu": "Yanlış gerçekleştirimler nedeniyle, oylar değiştirilmişken doğrulamadan geçen 'kanıtlar' üretilebilmiştir",
+  "bulgu": "sVote 2.1’de kriptografik bileşenlerin hatalı gerçekleştirilmesi yüzünden, oylar değiştirilmişken doğrulamadan geçen sahte kanıtlar üretilebildiğini gösterir; resmî denetimlerin bunu fark etmediğini ve kodun çok karmaşık olduğunu belirtir",
   "iliski": "Karmaşık kriptografinin yanlış uygulanma riskini gösterir; projenin sade taahhüt yöntemini seçmesinin olumlu ve olumsuz yanlarını tartışmada",
   "bolum": "2.3",
-  "durum": "Yalnızca özet",
-  "incelenen": "Özet",
-  "surum": "OpenAlex özet kaydı",
+  "durum": "Tam metin (ilgili bölümler)",
+  "incelenen": "PDF s. 1 (özet, §I), s. 13 (sonuç)",
+  "surum": "Yayımlanmış sürüm (IEEE, açık erişim)",
   "oncelik": 2,
-  "no": "K11"
+  "no": "K11",
+  "degisiklik": "Tam metne ulaşıldı ve ilgili bölümler okundu (22.12.2026)",
+  "doi": "10.1109/SP40000.2020.00048",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "https://ieeexplore.ieee.org/ielx7/9144328/9152199/09152765.pdf",
+  "erisim_denemesi": ""
  },
  {
   "grup": "B. İnternet üzerinden oylama",
@@ -213,7 +290,14 @@
   "incelenen": "PDF s. 1–3, 8, 10–11 (§1, §3.1, §3.3)",
   "surum": "arXiv:1908.05127v2",
   "oncelik": 1,
-  "no": "K12"
+  "no": "K12",
+  "degisiklik": "",
+  "doi": "10.1007/978-3-030-51280-4_3",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2020, çevrim içi 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "B. İnternet üzerinden oylama",
@@ -231,7 +315,14 @@
   "incelenen": "PDF s. 1–2, 4–5, 11–14, 17–18 (§1, §1.1, §3.1–3.4, değerlendirme soruları)",
   "surum": "Yazar taslağı, 6 Kasım 2020 (yayın sürümüyle karşılaştırılmalı)",
   "oncelik": 1,
-  "no": "K13"
+  "no": "K13",
+  "degisiklik": "",
+  "doi": "10.1093/cybsec/tyaa025",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, çevrim içi 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -249,7 +340,14 @@
   "incelenen": "PDF s. 2, 4–6, 9, 14–15, 17 (özet, §1, §2, §5, §6, §7)",
   "surum": "White Rose kurum arşivi sürümü",
   "oncelik": 1,
-  "no": "K14"
+  "no": "K14",
+  "degisiklik": "",
+  "doi": "10.1007/978-3-319-70972-7_20",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2017, yayım 2017",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -267,7 +365,14 @@
   "incelenen": "PDF s. 2–5, 13 (özet, §1, §2, §7)",
   "surum": "Yayın metni (White Rose)",
   "oncelik": 1,
-  "no": "K15"
+  "no": "K15",
+  "degisiklik": "",
+  "doi": "10.1145/3461461",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, çevrim içi 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -285,7 +390,14 @@
   "incelenen": "PDF s. 1–2, 4, 6–9, 11",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K16"
+  "no": "K16",
+  "degisiklik": "",
+  "doi": "10.5220/0006609700960107",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2018, yayım 2018",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -303,7 +415,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 2,
-  "no": "K17"
+  "no": "K17",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1109/CLOUD.2018.00151",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2018, yayım 2018",
+  "kullanim": "Sınırlı kullanım (yalnızca özet)",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Yazar kopyası Skemman (İzlanda) arşivinde var, ancak site otomatik erişimi engelleyen bir \"insan mısınız?\" doğrulaması istiyor; bu doğrulama aşılmadı. Tarayıcıdan elle indirilebilir: https://skemman.is/bitstream/1946/31161/1/Research-Paper-BBEVS.pdf"
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -321,7 +440,14 @@
   "incelenen": "PDF s. 2, 13–14 (özet, §5'in bir kısmı, §6)",
   "surum": "Kurum arşivi sürümü (UWL)",
   "oncelik": 2,
-  "no": "K18"
+  "no": "K18",
+  "degisiklik": "",
+  "doi": "10.1016/j.future.2019.11.005",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -339,7 +465,14 @@
   "incelenen": "PDF s. 1, 3, 5, 9, 11 (özet, §2, §4.4, §6.1)",
   "surum": "arXiv:2102.10594 (genişletilmiş sürüm; yayımlanan bildiri 3 sayfa)",
   "oncelik": 1,
-  "no": "K19"
+  "no": "K19",
+  "degisiklik": "",
+  "doi": "10.1109/ICBC51069.2021.9461060",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -357,7 +490,14 @@
   "incelenen": "PDF s. 1–2, 4, 9–11",
   "surum": "arXiv:2010.09112 (yazar listesi yayımdakinden farklı)",
   "oncelik": 2,
-  "no": "K20"
+  "no": "K20",
+  "degisiklik": "",
+  "doi": "10.1109/Blockchain60715.2023.00054",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2023, yayım 2023",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -375,7 +515,14 @@
   "incelenen": "PDF s. 1, 3, 5–8, 13, 15–16, 18, 20–21 (§1, §2, §4, §5.2, §6, §7)",
   "surum": "arXiv:2204.00057",
   "oncelik": 1,
-  "no": "K21"
+  "no": "K21",
+  "degisiklik": "",
+  "doi": "10.1145/3598302",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2023, çevrim içi 2023, yayım 2023",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -393,7 +540,14 @@
   "incelenen": "PDF s. 1–2, 4–5 (§I, §II, §IV, §V-A)",
   "surum": "arXiv:1902.03710 (ön baskı; başlığı biraz farklı)",
   "oncelik": 1,
-  "no": "K22"
+  "no": "K22",
+  "degisiklik": "",
+  "doi": "10.1109/TDSC.2020.2979856",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2022, yayım 2022",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -403,15 +557,22 @@
   "yer": "Security and Communication Networks, 2021, 6673691",
   "baglanti": "10.1155/2021/6673691",
   "amac": "Seçim sürerken yönetici ve madencilerin sonucu önceden görmesini engellemek",
-  "yontem": "Çift katmanlı şifreleme modeli ve sınanması",
-  "bulgu": "Sonuçların ancak tüm paydaşların katılımıyla sayılabildiği belirtilir",
-  "iliski": "Kapalı zarfla aynı hedefe sahip; ondan farklı olarak açma işini paydaşlara verir. Tam metin okunmadan ayrıntılı karşılaştırma yapılmayacak",
+  "yontem": "Özel Ethereum ağında Paillier homomorfik şifreleme + Shamir gizli paylaşımı (çift katman); biyometrik kimlik kartı ve tek kullanımlık belirteçle kayıt; düğüm/eşik sayısına göre süre ölçümü (benzetim)",
+  "bulgu": "Şifreli oy parçalara bölünüp düğümlere dağıtıldığı için oylama sürerken sonuç okunamaz; sonuç ancak eşik sayıda düğüm bir araya gelince hesaplanır. 600 düğüm/300 eşikte bir oyun ağa ulaşması ≈ 7 s sürmüştür. En önemli sınırlılık olarak gerçek ölçekte benzetim yapılamadığı belirtilir (s. 11–12)",
+  "iliski": "Kapalı zarfla aynı amaç (ara sonucun gizlenmesi), farklı yol: yetkili düğümlere eşik güveni ve homomorfik toplama. Projede ise seçmenin kendi taahhüdü vardır, toplama yoktur. Kâğıt çıktı ile karma yapı önerisi sandık yöntemiyle ilişkilidir (s. 11)",
   "bolum": "2.4; 2.6; 5.6",
-  "durum": "Yalnızca özet",
-  "incelenen": "Özet",
-  "surum": "OpenAlex özet kaydı (yayıncı sitesi otomatik erişimi engelliyor, tarayıcıdan ücretsiz açılır)",
+  "durum": "Tam metin (ilgili bölümler)",
+  "incelenen": "PDF s. 1–2 (özet, §1), s. 5–8 (§4: model, 6 evre, Algoritma 1), s. 10–12 (eşik deneyleri, özellik analizi), s. 12–13 (§5)",
+  "surum": "Yayımlanmış sürüm (CC BY; Ankara Üniversitesi AVESİS kopyası)",
   "oncelik": 1,
-  "no": "K23"
+  "no": "K23",
+  "degisiklik": "Tam metne ulaşıldı ve ilgili bölümler okundu (22.12.2026)",
+  "doi": "10.1155/2021/6673691",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "https://avesis.ankara.edu.tr/publication/details/3df5d0e8-4f19-467d-a276-aec60e03d99a/oai/document.pdf",
+  "erisim_denemesi": ""
  },
  {
   "grup": "C. Blokzincirle oylama",
@@ -429,7 +590,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı (yeni yayın, henüz atıf almamış)",
   "oncelik": 2,
-  "no": "K24"
+  "no": "K24",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1109/I2ITCON69735.2026.11747658",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2026, yayım 2026",
+  "kullanim": "Ana değerlendirmeden çıkarıldı",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Kapalı erişim (IEEE, 2026); açık kopya bulunamadı. Taahhüt-açıklamanın yeni olmadığı iddiası tam metni okunan K02, K19 ve K21 ile zaten karşılanıyor"
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -447,7 +615,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 1,
-  "no": "K25"
+  "no": "K25",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1145/3326365.3326372",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2019, çevrim içi 2019, yayım 2019",
+  "kullanim": "Sınırlı kullanım (yalnızca özet)",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Kapalı erişim (ACM); OpenAlex, Semantic Scholar ve web aramasında açık kopya yok. ÖNEMLİ: özgünlük karşılaştırmasının en yakın kaynağı; üniversite ağından ACM Digital Library ile indirilmeli"
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -465,7 +640,14 @@
   "incelenen": "s. 313–314, 317–319, 322, 325–327",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K26"
+  "no": "K26",
+  "degisiklik": "",
+  "doi": "10.33168/JLISS.2024.0419",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2024, yayım 2024",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -483,7 +665,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 2,
-  "no": "K27"
+  "no": "K27",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1109/TSSA.2017.8272896",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2017, yayım 2017",
+  "kullanim": "Sınırlı kullanım (yalnızca özet)",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Kapalı erişim (IEEE); yalnızca izinsiz bir Scribd kopyası bulundu, telif durumu belirsiz olduğu için kullanılmadı"
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -501,7 +690,14 @@
   "incelenen": "s. 808–813, 815 (özet, §1, §2, §4, §6)",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K28"
+  "no": "K28",
+  "degisiklik": "",
+  "doi": "10.34028/iajit/20/5/13",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2023, çevrim içi 2023, yayım 2023",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -519,7 +715,14 @@
   "incelenen": "s. 354–356",
   "surum": "Kabul edilmiş sürüm (LSE arşivi)",
   "oncelik": 1,
-  "no": "K29"
+  "no": "K29",
+  "degisiklik": "",
+  "doi": "10.1257/aer.20120427",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2015, yayım 2015",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -537,7 +740,14 @@
   "incelenen": "s. 4–5 (özet, giriş)",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K30"
+  "no": "K30",
+  "degisiklik": "",
+  "doi": "10.1017/XPS.2015.14",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2016, çevrim içi 2015, yayım 2015",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "D. Sandık sonuçlarının aktarımı",
@@ -555,7 +765,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 1,
-  "no": "K31"
+  "no": "K31",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1017/S0003055420000398",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2020, çevrim içi 2020, yayım 2020",
+  "kullanim": "Sınırlı kullanım (yalnızca özet)",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Ön baskı SSRN’de (10.2139/ssrn.3426568), ancak site otomatik erişime 403 veriyor. Tarayıcıdan elle indirilebilir"
  },
  {
   "grup": "E. Derleme çalışmaları",
@@ -573,7 +790,14 @@
   "incelenen": "s. 1, 5–6, 12–13, 18",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K32"
+  "no": "K32",
+  "degisiklik": "",
+  "doi": "10.3390/sym12081328",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "E. Derleme çalışmaları",
@@ -591,7 +815,14 @@
   "incelenen": "s. 1, 7, 9, 12, 18",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K33"
+  "no": "K33",
+  "degisiklik": "",
+  "doi": "10.3390/s21175874",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "E. Derleme çalışmaları",
@@ -609,12 +840,19 @@
   "incelenen": "s. 1, 9, 15–17, 19, 31",
   "surum": "Yayın metni (çevrim içi 19.12.2023)",
   "oncelik": 1,
-  "no": "K34"
+  "no": "K34",
+  "degisiklik": "Yıl 2024 korundu: cilt 13, sayı 1 (2024); çevrim içi 19.12.2023",
+  "doi": "10.3390/electronics13010017",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2023, yayım 2023",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "E. Derleme çalışmaları",
   "yazar": "Huang, J., He, D., Obaidat, M. S., Vijayakumar, P., Luo, M. ve Choo, K.-K. R.",
-  "yil": 2021,
+  "yil": 2022,
   "eser": "The application of the blockchain technology in voting systems: A review",
   "yer": "ACM Computing Surveys, 54(3), 1–28",
   "baglanti": "10.1145/3439725",
@@ -627,7 +865,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 2,
-  "no": "K35"
+  "no": "K35",
+  "degisiklik": "Yıl 2021→2022 (basılı sayı 54(3), 2022; çevrim içi 2021); Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1145/3439725",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2022, çevrim içi 2021, yayım 2021",
+  "kullanim": "Ana değerlendirmeden çıkarıldı",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Kapalı erişim (ACM); açık kopya yok. Aynı konuyu tam metni okunan dört derleme (K32, K33, K34, K36) karşılıyor"
  },
  {
   "grup": "E. Derleme çalışmaları",
@@ -637,15 +882,22 @@
   "yer": "IEEE Access, 10, 70746–70759",
   "baglanti": "10.1109/ACCESS.2022.3187688",
   "amac": "Uzaktan elektronik oylama çözümlerini incelemek",
-  "yontem": "Sistematik derleme",
-  "bulgu": "Blokzincir tabanlı çözümlerin öne çıkanlarını değerlendirir",
-  "iliski": "Taş ve Tanrıöver (2020) sonrası dönemin tamamlayıcısı",
+  "yontem": "Literatür incelemesi: 2010–2021 arasındaki çalışmalardan dört tema (kimlik doğrulama, şifreleme/özet, saldırı direnci, güvenlik özellikleri). Başlıkta \"sistematik\" dense de metinde veri tabanı, arama dizesi ya da dahil etme ölçütü verilmez",
+  "bulgu": "Önerilen çözümlerin azının gerçekte uygulandığını, hiçbirinin büyük ölçekte denenmediğini; blokzincirin seçmen listesini hazırlayan merkezî otoriteye olan ihtiyacı ortadan kaldırmadığını belirtir. Kâğıt oyların belediye ya da bölge düzeyinde blokzincirle sayılmasını tamamlayıcı bir kullanım olarak önerir (s. 70755–70756)",
+  "iliski": "Sandık yönteminin (kâğıt oy + zincirde toplam) literatürde öngörülen bir kullanım olduğunu gösterir; özgünlük değil, gerekçe dayanağıdır. Merkezî güven noktasının kalacağı uyarısı projedeki yönetici rolü için geçerlidir",
   "bolum": "2.4",
-  "durum": "Yalnızca özet",
-  "incelenen": "Özet",
-  "surum": "OpenAlex özet kaydı (açık erişim, tarayıcıdan indirilebilir)",
+  "durum": "Tam metin (ilgili bölümler)",
+  "incelenen": "PDF s. 1–2 (özet, §I), s. 9–11 (§VI, §VII sonuç)",
+  "surum": "Yayımlanmış sürüm (IEEE Access, CC BY 4.0)",
   "oncelik": 2,
-  "no": "K36"
+  "no": "K36",
+  "degisiklik": "Tam metne ulaşıldı ve ilgili bölümler okundu (22.12.2026)",
+  "doi": "10.1109/ACCESS.2022.3187688",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2022, yayım 2022",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "https://ieeexplore.ieee.org/ielx7/6287639/9668973/09812616.pdf",
+  "erisim_denemesi": ""
  },
  {
   "grup": "E. Derleme çalışmaları",
@@ -663,7 +915,14 @@
   "incelenen": "PDF s. 1–2, 6–8",
   "surum": "arXiv sürümü",
   "oncelik": 3,
-  "no": "K37"
+  "no": "K37",
+  "degisiklik": "arXiv DOI'si eklendi",
+  "doi": "10.48550/arXiv.1801.08064",
+  "doi_durumu": "Geçerli DOI · DataCite (arXiv) kaydı var (22.12.2026); Crossref'te yok",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -681,7 +940,14 @@
   "incelenen": "s. 124, 132–133",
   "surum": "arXiv:2002.07175 (yayın sayfa düzeniyle)",
   "oncelik": 2,
-  "no": "K38"
+  "no": "K38",
+  "degisiklik": "",
+  "doi": "10.17148/IJARCCE.2018.7324",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2018, çevrim içi 2018, yayım 2018",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -699,7 +965,14 @@
   "incelenen": "Özet",
   "surum": "OpenAlex özet kaydı",
   "oncelik": 1,
-  "no": "K39"
+  "no": "K39",
+  "degisiklik": "Tam metin arandı, ulaşılamadı (22.12.2026)",
+  "doi": "10.1109/ISDFS.2018.8355340",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2018, yayım 2018",
+  "kullanim": "Sınırlı kullanım (yalnızca özet)",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": "Kapalı erişim (IEEE); açık kopya bulunamadı. Türkiye bölümündeki yeri için üniversite ağından indirilmeli"
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -717,7 +990,14 @@
   "incelenen": "s. 148, 152–155",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K40"
+  "no": "K40",
+  "degisiklik": "",
+  "doi": "10.47933/ijeir.746235",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -735,7 +1015,14 @@
   "incelenen": "s. 427–428, 437–438",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K41"
+  "no": "K41",
+  "degisiklik": "",
+  "doi": "10.33905/bseusbed.1018151",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -753,7 +1040,14 @@
   "incelenen": "s. 711, 714, 728, 740–741",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K42"
+  "no": "K42",
+  "degisiklik": "",
+  "doi": "10.54704/akdhfd.1169372",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2022, yayım 2022",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -771,7 +1065,14 @@
   "incelenen": "s. 2016–2021, 2023, 2029–2030",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K43"
+  "no": "K43",
+  "degisiklik": "",
+  "doi": "10.29130/dubited.1451841",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2024, yayım 2024",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "F. Türkiye'deki çalışmalar",
@@ -789,7 +1090,14 @@
   "incelenen": "s. 47, 49, 51, 56, 63",
   "surum": "Yayın metni",
   "oncelik": 1,
-  "no": "K44"
+  "no": "K44",
+  "degisiklik": "",
+  "doi": "10.33721/by.1000702",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2022, yayım 2022",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -807,7 +1115,14 @@
   "incelenen": "s. 1–2",
   "surum": "Nakamoto Institute kopyası",
   "oncelik": 2,
-  "no": "K45"
+  "no": "K45",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – Teknik makale, DOI yok",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -825,7 +1140,14 @@
   "incelenen": "PDF s. 1–2, 9",
   "surum": "ethereum.org PDF'i",
   "oncelik": 2,
-  "no": "K46"
+  "no": "K46",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – Teknik makale, DOI yok",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -843,7 +1165,14 @@
   "incelenen": "PDF s. 3–4, 6, 28 (Ek G)",
   "surum": "Yayımlanan güncel PDF",
   "oncelik": 2,
-  "no": "K47"
+  "no": "K47",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – Teknik belge (Yellow Paper), DOI yok",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -861,7 +1190,14 @@
   "incelenen": "PDF s. 4, 6, 12, 26, 43, 45, 47",
   "surum": "Resmî yayın",
   "oncelik": 1,
-  "no": "K48"
+  "no": "K48",
+  "degisiklik": "",
+  "doi": "10.6028/NIST.IR.8202",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "çevrim içi 2018, yayım 2018",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -879,7 +1215,14 @@
   "incelenen": "s. 151",
   "surum": "Yayın metni",
   "oncelik": 2,
-  "no": "K49"
+  "no": "K49",
+  "degisiklik": "",
+  "doi": "10.1007/BF00196774",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 1991, yayım 1991",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -897,12 +1240,19 @@
   "incelenen": "PDF s. 1–5 (özet, §2, §3.1–3.2)",
   "surum": "Yazar sürümü",
   "oncelik": 1,
-  "no": "K50"
+  "no": "K50",
+  "degisiklik": "",
+  "doi": "10.1145/2976749.2978309",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2016, çevrim içi 2016, yayım 2016",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
   "yazar": "Chen, H., Pendleton, M., Njilla, L. ve Xu, S.",
-  "yil": 2020,
+  "yil": 2021,
   "eser": "A survey on Ethereum systems security: Vulnerabilities, attacks, and defenses",
   "yer": "ACM Computing Surveys, 53(3), 1–43",
   "baglanti": "10.1145/3391195",
@@ -915,7 +1265,14 @@
   "incelenen": "PDF s. 1–2, 7, 9–12",
   "surum": "arXiv:1908.04507",
   "oncelik": 1,
-  "no": "K51"
+  "no": "K51",
+  "degisiklik": "Yıl 2020→2021 (basılı sayı 53(3), 2021; çevrim içi 2020)",
+  "doi": "10.1145/3391195",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, çevrim içi 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -933,7 +1290,14 @@
   "incelenen": "PDF s. 1–3, 5–7",
   "surum": "arXiv:1908.09878",
   "oncelik": 2,
-  "no": "K52"
+  "no": "K52",
+  "degisiklik": "",
+  "doi": "10.1109/WETSEB.2019.00008",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2019, yayım 2019",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -951,7 +1315,14 @@
   "incelenen": "PDF s. 1, 11 (özet, sonuç)",
   "surum": "arXiv:1910.10601",
   "oncelik": 1,
-  "no": "K53"
+  "no": "K53",
+  "degisiklik": "",
+  "doi": "10.1145/3377811.3380364",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2020, çevrim içi 2020, yayım 2020",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -969,7 +1340,14 @@
   "incelenen": "PDF s. 1, 10 (özet, §7, §8)",
   "surum": "Yazar sürümü",
   "oncelik": 1,
-  "no": "K54"
+  "no": "K54",
+  "degisiklik": "",
+  "doi": "10.1145/2568225.2568271",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2014, çevrim içi 2014, yayım 2014",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "G. Blokzincir ve sözleşme güvenliği",
@@ -987,7 +1365,14 @@
   "incelenen": "PDF s. 1–2, 8–10",
   "surum": "arXiv:2105.03626",
   "oncelik": 1,
-  "no": "K55"
+  "no": "K55",
+  "degisiklik": "",
+  "doi": "10.1109/AST52587.2021.00014",
+  "doi_durumu": "Geçerli DOI · Crossref kaydı var · doi.org çözümlüyor (22.12.2026)",
+  "crossref_yil": "basılı 2021, yayım 2021",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1002,10 +1387,17 @@
   "iliski": "Sandık yönteminin kurul ve çoklu onay fikri buradan gerekçelendirilir. DİKKAT: kanunda kurul 7 kişi, sözleşmede en fazla 5",
   "bolum": "2.6; 3.6.3; 4.3; 6.2",
   "durum": "Resmî belge (ilgili hüküm)",
-  "incelenen": "m. 21, 22, 23, 105, 107",
-  "surum": "Resmî güncel metin",
+  "incelenen": "m. 20/A (11), 21, 22, 23, 73, 105, 107, 113",
+  "surum": "Mevzuat Bilgi Sistemi güncel metni (88 s.), erişim 22.12.2026",
   "oncelik": 1,
-  "no": "K56"
+  "no": "K56",
+  "degisiklik": "İlgili maddeler resmî metinden yeniden okundu",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1023,7 +1415,14 @@
   "incelenen": "Özet ve belirtim",
   "surum": "GitHub resmî deposu",
   "oncelik": 2,
-  "no": "K57"
+  "no": "K57",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1041,7 +1440,14 @@
   "incelenen": "Özet ve belirtim",
   "surum": "GitHub resmî deposu",
   "oncelik": 2,
-  "no": "K58"
+  "no": "K58",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1059,7 +1465,14 @@
   "incelenen": "Belirtim",
   "surum": "GitHub resmî deposu",
   "oncelik": 3,
-  "no": "K59"
+  "no": "K59",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1077,7 +1490,14 @@
   "incelenen": "process_execution_payload; mainnet.yaml",
   "surum": "GitHub, son değişiklik 28.09.2026",
   "oncelik": 2,
-  "no": "K60"
+  "no": "K60",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1095,25 +1515,39 @@
   "incelenen": "Private Information; Gas Limit and Loops; 0.8 Breaking Changes",
   "surum": "Resmî site",
   "oncelik": 2,
-  "no": "K61"
+  "no": "K61",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
   "yazar": "Yükseköğretim Kurulu",
   "yil": 2024,
   "eser": "Yükseköğretim kurumları bilimsel araştırma ve yayın faaliyetlerinde üretken yapay zekâ kullanımına dair etik rehber",
-  "yer": "Yükseköğretim Kurulu, Mayıs 2024",
-  "baglanti": "https://iletisim.ege.edu.tr/files/iletisim/icerik/2026-04-03-Yuksekogretimde-Uretken-Yapay-Zeka-Kullanimi.pdf",
+  "yer": "Yükseköğretim Kurulu. Yükseköğretim Genel Kurulu'nun 18.04.2024 tarihli kararıyla uygun bulunmuş; YÖK Başkanlığının 09.05.2024 tarihli ve E-34249659-929-26702 sayılı yazısının eki (8 sayfa) olarak tüm üniversitelere gönderilmiştir",
+  "baglanti": "https://cdn.comu.edu.tr/cms/ddok/files/36504_etik-rehber.pdf",
   "amac": "Üretken yapay zekânın araştırma ve yayında etik kullanımını düzenlemek",
   "yontem": "Kurumsal rehber",
   "bulgu": "Kullanımın yöntem kısmında açıklanması; araç, sürüm, zaman ve aşamanın belirtilmesi istenir; sorumluluk araştırmacıdadır",
   "iliski": "Bölüm 3.10'daki kullanım beyanının dayanağı",
   "bolum": "3.10",
   "durum": "Resmî belge (ilgili hüküm)",
-  "incelenen": "§1.1, §2 (Şeffaflık, Adalet ve saygı), §4 (soru 1, 3, 9)",
-  "surum": "Ege Üniversitesi kopyası; YÖK sitesindeki asıl belgeyle karşılaştırılmalı",
+  "incelenen": "s. 3 (Şeffaflık), s. 3–4 (Adalet ve saygı: ÜYZ kullanılan bölümlerin yöntem kısmında açıklanması), s. 7 (Sıkça Sorulan Sorular 9: araç, zaman, aşama ve sürüm bilgisi)",
+  "surum": "Resmî yazının 8 sayfalık eki (Çanakkale Onsekiz Mart Üniversitesi kopyası, 13.05.2024). Ege Üniversitesi kopyasıyla metin aynı (%99,8). Gönderim yazısı: https://files.mku.edu.tr/uploads/website/files/7fc48121-14dc-4967-bc1e-89c85697d95f.pdf (e-imzalı; doğrulama: turkiye.gov.tr/yok-ebys). yok.gov.tr'deki kopya ve haber sayfası erişim tarihinde 404 veriyordu",
   "oncelik": 1,
-  "no": "K62"
+  "no": "K62",
+  "degisiklik": "Künye kesinleştirildi: rehber Mayıs 2024 tarihlidir. Önceki bağlantı Ege Üniversitesi'nin dosyayı 03.04.2026'da yüklediği kopyaydı; '2026' dosya adındaki yükleme tarihidir, rehberin tarihi değildir",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  },
  {
   "grup": "H. Resmî belge ve standartlar",
@@ -1131,6 +1565,13 @@
   "incelenen": "Hedef 16.6 ve 16.7",
   "surum": "Resmî site (yıl = erişim yılı, güncelleme yılı belirtilmemiş)",
   "oncelik": 2,
-  "no": "K63"
+  "no": "K63",
+  "degisiklik": "",
+  "doi": "",
+  "doi_durumu": "DOI yok – resmî belge",
+  "crossref_yil": "",
+  "kullanim": "Ana değerlendirme",
+  "tam_metin_kaynagi": "",
+  "erisim_denemesi": ""
  }
 ]

@@ -1,23 +1,26 @@
+$ npm run denetle
+2026-12-22T00:02:35+03:00
 
 > blokzincir-oylama-arayuz@0.4.0 denetle
 > eslint .
 
 
-...\BlokzincirOylama\.worktrees\sandik\frontend\src\bilesenler\Canli.jsx
+<calisma-kopyasi>\frontend\src\bilesenler\Canli.jsx
   13:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
 
-...\BlokzincirOylama\.worktrees\sandik\frontend\src\bilesenler\Grafik.jsx
+<calisma-kopyasi>\frontend\src\bilesenler\Grafik.jsx
   24:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
 
-...\BlokzincirOylama\.worktrees\sandik\frontend\src\bilesenler\KazananAnonsu.jsx
+<calisma-kopyasi>\frontend\src\bilesenler\KazananAnonsu.jsx
   63:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
 
-...\BlokzincirOylama\.worktrees\sandik\frontend\src\bilesenler\OyMakbuzu.jsx
+<calisma-kopyasi>\frontend\src\bilesenler\OyMakbuzu.jsx
    22:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
   166:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
 
-...\BlokzincirOylama\.worktrees\sandik\frontend\src\veri\CuzdanBaglami.jsx
+<calisma-kopyasi>\frontend\src\veri\CuzdanBaglami.jsx
   131:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
 
 ✖ 6 problems (0 errors, 6 warnings)
 
+ÇIKIŞ KODU: 0

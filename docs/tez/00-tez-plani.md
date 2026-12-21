@@ -84,7 +84,7 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 | E-4 | Ekran görüntüleri | 4. bölüm ve ekler | Demo çalışırken alınacak |
 | E-5 | Statik güvenlik çözümlemesi (Slither) yapılmamış | Güvenlik bulgularını güçlendirir | İsteğe bağlı; yapılmazsa "yapılmadı" yazılır |
 | E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | 4.6 ve 5.2'deki iddia kanıtsız kalır | Eski sürüm ayrı kopyada açılıp test yazılacak |
-| E-8 | Kurul sınırı 5, kanunda (298 s. K. m. 21) kurul 7 kişi | Sandık yönteminin gerçekçiliği | Sınırlılık olarak yazılacak; kod değişikliği ayrıca karar ister |
+| E-8 | Kurul sınırı başkan dahil 5 adres, yedek yok; kanunda kurul bir başkan ile altı asıl ve altı yedek üyeden kurulur, asıl üyeleriyle (7 kişi) toplanır (298 s. K. m. 21–23, 73) | Sandık yönteminin resmî seçime uyarlanabilirliği | Ayrıntı: 01-literatur-degerlendirmesi.md §6.1. Sınırlılık olarak yazılacak; kod değişikliği ayrıca karar ister |
 | E-6 | Gerçek ağ, çok kullanıcılı yük ve kullanılabilirlik testi yok | Genellenebilirlik sınırı | Sınırlılık olarak yazılır. Anket yapılırsa **etik kurul onayı** gerekir (s. 37) |
 
 ## 4. Bölüm planı
