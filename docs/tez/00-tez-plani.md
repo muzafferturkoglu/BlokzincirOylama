@@ -67,7 +67,7 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 
 | Eski ifade | Nerede | Gerçek durum |
 |---|---|---|
-| "Solidity + OpenZeppelin" | PLAN.md §9 | İki sözleşmede de OpenZeppelin içe aktarımı yok |
+| "Solidity + OpenZeppelin" | PLAN.md §9 | Güncel iki sözleşmede de OpenZeppelin içe aktarımı yok; yalnızca 0.3.0 öncesindeki sürüm `MerkleProof` kitaplığını kullanıyordu |
 | "Sayımı kendin yap", "Tutanak fotoğrafını doğrula" | README.md | Siteden kaldırıldı |
 | Arayüz testi 24 | rapor/01 | Şu an 44 |
 | Dal kapsaması eksikliği hata testleriyle "telafi edilmiştir" | rapor/01 | Telafi sayılmaz; tezde **ölçülmedi** denecek |
@@ -83,6 +83,8 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 | E-3 | Gas ölçümleri 28.11.2026 tarihli | Sözleşme o tarihten beri değişmedi, ama tezdeki sayılar yeniden üretilmeli | Ölçüm betikleri 5. bölümden önce yeniden çalıştırılacak |
 | E-4 | Ekran görüntüleri | 4. bölüm ve ekler | Demo çalışırken alınacak |
 | E-5 | Statik güvenlik çözümlemesi (Slither) yapılmamış | Güvenlik bulgularını güçlendirir | İsteğe bağlı; yapılmazsa "yapılmadı" yazılır |
+| E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | 4.6 ve 5.2'deki iddia kanıtsız kalır | Eski sürüm ayrı kopyada açılıp test yazılacak |
+| E-8 | Kurul sınırı 5, kanunda (298 s. K. m. 21) kurul 7 kişi | Sandık yönteminin gerçekçiliği | Sınırlılık olarak yazılacak; kod değişikliği ayrıca karar ister |
 | E-6 | Gerçek ağ, çok kullanıcılı yük ve kullanılabilirlik testi yok | Genellenebilirlik sınırı | Sınırlılık olarak yazılır. Anket yapılırsa **etik kurul onayı** gerekir (s. 37) |
 
 ## 4. Bölüm planı
@@ -139,7 +141,7 @@ Kılavuz tarih sırası istiyor (s. 4); her alt başlık kendi içinde eskiden y
 - 4.5 Demo Ortamı ve Yardımcı Betikler
 - 4.6 Karşılaşılan Sorunlar ve Çözümleri
 
-**4.6'nın özü:** İlk sürüm seçmen listesinin yalnızca Merkle kökünü saklıyordu. Kök, yayımlanan listeden bağımsız yazılabildiği için görevli, listede görünmeyen bir adrese oy hakkı verebiliyordu. Bu bulgu üzerine kayıtlar sözleşmeye taşındı; adres başına maliyet yaklaşık 25 kat arttı. Ölçülmüş bir güvenlik–maliyet ödünleşimi olduğu için tezin en güçlü özgün katkısı budur.
+**4.6'nın özü:** İlk sürüm seçmen listesinin yalnızca Merkle kökünü saklıyordu. Kök, yayımlanan listeden bağımsız yazılabildiği için görevli, listede görünmeyen bir adrese oy hakkı verebiliyordu. Bu bulgu üzerine kayıtlar sözleşmeye taşındı; adres başına maliyet yaklaşık 25 kat arttı. Ölçülmüş bir güvenlik–maliyet ödünleşimi olduğu için tezin önemli bölümlerinden biridir. **Aşama 2 düzeltmesi:** Aynı güven sorununu Onur ve Yurdakul (2023) daha önce yazmıştır; bu nedenle ilk bulgu olarak sunulmayacaktır (bkz. 01-literatur-degerlendirmesi.md §4.1).
 
 ### 5. BULGULAR VE TARTIŞMA (TESTLER VE SONUÇLAR) (10–12 s.)
 

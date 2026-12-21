@@ -1,0 +1,215 @@
+
+> blokzincir-oylama-sozlesme@0.4.0 kapsama
+> hardhat test --coverage
+
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  OylamaPlatformu
+    ✔ yüklenebilmeli ve sürümünü göstermeli (125ms)
+    ✔ ölçüm için kullanılan klasik liste sözleşmesi adresleri kaydedebilmeli
+    Seçim oluşturma
+      ✔ yeni seçimi doğru bilgilerle kaydetmeli
+      ✔ kayıt notu (event) yayınlamalı
+      ✔ farklı kişiler kendi seçimlerini kurabilmeli, numaralar sırayla artmalı
+      ✔ adı boş seçimi reddetmeli
+      ✔ geçmişte başlayan seçimi reddetmeli
+      ✔ bitişi başlangıçtan önce olan seçimi reddetmeli
+      ✔ bitişi başlangıçla aynı an olan seçimi reddetmeli (süresi sıfır)
+    Seçim saatlerini güncelleme
+      ✔ yönetici başlamadan önce saatleri değiştirebilmeli
+      ✔ yönetici olmayan kişinin değiştirmesini reddetmeli
+      ✔ KİLİT: seçim başladıktan sonra saat değişikliğini reddetmeli
+      ✔ yeni saatler de kurallara uymalı (bitiş başlangıçtan sonra)
+      ✔ olmayan bir seçimi güncellemeyi reddetmeli
+    Seçimi iptal etme
+      ✔ yönetici başlamadan önce seçimi iptal edebilmeli
+      ✔ yönetici olmayan kişinin iptal etmesini reddetmeli
+      ✔ KİLİT: başlamış seçimi kimse durduramamalı (yönetici bile)
+      ✔ iptal edilmiş seçim tekrar iptal edilemez ve saatleri değiştirilemez
+    Bölgeler
+      ✔ yönetici seçime bölge ekleyebilmeli
+      ✔ adı boş bölgeyi reddetmeli
+      ✔ yönetici olmayan kişinin bölge eklemesini reddetmeli
+      ✔ KİLİT: seçim başladıktan sonra bölge eklenemez
+      ✔ pusula başka bir seçimin bölgesine bağlanamaz (51ms)
+      ✔ pusula olmayan bir bölgeye bağlanamaz
+    Bölge görevlileri
+      ✔ yönetici bölgeye görevli atayabilmeli
+      ✔ görevli yalnızca KENDİ bölgesinde yetkili olmalı
+      ✔ yönetici, görevli atansa da atanmasa da her bölgede yetkili olmalı
+      ✔ ilgisiz kişiler hiçbir bölgede yetkili olmamalı
+      ✔ görevli değiştirilebilmeli; eski görevlinin yetkisi kalkmalı
+      ✔ görevli kaldırılabilmeli (boş adres)
+      ✔ yönetici olmayan kişi görevli atayamamalı (görevlinin kendisi bile)
+      ✔ KİLİT: seçim başladıktan sonra görevli değiştirilemez
+      ✔ olmayan bölgeye görevli atanamaz
+    Seçmen listesi kaydı
+      ✔ görevli kendi bölgesinin listesini başlatabilmeli (41ms)
+      ✔ görevli atanmamış bölgede yönetici listeyi kendisi yükleyebilmeli (39ms)
+      ✔ liste parça parça yayınlanabilmeli; hepsi yayınlanınca TAMAM olmalı (47ms)
+      ✔ liste hiç yüklenmemiş bölge TAMAM sayılmamalı
+      ✔ liste baştan yüklenince eski liste geçersiz olmalı (sürüm artar, sayaç sıfırlanır) (50ms)
+      ✔ görevli BAŞKA bölgenin listesine dokunamamalı (38ms)
+      ✔ ilgisiz biri listeyi başlatamamalı ve adres yayınlayamamalı (40ms)
+      ✔ sıfır seçmen sayısını reddetmeli
+      ✔ liste başlatılmadan adres yayınlanamamalı
+      ✔ beyan edilen sayıdan fazla adres yayınlanamamalı (43ms)
+      ✔ KİLİT: seçim başladıktan sonra liste başlatılamaz ve adres yayınlanamaz (41ms)
+      ✔ iptal edilmiş seçimde liste yüklenemez (39ms)
+      ✔ olmayan bölgeye liste yüklenemez
+    Pusulalar
+      ✔ yönetici aday seçimi pusulası ekleyebilmeli
+      ✔ aynı seçime birden fazla pusula eklenebilmeli (aday seçimi + referandum)
+      ✔ pusula belirli bölgelere bağlanabilmeli
+      ✔ yönetici başlamadan önce pusulayı ve bölgelerini güncelleyebilmeli (43ms)
+      ✔ yönetici olmayan kişinin pusula eklemesini reddetmeli
+      ✔ yönetici olmayan kişinin pusulayı değiştirmesini reddetmeli
+      ✔ KİLİT: seçim başladıktan sonra pusula eklenemez
+      ✔ KİLİT: seçim başladıktan sonra adaylar ve bölgeler değiştirilemez
+      ✔ iptal edilmiş seçime pusula eklenemez
+      ✔ olmayan seçime pusula eklenemez, olmayan pusula güncellenemez
+      ✔ başlığı boş pusulayı reddetmeli
+      ✔ tek seçenekli pusulayı reddetmeli (en az 2)
+      ✔ 50 seçeneğe izin vermeli, 51 seçeneği reddetmeli (78ms)
+      ✔ boş seçeneği reddetmeli
+      ✔ aynı isimli iki seçeneği reddetmeli
+    Oy verme
+      ✔ listedeki seçmen oylama saatleri içinde oy verebilmeli ve oyu sayılmalı (60ms)
+      ✔ oylar hem bölge bölge hem de toplamda doğru sayılmalı (66ms)
+      ✔ Ankara'daki seçmen hem Cumhurbaşkanlığı hem de Ankara milletvekili pusulasına oy verebilmeli (46ms)
+      ✔ LİSTE: listede olmayan kişi oy verememeli (56ms)
+      ✔ KİMLİK: oy işlemi gönderen cüzdana yazılır; kayıtsız biri, kayıtlı birinin hakkını kullanamaz (58ms)
+      ✔ BÖLGE: oy, seçmenin KAYITLI olduğu bölgeye sayılır (bölge beyan edilemez) (60ms)
+      ✔ LİSTE: listesi tam yayınlanmamış bölgede kimse oy verememeli (47ms)
+      ✔ LİSTE: seçimin bir bölgesinin listesi eksikse DİĞER bölgeler de oy veremez (52ms)
+      ✔ LİSTE: hiç listesi olmayan bölgede kimse oy verememeli (54ms)
+      ✔ BÖLGE: Ankara milletvekili pusulasına İzmir'den oy verilemez (58ms)
+      ✔ LİSTE: başka bir seçimde kayıtlı olmak bu seçimde oy hakkı vermez (71ms)
+      ✔ TEK OY: aynı pusulaya ikinci oy reddedilmeli (63ms)
+      ✔ ÇİFT KAYIT: aynı adres seçimin iki bölgesine kaydedilemez (görevli hatası engellenir) (50ms)
+      ✔ oylama başlamadan oy verilememeli (57ms)
+      ✔ oylama bittikten sonra oy verilememeli (49ms)
+      ✔ var olmayan seçeneğe oy verilememeli (49ms)
+      ✔ var olmayan pusulaya oy verilememeli (52ms)
+      ✔ iptal edilmiş seçimde, saati gelse bile oy verilememeli (43ms)
+    Gizli oy (kapalı zarf)
+      ✔ gizli oylu seçim kurulabilmeli; açık seçimler açık kalmalı
+      ✔ açma süresi 1 saat ile 30 gün arasında olmalı
+      ✔ zarf atılınca seçim GÖRÜNMEMELİ: katılım artar ama sonuçlar sıfır kalır (42ms)
+      ✔ gizli seçimde doğrudan oy verilemez; açık seçimde zarf atılamaz (75ms)
+      ✔ boş zarf reddedilmeli
+      ✔ TEK OY: aynı pusulaya ikinci zarf atılamaz
+      ✔ LİSTE: listede olmayan kişi zarf atamaz
+      ✔ ZAMAN: zarf oylama başlamadan ve bittikten sonra atılamaz
+      ✔ zarflar oylama sürerken AÇILAMAZ (ara sonuç sızmaz)
+      ✔ oylama bitince zarf açılmalı ve oy ancak o zaman sayılmalı
+      ✔ HİLE: zarf başka bir seçenekle ya da yanlış şifreyle açılamaz (40ms)
+      ✔ HİLE: başkasının zarfını kopyalayan seçmen onu kendi oyu olarak açamaz (39ms)
+      ✔ aynı zarf iki kez açılamaz; zarfı olmayanınki açılamaz (42ms)
+      ✔ şifreyi bilen herkes (ör. seçmenin makbuzu verdiği kişi) zarfı açabilmeli (41ms)
+      ✔ açma süresi dolunca zarf açılamaz; açılmayan zarf sayılmaz (52ms)
+      ✔ açık seçimde ve olmayan pusulada zarf açılamaz (39ms)
+      ✔ web sitesinin zarf hesabı sözleşmeninkiyle birebir aynı olmalı
+
+  SandikPlatformu
+    Seçim kurulumu
+      ✔ seçim, sandıklar ve pusulalar kaydedilir
+      ✔ pusula yalnızca seçtiği sandıklarda geçerlidir; boş liste tüm sandıklar demektir
+      ✔ geçersiz onay eşiği ve sayım süresi reddedilir
+      ✔ kurul onay eşiğinden küçük olamaz, aynı üye iki kez yazılamaz
+      ✔ yalnızca yönetici, yalnızca oylama başlamadan önce düzenler
+      ✔ başka seçimin sandığı pusulaya eklenemez
+    Tutanak girme
+      ✔ oylama bitmeden tutanak girilemez
+      ✔ sayım süresi dolduktan sonra tutanak girilemez
+      ✔ yalnızca o sandığın kurul üyesi girebilir
+      ✔ pusula o sandıkta geçerli değilse reddedilir
+      ✔ seçenek sayısı tutmazsa reddedilir
+      ✔ toplam oy kayıtlı seçmen sayısını geçemez
+      ✔ tek üyenin tutanağı kesinleştirmez; sonuca eklenmez
+      ✔ iki üye aynı sayıları girince tutanak kesinleşir ve sonuca eklenir (39ms)
+      ✔ iki sandığın tutanakları toplanır (40ms)
+      ✔ farklı sayılar uyuşmazlık doğurur ve kesinleşmez
+      ✔ uyuşmazlıkta üçüncü üye birini doğrularsa o sayılar kesinleşir
+      ✔ üye kesinleşmeden önce kendi girdiğini düzeltebilir (46ms)
+      ✔ düzeltilen eski tutanak onay sayısından düşer (41ms)
+      ✔ aynı üye aynı tutanağı iki kez giremez
+      ✔ kesinleşen tutanak bir daha değiştirilemez
+      ✔ onay eşiği 1 ise tek üye yeterlidir
+      ✔ referandum pusulası da aynı şekilde sayılır
+      ✔ iptal edilen seçimde tutanak girilemez (38ms)
+      ✔ tutanak özeti sözleşmede ve sitede aynı hesaplanır
+    Kural ihlalleri
+      ✔ başlangıç gelecekte, bitiş başlangıçtan sonra olmalı; ad boş ya da çok uzun olamaz
+      ✔ olmayan ya da iptal edilmiş seçime sandık eklenemez
+      ✔ kurul en fazla 5 üyeli olur ve sıfır adres içeremez
+      ✔ bir seçimde en fazla 100 sandık ve 100 pusula olabilir (621ms)
+      ✔ pusulada 2–50 seçenek olur; seçenek boş ya da çok uzun olamaz (44ms)
+      ✔ pusulanın sandık listesinde olmayan ya da tekrarlanan sandık olamaz
+      ✔ tutanak olmayan pusulaya, olmayan sandığa ya da başka seçimin sandığına girilemez
+    Okuma
+      ✔ pusula bilgisi, geçerlilik, kesin olmayan tutanak ve üye özeti doğru okunur (41ms)
+
+  Seçmen kaydı güvenliği (sözleşmede saklanan liste)
+    ✔ listede bulunan seçmen oy kullanabilir (57ms)
+    ✔ listede bulunmayan seçmen oy kullanamaz (54ms)
+    ✔ SALDIRI: parmak izine eklenmiş ama sözleşmeye kaydedilmemiş adres oy kullanamaz (69ms)
+    ✔ SALDIRI: görevli, kayıtlı seçmen sayısını gizli adresle 'şişiremez' (beyan = kayıt) (73ms)
+    ✔ aynı adres aynı listeye iki kez kaydedilemez (aynı parçada ya da ayrı parçalarda) (103ms)
+    ✔ aynı adres aynı seçimin iki bölgesine kaydedilemez (62ms)
+    ✔ boş adres (0x000…) seçmen olarak kaydedilemez (54ms)
+    ✔ yetkisiz kişiler (başka bölgenin görevlisi, yabancı) listeye adres ekleyemez (63ms)
+    ✔ seçim başladıktan sonra liste değiştirilemez (başlatma ve ekleme) (68ms)
+    ✔ tüm bölgelerin listesi tamamlanmadan seçimde kimse oy veremez (81ms)
+    ✔ 'tamam bölge' sayacı boş parça ve yeniden yükleme ile bozulmaz (84ms)
+    ✔ liste baştan yüklenince eski kayıtlar oy hakkı vermez; adres başka bölgeye taşınabilir (96ms)
+    ✔ farklı bölgelerin seçmenleri birbirlerinin bölge pusulalarında oy kullanamaz (76ms)
+    ✔ seçmen aynı pusulada ikinci kez oy kullanamaz (71ms)
+    ✔ kapalı zarfta da yalnızca kayıtlı seçmen zarf atabilir (51ms)
+
+  Sınırlar ve girdi kontrolleri
+    ✔ sabitler: metin 200 bayt, seçimde en fazla 100 bölge ve 100 pusula
+    Büyük/küçük harf farkıyla aynı seçenek
+      ✔ 'Evet' ile 'evet' aynı seçenek sayılır (ekleme ve güncellemede) (45ms)
+      ✔ farklı seçenekler büyük harfle yazılsa da kabul edilir ve olduğu gibi saklanır
+    Metin uzunluğu
+      ✔ seçim adı en fazla 200 bayt
+      ✔ Türkçe harfler 2 bayt sayılır (100 'ş' = 200 bayt kabul, 101 'ş' red)
+      ✔ bölge adı, pusula başlığı ve seçenek en fazla 200 bayt (54ms)
+    Bölge ve pusula sayısı
+      ✔ bir seçimde 100 bölge olabilir, 101. bölge reddedilir (276ms)
+      ✔ bir seçimde 100 pusula olabilir, 101. pusula reddedilir (428ms)
+      ✔ sınır seçim başınadır: başka bir seçim kendi bölgelerini ekleyebilir (275ms)
+      ✔ pusulanın bölge listesinde aynı bölge iki kez olamaz (53ms)
+    Tarih taşması
+      ✔ bitiş, zarf açma süresi eklenince uint64'ü taşıracaksa reddedilir (41ms)
+
+
+  155 passing (8s)
+
+
+155 passing (155 mocha)
+
+Saved html report to ...\BlokzincirOylama\.worktrees\sandik\blockchain\coverage\html
+╔══════════════════════════════════════════════════════════════════════════╗
+║                             Coverage Report                              ║
+╚══════════════════════════════════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════════════════════════╗
+║ File Coverage                                                            ║
+╟─────────────────────────────────┬────────┬─────────────┬─────────────────╢
+║ File Path                       │ Line % │ Statement % │ Uncovered Lines ║
+╟─────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ contracts\OylamaPlatformu.sol   │ 100.00 │ 100.00      │ -               ║
+║ contracts\SandikPlatformu.sol   │ 100.00 │ 100.00      │ -               ║
+║ contracts\olcum\KlasikListe.sol │ 100.00 │ 100.00      │ -               ║
+╟─────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ Total                           │ 100.00 │ 100.00      │                 ║
+╚═════════════════════════════════╧════════╧═════════════╧═════════════════╝
+
+

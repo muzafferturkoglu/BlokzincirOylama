@@ -24,3 +24,6 @@ dist/
 # Sistem / editör dosyaları
 .DS_Store
 Thumbs.db
+
+# Tez için indirilen makaleler (telif hakkı nedeniyle depoya girmez)
+docs/tez/pdf/
