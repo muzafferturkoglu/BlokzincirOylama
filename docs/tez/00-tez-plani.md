@@ -3,6 +3,8 @@
 > Hazırlanma: 21.12.2026 · Dayanak: Bartın Üniversitesi Bilgisayar Mühendisliği Bitirme Projesi Yazım Kılavuzu (50 s.), BSM421 akış şeması ve projenin güncel kodu (`f35bd10`).
 > Bu dosya plandır; tez metni içermez.
 
+> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 başladı; bölümler tek tek ele alınıyor. İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
+
 ## 1. Kılavuzdan çıkan bağlayıcı kurallar
 
 ### 1.1 Sayfa ve yazı
