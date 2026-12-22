@@ -12,7 +12,6 @@
 ## 2. Çalışma kuralları
 
 - Paralı hiçbir hizmet kullanılmaz.
-- Kodu Claude yazar; kurulum/tıklama gibi işler adım adım tarif edilir.
 - Her adım küçüktür ve sonunda "çalıştı mı?" kontrolü yapılır.
 - Kodda Türkçe açıklamalar ve "Jüri sorarsa" notları bulunur.
 
