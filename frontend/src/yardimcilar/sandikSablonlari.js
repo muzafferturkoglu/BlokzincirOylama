@@ -24,6 +24,11 @@ const DENEME = [
   "0xdf3e18d64bc6a983f673ab319ccae4f1a57c7097",
 ].map((a) => (a ? getAddress(a) : null));
 
+// Şablonlardaki her sandığın kurulu: MetaMask'e içe aktarılmış demo hesapları (#13 = Imported Account 1,
+// #9 = Imported Account 2) ve #12. Böylece tutanağı sunumda kendi cüzdanlarınızdan girebilirsiniz;
+// onay eşiği 2 olduğundan iki hesap aynı sayıyı girince tutanak kesinleşir.
+const KURUL = [13, 9, 12];
+
 /** Formdaki sandık biçimi: ad, kayıtlı seçmen sayısı, kurul (her satıra bir adres). */
 const sandik = (ad, secmen, kurul) => ({ ad, secmen: String(secmen), kurulMetni: kurul.map((i) => DENEME[i]).join("\n") });
 
@@ -44,7 +49,7 @@ export const SANDIK_SABLONLARI = [
     aciklama: "Tek sandık · yönetici seçimi + aidat referandumu",
     secimAdi: "Çınar Apartmanı Yıllık Genel Kurul",
     sureSaat: 8,
-    sandiklar: [sandik("Toplantı salonu", 20, [1, 2])],
+    sandiklar: [sandik("Toplantı salonu", 20, KURUL)],
     pusulalar: [
       pusula("Apartman yöneticisi", "aday", ["Ayşe Yılmaz", "Mehmet Kaya", "Zeynep Demir"]),
       pusula("Aylık aidat 750 TL'ye çıkarılsın mı?", "referandum", ["Evet", "Hayır"]),
@@ -56,7 +61,7 @@ export const SANDIK_SABLONLARI = [
     aciklama: "Tek sandık · başkan + yönetim kurulu",
     secimAdi: "Satranç Kulübü Başkanlık Seçimi",
     sureSaat: 24,
-    sandiklar: [sandik("Kulüp lokali", 40, [3, 4])],
+    sandiklar: [sandik("Kulüp lokali", 40, KURUL)],
     pusulalar: [
       pusula("Kulüp başkanı", "aday", ["Deniz Arslan", "Can Öztürk"]),
       pusula("Yönetim kurulu listesi", "aday", ["A Listesi", "B Listesi", "C Listesi"]),
@@ -68,7 +73,7 @@ export const SANDIK_SABLONLARI = [
     aciklama: "Bölüm bölüm sandık · her bölüme ayrı temsilci",
     secimAdi: "Mühendislik Fakültesi Öğrenci Temsilciliği",
     sureSaat: 48,
-    sandiklar: [sandik("Bilgisayar Müh.", 120, [1, 2]), sandik("Elektrik-Elektronik Müh.", 110, [3, 4])],
+    sandiklar: [sandik("Bilgisayar Müh.", 120, KURUL), sandik("Elektrik-Elektronik Müh.", 110, KURUL)],
     pusulalar: [
       pusula("Fakülte temsilcisi", "aday", ["Elif Şahin", "Burak Aydın", "Selin Koç"]),
       pusula("Bilgisayar Müh. bölüm temsilcisi", "aday", ["Ahmet Polat", "Ece Kurt"], [0]),
@@ -82,12 +87,12 @@ export const SANDIK_SABLONLARI = [
     secimAdi: "Genel Seçim",
     sureSaat: 10,
     sandiklar: [
-      sandik("Ankara 1 · 1001 numaralı sandık", 300, [1, 2]),
-      sandik("Ankara 1 · 1002 numaralı sandık", 280, [3, 4]),
-      sandik("İzmir 1 · 2001 numaralı sandık", 300, [5, 6]),
-      sandik("İzmir 1 · 2002 numaralı sandık", 260, [7, 8]),
-      sandik("İstanbul 1 · 3001 numaralı sandık", 300, [9, 10]),
-      sandik("İstanbul 1 · 3002 numaralı sandık", 290, [11, 12]),
+      sandik("Ankara 1 · 1001 numaralı sandık", 300, KURUL),
+      sandik("Ankara 1 · 1002 numaralı sandık", 280, KURUL),
+      sandik("İzmir 1 · 2001 numaralı sandık", 300, KURUL),
+      sandik("İzmir 1 · 2002 numaralı sandık", 260, KURUL),
+      sandik("İstanbul 1 · 3001 numaralı sandık", 300, KURUL),
+      sandik("İstanbul 1 · 3002 numaralı sandık", 290, KURUL),
     ],
     pusulalar: [
       pusula("Cumhurbaşkanlığı", "aday", ["Aday A", "Aday B", "Aday C"]),
