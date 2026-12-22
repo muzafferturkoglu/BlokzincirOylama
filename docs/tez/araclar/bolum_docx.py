@@ -67,6 +67,7 @@ first=True; cap=None
 for bl in re.split(r'\n\s*\n',t.strip()):
     if re.match(rf'Tablo {NO}\.\d+: ',bl): cap=bl; continue
     if not first: bos(kn=False)
+    yr=re.match(r'<!-- yorum: (.+?) -->\n',bl); bl=bl[yr.end():] if yr else bl   # öğrencinin değerlendireceği yer: Word kenar yorumu
     if bl.startswith('#'):
         n=len(bl)-len(bl.lstrip('#')); d.add_heading(bl.lstrip('# '),n)
         d.paragraphs[-1].paragraph_format.keep_with_next=True
@@ -74,11 +75,17 @@ for bl in re.split(r'\n\s*\n',t.strip()):
     elif bl.startswith('$$'): esitlik(re.search(r'tag\{(\d)\}',bl).group(1))
     elif bl.startswith('<!-- genislik'):
         s_=bl.split('\n'); g_=[float(x) for x in re.findall(r'[\d.]+',s_[0])]
-        tablo(cap,g_,[[h.strip() for h in x.strip('|').split('|')] for x in s_[1:] if not re.match(r'\|[-|]+$',x)]); cap=None
+        T_=[[h.strip() for h in x.strip('|').split('|')] for x in s_[1:] if not re.match(r'\|[-|]+$',x)]; bl_=re.search(r'bolunur=(\d+)',s_[0])
+        if bl_:   # kılavuz s. 31, madde 12: sığmayan tablo sonraki sayfada "(devam ediyor)" başlığıyla sürer
+            n_=int(bl_[1]); g_=g_[:-1]; tablo(cap,g_,T_[:n_+1]); k_=len(d.paragraphs); tablo(re.match(r'(Tablo \d+\.\d+:)',cap)[1]+' (devam ediyor)',g_,[T_[0]]+T_[n_+1:]); d.paragraphs[k_].paragraph_format.page_break_before=True
+        else: tablo(cap,g_,T_)
+        cap=None
     elif re.match(r'1\. ',bl):
         for x in bl.split('\n'):
             p=par(re.sub(r'^(\d+\.) ',r'\1\t',x)); p.paragraph_format.left_indent=Cm(2.25); p.paragraph_format.first_line_indent=Cm(-.75); p.paragraph_format.tab_stops.add_tab_stop(Cm(2.25))
-    else: par(bl)
+    else:
+        p=par(bl)
+        if yr: d.add_comment(p.runs,text=yr[1],author='Taslak notu',initials='TN')
     first=False
 # başlıktan sonraki boş satır da başlıkla birlikte kalsın
 P=d.paragraphs
@@ -98,7 +105,8 @@ for x in sorted(kul,key=lambda x:('298' if x['no']=='K56' else x['yazar'].transl
     u=x['baglanti']; u='https://doi.org/'+u if u.startswith('10.') else u
     y='298 sayılı Kanun' if x['no']=='K56' else x['yazar']
     e=x['eser'].replace('298 sayılı ','') if x['no']=='K56' else x['eser']
-    er='' if x['baglanti'].startswith('10.') else (' (22.12.2026)' if x['no'] in('K56','K64','K65','K66') else ' (21.12.2026)')
-    p=par(f"{y} ({x['yil']}{HARF.get(x['no'],'')}). {e}. *{x['yer']}*. {u}{er}",A.LEFT,1); p.paragraph_format.left_indent=Cm(1.5); p.paragraph_format.first_line_indent=Cm(-1.5); bos(1)
+    nt=f" [İncelenen sürüm: {x['incelenen_surum_notu']}]" if x.get('incelenen_surum_notu') else ''
+    er='' if x['baglanti'].startswith('10.') else (' (22.12.2026)' if x['no'] in('K56','K64','K65','K66','K69') else ' (21.12.2026)')
+    p=par(f"{y} ({x['yil']}{HARF.get(x['no'],'')}). {e}. *{x['yer']}*. {u}{er}{nt}",A.LEFT,1); p.paragraph_format.left_indent=Cm(1.5); p.paragraph_format.first_line_indent=Cm(-1.5); bos(1)
 d.save(f'{Y}/{AD}.docx')
 print(len(kul),[x['no'] for x in kul],'kelime',len(t.split()))

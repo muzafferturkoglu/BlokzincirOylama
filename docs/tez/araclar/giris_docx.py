@@ -75,7 +75,8 @@ for x in sorted(kul,key=lambda x:('298' if x['no']=='K56' else x['yazar'].transl
     u=x['baglanti']; u='https://doi.org/'+u if u.startswith('10.') else u
     y='298 sayılı Kanun' if x['no']=='K56' else x['yazar']
     e=x['eser'].replace('298 sayılı ','') if x['no']=='K56' else x['eser']
+    nt=f" [İncelenen sürüm: {x['incelenen_surum_notu']}]" if x.get('incelenen_surum_notu') else ''
     er='' if x['baglanti'].startswith('10.') else (' (22.12.2026)' if x['no'] in('K56','K64') else ' (21.12.2026)')
-    p=par(f"{y} ({x['yil']}). {e}. *{x['yer']}*. {u}{er}",A.LEFT,1); p.paragraph_format.left_indent=Cm(1.5); p.paragraph_format.first_line_indent=Cm(-1.5); bos(1)
+    p=par(f"{y} ({x['yil']}). {e}. *{x['yer']}*. {u}{er}{nt}",A.LEFT,1); p.paragraph_format.left_indent=Cm(1.5); p.paragraph_format.first_line_indent=Cm(-1.5); bos(1)
 d.save(Y+'/20-bolum1-giris.docx')
 print(len(kul),[x['no'] for x in kul],'kelime',len(t.split()))

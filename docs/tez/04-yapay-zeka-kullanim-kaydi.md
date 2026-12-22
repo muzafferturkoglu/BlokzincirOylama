@@ -38,6 +38,7 @@
 | 22.12.2026 | Bölüm 5 BULGULAR VE TARTIŞMA metni (Claude Opus 5.6) | **Bölümün tam metnini yazdı.** Geçici kopyalarda SandikPlatformu'nun ve eski 0.2.0 sürümünün gas ölçümünü yaptı; hesapları ve iki grafiği üretti; kaynak yerlerini denetledi. **5.6 Tartışma'yı taslak olarak yazdı.** 1., 3. ve 4. bölümlerde küçük düzeltmeler yaptı | Bölüm 4'ü onayladı; sandık ölçümünü istedi; Tartışma'nın taslak olarak yazılmasını, yorumları kendisinin düzeltmesini seçti. İnceleme ve kendi yorumu: *öğrenci dolduracak* |
 | 22.12.2026 | Bölüm 5 denetimi ve düzeltmesi (Claude Opus 5.6) | Kendi yazdığı bölümü denetledi, testleri ve ölçümleri yineledi, üç yöntemi baştan sona ölçtü, onay eşiğini 11.895 sıralamayla denedi. **Önceki metindeki dört önemli hatayı kendisi yapmıştı;** denetim bunları buldu. Onaydan sonra Bölüm 5'i ve Bölüm 3'ün ilgili yerlerini düzeltti. Proje kodunu değiştirmedi | Bölümü onaylamayıp bağımsız denetim istedi, düzeltmelerin kapsamını belirledi. Tartışma'daki yedi konuda kendi görüşü: *öğrenci dolduracak* |
 | 22.12.2026 | Bölüm 2 LİTERATÜR ÖZETİ metni (Claude Opus 5.6) | **Bölümün tam metnini ve iki karşılaştırma tablosunu yazdı.** Her iddiayı kaynağın metninde yeniden buldu; tam metni okunamayan beş kaynağı öğrencinin isteğiyle çıkardı, tam metni açık iki kaynak ekledi | Bölüm 5'i onayladı, Bölüm 2'ye geçilmesini istedi; tam metni okunmayan kaynakların çözülmesini istedi. İnceleme: *öğrenci dolduracak* |
+| 22.12.2026 | Bölüm 6 SONUÇ VE ÖNERİLER ve Bölüm 7 metinleri (Claude Opus 5.6) | **İki bölümün tam metnini yazdı.** Sayıları önceki bölümlerle karşılaştırdı, öğrencinin değerlendirmesi gereken altı yeri Word'de kenar yorumuyla işaretledi. Kaynakçalara incelenen sürüm bilgisini ekledi | Bölüm 2'yi onayladı; iki bölümün bulgulara dayanarak yazılmasını, kişisel görüş uydurulmamasını istedi. Değerlendirmeleri: *öğrenci dolduracak* |
 
 **Tarih notu:** Git kaydındaki tarihler 19.12.2026 sonrasında bilgisayar saati nedeniyle sıralı değil ([03-proje-verileri.md](03-proje-verileri.md) tarih uyarısı). Yukarıdaki dönemler oturum kayıtlarının ilk ve son zaman damgalarından alınmıştır; kesin dönem için oturum kayıtları esas alınmalıdır.
 
@@ -58,7 +59,7 @@ Rehberin s. 1 hükmüne ve öğrencinin talimatına (22.12.2026) göre:
 
 - ~~Problem cümlesi, ana fikir ve amaçlar~~ 22.12.2026'da öğrencinin isteğiyle değişti: bu metinleri yapay zekâ yazdı, öğrenci inceleyecek. Beyan buna göre yazılmalı
 - 5.6 Tartışma: ~~yapay zekâ yazmayacak~~ 22.12.2026'da öğrencinin seçimiyle değişti: taslağı yapay zekâ yazdı, öğrenci okuyup kendi yorumuyla düzeltecek. Beyan buna göre yazılmalı
-- 6. Sonuç ve Öneriler: ulaşılan sonuçlar ve öneriler
+- 6. Sonuç ve Öneriler: ~~ulaşılan sonuçlar ve öneriler~~ 22.12.2026'da öğrencinin isteğiyle değişti: metni yapay zekâ önceki bölümlerin bulgularından yazdı, öğrenci kendi değerlendirmesini ekleyecek. Beyan buna göre yazılmalı
 - Önsöz
 
 Bu bölümlerde yapay zekâ yalnızca öğrencinin yazdığı metnin dil denetimi ve kaynak–iddia tutarlılığı kontrolü için kullanılabilir; bu kullanım da kayda geçirilir.
