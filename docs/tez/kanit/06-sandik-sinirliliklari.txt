@@ -1,0 +1,74 @@
+$ KANIT=1 npx hardhat test test/SandikSinirliliklari.test.js
+2026-12-22T12:53:17+03:00
+
+Compiled 3 Solidity files with solc 0.8.28 (evm target: cancun)
+Running Mocha tests
+
+
+  SandikPlatformu: bilinen sınırlılıkların kanıtı
+    Aynı seçeneğin pusulaya iki kez yazılması
+        SandikPlatformu.pusulaEkle([Ayşe, Mehmet, Ayşe]) → işlem durumu 1 (1 = kabul edildi)
+        zincirde saklanan seçenekler: [Ayşe, Mehmet, Ayşe]
+      ✔ doğrudan gönderilen işlem kabul edilir ve iki aynı seçenek saklanır (107ms)
+        OylamaPlatformu.pusulaEkle([Ayşe, Mehmet, Ayşe]) → reddedildi: AyniSecenekIkiKez
+      ✔ karşılaştırma: OylamaPlatformu aynı listeyi doğrudan gönderilen işlemde reddeder
+        kesinleşen sonuç: Ayşe 9, Mehmet 10, Ayşe 8
+        en yüksek satır: Mehmet (10); "Ayşe" adının toplamı: 17
+      ✔ aynı adlı iki seçenek sonuçta ayrı sayılır ve sıralamayı değiştirebilir
+        üye 1: [17, 10, 0], üye 2: [0, 10, 17] → uyuşmazlık: evet, kesinleşti: hayır
+      ✔ aynı sayımı iki satıra farklı bölen üyeler uyuşmazlığa düşer
+        sözleşmenin yazma işlevleri: pusulaEkle, sandikEkle, sandikliSecimOlustur, secimiIptalEt, tutanakGir
+        pusula güncelleme ya da silme işlevi yok; oylama başladıktan sonra iptal → reddedildi: SecimBasladi
+      ✔ kopyalı pusula düzeltilemez; tek yol oylama başlamadan seçimi iptal etmektir
+        2 seçenekli pusulaya 3 sayılı tutanak → reddedildi: OySayisiUyusmuyor
+      ✔ tutanakta seçenek adı yoktur; pusuladakinden fazla sayı içeren tutanak reddedilir
+    Onay eşiği kurulun yarısı olduğunda işlem sırası
+        kurul 4 üye, onay eşiği 2 · A = Ayşe 12, Mehmet 10 · B = Ayşe 10, Mehmet 12 (geçersiz 1)
+        üye 1 ve 3 → A, üye 2 ve 4 → B; iki deneme aynı başlangıç durumundan başlar
+        sıra 1-2-3-4 → A kesinleşti (sonuç 12, 10); 4. üyenin girişi reddedildi: TutanakZatenKesin
+        sıra 1-2-4-3 → B kesinleşti (sonuç 10, 12); 3. üyenin girişi reddedildi: TutanakZatenKesin
+      ✔ dört üyeli kurulda iki onay eşiği kabul edilir; aynı dört giriş iki farklı sonuç kesinleştirebilir (45ms)
+        giriş deseni | kesinleşen | sıralama sayısı
+        AABB         | A          | 4
+        ABAB         | A          | 4
+        ABBA         | B          | 4
+        BAAB         | A          | 4
+        BABA         | B          | 4
+        BBAA         | B          | 4
+        toplam: A 12, B 12 (24 sıralama)
+      ✔ 24 sıralamanın 12'sinde A, 12'sinde B kesinleşir; belirleyen, eşiğe önce ulaşmaktır (253ms)
+        A yüksek ücret: aynı blokta A sırası 0, durum 1 · B sırası 1, durum 0 → A kesinleşti
+        B yüksek ücret: aynı blokta A sırası 1, durum 0 · B sırası 0, durum 1 → B kesinleşti
+      ✔ aynı bloktaki iki girişte sonucu blok içindeki sıra belirler; yerel ağda sırayı öncelik ücreti verdi (53ms)
+        A kesinleşti; durum: giren üye 3, en çok onay 2, uyuşmazlık evet
+        TutanakUyusmazligi olayı: 2 · 4. üyenin tutanağı sözleşmede yok (özet = 0)
+      ✔ kesinleştikten sonra diğer üyeler itiraz giremez; uyuşmazlığın izi kayıtta kalır
+        kurul 4 üye, onay eşiği 3, aynı 2–2 bölünme: 24 sıralamada kesinleşen 0, uyuşmazlık açık kaldı
+        2. üye girişini A olarak düzeltince 3 onayla A kesinleşti
+      ✔ karşılaştırma: eşik üç olursa 2–2 bölünmede 24 sıralamanın hiçbirinde tutanak kesinleşmez (259ms)
+        üye | eşik | sonuç işlem sırasına bağlı mı?
+        1   | 1    | hayır
+        2   | 1    | EVET
+        2   | 2    | hayır
+        3   | 1    | EVET
+        3   | 2    | hayır
+        3   | 3    | hayır
+        4   | 1    | EVET
+        4   | 2    | EVET
+        4   | 3    | hayır
+        4   | 4    | hayır
+        5   | 1    | EVET
+        5   | 2    | EVET
+        5   | 3    | hayır
+        5   | 4    | hayır
+        5   | 5    | hayır
+      ✔ sözleşmenin izin verdiği 15 kurul/eşik ikilisinden yalnızca 2 × eşik ≤ üye olanlarda sonuç sıraya bağlıdır (1585ms)
+
+
+  12 passing (2s)
+
+
+12 passing (12 mocha)
+
+
+ÇIKIŞ KODU: 0

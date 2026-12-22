@@ -20,7 +20,7 @@ def ok(a,p,q,t='',fs=8,xy=None,ls='-',iki=False,ha='center',va='center',rad=0,ar
 def yaz(a,x,y,t,fs=9,**k): a.text(x,y,t,fontsize=fs,color=k.pop('color',K),**k)
 def kaydet(f,n): f.savefig(f'{O}/{n}.png',dpi=300,facecolor='white'); plt.close(f)
 
-# 3.1 sürümler
+# 4. bölüm için: sürümler (3. bölümden çıkarıldı)
 f,a=yeni(15.5,6.0)
 yaz(a,.1,5.7,'OylamaPlatformu',10,fontweight='bold',va='center')
 S=[('0.1.0','21.11.2026','Seçim, bölge, pusula,\nseçmen listesi ve\naçık oy (Merkle kanıtı)'),('0.2.0','26.11.2026','İsteğe bağlı\nkapalı zarf'),('0.3.0','27.11.2026','Oy hakkı sözleşmedeki\nseçmen kaydından okunur;\nMerkle kanıtı kaldırılır'),('0.3.1','28.11.2026','Metin uzunluğu,\nsayı ve tarih\nsınırları')]
@@ -30,9 +30,9 @@ for i,(s,t,m) in enumerate(S):
 yaz(a,.1,2.2,'SandikPlatformu',10,fontweight='bold',va='center')
 x=.1+3*3.93; kutu(a,x,1.2,3.5,.8,'0.1.0  ·  16.12.2026',9,G2,True); kutu(a,x,.1,3.5,1.1,'Kurul onaylı\nsandık tutanağı',8.5)
 yaz(a,.1,1.55,'Ayrı bir sözleşmedir. OylamaPlatformu’nun 0.3.1 sürümü\ndeğiştirilmeden eklenmiştir.',8.5,va='center',color=ORTA)
-kaydet(f,'sekil-3-1')
+kaydet(f,'bolum4-surumler')
 
-# 3.2 bileşenler
+# 3.1 bileşenler
 f,a=yeni(15.5,8.3)
 kutu(a,.1,.1,6.1,5.7,dolgu=G); yaz(a,.3,5.5,'Kullanıcının tarayıcısı',9.5,fontweight='bold',va='center')
 kutu(a,.6,3.5,5.1,1.5,'Web arayüzü\n(React, ethers)',9.5); kutu(a,.6,.5,5.1,1.4,'MetaMask cüzdanı\n(onay ve imza)',9.5)
@@ -43,9 +43,9 @@ ok(a,(3.15,3.5),(3.15,1.9),'işlem isteği',8.5,(3.15,2.7))
 ok(a,(5.7,1.2),(10.0,1.2),'imzalı işlem',8.5,(8.1,1.5),arka=False)
 kutu(a,.6,6.9,5.1,1.2,'Bağlantı dosyaları\n(sözleşme adresi ve ABI)',9); kutu(a,10.5,6.9,4.4,1.2,'Kurulum betikleri',9)
 ok(a,(10.5,7.5),(5.7,7.5),'yazar',8.5,(8.1,7.78),arka=False); ok(a,(12.7,6.9),(12.7,5.8),'yükler',8.5,(13.35,6.35),arka=False); ok(a,(4.9,6.9),(4.9,5.0),'okunur',8.5,(5.5,6.35),arka=False)
-kaydet(f,'sekil-3-2')
+kaydet(f,'sekil-3-1')
 
-# 3.3 okuma ve yazma
+# 3.2 okuma ve yazma
 f,a=yeni(15.5,7.6)
 yaz(a,.1,7.3,'Okuma yolu (cüzdan ve ücret gerekmez)',9.5,fontweight='bold',va='center')
 for x,t in((.1,'Arayüz'),(5.75,'Ethereum düğümü'),(11.4,'Sözleşme verisi ve\nolay kayıtları')): kutu(a,x,5.6,4.0,1.2,t,9.5,G)
@@ -57,9 +57,9 @@ for x,t in((.1,'1. Arayüz işlemi\nhazırlar'),(4.0,'2. Kullanıcı cüzdanda\n
 for x in(3.7,7.6,11.5): ok(a,(x,3.5),(x+.3,3.5))
 kutu(a,4.0,.3,3.6,1.3,'6. Arayüz makbuzu\nokur, sonucu gösterir',9,G); kutu(a,7.9,.3,3.6,1.3,'5. Kayıt değişir,\nolay kaydı oluşur',9); kutu(a,11.8,.3,3.6,1.3,'İşlem geri çevrilir,\nkayıt değişmez',9,ls='--')
 ok(a,(12.6,2.9),(10.6,1.6),'sağlanıyor',8,(10.75,2.3),arka=False); ok(a,(14.2,2.9),(14.2,1.6),'sağlanmıyor',8,(14.2,2.3)); ok(a,(7.9,.95),(7.6,.95))
-kaydet(f,'sekil-3-3')
+kaydet(f,'sekil-3-2')
 
-# 3.4 veri modeli
+# 3.3 veri modeli
 f,a=yeni(15.5,9.6)
 def varlik(x,y,w,h,b,s,fs=8):
     kutu(a,x,y,w,h); kutu(a,x,y+h-.55,w,.55,b,8.8,G2,True); yaz(a,x+.15,y+h-.68,s,fs,va='top',linespacing=1.25)
@@ -78,9 +78,9 @@ for d in(0,7.85):
     bag(2.0+d,3.5,2.0+d,2.55)
     a.plot([3.7+d,3.95+d],[4.6,4.6],color=K,lw=.9)
 a.plot([11.55,11.8],[1.4,1.4],color=K,lw=.9)
-kaydet(f,'sekil-3-4')
+kaydet(f,'sekil-3-3')
 
-# 3.5 oy hakkı denetimi
+# 3.4 oy hakkı denetimi
 f,a=yeni(15.5,11.6)
 D=[('Pusula kayıtlı mı?','PusulaBulunamadi'),('Seçim iptal edilmemiş mi?','SecimIptalEdilmis'),('Oylama başladı mı?','OylamaHenuzBaslamadi'),('Oylama hâlâ sürüyor mu?','OylamaBitti'),('Bütün bölgelerin seçmen listesi tamam mı?','ListeTamamlanmamis'),('Gönderen adres seçmen listesinde kayıtlı mı?','ListedeYok'),('Pusula, seçmenin bölgesinde geçerli mi?','PusulaBuBolgedeGecersiz'),('Bu pusulada daha önce oy kullanılmamış mı?','ZatenOyKullanildi')]
 yaz(a,4.1,11.3,'Denetim',9.5,fontweight='bold',ha='center',va='center'); yaz(a,12.4,11.3,'Sağlanmazsa verilen hata',9.5,fontweight='bold',ha='center',va='center')
@@ -90,9 +90,9 @@ for i,(t,h) in enumerate(D):
     ok(a,(4.1,y),(4.1,y-.38)); 
     if i<8: yaz(a,4.25,y-.2,'evet',8,va='center')
 kutu(a,.3,.25,7.6,1.21-.0,'Açık oyda oy sayılır (oyVer),\nkapalı zarfta zarf kaydedilir (zarfAt)',9.5,G2,True)
-kaydet(f,'sekil-3-5')
+kaydet(f,'sekil-3-4')
 
-# 3.6 kapalı zarf
+# 3.5 kapalı zarf
 f,a=yeni(15.5,10.6)
 X=(2.0,7.4,13.3)
 for x,t in zip(X,('Seçmen','Arayüz ve cüzdan','OylamaPlatformu')):
@@ -109,9 +109,9 @@ a.plot([.1,15.4],[4.75,4.75],color=K,lw=1); yaz(a,.1,4.45,'Oylama bittikten sonr
 msj(3.65,0,1,'6. açma kodu'); msj(2.95,1,2,'7. zarfAc(p, a, s, r)')
 is_(1.95,2,'8. Z’yi yeniden hesaplar;\nkayıtlı zarfla aynıysa\noyu sayar',3.9,1.35)
 yaz(a,.2,1.9,'6. ve 7. adımı, açma kodunu bilen\nbaşka biri de yapabilir.',8.8,va='center',color=ORTA,bbox=dict(fc='white',ec='none',pad=1))
-kaydet(f,'sekil-3-6')
+kaydet(f,'sekil-3-5')
 
-# 3.7 tutanak durumları
+# 3.6 tutanak durumları
 f,a=yeni(15.5,8.2)
 kutu(a,.2,4.9,3.0,1.1,'Girilmedi',9.8,G,r=.5); kutu(a,6.2,4.9,3.3,1.1,'Onay bekliyor',9.8,G,r=.5); kutu(a,6.2,2.2,3.3,1.1,'Uyuşmazlık',9.8,G,r=.5)
 kutu(a,12.2,3.5,3.1,1.2,'Kesinleşti',9.8,G2,True,r=.5,lw=1.4); kutu(a,4.9,.15,5.9,1.0,'Kesinleşmedi (sonuca eklenmez)',9.8,ls='--',r=.5)
@@ -122,4 +122,4 @@ a.plot([1.7,1.7,13.9],[6.0,7.3,7.3],color=K,lw=.9); ok(a,(13.9,7.3),(13.9,4.7));
 a.plot([1.7,1.7],[4.9,.65],color=K,lw=.9,ls='--'); ok(a,(1.7,.65),(4.9,.65),ls='--'); ok(a,(7.85,2.2),(7.85,1.15),ls='--')
 a.plot([6.2,5.6],[5.2,5.2],color=K,lw=.9,ls='--'); a.plot([5.6,5.6],[5.2,1.7],color=K,lw=.9,ls='--'); ok(a,(5.6,1.7),(5.6,1.15),ls='--')
 yaz(a,1.9,1.0,'sayım süresi dolar',8.5,va='center'); 
-kaydet(f,'sekil-3-7')
+kaydet(f,'sekil-3-6')

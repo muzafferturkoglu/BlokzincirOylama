@@ -1,5 +1,5 @@
 $ npm run maliyet
-2026-12-22T11:43:11+03:00
+2026-12-22T12:53:17+03:00
 
 > blokzincir-oylama-sozlesme@0.4.0 maliyet
 > hardhat run scripts/maliyet-olcumu.js
@@ -40,4 +40,5 @@ $ npm run maliyet
 └─────────┴──────────────────┴────────────────────────────────────────────────────────┴──────────────┴─────────────────────────────────────────────────────────────┘
 
 Rapor yazıldı: <calisma-kopyasi>\docs\rapor\02-islem-maliyetleri.md
+
 ÇIKIŞ KODU: 0

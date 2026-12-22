@@ -1,7 +1,7 @@
 # Bölüm 3 – Teknik İddia ve Kod Kaydı
 
-> 22.12.2026 · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md)
-> Kod sürümü: `55dae05`. O günden bu yana `blockchain` ve `frontend` klasörlerinde değişiklik yoktur. Satır numaraları koddan aranarak yazıldı; README hiçbir satırda dayanak olarak kullanılmadı.
+> 22.12.2026, sürüm 2 · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md) · Denetim: [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md)
+> Kod sürümü: `7f96374`. `55dae05` işlemesinden bu yana sözleşmelerde ve arayüzde değişiklik yoktur; yalnızca `SandikSinirliliklari.test.js` eklendi. Satır numaraları koddan aranarak yazıldı; README hiçbir satırda dayanak olarak kullanılmadı.
 
 ## 1. Mevcut uygulama: iddialar ve koddaki yerleri
 
@@ -11,7 +11,8 @@
 |---|---|---|
 | Plan; roller, sözleşme kuralları, sayfalar, sınırlar ve aşamalar | – | `docs/PLAN.md` §3–§12; ilk işleme `615e98c` |
 | Sıra: sözleşme ve testler → ölçümler ve tehdit modeli → gösterim ağı → arayüz | – | işlemeler `d926422`–`1b33a95` → `c19b8d7`, `77d4861`, `8a47293`, `79357d0` → `5298373` → `3f0ee33` |
-| Sürümler ve her sürümde eklenen kurallar (Şekil 3.1) | – | `615e98c`–`1b33a95` (0.1.0), `04df77e` (0.2.0), `f34eda8` (0.3.0), `51e1c01` (0.3.1), `936c64f` (SandikPlatformu 0.1.0); her birinde `contracts/` ve `test/` birlikte değişmiş |
+| Ele alınan sürümler 0.3.1 ve 0.1.0; OylamaPlatformu dört sürümde geliştirildi | [OylamaPlatformu.sol:22](../../blockchain/contracts/OylamaPlatformu.sol#L22)<br>[SandikPlatformu.sol:18](../../blockchain/contracts/SandikPlatformu.sol#L18) | `SURUM`<br>`SURUM` |
+| Her sürüm testleriyle birlikte kaydedildi | – | `615e98c`–`1b33a95` (0.1.0), `04df77e` (0.2.0), `f34eda8` (0.3.0), `51e1c01` (0.3.1), `936c64f` (SandikPlatformu 0.1.0); her birinde `contracts/` ve `test/` birlikte değişmiş |
 | Eski sürümde Merkle kökü ile yayımlanan adresler ayrı işlemlerle yazılıyor, eşleşme denetlenmiyordu | – | `04df77e:OylamaPlatformu.sol`, `secmenListesiBaslat(bolgeId, merkleKoku, secmenSayisi)` ve `secmenleriYayinla` (yalnızca olay) |
 | SandikPlatformu ayrı bir sözleşmedir; ana sözleşme değiştirilmemiştir | [SandikPlatformu.sol:13](../../blockchain/contracts/SandikPlatformu.sol#L13) | contract SandikPlatformu<br>`git log -- OylamaPlatformu.sol`: `936c64f` bu dosyayı değiştirmiyor |
 
@@ -20,7 +21,6 @@
 | Metindeki teknik bilgi | Dosya ve satır | İşlev ya da yer |
 |---|---|---|
 | Süreler blok zamanıyla denetlenir | [OylamaPlatformu.sol:747](../../blockchain/contracts/OylamaPlatformu.sol#L747)<br>[SandikPlatformu.sol:370](../../blockchain/contracts/SandikPlatformu.sol#L370) | `_oyHakkiniKontrolEt`<br>`_tutanakGirilebilirMi` |
-| Aynı seçenek, özetler karşılaştırılarak bulunur (yalnızca OylamaPlatformu) | [OylamaPlatformu.sol:837](../../blockchain/contracts/OylamaPlatformu.sol#L837)<br>[OylamaPlatformu.sol:845](../../blockchain/contracts/OylamaPlatformu.sol#L845) | `_pusulaBilgileriniKontrolEt`<br>`_kucukHarfOzeti` |
 | Yetki ve oy hakkı `msg.sender` ile denetlenir | [OylamaPlatformu.sol:754](../../blockchain/contracts/OylamaPlatformu.sol#L754)<br>[SandikPlatformu.sol:365](../../blockchain/contracts/SandikPlatformu.sol#L365) | `_oyHakkiniKontrolEt`<br>`_tutanakGirilebilirMi` |
 | Kural sağlanmazsa işlem adlandırılmış bir hatayla geri çevrilir | – | 41 (OylamaPlatformu) + 31 (SandikPlatformu) hata türü, P03 |
 | Her yazma işlemi olay kaydı bırakır | – | `emit`: OylamaPlatformu’nda 13, SandikPlatformu’nda 7 yerde; 13 + 5 yazma işlevinin hepsi en az bir olay üretiyor |
@@ -53,12 +53,11 @@
 | Metindeki teknik bilgi | Dosya ve satır | İşlev ya da yer |
 |---|---|---|
 | Arayüz adres ve ABI’yi iki dosyadan okur, düğüme doğrudan bağlanır | [zincir.js:28](../../frontend/src/veri/zincir.js#L28)<br>[zincir.js:38](../../frontend/src/veri/zincir.js#L38)<br>[sandik.js:38](../../frontend/src/veri/sandik.js#L38) | `dagitim.json`<br>`JsonRpcProvider`<br>sandik-dagitim.json |
-| Yerel ağ: işlem gelince ve üç saniyede bir blok | [hardhat.config.js:32](../../blockchain/hardhat.config.js#L32) | demo ağı |
+| Gösterim ağı tek düğümlü yerel Hardhat ağıdır | [hardhat.config.js:29](../../blockchain/hardhat.config.js#L29) | demo ağı |
 | İki sözleşme birbirini çağırmaz | – | iki dosyada da `import`, `interface` ve dış çağrı yok |
 | Yazma işlemi MetaMask ile imzalanır | [cuzdan.js:70](../../frontend/src/veri/cuzdan.js#L70) | `BrowserProvider` |
-| Onay en çok 60 saniye beklenir; süre dolarsa gerçek durum sorgulanır (OylamaPlatformu işlemleri) | [islem.js:17](../../frontend/src/veri/islem.js#L17)<br>[islem.js:57](../../frontend/src/veri/islem.js#L57) | `ONAY_ZAMAN_ASIMI`<br>`onayBekle` |
-| SandikPlatformu işlemlerinde süre sınırı yok (metinde ayrım yapıldı) | [sandik.js:445](../../frontend/src/veri/sandik.js#L445) | `sandikIslemi` |
-| Veri modeli (Şekil 3.4) | [OylamaPlatformu.sol:30](../../blockchain/contracts/OylamaPlatformu.sol#L30)<br>[OylamaPlatformu.sol:41](../../blockchain/contracts/OylamaPlatformu.sol#L41)<br>[OylamaPlatformu.sol:63](../../blockchain/contracts/OylamaPlatformu.sol#L63)<br>[OylamaPlatformu.sol:136](../../blockchain/contracts/OylamaPlatformu.sol#L136)<br>[SandikPlatformu.sol:47](../../blockchain/contracts/SandikPlatformu.sol#L47)<br>[SandikPlatformu.sol:68](../../blockchain/contracts/SandikPlatformu.sol#L68) | `Secim`<br>`Bolge`<br>`Pusula`<br>`SecmenKaydi`<br>`Sandik`<br>`TutanakIcerik` |
+| Arayüz sonucu işlem makbuzundan okur | [islem.js:51](../../frontend/src/veri/islem.js#L51)<br>[sandik.js:445](../../frontend/src/veri/sandik.js#L445) | `onayBekle`<br>`sandikIslemi` |
+| Veri modeli (Şekil 3.3) | [OylamaPlatformu.sol:30](../../blockchain/contracts/OylamaPlatformu.sol#L30)<br>[OylamaPlatformu.sol:41](../../blockchain/contracts/OylamaPlatformu.sol#L41)<br>[OylamaPlatformu.sol:63](../../blockchain/contracts/OylamaPlatformu.sol#L63)<br>[OylamaPlatformu.sol:136](../../blockchain/contracts/OylamaPlatformu.sol#L136)<br>[SandikPlatformu.sol:47](../../blockchain/contracts/SandikPlatformu.sol#L47)<br>[SandikPlatformu.sol:68](../../blockchain/contracts/SandikPlatformu.sol#L68) | `Secim`<br>`Bolge`<br>`Pusula`<br>`SecmenKaydi`<br>`Sandik`<br>`TutanakIcerik` |
 
 ### 3.6
 
@@ -67,7 +66,7 @@
 | Önce sayı bildirilir, sonra adresler kaydedilir; yeniden yükleme sürümü artırır | [OylamaPlatformu.sol:468](../../blockchain/contracts/OylamaPlatformu.sol#L468)<br>[OylamaPlatformu.sol:804](../../blockchain/contracts/OylamaPlatformu.sol#L804) | `secmenListesiBaslat`<br>`_gecerliBolge` |
 | Arayüz işlem başına en çok 500 adres gönderir | [secmenListesi.js:51](../../frontend/src/yardimcilar/secmenListesi.js#L51) | `PARCA` |
 | Arayüz listeyi olaylardan kurup sözleşmedeki kayıtla karşılaştırabilir | [kaynak.js:116](../../frontend/src/veri/kaynak.js#L116) | `bolgeListesiniOku` |
-| Denetim sırası ve hata adları (Şekil 3.5) | [OylamaPlatformu.sol:738](../../blockchain/contracts/OylamaPlatformu.sol#L738) | `_oyHakkiniKontrolEt` |
+| Denetim sırası ve hata adları (Şekil 3.4) | [OylamaPlatformu.sol:738](../../blockchain/contracts/OylamaPlatformu.sol#L738) | `_oyHakkiniKontrolEt` |
 | Açık oy: önce işaret, sonra sayaçlar, son olarak olay | [OylamaPlatformu.sol:571](../../blockchain/contracts/OylamaPlatformu.sol#L571) | `oyVer` |
 | Sonuç sayfası dağılımı oylama bitince gösterir | [Sonuclar.jsx:279](../../frontend/src/sayfalar/Sonuclar.jsx#L279) | `bitti` |
 | Eşitlik 1 | [OylamaPlatformu.sol:646](../../blockchain/contracts/OylamaPlatformu.sol#L646)<br>[zarf.js:20](../../frontend/src/veri/zarf.js#L20) | `zarfKodu`<br>`zarfHesapla` |
@@ -76,25 +75,29 @@
 | Zarfı, kodu bilen herkes açabilir; bir zarf bir kez açılır | [OylamaPlatformu.sol:612](../../blockchain/contracts/OylamaPlatformu.sol#L612)<br>[OylamaPlatformu.sol:630](../../blockchain/contracts/OylamaPlatformu.sol#L630) | zarfAc (gönderen denetlenmez)<br>`ZarfZatenAcildi` |
 | Eşitlik 2 | [SandikPlatformu.sol:437](../../blockchain/contracts/SandikPlatformu.sol#L437) | `tutanakOzeti` |
 | Arayüz belge özetini kullanmaz, sıfır gönderir | [SandikTutanak.jsx:78](../../frontend/src/sayfalar/SandikTutanak.jsx#L78)<br>[sandik.js:398](../../frontend/src/veri/sandik.js#L398) | tutanakGir çağrısı<br>`BOS_OZET` |
-| Kesinleşme, uyuşmazlık kaydı ve düzeltme (Şekil 3.7) | [SandikPlatformu.sol:336](../../blockchain/contracts/SandikPlatformu.sol#L336)<br>[SandikPlatformu.sol:381](../../blockchain/contracts/SandikPlatformu.sol#L381)<br>[SandikPlatformu.sol:405](../../blockchain/contracts/SandikPlatformu.sol#L405)<br>[SandikPlatformu.sol:418](../../blockchain/contracts/SandikPlatformu.sol#L418) | `tutanakGir`<br>`_uyeTutanaginiKaydet`<br>`_uyusmazligiBildir`<br>`_kesinlestir` |
+| Eşiğe ilk ulaşan özet kesinleşir, sonraki girişler reddedilir | [SandikPlatformu.sol:348](../../blockchain/contracts/SandikPlatformu.sol#L348)<br>[SandikPlatformu.sol:372](../../blockchain/contracts/SandikPlatformu.sol#L372) | `tutanakGir`<br>`_tutanakGirilebilirMi` |
+| Kesinleşme, uyuşmazlık kaydı ve düzeltme (Şekil 3.6) | [SandikPlatformu.sol:336](../../blockchain/contracts/SandikPlatformu.sol#L336)<br>[SandikPlatformu.sol:381](../../blockchain/contracts/SandikPlatformu.sol#L381)<br>[SandikPlatformu.sol:405](../../blockchain/contracts/SandikPlatformu.sol#L405)<br>[SandikPlatformu.sol:418](../../blockchain/contracts/SandikPlatformu.sol#L418) | `tutanakGir`<br>`_uyeTutanaginiKaydet`<br>`_uyusmazligiBildir`<br>`_kesinlestir` |
 
 ### 3.7
 
 | Metindeki teknik bilgi | Dosya ve satır | İşlev ya da yer |
 |---|---|---|
 | Roller, varsayımlar ve sınıflar | [04-tehdit-modeli.md:21](../../docs/rapor/04-tehdit-modeli.md#L21)<br>[04-tehdit-modeli.md:15](../../docs/rapor/04-tehdit-modeli.md#L15) | `Roller`<br>Özet tablosu |
-| Ether alma, gönderme ve dış çağrı yok | – | `payable`, `.call`, `.transfer(`, `.send(`, `delegatecall` iki sözleşmede de aranıp bulunmadı |
+| Ether kabul eden ya da gönderen işlev ve dış çağrı yok | – | `payable`, `.call`, `.transfer(`, `.send(`, `delegatecall` iki sözleşmede de aranıp bulunmadı |
 | Döngüler sabit sınırlarla ya da gönderilen liste uzunluğuyla sınırlı | – | OylamaPlatformu’nda 9, SandikPlatformu’nda 9 `for` döngüsü incelendi; gönderenin belirlediği tek büyük liste `secmenleriYayinla` adresleridir |
 
 ### 3.8
 
 | Metindeki teknik bilgi | Dosya ve satır | İşlev ya da yer |
 |---|---|---|
-| Dört test dosyası, her test yeni yüklenmiş sözleşmeyle başlar | [OylamaPlatformu.test.js:33](../../blockchain/test/OylamaPlatformu.test.js#L33)<br>[SecmenKaydiGuvenlik.test.js:26](../../blockchain/test/SecmenKaydiGuvenlik.test.js#L26)<br>[SinirlarVeGirdiler.test.js:20](../../blockchain/test/SinirlarVeGirdiler.test.js#L20)<br>[SandikPlatformu.test.js:25](../../blockchain/test/SandikPlatformu.test.js#L25) | `kurulum`<br>`kurulum`<br>`kurulum`<br>`kurulum` |
+| Beş test dosyası, her test yeni yüklenmiş sözleşmeyle başlar | [OylamaPlatformu.test.js:33](../../blockchain/test/OylamaPlatformu.test.js#L33)<br>[SecmenKaydiGuvenlik.test.js:26](../../blockchain/test/SecmenKaydiGuvenlik.test.js#L26)<br>[SinirlarVeGirdiler.test.js:20](../../blockchain/test/SinirlarVeGirdiler.test.js#L20)<br>[SandikPlatformu.test.js:25](../../blockchain/test/SandikPlatformu.test.js#L25)<br>[SandikSinirliliklari.test.js:38](../../blockchain/test/SandikSinirliliklari.test.js#L38) | `kurulum`<br>`kurulum`<br>`kurulum`<br>`kurulum`<br>`secimKur` |
+| İşlemler arayüz kullanılmadan sözleşmenin adresine gönderildi | [SandikSinirliliklari.test.js:48](../../blockchain/test/SandikSinirliliklari.test.js#L48) | `dogrudanGonder` |
+| Dört üye, eşik iki: aynı başlangıçtan 24 sıra | [SandikSinirliliklari.test.js:215](../../blockchain/test/SandikSinirliliklari.test.js#L215) | 24 sıralama testi |
+| 15 kurul büyüklüğü ve eşik ikilisi | [SandikSinirliliklari.test.js:318](../../blockchain/test/SandikSinirliliklari.test.js#L318) | 15 ikili testi |
 | Merkle sorununun yeni sürümde oy hakkı vermediği sınanır | [SecmenKaydiGuvenlik.test.js:66](../../blockchain/test/SecmenKaydiGuvenlik.test.js#L66) | SALDIRI testi |
 | KlasikListe platformun parçası değildir, bir testte kullanılır | [KlasikListe.sol:12](../../blockchain/contracts/olcum/KlasikListe.sol#L12)<br>[OylamaPlatformu.test.js:75](../../blockchain/test/OylamaPlatformu.test.js#L75) | `KlasikListe`<br>tek kullanım |
 | Özetler arayüz ve sözleşme testlerinde ayrıca hesaplanan değerle karşılaştırılır | [zarf.test.js:20](../../frontend/src/veri/zarf.test.js#L20)<br>[sandik.test.js:153](../../frontend/src/veri/sandik.test.js#L153)<br>[OylamaPlatformu.test.js:1091](../../blockchain/test/OylamaPlatformu.test.js#L1091)<br>[SandikPlatformu.test.js:322](../../blockchain/test/SandikPlatformu.test.js#L322) | `zarf`<br>`tutanak`<br>`zarfKodu`<br>`tutanakOzeti` |
-| Her sözleşme hatasının Türkçe karşılığı sınanır | [hataMesajlari.test.js:29](../../frontend/src/yardimcilar/hataMesajlari.test.js#L29)<br>[sandik.test.js:173](../../frontend/src/veri/sandik.test.js#L173) | `OylamaPlatformu`<br>`SandikPlatformu` |
+| OylamaPlatformu seçim formunun denetimleri test edilir; sandıklı formunkiler edilmez | [dogrulama.test.js:25](../../frontend/src/yardimcilar/dogrulama.test.js#L25)<br>[SandikOlustur.jsx:71](../../frontend/src/sayfalar/SandikOlustur.jsx#L71) | `dogrulama.test.js`<br>sayfa içinde, testi yok |
 | Gas `gasUsed` değerinden okunur | [maliyet-olcumu.js:28](../../blockchain/scripts/maliyet-olcumu.js#L28) | `olc` |
 | Maliyet senaryosu: 2 bölge; 2, 5, 5 ve 50 seçenek; 1, 10, 100, 389, 500 adres; 3 zarf | [maliyet-olcumu.js:93](../../blockchain/scripts/maliyet-olcumu.js#L93)<br>[maliyet-olcumu.js:81](../../blockchain/scripts/maliyet-olcumu.js#L81)<br>[maliyet-olcumu.js:140](../../blockchain/scripts/maliyet-olcumu.js#L140) | `parcalar`<br>`pusulalar`<br>`zarflar` |
 | Ölçek senaryosu: 10, 100, 500, 1.000 adres; 500 ve 250’lik parçalar | [olceklenebilirlik.js:21](../../blockchain/scripts/olceklenebilirlik.js#L21)<br>[olceklenebilirlik.js:22](../../blockchain/scripts/olceklenebilirlik.js#L22) | `BOYUTLAR`<br>`PARCALAR` |
@@ -107,8 +110,13 @@
 |---|---|---|
 | Tablo 3.5’teki sınırlar | [OylamaPlatformu.sol:77](../../blockchain/contracts/OylamaPlatformu.sol#L77)<br>[OylamaPlatformu.sol:88](../../blockchain/contracts/OylamaPlatformu.sol#L88)<br>[OylamaPlatformu.sol:169](../../blockchain/contracts/OylamaPlatformu.sol#L169)<br>[SandikPlatformu.sol:20](../../blockchain/contracts/SandikPlatformu.sol#L20)<br>[SandikPlatformu.sol:27](../../blockchain/contracts/SandikPlatformu.sol#L27)<br>[SandikPlatformu.sol:264](../../blockchain/contracts/SandikPlatformu.sol#L264) | OylamaPlatformu sabitleri<br>`metin`<br>açma süresi<br>SandikPlatformu sabitleri<br>`kurul`<br>eşik–kurul |
 | Kurul, sandık, pusula ve saat sonradan düzenlenemez; başkan ve yedek rolü yok | – | SandikPlatformu’nun 5 yazma işlevi: `sandikliSecimOlustur`, `secimiIptalEt`, `sandikEkle`, `pusulaEkle`, `tutanakGir` |
-| Eşiğin yarıdan fazla olması zorunlu değil | [SandikPlatformu.sol:180](../../blockchain/contracts/SandikPlatformu.sol#L180)<br>[SandikOlustur.jsx:84](../../frontend/src/sayfalar/SandikOlustur.jsx#L84) | `sandikliSecimOlustur`<br>form denetimi |
+| Eşiğin yarıdan fazla olması zorunlu değil | [SandikPlatformu.sol:225](../../blockchain/contracts/SandikPlatformu.sol#L225)<br>[SandikPlatformu.sol:264](../../blockchain/contracts/SandikPlatformu.sol#L264)<br>[SandikOlustur.jsx:84](../../frontend/src/sayfalar/SandikOlustur.jsx#L84) | `sandikliSecimOlustur`<br>`sandikEkle`<br>form denetimi |
+| Eşik iki, dört üye: sonuç işlem sırasına bağlı | [SandikSinirliliklari.test.js:193](../../blockchain/test/SandikSinirliliklari.test.js#L193) | sıra testi<br>çıktı: `kanit/06-sandik-sinirliliklari.txt` |
+| Kesinleşince diğer üyeler giremez, uyuşmazlık kaydı kalır | [SandikSinirliliklari.test.js:272](../../blockchain/test/SandikSinirliliklari.test.js#L272) | itiraz testi |
+| Eşik yarıdan fazlaysa iki farklı tutanak eşiğe ulaşamaz; anlaşma yoksa kesinleşmez | [SandikSinirliliklari.test.js:297](../../blockchain/test/SandikSinirliliklari.test.js#L297)<br>[SandikSinirliliklari.test.js:318](../../blockchain/test/SandikSinirliliklari.test.js#L318) | eşik 3 testi<br>15 ikili testi |
+| OylamaPlatformu aynı seçeneği sözleşmede reddeder | [OylamaPlatformu.sol:837](../../blockchain/contracts/OylamaPlatformu.sol#L837)<br>[SandikSinirliliklari.test.js:75](../../blockchain/test/SandikSinirliliklari.test.js#L75) | `_pusulaBilgileriniKontrolEt`<br>karşılaştırma testi |
 | Seçenek tekrarı sandıklı seçimde yalnızca formda denetlenir | [SandikPlatformu.sol:290](../../blockchain/contracts/SandikPlatformu.sol#L290)<br>[SandikOlustur.jsx:106](../../frontend/src/sayfalar/SandikOlustur.jsx#L106) | pusulaEkle (denetim yok)<br>form denetimi |
+| Arayüz dışından gönderilen kopya seçenekli işlem kabul edilir; oylar ayrı toplanır; üyeler farklı satıra yazabilir | [SandikSinirliliklari.test.js:60](../../blockchain/test/SandikSinirliliklari.test.js#L60)<br>[SandikSinirliliklari.test.js:89](../../blockchain/test/SandikSinirliliklari.test.js#L89)<br>[SandikSinirliliklari.test.js:106](../../blockchain/test/SandikSinirliliklari.test.js#L106) | kabul testi<br>sonuç testi<br>uyuşmazlık testi |
 | Sözleşmeler güncellenemez | – | vekil (proxy) yapısı, sahip hesabı ya da `delegatecall` yok; `docs/PLAN.md` §5 madde 8 |
 
 ### 3.10
@@ -116,7 +124,7 @@
 | Metindeki teknik bilgi | Dosya ve satır | İşlev ya da yer |
 |---|---|---|
 | İşlem sayacı uyumsuzluğu ve sayaç yükseltme | [sayac-esitle.js:26](../../blockchain/scripts/demo/sayac-esitle.js#L26) | sayac-esitle.js<br>işleme `138cc43` |
-| Ağa göre değişen izin; önce ağ değişimi, sonra izin; bir kez yeniden deneme | [CuzdanBaglami.jsx:92](../../frontend/src/veri/CuzdanBaglami.jsx#L92)<br>[cuzdan.js:55](../../frontend/src/veri/cuzdan.js#L55) | `baglan`<br>`cuzdanlaCalistir`<br>işleme `bb8d3dc` |
+| Ağa göre değişen izin; izin yeniden istenir, işlem bir kez daha denenir | [CuzdanBaglami.jsx:92](../../frontend/src/veri/CuzdanBaglami.jsx#L92)<br>[cuzdan.js:55](../../frontend/src/veri/cuzdan.js#L55) | `baglan`<br>`cuzdanlaCalistir`<br>işleme `bb8d3dc` |
 
 ## 2. Uygulamada bulunmayanlar
 
@@ -127,8 +135,10 @@ Bölüm 3'te öneri yoktur. Aşağıdakiler metinde "yok", "yapılmadı" ya da "
 | Dal kapsaması, statik çözümleme, mutasyon testi, bulanık test, biçimsel doğrulama | 3.8.1, Tablo 3.4 |
 | SandikPlatformu için gas ölçümü (E-1) ve tehdit modeli (E-2) | 3.7, Tablo 3.4 |
 | Gerçek ağ, gecikme, eşzamanlı yük ve kullanılabilirlik ölçümü | 3.8.5, Tablo 3.4 |
-| İşlem sırasına bağımlılığın tehdit listesinde incelenmesi | 3.7 |
-| Sayfa görünümü ve MetaMask akışı için otomatik test | 3.8.2, 3.10 |
+| İşlem sırasına bağımlılığın OylamaPlatformu tehdit listesinde ayrı başlık olarak incelenmesi (SandikPlatformu’nda kesinleşme sırası testle incelendi) | 3.7, 3.8.1 |
+| SandikPlatformu’nda aynı seçeneği reddeden kural ve çoğunluk eşiği kuralı | 3.9; öneriler yalnızca [32-sandik-sinirliliklari-degerlendirmesi.md](32-sandik-sinirliliklari-degerlendirmesi.md) dosyasında |
+| Sandıklı seçim formunun denetimleri için otomatik test | 3.8.2 |
+| Sayfa görünümü ve MetaMask akışı için otomatik test | 3.8.2 |
 | Kurulda başkan ve yedek üye, sonradan kurul düzenleme, eşikte çoğunluk zorunluluğu | 3.9 |
 | Kâğıt pusulaların yeniden sayılması, kimlik doğrulama, baskıya karşı koruma | 3.6.4, 3.9 |
 | Tutanak fotoğrafının özeti: alan sözleşmede var, arayüz kullanmıyor | 3.6.4 |
@@ -144,10 +154,14 @@ Bölüm 3'te öneri yoktur. Aşağıdakiler metinde "yok", "yapılmadı" ya da "
 ## 4. Yazarken kodla karşılaştırıp düzelttiklerim
 
 1. Kitaplık: Güncel sözleşmelerde OpenZeppelin yok. 0.2.0 sürümüne kadar Merkle kanıtı için kullanılmıştı.
-2. SandikPlatformu bir pusulada aynı seçeneğin iki kez yazılmasını denetlemiyor. Plan ya da belgelerde geçmeyen bu eksik 3.9'a yazıldı.
-3. 60 saniyelik bekleme sınırı yalnızca OylamaPlatformu işlemlerinde var. Sandık işlemleri süresiz bekliyor.
+2. SandikPlatformu bir pusulada aynı seçeneğin iki kez yazılmasını denetlemiyor. Plan ya da belgelerde geçmeyen bu eksik 3.9'a yazıldı ve doğrudan gönderilen işlemle doğrulandı.
+3. 60 saniyelik bekleme sınırı yalnızca OylamaPlatformu işlemlerinde var. Sandık işlemleri süresiz bekliyor (bu ayrıntı 4. bölüme taşındı).
 4. Kapsama raporunda üçüncü bir sözleşme (KlasikListe) görünüyor. Platformun parçası olmadığı 3.8.1'de belirtildi.
 5. Tehdit modelindeki T-29 maddesinin "blok üreticisi saati oynatabilir" ifadesi eskimiş. Metinde güncel belirtim [K60] kullanıldı.
+6. Sürüm 2: "Eşiğin yarıdan fazla olması zorunlu değil" iddiası yanlış satıra (hata tanımına) bağlanmıştı. Denetimin yapıldığı satırlara bağlandı: `SandikPlatformu.sol` 225 ve 264.
+7. Sürüm 2: 3.4.2'deki "form denetimleri kullanıcıyı erken uyarmak içindir" ifadesi eksikti, çünkü seçenek tekrarı sandıklı seçimde yalnızca formda denetleniyor. Metne bu istisna eklendi.
+8. Sürüm 2: 1.000 adreslik liste tek işleme sığmadığı için 3.8.4'teki "yüklenmiştir" ifadesi "yüklenmesi denenmiştir" oldu.
+9. Sürüm 2: 3.8.2 "form denetimlerini" kapsadığını söylüyordu. Testler yalnızca OylamaPlatformu seçim formunu kapsıyor; metin buna göre daraltıldı.
 
 ## 5. Kaynak dayanakları
 
@@ -167,12 +181,12 @@ Bölüm 3'te öneri yoktur. Aşağıdakiler metinde "yok", "yapılmadı" ya da "
 | 3.2.5 | K49 Naor 1991 | Taahhüt ve kilitli kutu benzetmesi | s. 151 |
 | 3.2.5 | K02 Fujioka vd. 1993 | Ara sonucun bilinmemesi; kör imza, taahhüt, anonim kanal | s. 245–246 (taranmış sayfa) |
 | 3.6.4 | K05 Rivest 2008 | Kâğıt pusulanın denetimde kullanılması | s. 3763 |
-| 3.7 | K50 Luu vd. 2016 | Bilinen açık türleri | bölüm 3 (yazar sürümü) |
+| 3.7, 3.9 | K50 Luu vd. 2016 | Bilinen açık türleri; işlem sırasına bağımlılık | bölüm 3 ve 3.1 (yazar sürümü) |
 | 3.7 | K51 Chen vd. 2021 | Açıkların sınıflandırılması | bölüm III (arXiv) |
 | 3.8.1 | K54 Inozemtseva ve Holmes 2014 | Yüksek kapsama, etkili test anlamına gelmez | bölüm 8 (yazar sürümü) |
-| 3.8.1 | K55 Barboni vd. 2021 | Kapsama ile mutasyon puanı ilişkisi sınırlı | bölüm IV (arXiv) |
+| 3.8.1 | K55 Barboni vd. 2021 | İncelenen iki uygulamada iyi kapsama, yüksek mutasyon puanı getirmemiş | bölüm IV (arXiv) |
 | 3.9 | K56 298 sayılı Kanun | Sandık kurulunun yapısı | m. 21 |
 | 3.9 | K36 Benabdallah vd. 2022 | Merkezî otorite gereksinimi sürer | s. 70756 |
 | 3.9 | K44 Diri ve Yalçınkaya 2022 | Silme ve düzeltme istekleri ile kalıcı kayıt | s. 49, 51 |
 
-Metinde doğrudan alıntı yoktur; hepsi özetleyerek aktarmadır.
+Metinde doğrudan alıntı yoktur; hepsi özetleyerek aktarmadır. 22.12.2026 denetiminde 19 kaynağın atıf yapılan yerleri yeniden kontrol edildi.

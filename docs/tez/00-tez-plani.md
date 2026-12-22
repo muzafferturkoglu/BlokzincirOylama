@@ -3,7 +3,7 @@
 > Hazırlanma: 21.12.2026 · Dayanak: Bartın Üniversitesi Bilgisayar Mühendisliği Bitirme Projesi Yazım Kılavuzu (50 s.), BSM421 akış şeması ve projenin güncel kodu (`f35bd10`).
 > Bu dosya plandır; tez metni içermez.
 
-> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 sürüyor; bölümler tek tek ele alınıyor. **Bölüm 1 onaylandı** ([20-bolum1-giris.docx](20-bolum1-giris.docx)); **Bölüm 3 yazıldı, inceleme bekliyor** ([30-bolum3-yontem.docx](30-bolum3-yontem.docx), [kod kaydı](31-bolum3-teknik-iddia-kod-kaydi.md)). İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
+> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 sürüyor; bölümler tek tek ele alınıyor. **Bölüm 1 onaylandı** ([20-bolum1-giris.docx](20-bolum1-giris.docx)); **Bölüm 3, sürüm 2 onay bekliyor** ([30-bolum3-yontem.docx](30-bolum3-yontem.docx), [kod kaydı](31-bolum3-teknik-iddia-kod-kaydi.md), [denetim raporu](33-bolum3-denetim-raporu.md), [sandık sınırlılıkları](32-sandik-sinirliliklari-degerlendirmesi.md)). İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
 
 ## 1. Kılavuzdan çıkan bağlayıcı kurallar
 
@@ -56,7 +56,7 @@
 
 | Ölçüt | Sonuç |
 |---|---|
-| Akıllı sözleşme testleri | 155 / 155 geçti (OylamaPlatformu 122, SandikPlatformu 33) |
+| Akıllı sözleşme testleri | 155 / 155 geçti (OylamaPlatformu 122, SandikPlatformu 33). 22.12.2026'da iki sınırlılığı belgeleyen 12 testle **167 / 167** |
 | Satır ve ifade kapsaması | İki sözleşmede de %100 |
 | Arayüz testleri (Vitest) | 44 / 44 geçti |
 | Kod denetimi (ESLint) | 0 hata, 6 uyarı |
@@ -82,7 +82,7 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 |---|---|---|---|
 | E-1 | SandikPlatformu işlem maliyetleri hiç ölçülmemiş | 5. bölümde iki yöntemin karşılaştırılması | Yerel ağda ölçüm betiği (mevcut betiğin eşi) |
 | E-2 | SandikPlatformu için tehdit modeli yok | Rapor/04 yalnızca ana sözleşmeyi kapsıyor (kurulun anlaşması, eşiğin 1 seçilmesi, tutanak girilmemesi…) | Kod ve testlere dayanarak çıkarılacak |
-| ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | 22.12.2026'da `55dae05` üzerinde yinelendi | **Yapıldı**; kanıt: [kanit/](kanit/README.md) 04 ve 05 |
+| ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | 22.12.2026'da `55dae05` ve `7f96374` üzerinde yinelendi | **Yapıldı**; kanıt: [kanit/](kanit/README.md) 04 ve 05 |
 | E-4 | Ekran görüntüleri | 4. bölüm ve ekler | Demo çalışırken alınacak |
 | E-5 | Statik güvenlik çözümlemesi (Slither) yapılmamış | Güvenlik bulgularını güçlendirir | İsteğe bağlı; yapılmazsa "yapılmadı" yazılır |
 | E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | 4.6 ve 5.2'deki iddia kanıtsız kalır | Eski sürüm ayrı kopyada açılıp test yazılacak |
@@ -142,6 +142,8 @@ Kılavuz tarih sırası istiyor (s. 4); her alt başlık kendi içinde eskiden y
   - 4.4.1 Zincirden Okuma ve Cüzdan Bağlantısı · 4.4.2 Sayfalar ve Kullanıcı Akışları · 4.4.3 Yarım Kalan İşlemler ve Hata Yönetimi
 - 4.5 Demo Ortamı ve Yardımcı Betikler
 - 4.6 Karşılaşılan Sorunlar ve Çözümleri
+
+**3. bölümden taşınanlar** (sürüm geçmişi ve şekli, 60 saniyelik onay beklemesi, olay ve sayaç sırası, MetaMask düzeltmeleri vb.): liste [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md) §4'te.
 
 **4.6'nın özü:** İlk sürüm seçmen listesinin yalnızca Merkle kökünü saklıyordu. Kök, yayımlanan listeden bağımsız yazılabildiği için görevli, listede görünmeyen bir adrese oy hakkı verebiliyordu. Bu bulgu üzerine kayıtlar sözleşmeye taşındı; adres başına maliyet yaklaşık 25 kat arttı. Ölçülmüş bir güvenlik–maliyet ödünleşimi olduğu için tezin önemli bölümlerinden biridir. **Aşama 2 düzeltmesi:** Aynı güven sorununu Onur ve Yurdakul (2023) daha önce yazmıştır; bu nedenle ilk bulgu olarak sunulmayacaktır (bkz. 01-literatur-degerlendirmesi.md §4.1).
 

@@ -1,0 +1,58 @@
+# Deneme: eksik kural eklenseydi hangi testler fark ederdi?
+
+Asıl sözleşme değiştirilmedi. SandikPlatformu.sol dosyasının geçici kopyasına her seferinde tek bir kural eklendi;
+test/SandikPlatformu.test.js (33 mevcut test) ve test/SandikSinirliliklari.test.js (12 yeni test) bu kopyaya karşı çalıştırıldı.
+Bu kurallar öneri değil, testlerin duyarlılığını ölçmek için yazılmış denemelerdir. Test dosyaları 7f96374 işlemesindekilerle aynıdır.
+
+## DENEME 1: pusulaEkle aynı seçeneği reddeder
+
+Kopyadaki değişiklik:
+
+@@ -192,4 +192,5 @@ contract SandikPlatformu {
+     error GecersizSecenekSayisi();
+     error SecenekBosOlamaz();
++    error AyniSecenekIkiKez();
+     error SandikBulunamadi();
+     error SandikBaskaSecimde();
+@@ -302,4 +303,7 @@ contract SandikPlatformu {
+             if (bytes(secenekler[i]).length == 0) revert SecenekBosOlamaz();
+             if (bytes(secenekler[i]).length > EN_FAZLA_METIN) revert MetinCokUzun();
++            for (uint256 j = 0; j < i; j++) {
++                if (keccak256(bytes(secenekler[j])) == keccak256(bytes(secenekler[i]))) revert AyniSecenekIkiKez();
++            }
+         }
+
+Sonuç: 41 passing / 4 failing
+Mevcut 33 testten geçen: 33
+Kalan testler:
+  1) doğrudan gönderilen işlem kabul edilir ve iki aynı seçenek saklanır
+  2) aynı adlı iki seçenek sonuçta ayrı sayılır ve sıralamayı değiştirebilir
+  3) aynı sayımı iki satıra farklı bölen üyeler uyuşmazlığa düşer
+  4) kopyalı pusula düzeltilemez; tek yol oylama başlamadan seçimi iptal etmektir
+
+## DENEME 2: sandikEkle, eşik kurulun yarısını aşmıyorsa reddeder
+
+Kopyadaki değişiklik:
+
+@@ -187,4 +187,5 @@ contract SandikPlatformu {
+     error SecmenSayisiSifirOlamaz();
+     error KurulEsiktenKucuk();
++    error EsikCogunlukDegil();
+     error KurulCokBuyuk();
+     error GecersizKurulUyesi();
+@@ -264,4 +265,5 @@ contract SandikPlatformu {
+         if (kurul.length < secim.onayEsigi) revert KurulEsiktenKucuk();
+         if (kurul.length > EN_FAZLA_KURUL) revert KurulCokBuyuk();
++        if (2 * uint256(secim.onayEsigi) <= kurul.length) revert EsikCogunlukDegil();
+ 
+         sandikSayisi += 1;
+
+Sonuç: 39 passing / 6 failing
+Mevcut 33 testten geçen: 32
+Kalan testler:
+  1) onay eşiği 1 ise tek üye yeterlidir
+  2) dört üyeli kurulda iki onay eşiği kabul edilir; aynı dört giriş iki farklı sonuç kesinleştirebilir
+  3) 24 sıralamanın 12'sinde A, 12'sinde B kesinleşir; belirleyen, eşiğe önce ulaşmaktır
+  4) aynı bloktaki iki girişte sonucu blok içindeki sıra belirler; yerel ağda sırayı öncelik ücreti verdi
+  5) kesinleştikten sonra diğer üyeler itiraz giremez; uyuşmazlığın izi kayıtta kalır
+  6) sözleşmenin izin verdiği 15 kurul/eşik ikilisinden yalnızca 2 × eşik ≤ üye olanlarda sonuç sıraya bağlıdır

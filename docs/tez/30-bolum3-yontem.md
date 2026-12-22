@@ -1,22 +1,18 @@
 # 3. MATERYAL VE YÖNTEM
 
-Bu bölümde platformun geliştirilme biçimi, dayandığı kuramsal kavramlar, kullanılan yazılımlar ve veriler, sistem mimarisi ve üç oylama yöntemi açıklanmaktadır. Ardından güvenlik değerlendirmesinin, testlerin ve ölçümlerin nasıl yapıldığı anlatılmaktadır. Test ve ölçüm sonuçları beşinci bölümde verilmiştir.
+Bu bölümde platformun geliştirilme biçimi, dayandığı kuramsal kavramlar, kullanılan yazılımlar ve veriler, sistem mimarisi ve üç oylama yöntemi açıklanmaktadır. Ardından güvenlik değerlendirmesinin, testlerin ve ölçümlerin nasıl yapıldığı anlatılmaktadır. Kod yapısı, işlev düzeyindeki ayrıntılar ve ekranlar dördüncü bölümde, test ve ölçüm sonuçları beşinci bölümde verilmiştir.
 
 ## 3.1 Geliştirme Yaklaşımı
 
-Geliştirme yazılı bir planla başlamıştır. Planda roller, sözleşmenin uygulayacağı kurallar, arayüz sayfaları, bilinen sınırlar ve çalışma aşamaları belirlenmiştir. Önce sözleşme kuralları ve bunların testleri yazılmış, ardından kapsama ve maliyet ölçümleri ile tehdit modeli hazırlanmıştır. Yerel gösterim ortamı ve web arayüzü bu adımlardan sonra geliştirilmiştir.
+Geliştirme yazılı bir planla başlamıştır. Planda roller, sözleşmenin uygulayacağı kurallar, arayüz sayfaları, bilinen sınırlar ve çalışma aşamaları belirlenmiştir. Önce sözleşme kuralları ve bunların testleri yazılmış, ardından kapsama ve maliyet ölçümleri ile tehdit modeli hazırlanmıştır. Yerel gösterim ortamı ve web arayüzü bu adımlardan sonra geliştirilmiştir. Bütün değişiklikler Git ile sürümlenmiş, her sözleşme sürümü ilgili testlerle birlikte kaydedilmiştir.
 
-Sözleşmeler Şekil 3.1’de gösterilen sürümlerle geliştirilmiştir. OylamaPlatformu’nun 0.1.0 sürümü seçim, bölge, pusula, seçmen listesi ve açık oy kurallarını içerir. 0.2.0 sürümünde isteğe bağlı kapalı zarf eklenmiştir. 0.3.0 sürümünde oy hakkı, Merkle kanıtı yerine sözleşmede saklanan seçmen kaydından okunmaya başlanmıştır. 0.3.1 sürümünde metin uzunluğuna, bölge ve pusula sayısına ve bitiş tarihine sınır getirilmiştir. Sandık tutanağı yöntemi, OylamaPlatformu değiştirilmeden, SandikPlatformu adlı ayrı bir sözleşme olarak geliştirilmiştir.
+Bu çalışmada OylamaPlatformu’nun 0.3.1, SandikPlatformu’nun 0.1.0 sürümü ele alınmaktadır. OylamaPlatformu dört sürümde geliştirilmiştir. Sandık tutanağı yöntemi, OylamaPlatformu değiştirilmeden ayrı bir sözleşme olarak eklenmiştir. Sürümler arasındaki farklar dördüncü bölümde açıklanmıştır.
 
-![Şekil 3.1: Sözleşme sürümleri ve her sürümde eklenen kurallar](sekiller/sekil-3-1.png)
-
-0.3.0 sürümündeki değişikliğin nedeni bir güven sorunudur. Önceki sürümlerde bölge yetkilisi, seçmen listesinin Merkle kökünü ve seçmen sayısını sözleşmeye yazıyor, adresleri ise ayrı bir işlemle olay kaydı olarak yayımlıyordu. Sözleşme, kökün yayımlanan adreslerden hesaplanıp hesaplanmadığını denetlemiyordu. Bu nedenle yetkili, yayımlanan listede görünmeyen bir adrese oy hakkı verebilirdi. Kökü zincir dışında hesaplayan otoriteye güvenme gereği Onur ve Yurdakul (2023, bölüm 5.2) tarafından da belirtilmiştir. Yazarlar bu güveni azaltmak için kökün doğru hesaplandığını sıfır bilgi ispatıyla zincirde doğrulamayı önermektedir. Bu çalışmada ise adresler doğrudan sözleşmede saklanmıştır. Sorun tasarımın incelenmesiyle belirlenmiş, eski sürüme karşı bir saldırı denemesi yapılmamıştır.
-
-Bütün değişiklikler Git ile sürümlenmiştir. Her sözleşme sürümü, ilgili testlerle birlikte kaydedilmiştir.
+Seçmen adreslerinin sözleşmede saklanması, geliştirme sırasında belirlenen bir güven sorununa dayanır. 0.3.0’dan önceki sürümlerde bölge yetkilisi, seçmen listesinin Merkle kökünü ve seçmen sayısını sözleşmeye yazıyor, adresleri ise ayrı bir işlemle olay kaydı olarak yayımlıyordu. Sözleşme, kökün yayımlanan adreslerden hesaplanıp hesaplanmadığını denetlemiyordu. Bu nedenle yetkili, yayımlanan listede görünmeyen bir adrese oy hakkı verebilirdi. Kökü zincir dışında hesaplayan otoriteye güvenme gereği Onur ve Yurdakul (2023, bölüm 5.2) tarafından da belirtilmiştir. Yazarlar bu güveni azaltmak için kökün doğru hesaplandığını sıfır bilgi ispatıyla zincirde doğrulamayı önermektedir. Bu çalışmada ise adresler doğrudan sözleşmede saklanmıştır. Sorun tasarımın incelenmesiyle belirlenmiş, eski sürüme karşı bir saldırı denemesi yapılmamıştır.
 
 ## 3.2 Kuramsal Temeller
 
-Bu başlıkta yalnızca platformda doğrudan kullanılan kavramlar açıklanmaktadır. Blokzincir tabanlı oylama çalışmaları ikinci bölümde incelenmiştir.
+Bu başlıkta yalnızca platformda doğrudan kullanılan kavramlar açıklanmaktadır.
 
 ### 3.2.1 Blokzincir ve Blok Yapısı
 
@@ -30,21 +26,21 @@ Blokzincir, kaydedilen bir verinin gerçek dünyadaki olayla uyuşup uyuşmadı�
 
 Kriptografik özet fonksiyonu, herhangi bir uzunluktaki veriyi sabit uzunlukta bir çıktıya dönüştürür (Yaga vd., 2018, s. 51). Çıktıdan girdinin bulunması, belirli bir girdiyle aynı çıktıyı veren ikinci bir girdinin bulunması ve aynı çıktıyı veren iki farklı girdinin bulunması hesaplama açısından uygulanabilir değildir (Yaga vd., 2018, s. 7). Ethereum’un kullandığı Keccak-256, SHA-3 yarışmasını kazanan tasarımdır ve sonradan standartlaştırılan SHA-3 ile aynı değildir (Wood, 2025, s. 3).
 
-Platformda Keccak-256, kapalı zarfın (Eşitlik 1) ve tutanak özetinin (Eşitlik 2) hesaplanmasında kullanılır. OylamaPlatformu ayrıca bir pusulada aynı seçeneğin iki kez yazılıp yazılmadığını seçeneklerin özetlerini karşılaştırarak denetler.
+Platformda Keccak-256, kapalı zarfın (Eşitlik 1) ve tutanak özetinin (Eşitlik 2) hesaplanmasında kullanılır.
 
 ### 3.2.3 Dijital İmza ve Adres
 
 Ethereum’da kullanıcı hesapları özel anahtarla yönetilir (Buterin, 2014, s. 13). İşlemler secp256k1 eğrisi üzerinde ECDSA ile imzalanır ve gönderen bu imzadan belirlenir (Wood, 2025, s. 5). Hesabın adresi, açık anahtarın Keccak-256 özetinin sağdaki 160 bitidir (Wood, 2025, s. 26).
 
-Sözleşme, işlemi gönderen adrese *msg.sender* değeriyle ulaşır. Platformdaki bütün yetki ve oy hakkı denetimleri bu değere dayanır. Kullanıcı ayrıca kullanıcı adı ya da parola göndermez. Bu mekanizma işlemin ilgili özel anahtarla imzalandığını gösterir, anahtarı kimin kullandığını göstermez.
+Sözleşme, işlemi gönderen adrese *msg.sender* değeriyle ulaşır. Platformdaki bütün yetki ve oy hakkı denetimleri bu değere dayanır. Bu mekanizma işlemin ilgili özel anahtarla imzalandığını gösterir, anahtarı kimin kullandığını göstermez.
 
 ### 3.2.4 Akıllı Sözleşme, Gas ve Olay Kaydı
 
 Akıllı sözleşme, blokzincire imzalı işlemlerle yüklenen kod ve veri bütünüdür. Ağdaki düğümler sözleşmeyi çalıştırır, aynı sonuca ulaşır ve sonuç zincire kaydedilir (Yaga vd., 2018, s. 32). Platformdaki sözleşmelerde bir kural sağlanmazsa işlem o kurala özgü bir hatayla geri çevrilir ve hiçbir kayıt değişmez.
 
-Her işlem, yürütülürken belirli kurallara göre gas harcar (Solidity Authors, 2024b). Gas, işlemin hesaplama ve depolama yükünün ölçüsüdür. Her işlem için 21.000 gas, değeri sıfır olan bir depolama alanına sıfırdan farklı bir değer yazmak için 20.000 gas ödenir (Wood, 2025, s. 28). Bu nedenle her seçmenin ayrı bir kayıtla saklanması, seçmen listesi yüklemenin maliyetini belirleyen başlıca etkendir. Bir işlem en çok 16.777.216 gas harcayabilir (Rebuffo ve Wahrstätter, 2024). Büyük seçmen listeleri bu sınır yüzünden birden çok işlemle yüklenir.
+Her işlem, yürütülürken belirli kurallara göre gas harcar (Solidity Authors, 2024b). Gas, işlemin hesaplama ve depolama yükünün ölçüsüdür. Her işlem için 21.000 gas, değeri sıfır olan bir depolama alanına sıfırdan farklı bir değer yazmak için 20.000 gas ödenir (Wood, 2025, s. 28). Platform her seçmen için ayrı bir kayıt yazdığından, liste yüklemenin maliyeti seçmen sayısıyla artar. Bir işlem en çok 16.777.216 gas harcayabilir (Rebuffo ve Wahrstätter, 2024).
 
-Olay kaydı (*event*), sözleşmenin işlem günlüğüne yazdığı ve dışarıdan okunabilen bilgidir. Sözleşmeler bu kayıtlara erişemez (Solidity Authors, 2024a). Platformda her değişiklik bir olay kaydı bırakır. Arayüzdeki işlem geçmişi ve şeffaflık sayfaları bu kayıtlardan oluşturulur.
+Olay kaydı (*event*), sözleşmenin işlem günlüğüne yazdığı ve dışarıdan okunabilen bilgidir. Sözleşmeler bu kayıtlara erişemez (Solidity Authors, 2024a). Platformda her değişiklik bir olay kaydı bırakır.
 
 Sözleşmedeki bütün veriler, *private* olarak işaretlenen değişkenler dahil, herkese açıktır (Solidity Authors, 2024c). Bir oyu bu tür bir değişkende saklamak onu gizlemez. Kapalı zarf yönteminde zincire seçimin kendisi yerine özetinin yazılmasının nedeni budur.
 
@@ -52,11 +48,9 @@ Sözleşmedeki bütün veriler, *private* olarak işaretlenen değişkenler dahi
 
 Taahhüt yönteminde taraflardan biri bir değeri, karşı tarafın öğrenemeyeceği biçimde taahhüt eder ve daha sonra açar. Karşı taraf, açılan değerin baştan taahhüt edilen değer olduğunu doğrulayabilir. Naor (1991, s. 151) bunu, kilitli bir kutuya konan ve anahtarı kutuyu verende kalan bir nota benzetmektedir.
 
-Fujioka vd. (1993, s. 245), oylama bitene kadar ara sonucun hiç kimse tarafından bilinmemesini sağlayan bir oylama yöntemi önermiştir. Bu yöntem taahhüdün yanında kör imza ve anonim iletişim kanalı da kullanır (Fujioka vd., 1993, s. 245–246). Platformdaki kapalı zarf yalnızca taahhüt ve açma adımlarını içerir. Bu yüzden zarf açıldıktan sonra oy ile adres arasındaki bağ görünür hâle gelir.
+Fujioka vd. (1993, s. 245), oylama bitene kadar ara sonucun hiç kimse tarafından bilinmemesini sağlayan bir oylama yöntemi önermiştir. Bu yöntem taahhüdün yanında kör imza ve anonim iletişim kanalı da kullanır (Fujioka vd., 1993, s. 245–246). Platformdaki kapalı zarf yalnızca taahhüt ve açma adımlarını içerir.
 
 ## 3.3 Kullanılan Yazılımlar ve Veriler
-
-Çalışmada Tablo 3.1’deki yazılımlar, yerel bir blokzincir ağı ve deneme amacıyla üretilen veriler kullanılmıştır.
 
 ### 3.3.1 Yazılımlar
 
@@ -64,23 +58,21 @@ Kullanılan başlıca yazılımlar, sürümleri ve görevleri Tablo 3.1’de ver
 
 Tablo 3.1: Kullanılan başlıca yazılımlar ve projedeki görevleri
 
-<!-- genislik: 4.3 3.7 7.5 -->
+<!-- genislik: 3.7 3.4 8.4 -->
 | Yazılım | Sürüm | Görev |
 |---|---|---|
-| Solidity | 0.8.28 | Sözleşmelerin yazılması (derleyici iyileştirmesi açık, 200 çalıştırma) |
+| Solidity | 0.8.28 | Sözleşme dili (iyileştirme açık, 200 çalıştırma) |
 | Hardhat | 3.22.0 | Derleme, yerel ağ, test ve kapsama ölçümü |
-| ethers | 6.17.0 | Arayüz, test ve betiklerin zincirle iletişimi, özet hesabı, rastgele şifre üretimi |
+| ethers | 6.17.0 | Zincirle iletişim, özet hesabı, rastgele şifre |
 | Mocha, Chai | 12.0.3, 6.3.0 | Sözleşme testleri |
 | React, React Router | 19.3.1, 8.5.2 | Web arayüzü ve sayfa yönlendirme |
 | Vite | 8.3.8 | Arayüzün geliştirme sunucusu ve derlenmesi |
 | Vitest, ESLint | 5.1.0, 10.15.0 | Arayüz testleri ve kod denetimi |
 | Chart.js, PapaParse, qrcode | 4.6.1, 5.7.1, 1.5.4 | Grafikler, seçmen listesinin CSV’den okunması, karekod |
-| MetaMask | – | Tarayıcı eklentisi olarak işlemlerin onaylanması ve imzalanması |
+| MetaMask | – | İşlemlerin tarayıcıda onaylanması ve imzalanması |
 | Node.js, npm | 24.19.0, 11.17.0 | Çalıştırma ortamı ve paket yönetimi |
 
 Sözleşmelerde dış kitaplık kullanılmamıştır. Solidity’nin 0.8 ve sonraki sürümlerinde aritmetik taşma, aksi belirtilmedikçe işlemin geri çevrilmesine yol açar (Solidity Authors, 2024c). Platformun sözleşmelerinde bu denetim kapatılmamıştır.
-
-Hardhat’in yerel ağı gerçek ağa bağlanmadan çalışır ve hazır test hesapları sağlar. Blok zamanı ileri alınabildiği için bir seçimin hazırlık, oylama ve sonuç aşamaları beklemeden denenebilmiştir.
 
 ### 3.3.2 Veriler
 
@@ -91,8 +83,6 @@ Birincisi, Hardhat’in ürettiği 20 test hesabıdır. Bu hesaplar yönetici, b
 Platform, zincire seçmen adı ya da kimlik numarası yazmaz. Seçmen yalnızca cüzdan adresiyle temsil edilir.
 
 ## 3.4 Roller ve Kurallar
-
-Platformun davranışı roller ve sözleşmelerin uyguladığı kurallarla tanımlanmıştır.
 
 ### 3.4.1 Roller
 
@@ -122,35 +112,33 @@ Sözleşmelerin uyguladığı temel kurallar şunlardır:
 7. Sandık tutanağını yalnızca o sandığın kurul üyeleri, yalnızca sayım süresinde girebilir. Tutanaktaki oyların toplamı sandığın kayıtlı seçmen sayısını aşamaz.
 8. Kesinleşen tutanak değiştirilemez.
 
-Bu kuralların tamamı sözleşmede denetlenir. Arayüzdeki form denetimleri kullanıcıyı erken uyarmak içindir. Arayüz kullanılmadan gönderilen bir işlem de aynı sözleşme kurallarından geçer.
+Bu kuralların tamamı sözleşmede denetlenir. Arayüz kullanılmadan gönderilen bir işlem de aynı denetimlerden geçer. Arayüzdeki form denetimleri, kullanıcıyı işlem göndermeden uyarmak içindir. SandikPlatformu’nda yalnızca arayüzde bulunan seçenek tekrarı denetimi 3.9 başlığında ele alınmıştır.
 
 ## 3.5 Sistem Mimarisi
 
-Mimari, sistemin bileşenleri, okuma ve yazma yolları ile sözleşmelerin veri modeli üzerinden açıklanmıştır.
-
 ### 3.5.1 Bileşenler
 
-Platform web arayüzü, cüzdan, Ethereum düğümü ve iki akıllı sözleşmeden oluşur (Şekil 3.2). Ayrı bir uygulama sunucusu ya da veri tabanı yoktur. Arayüz dosyaları yerel bir web sunucusundan yüklenir ve kullanıcının tarayıcısında çalışır. Sözleşmelerin adresini ve arayüz tanımını (ABI), kurulum betiklerinin ürettiği iki bağlantı dosyasından okur.
+Platform web arayüzü, cüzdan, Ethereum düğümü ve iki akıllı sözleşmeden oluşur (Şekil 3.1). Ayrı bir uygulama sunucusu ya da veri tabanı yoktur. Arayüz dosyaları yerel bir web sunucusundan yüklenir ve kullanıcının tarayıcısında çalışır. Sözleşmelerin adresi ve arayüz tanımı (ABI), kurulum betiklerinin ürettiği iki bağlantı dosyasından okunur.
 
-![Şekil 3.2: Sistemin bileşenleri](sekiller/sekil-3-2.png)
+OylamaPlatformu ve SandikPlatformu birbirini çağırmaz ve ortak veri kullanmaz. Gösterim ortamında iki sözleşme de tek düğümlü yerel bir Hardhat ağına yüklenir. Bu ortam sözleşme kurallarını denemeye elverişlidir, ancak birden çok düğüm arasındaki uzlaşmayı göstermez.
 
-OylamaPlatformu ve SandikPlatformu birbirini çağırmaz ve ortak veri kullanmaz. Gösterim ortamında iki sözleşme de tek düğümlü yerel bir Hardhat ağına yüklenir. Ağ, işlem geldiğinde ve ayrıca üç saniyede bir blok üretir. Bu ortam sözleşme kurallarını denemeye elverişlidir, ancak birden çok düğüm arasındaki uzlaşmayı göstermez.
+![Şekil 3.1: Sistemin bileşenleri](sekiller/sekil-3-1.png)
 
 ### 3.5.2 Okuma ve Yazma Yolları
 
-Arayüz okuma ve yazma için iki ayrı yol kullanır (Şekil 3.3). Okumada düğüme JSON-RPC ile doğrudan bağlanır. Bu işlem cüzdan ve ücret gerektirmez. Sonuçlar, seçmen listeleri ve olay kayıtları bu nedenle cüzdanı olmayan bir gözlemci tarafından da incelenebilir.
+Arayüz okuma ve yazma için iki ayrı yol kullanır (Şekil 3.2). Okumada düğüme JSON-RPC ile doğrudan bağlanır. Bu işlem cüzdan ve ücret gerektirmez. Sonuçlar, seçmen listeleri ve olay kayıtları bu nedenle cüzdanı olmayan bir gözlemci tarafından da incelenebilir.
 
-![Şekil 3.3: Okuma ve yazma yolları](sekiller/sekil-3-3.png)
+Yazmada işlem, kullanıcının cüzdanında onaylanıp imzalanır ve düğüme gönderilir. Kuralları sözleşme denetler. Kurallar sağlanıyorsa kayıt değişir, sağlanmıyorsa işlem geri çevrilir. Arayüz sonucu işlem makbuzundan okur.
 
-Yazmada işlem, kullanıcının cüzdanında onaylanıp imzalanır ve düğüme gönderilir. Sözleşme kuralları denetler. Kurallar sağlanıyorsa kayıt değişir ve olay kaydı oluşur, sağlanmıyorsa işlem geri çevrilir. Arayüz, işlem bloğa eklendiğinde makbuzu okuyarak sonucu gösterir. OylamaPlatformu işlemlerinde onay en çok 60 saniye beklenir. Süre dolarsa arayüz işlemin zincirdeki durumunu yeniden sorgular ve henüz bloğa girmemiş bir işlemi başarısız olarak göstermez.
+![Şekil 3.2: Okuma ve yazma yolları](sekiller/sekil-3-2.png)
 
 ### 3.5.3 Veri Modeli
 
-İki sözleşmenin veri modeli Şekil 3.4’te gösterilmiştir. OylamaPlatformu’nda bir seçimin altında bölgeler ve pusulalar bulunur. Pusula, seçilen bölgelerde geçerlidir. Bölge seçilmemişse seçimin bütün bölgelerinde geçerli olur. Seçmen kaydı, seçim ve adres ikilisini bir bölgeye ve liste sürümüne bağlar.
-
-![Şekil 3.4: Sözleşmelerin veri modeli](sekiller/sekil-3-4.png)
+İki sözleşmenin veri modeli Şekil 3.3’te gösterilmiştir. OylamaPlatformu’nda bir seçimin altında bölgeler ve pusulalar bulunur. Pusula, seçilen bölgelerde geçerlidir. Bölge seçilmemişse seçimin bütün bölgelerinde geçerli olur. Seçmen kaydı, seçim ve adres ikilisini bir bölgeye ve liste sürümüne bağlar.
 
 SandikPlatformu’nda bölgenin yerini sandık alır. Her sandığın adı, kayıtlı seçmen sayısı ve kurul adresleri vardır. Sözleşme tek tek oyları değil, her pusula ve sandık için girilen tutanakları saklar.
+
+![Şekil 3.3: Sözleşmelerin veri modeli](sekiller/sekil-3-3.png)
 
 ## 3.6 Oylama Yöntemleri
 
@@ -162,19 +150,19 @@ Seçmen listesi iki adımda yüklenir. Yetkili önce listedeki seçmen sayısın
 
 Liste oylama başlamadan önce yeniden yüklenebilir. Bu durumda listenin sürüm numarası artar ve eski sürüme ait kayıtlar geçersiz olur. Arayüz, listeyi olay kayıtlarından yeniden oluşturup sözleşmedeki seçmen kayıtlarıyla karşılaştırabilir.
 
-Oy kullanma ve zarf atma işlemleri Şekil 3.5’teki denetimlerden aynı sırayla geçer. Koşullardan biri sağlanmazsa işlem ilgili hatayla reddedilir. Seçmen bölgesini bildirmez, sözleşme bölgeyi seçmen kaydından okur.
+Oy kullanma ve zarf atma işlemleri Şekil 3.4’teki denetimlerden aynı sırayla geçer. Koşullardan biri sağlanmazsa işlem ilgili hatayla reddedilir. Seçmen bölgesini bildirmez, sözleşme bölgeyi seçmen kaydından okur.
 
-![Şekil 3.5: Oy hakkı denetiminin adımları](sekiller/sekil-3-5.png)
+![Şekil 3.4: Oy hakkı denetiminin adımları](sekiller/sekil-3-4.png)
 
 ### 3.6.2 Açık Oy
 
-Seçmen pusulayı ve seçeneği belirler, işlemi cüzdanında onaylar. Denetimler geçilirse sözleşme önce adresin bu pusulada oy kullandığını işaretler. Ardından seçeneğin toplam ve bölge sayaçları ile katılım sayaçlarını birer artırır. Son olarak pusula, seçim, adres, bölge ve seçenek bilgilerini içeren bir olay kaydı oluşturur. Sayaçlar her oyda güncellendiği için ayrı bir sayım işlemi yoktur.
+Seçmen pusulayı ve seçeneği belirler, işlemi cüzdanında onaylar. Denetimler geçilirse sözleşme, adresin bu pusulada oy kullandığını işaretler, ilgili sayaçları artırır ve oyu olay kaydı olarak yayımlar. Sayaçlar her oyda güncellendiği için ayrı bir sayım işlemi yoktur.
 
 Seçmene oy makbuzu olarak işlem kodu verilir. Seçmen bu kodla oyunun zincirdeki kaydını “Oyumu doğrula” sayfasında görebilir. Arayüzün sonuç sayfası oy dağılımını oylama bitince gösterir. Ancak oylar zincire açık yazıldığından ara sonuç, arayüz dışında zincir okunarak hesaplanabilir.
 
 ### 3.6.3 Kapalı Zarf
 
-Kapalı zarf, Şekil 3.6’da gösterildiği gibi iki aşamalıdır. Seçim kurulurken zarfların oylamadan sonra açılabileceği süre 1 saat ile 30 gün arasında belirlenir. Zarf Eşitlik 1 ile hesaplanır.
+Kapalı zarf, Şekil 3.5’te gösterildiği gibi iki aşamalıdır. Seçim kurulurken zarfların oylamadan sonra açılabileceği süre 1 saat ile 30 gün arasında belirlenir. Zarf Eşitlik 1 ile hesaplanır.
 
 $$Z = Keccak256(abi.encode(p, a, s, r)) \tag{1}$$
 
@@ -182,11 +170,11 @@ Eşitlikte *Z* zarfı, *p* pusula numarasını, *a* seçmenin adresini, *s* seç
 
 Oylama sırasında gizli şifre seçmenin tarayıcısında üretilir ve zincire yalnızca *Z* yazılır. Oy hakkı denetimi açık oydakiyle aynıdır. Atılan zarf sayısı artar, seçenek sayaçları değişmez. Açmak için gereken bilgiler seçmene tek satırlık bir açma kodu olarak verilir. Kod makbuzda metin ve karekod olarak yer alır, ayrıca tarayıcıda saklanır.
 
-![Şekil 3.6: Kapalı zarf yönteminin akışı](sekiller/sekil-3-6.png)
-
 Oylama bitince seçenek ve gizli şifre sözleşmeye gönderilir. Sözleşme *Z* değerini yeniden hesaplar, kayıtlı zarfla aynıysa oyu sayar. Bir zarf yalnızca bir kez açılabilir. Açma işlemini, açma kodunu bilen herkes gönderebilir. Böylece seçmen bu adımı başkasına yaptırabilir. Süresi içinde açılmayan zarf sayılmaz.
 
 Oylama sürerken zarfı kimin attığı ve kaç zarf atıldığı görünür, hangi seçeneğin seçildiği görünmez. Zarf açıldıktan sonra oy, adresle birlikte görünür. Bu nedenle yöntem kalıcı oy gizliliği değil, oylama süresince gizlilik sağlar.
+
+![Şekil 3.5: Kapalı zarf yönteminin akışı](sekiller/sekil-3-5.png)
 
 ### 3.6.4 Sandık Tutanağı
 
@@ -196,11 +184,11 @@ $$T = Keccak256(abi.encode(o, g, b)) \tag{2}$$
 
 Eşitlikte *T* tutanak özetini, *o* seçeneklerin oy sayılarını pusuladaki sırayla içeren diziyi, *g* geçersiz oy sayısını, *b* belge özetini gösterir. Belge özeti, kâğıt tutanağın görüntüsüne ait bir özet için sözleşmede ayrılmış isteğe bağlı bir alandır. Mevcut arayüz bu alanı kullanmaz ve sıfır değerini gönderir. Bu durumda aynı sayıları giren üyelerin özetleri aynı olur.
 
-Tutanağın geçebileceği durumlar Şekil 3.7’de verilmiştir. Aynı özeti giren üye sayısı onay eşiğine ulaşınca tutanak kesinleşir ve sayılar seçim sonucuna eklenir. Üyelerin özetleri farklıysa sözleşme bir uyuşmazlık kaydı oluşturur. Uyuşmazlık tek başına kesinleşmeyi engellemez. Örneğin üç üyeli ve onay eşiği iki olan bir kurulda iki üye aynı sayıları girerse tutanak, üçüncü üye farklı sayı girmiş olsa bile kesinleşir. Üye, tutanak kesinleşmeden önce kendi girişini düzeltebilir. Bu durumda eski girişi onay sayısından düşülür. Sayım süresi dolduğunda kesinleşmemiş tutanaklar sonuca eklenmez.
+Tutanağın geçebileceği durumlar Şekil 3.6’da verilmiştir. Aynı özeti giren üye sayısı onay eşiğine ulaşınca tutanak kesinleşir ve sayılar seçim sonucuna eklenir. Eşiğe ilk ulaşan özet kesinleşir, sonraki girişler reddedilir. Üyelerin özetleri farklıysa sözleşme bir uyuşmazlık kaydı oluşturur. Uyuşmazlık tek başına kesinleşmeyi engellemez. Örneğin üç üyeli ve onay eşiği iki olan bir kurulda iki üye aynı sayıları girerse tutanak, üçüncü üye farklı sayı girmiş olsa bile kesinleşir. Üye, tutanak kesinleşmeden önce kendi girişini düzeltebilir. Bu durumda eski girişi onay sayısından düşülür. Sayım süresi dolduğunda kesinleşmemiş tutanaklar sonuca eklenmez.
 
 Sözleşme, girilen sayının sandıktaki pusulalarla uyuşup uyuşmadığını bilemez. Eşik sayısı kadar üye aynı yanlış sonucu girerse yanlış tutanak kesinleşir. Kâğıt pusulalar bu durumda bağımsız bir kayıt oluşturur. Rivest (2008, s. 3763) de seçmenin işaretlediği kâğıt pusulanın, elektronik sonuçların seçim sonrası denetiminde kullanılabileceğini belirtmektedir. Platform, pusulaların yeniden sayılmasına ilişkin bir süreç içermez.
 
-![Şekil 3.7: Sandık tutanağının durumları](sekiller/sekil-3-7.png)
+![Şekil 3.6: Sandık tutanağının durumları](sekiller/sekil-3-6.png)
 
 ### 3.6.5 Yöntemlerin Tasarım Özellikleri
 
@@ -224,25 +212,25 @@ OylamaPlatformu 0.3.1 için rol temelli bir tehdit listesi hazırlanmıştır. H
 
 Her tehdit üç sonuçtan biriyle sınıflandırılmıştır. Sözleşme ilgili işlemi reddediyorsa ya da tasarım saldırıya olanak vermiyorsa tehdit *engellenir* sayılmıştır. Sözleşme engelleyemiyor ancak zincirdeki kayıtlar durumu görünür kılıyorsa tehdit *tespit edilir* olarak değerlendirilmiştir. Çalışmanın dışında bırakılan tehditler *kapsam dışı* olarak belirtilmiştir. Engellendiği belirtilen tehditler için bunu sınayan test ya da ilgili tasarım özelliği gösterilmiştir.
 
-Akıllı sözleşmelere özgü bilinen açıklar da dikkate alınmıştır. Luu vd. (2016, bölüm 3) işlem sırasına ve blok zamanına bağımlılığı, işlenmeyen hataları ve yeniden girişi incelemektedir. Chen vd. (2021, bölüm III) erişim denetimi hataları, tamsayı taşması ve sınırsız işlemlerle hizmet engelleme gibi açıkları sınıflandırmaktadır. Platformun sözleşmeleri Ether almaz, Ether göndermez ve başka bir sözleşmeyi çağırmaz. Yeniden giriş saldırısının dayandığı dış çağrı bu nedenle bulunmaz. Sözleşmelerdeki döngüler, sabit üst sınırlarla ya da işlemi gönderenin belirlediği liste uzunluğuyla sınırlıdır.
+Akıllı sözleşmelere özgü bilinen açıklar da dikkate alınmıştır. Luu vd. (2016, bölüm 3) işlem sırasına ve blok zamanına bağımlılığı, işlenmeyen hataları ve yeniden girişi incelemektedir. Chen vd. (2021, bölüm III) erişim denetimi hataları, tamsayı taşması ve sınırsız işlemlerle hizmet engelleme gibi açıkları sınıflandırmaktadır. Platformun sözleşmelerinde Ether kabul eden ya da gönderen bir işlev yoktur ve başka bir sözleşme çağrılmaz. Yeniden giriş saldırısının dayandığı dış çağrı bu nedenle bulunmaz. Sözleşmelerdeki döngüler, sabit üst sınırlarla ya da işlemi gönderenin belirlediği liste uzunluğuyla sınırlıdır.
 
-Bu değerlendirmenin iki sınırı vardır. SandikPlatformu için ayrı bir tehdit modeli hazırlanmamıştır. İşlem sırasına bağımlılık da OylamaPlatformu’nun tehdit listesinde ayrı bir başlık olarak incelenmemiştir.
+Bu değerlendirmenin iki sınırı vardır. SandikPlatformu için ayrı bir tehdit modeli hazırlanmamış, yalnızca belirlenen iki sınırlılık ayrı testlerle incelenmiştir (3.8.1). İşlem sırasına bağımlılık da OylamaPlatformu’nun tehdit listesinde ayrı bir başlık olarak yer almamaktadır.
 
 ## 3.8 Test ve Ölçüm Yöntemi
-
-Değerlendirme, sözleşme testleri, arayüz testleri ve gas ölçümlerinden oluşur. Sonuçlar beşinci bölümde sunulmuştur.
 
 ### 3.8.1 Sözleşme Testleri ve Kapsama
 
 Sözleşme testleri Mocha ve Chai ile yazılmış, Hardhat’in yerel ağında çalıştırılmıştır. Testler, sözleşmeyi yeni bir örnek olarak yükleyen hazırlık işlevleriyle başlar. Böylece bir testin kaydı diğerini etkilemez. Blok zamanı ileri alınarak aynı işlemler oylama öncesinde, sırasında ve sonrasında denenmiştir.
 
-Testler iki soruya yanıt arar. Birincisi, izin verilen bir işlemin doğru kaydı ve olay kaydını oluşturup oluşturmadığıdır. İkincisi, bir kuralı ihlal eden işlemin beklenen hatayla reddedilip reddedilmediğidir. Dört test dosyası bulunmaktadır. Bunlar OylamaPlatformu’nun temel kurallarını, seçmen kaydına yönelik saldırıları, sınır değerlerini ve SandikPlatformu’nu kapsar. Seçmen kaydı testlerinden biri, 3.1 başlığında açıklanan Merkle kökü sorununun yeni sürümde oy hakkı vermediğini sınar.
+Testler iki soruya yanıt arar. Birincisi, izin verilen bir işlemin doğru kaydı ve olay kaydını oluşturup oluşturmadığıdır. İkincisi, bir kuralı ihlal eden işlemin beklenen hatayla reddedilip reddedilmediğidir. Bu amaçla yazılan dört test dosyası OylamaPlatformu’nun temel kurallarını, seçmen kaydına yönelik saldırıları, sınır değerlerini ve SandikPlatformu’nu kapsar. Seçmen kaydı testlerinden biri, 3.1 başlığında açıklanan Merkle kökü sorununun yeni sürümde oy hakkı vermediğini sınar.
 
-Kapsama, Hardhat’in yerleşik aracıyla ölçülmüştür. Araç satır ve ifade kapsamasını raporlamıştır. Dal kapsaması ölçülmemiştir. Kapsama yalnızca kodun hangi bölümlerinin çalıştırıldığını gösterir. Inozemtseva ve Holmes (2014, bölüm 8), yüksek kapsamanın test takımının hataları bulmakta etkili olduğu anlamına gelmediğini belirtmektedir. Barboni vd. (2021, bölüm IV) de Solidity sözleşmelerinde kapsama ile mutasyon puanı arasındaki ilişkinin sınırlı olduğunu gözlemlemiştir. Bu nedenle kapsama, testlerin yeterliliğinin kanıtı olarak kullanılmamıştır. Kapsama raporunda iki platform sözleşmesinin yanında KlasikListe adlı küçük bir sözleşme de yer alır. Bu sözleşme önceki bir maliyet karşılaştırması için yazılmıştır, yalnızca bir testte kullanılır ve platformun parçası değildir.
+Beşinci test dosyası, SandikPlatformu’nda belirlenen iki sınırlılığı belgelemek için yazılmıştır. Birincisi, bir pusulada aynı seçeneğin iki kez yazılabilmesidir. İkincisi, onay eşiği kurulun yarısını aşmadığında sonucun işlem sırasına bağlı olmasıdır. İşlemler, arayüz kullanılmadan doğrudan sözleşmenin adresine gönderilmiştir. Böylece arayüzdeki form denetimleri devreye girmemiştir. İkinci durumda, dört üyeli ve eşiği iki olan bir kurulun dört girişi aynı başlangıç durumundan 24 farklı sırayla gönderilmiştir. Ayrıca izin verilen 15 kurul büyüklüğü ve eşik ikilisi denenmiştir. Bu testler istenen bir kuralı değil, sözleşmenin mevcut davranışını doğrular. Geçmeleri davranışın uygun olduğu anlamına gelmez.
+
+Kapsama, Hardhat’in yerleşik aracıyla satır ve ifade düzeyinde ölçülmüştür. Dal kapsaması ölçülmemiştir. Kapsama, var olan kodun hangi bölümlerinin çalıştırıldığını gösterir, kodda bulunmayan bir kuralı gösteremez. Inozemtseva ve Holmes (2014, bölüm 8), yüksek kapsamanın test takımının hataları bulmakta etkili olduğu anlamına gelmediğini belirtmektedir. Barboni vd. (2021, bölüm IV) de inceledikleri iki uygulamada, kapsaması iyi olan test takımlarının yüksek mutasyon puanına ulaşamadığını göstermiştir. Bu nedenle kapsama, testlerin yeterliliğinin kanıtı olarak kullanılmamıştır. Kapsama raporunda yer alan KlasikListe sözleşmesi önceki bir maliyet karşılaştırması için yazılmıştır ve platformun parçası değildir.
 
 ### 3.8.2 Arayüz Testleri ve Kod Denetimi
 
-Arayüzün yardımcı işlevleri Vitest ile sınanmıştır. Testler zarf ve tutanak özetinin hesaplanmasını, işlem onayının beklenmesini, form denetimlerini, tarih biçimlerini ve hata iletilerini kapsar. Sözleşmelerdeki her hatanın Türkçe bir karşılığının bulunduğu da test edilmiştir. Zarf ve tutanak özeti hem arayüz hem sözleşme testlerinde, aynı formülle ayrıca hesaplanan değerle karşılaştırılmıştır. Böylece iki tarafın aynı kodlamayı kullandığı denetlenmiştir. Kod, ESLint ile kurallara göre taranmıştır. Sayfaların görünümü ve MetaMask onay akışı otomatik testlerin kapsamında değildir.
+Arayüzün yardımcı işlevleri Vitest ile sınanmıştır. Testler zarf ve tutanak özetinin hesaplanmasını, işlem onayının beklenmesini, OylamaPlatformu seçim formunun denetimlerini, tarih biçimlerini ve hata iletilerini kapsar. Sandıklı seçim formunun denetimleri bu testlerin dışındadır. Zarf ve tutanak özeti hem arayüz hem sözleşme testlerinde, aynı formülle ayrıca hesaplanan değerle karşılaştırılmıştır. Böylece iki tarafın aynı kodlamayı kullandığı denetlenmiştir. Kod, ESLint ile kurallara göre taranmıştır. Sayfaların görünümü ve MetaMask onay akışı otomatik testlerin kapsamında değildir.
 
 ### 3.8.3 İşlem Maliyetinin Ölçülmesi
 
@@ -252,7 +240,7 @@ Maliyet ölçüsü olarak ücret değil gas kullanılmıştır. Ücret, gas fiya
 
 ### 3.8.4 Ölçeklenebilirliğin Ölçülmesi
 
-Ölçeklenebilirlik ölçümünde seçmen listesinin büyüklüğü değiştirilmiştir. 10, 100, 500 ve 1.000 adreslik listeler önce tek işlemle, sonra listeden küçük olduğu durumlarda 500 ve 250 adreslik parçalarla yüklenmiştir. Her liste büyüklüğü için bir pusuladaki ilk ve ikinci oyun harcadığı gas da ölçülmüştür. Amaç, oy verme maliyetinin liste büyüklüğüne bağlı olup olmadığını görmektir.
+Ölçeklenebilirlik ölçümünde seçmen listesinin büyüklüğü değiştirilmiştir. 10, 100, 500 ve 1.000 adreslik listelerin önce tek işlemle, sonra listeden küçük olduğu durumlarda 500 ve 250 adreslik parçalarla yüklenmesi denenmiştir. Her liste büyüklüğü için bir pusuladaki ilk ve ikinci oyun harcadığı gas da ölçülmüştür. Amaç, oy verme maliyetinin liste büyüklüğüne bağlı olup olmadığını görmektir.
 
 Bir işleme sığabilecek adres sayısı iki adımda belirlenmiştir. Önce listeye eklenen her adresin ek maliyeti Eşitlik 3 ile hesaplanmıştır.
 
@@ -262,11 +250,11 @@ Eşitlikte *m* adres başına ek gas miktarını, *G*₅₀₀ ve *G*₂₅₀ s
 
 $$N = \left\lfloor \frac{L - c}{m} \right\rfloor \tag{4}$$
 
-Eşitlikte *N* adres sayısını, *L* işlem başına gas sınırı olan 16.777.216’yı gösterir. Hesap iki denemeyle doğrulanmıştır: *N* − 5 adreslik bir parçanın kabul edildiği, *N* + 100 adreslik bir işlemin ise reddedildiği sınanmıştır.
+Eşitlikte *N* adres sayısını, *L* işlem başına gas sınırı olan 16.777.216’yı gösterir. Hesap, maliyetin adres sayısıyla doğrusal arttığı varsayımına dayanır. Sonuç iki denemeyle sınanmıştır: *N* − 5 adreslik bir parça ve *N* + 100 adreslik bir işlem gönderilmiştir. Bu denemeler sınırın hangi aralıkta olduğunu gösterir, *N* değerinin tam doğruluğunu göstermez.
 
 ### 3.8.5 Tekrarlanabilirlik ve Yapılmayan Ölçümler
 
-Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 55dae05 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) kullanılmıştır. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Yapılan ve yapılmayan değerlendirmeler Tablo 3.4’te verilmiştir.
+Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 7f96374 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) kullanılmıştır. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Yapılan ve yapılmayan değerlendirmeler Tablo 3.4’te verilmiştir.
 
 Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 
@@ -304,9 +292,9 @@ Sözleşmeler güncellenemez biçimde tasarlanmıştır. Bu seçim, kuralların 
 
 SandikPlatformu’nda kurul, sandık eklenirken belirlenir ve sonradan değiştirilemez. Sandıkları, pusulaları ve saatleri düzenleyen bir işlev de yoktur. Oylama başlamadan fark edilen bir hata, seçim iptal edilip yeniden kurularak giderilir. Kurulda başkan ve yedek üye rolleri bulunmaz. Bu yapı, yurt içindeki sandık kurulları için öngörülen bir başkan, altı asıl ve altı yedek üyeden farklıdır (298 sayılı Kanun, 1961, m. 21).
 
-Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı sonuç da eşiğe ulaşabilecek sayıda üye bulabilir. Bu durumda eşiğe önce ulaşan sonuç kesinleşir. Eşik bir olarak seçilirse tek üyenin girişi yeterli olur. Eşiğin kurulun yarısından fazla olması, aynı tutanak için iki farklı sonucun eşiğe ulaşmasını engeller. Bu seçim mevcut sürümde yöneticiye bırakılmıştır.
+Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşiğin seçimi yöneticiye bırakılmıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı tutanak da eşiğe ulaşabilecek sayıda üye bulabilir. Eşiğe ilk ulaşan tutanak kesinleştiği için sonuç, girişlerin hangi sırayla işlendiğine bağlı olur. Bu davranış, dört üyeli ve eşiği iki olan bir kurulda testle gösterilmiştir. Kesinleşmeden sonra diğer üyeler farklı bir tutanak giremez, yalnızca önceki girişlerden doğan uyuşmazlık kaydı kalır. İşlem sırasına bağımlılık, akıllı sözleşmelerde bilinen bir sorun türüdür (Luu vd., 2016, bölüm 3.1). Eşik kurulun yarısından fazla olduğunda iki farklı tutanak eşiğe ulaşamaz. Buna karşılık üyeler anlaşamazsa tutanak hiç kesinleşmeyebilir.
 
-SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formda yapılır, dolayısıyla arayüz dışında gönderilen bir işlem için geçerli değildir.
+SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formdadır ve arayüz dışından gönderilen bir işlemi kapsamaz. Böyle bir işlemin kabul edildiği testle doğrulanmıştır. Aynı adlı iki seçeneğin oyları ayrı ayrı toplandığından, sonuç yanlış yorumlanabilir ya da kurul üyeleri aynı sayımı farklı satırlara yazabilir.
 
 Yöneticinin seçmen listesini ya da kurulu belirlemesi, sistemde merkezî bir güven noktası bırakır. Benabdallah vd. (2022, s. 70756) de blokzincirin, özellikle seçmen listesinin hazırlanması bakımından merkezî bir otoriteye duyulan gereksinimi ortadan kaldırmadığını belirtmektedir. Platform, kaydedilen adreslerin gerçek kişilere ait olup olmadığını denetleyemez.
 
@@ -314,12 +302,8 @@ Zincirdeki kayıtların herkese açık ve kalıcı olması denetimi kolaylaştı
 
 ## 3.10 Uygulama Sürecinde Karşılaşılan Kısıtlamalar
 
-Uygulama sırasında karşılaşılan başlıca kısıtlamalar ve bunlara karşı izlenen yollar aşağıda açıklanmıştır.
+Seçmen adreslerinin sözleşmede saklanması, oy hakkını doğrulanabilir bir kayda bağlamış, ancak liste yükleme maliyetini artırmıştır. İşlem başına gas sınırı nedeniyle büyük bir liste tek işlemle yüklenemez, parçalara bölünür. Bütün listeler tamamlanmadan oy verilemediği için yarım kalan bir yükleme, eksik listeyle oylama yapılmasına yol açmaz.
 
-Seçmen adreslerinin sözleşmede saklanması, oy hakkını doğrulanabilir bir kayda bağlamış, ancak liste yükleme maliyetini artırmıştır. İşlem başına gas sınırı da büyük bir listenin tek işlemle yüklenmesine izin vermez. Arayüz bu nedenle listeyi 500 adreslik parçalara böler. Bütün listeler tamamlanmadan oy verilemediği için yarım kalan bir yükleme, eksik listeyle oylama yapılmasına yol açmaz.
+Cüzdanın yerel ağla kullanılması iki uyumsuzluk doğurmuştur. Birincisi, yerel ağ yeniden başlatıldığında hesapların işlem sayaçları sıfırlanır. MetaMask önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Kurulum sırasında çalışan bir betik, test hesaplarının sayaçlarını yükselterek bu uyumsuzluğu giderir. İkincisi, MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, demo ağı için izin verilmemişse işlemler reddedilebilmiştir. Arayüz bu durumda izni yeniden ister ve işlemi bir kez daha dener.
 
-Yerel ağ yeniden başlatıldığında zincirdeki kayıtlar ve hesapların işlem sayaçları sıfırlanır. MetaMask ise önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Kurulum sırasında çalışan bir betik, test hesaplarının sayaçlarını yükselterek bu uyumsuzluğu giderir. Bu yöntem yalnızca yerel ağda uygulanabilir.
-
-MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, izin demo ağı için verilmemişse işlemler reddedilebilmiştir. Arayüz bu nedenle önce demo ağına geçer, sonra hesap izni ister. İşlem sırasında yetki hatası alınırsa izni yeniden isteyip işlemi bir kez daha dener.
-
-MetaMask onayı kullanıcı etkileşimi gerektirir ve cüzdanla yapılan akışlar için otomatik test yazılmamıştır. Geliştirme ve denemelerin tek düğümlü yerel ağda yapılması da gerçek ağdaki gecikme, uzlaşma ve işlem ücreti koşullarının incelenmesini engellemiştir. Bu kısıtların sonuçlara etkisi beşinci bölümde tartışılmıştır.
+Geliştirme ve denemeler tek düğümlü yerel ağda yapılmıştır. Bu nedenle gerçek ağdaki gecikme, uzlaşma ve işlem ücreti koşulları incelenememiştir. Bu kısıtların sonuçlara etkisi beşinci bölümde tartışılmıştır.

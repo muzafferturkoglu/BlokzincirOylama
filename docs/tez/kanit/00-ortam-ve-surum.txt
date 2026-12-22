@@ -1,18 +1,17 @@
 # Çalıştırma ortamı ve sürüm bilgisi
-Tarih: 2026-12-22T00:03:40+03:00
+Tarih: 2026-12-22 (çalıştırma zamanları ham çıktıların ikinci satırındadır)
 
-$ git rev-parse HEAD
-55dae05b7990884cae171f76ac77e39d7e7c8c78
-$ git log -1 --format='%H | %ad | %an | %s' --date=iso
-55dae05b7990884cae171f76ac77e39d7e7c8c78 | 2026-12-21 23:15:59 +0300 | Muzaffer | Bitirme tezi: Aşama 2 literatür havuzu, matris, karşılaştırma ve test kanıtları
-$ git branch --show-current
-sandik-yontemi
-$ git status --short (çalıştırmadan önce; boş = temiz)
-(son)
-$ git diff --stat f35bd10 HEAD -- blockchain frontend   (boş = kod, f35bd10'dan beri değişmedi)
+$ git rev-parse 7f96374
+7f9637478d6c93afbf6a31308e69bcb1352e63dd
+$ git log -1 --format='%H | %ad | %an | %s' --date=iso 7f96374
+7f9637478d6c93afbf6a31308e69bcb1352e63dd | 2026-12-22 12:52:08 +0300 | Muzaffer | SandikPlatformu: bilinen iki sınırlılığı belgeleyen 12 test (kopya seçenek, onay eşiği ve işlem sırası); sözleşme değişmedi
+$ git diff --stat 55dae05 7f96374 -- blockchain frontend
+blockchain/test/SandikSinirliliklari.test.js | 349 +++++++++++++++++++++++++++
+ 1 file changed, 349 insertions(+)
+$ git diff --stat 55dae05 7f96374 -- blockchain/contracts frontend   (boş = sözleşmeler ve arayüz değişmedi)
 (son)
 
-Testler, bu işlemenin 'git archive HEAD blockchain frontend' ile çıkarılmış temiz kopyasında çalıştırıldı.
+Testler, bu işlemenin 'git archive' ile çıkarılmış temiz kopyalarında çalıştırıldı.
 
 ## Sözleşme dosyalarının kimliği
 Git nesne kimliği (satır sonundan bağımsız):
