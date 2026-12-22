@@ -16,8 +16,9 @@ from PIL import Image, ImageFont
 sys.stdout.reconfigure(encoding='utf-8')
 Y, CIKTI = sys.argv[1:3]
 
-# --- Öğrencinin dolduracağı bilgiler. Köşeli ayraçlı değer bırakılırsa belgede kırmızı görünür. ---
-BILGI = {'NO': '[ÖĞRENCİ NUMARASI]', 'AD': '[Adı SOYADI]', 'DAN': '[UNVANI Adı SOYADI]', 'YIL': '[YIL]'}
+# --- Öğrencinin dolduracağı bilgiler: kapak-bilgileri.json (3. değişken olarak başka bir dosya verilebilir). Boş alan belgede kırmızı yer tutucu olarak görünür. ---
+BILGI = json.load(open(sys.argv[3] if len(sys.argv) > 3 else Y + '/kapak-bilgileri.json', encoding='utf-8'))
+for k_, v_ in {'NO': '[ÖĞRENCİ NUMARASI]', 'AD': '[Adı SOYADI]', 'DAN': '[UNVANI Adı SOYADI]', 'YIL': '[YIL]'}.items(): BILGI[k_] = BILGI.get(k_, '').strip() or v_
 
 BOLUM = [('1', '20-bolum1-giris'), ('2', '60-bolum2-literatur'), ('3', '30-bolum3-yontem'), ('4', '40-bolum4-uygulama'),
          ('5', '50-bolum5-bulgular'), ('6', '70-bolum6-sonuc'), ('7', '80-bolum7-ska')]
@@ -161,7 +162,7 @@ C('BARTIN-' + BILGI['YIL'], None)
 
 # ---------- ön söz, özet, abstract ----------
 baslik1('ÖN SÖZ')
-for i, x in enumerate(ON['ON_SOZ'].split('\n\n')):
+for i, x in enumerate([q.replace('[UNVANI Adı SOYADI]', BILGI['DAN']) for q in ON['ON_SOZ'].split('\n\n')] + [BILGI[q] for q in ('TESEKKUR', 'DESTEK') if BILGI.get(q, '').strip()]):
     if i: bos()
     par(x)
 bos(); par(BILGI['NO'], A.RIGHT); par(BILGI['AD'], A.RIGHT)

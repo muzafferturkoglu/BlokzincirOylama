@@ -1,5 +1,5 @@
 <!-- Tezin ön bölümleri. Köşeli ayraçlı yerler öğrencinin dolduracağı bilgilerdir; tahmin edilmedi.
-     Kapak, numara, ad, danışman ve yıl alanları araclar/tez_birlestir.py içindeki BILGI tablosundan gelir. -->
+     Kapak, numara, ad, danışman ve yıl alanları kapak-bilgileri.json dosyasından gelir. Başka teşekkür ya da maddi destek varsa aynı dosyadaki TESEKKUR ve DESTEK alanlarına yazılır; boşsa belgeye girmez. -->
 
 @@ BASLIK_TR
 Blokzincir Tabanlı Genel Amaçlı, Şeffaf ve Denetlenebilir Elektronik Oylama Platformu
@@ -10,11 +10,7 @@ Blockchain-Based General-Purpose, Transparent and Auditable Electronic Voting Pl
 @@ ON_SOZ
 Bu çalışma, Bartın Üniversitesi Mühendislik, Mimarlık ve Tasarım Fakültesi Bilgisayar Mühendisliği Bölümü’nde bitirme projesi olarak hazırlanmıştır. Çalışmada blokzincir tabanlı, genel amaçlı bir elektronik oylama platformu geliştirilmiş ve değerlendirilmiştir.
 
-Proje danışmanı [UNVANI Adı SOYADI] başta olmak üzere çalışmaya katkısı olan herkese teşekkür ederim.
-
-[Adı anılacak diğer kişi ve kurumlar; yoksa bu satır silinecek.]
-
-[Maddi destek alındıysa kurum ve proje numarası; alınmadıysa bu satır silinecek.]
+Projenin danışmanlığını yürüten [UNVANI Adı SOYADI] hocama teşekkür ederim.
 
 @@ OZET
 Bu çalışmanın amacı, farklı tür ve büyüklükteki seçimleri aynı yapı içinde tanımlayabilen, kuralları akıllı sözleşmelerle uygulanan ve kayıtları herkesçe denetlenebilen bir elektronik oylama platformu geliştirmek ve bu platformu değerlendirmektir. Çalışma üç probleme odaklanmaktadır: seçim kurallarının oylama başladıktan sonra değiştirilebilmesi, ara sonucun oylama sürerken öğrenilmesi ve kâğıt oyla yapılan seçimlerde sandık sonuçlarının aktarılması.

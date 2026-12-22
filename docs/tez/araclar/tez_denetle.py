@@ -3,7 +3,7 @@ import json, re, sys, zipfile
 from docx import Document
 from docx.oxml.ns import qn
 import pypdf
-sys.stdout.reconfigure(encoding='utf-8'); Y, W, P = sys.argv[1:4]
+sys.stdout.reconfigure(encoding='utf-8'); Y, W, P = sys.argv[1:4]; TESLIM = '--teslim' in sys.argv
 d = Document(W); H = 0
 def bak(ad, sorun):
     global H; H += bool(sorun); print(('SORUN ' if sorun else 'tamam ') + ad + (f': {sorun}' if sorun else ''))
@@ -18,7 +18,9 @@ PR = [(p.style.name, metin(p)) for p in d.paragraphs]; govde = [i for i, (s, x) 
 z = zipfile.ZipFile(W); X = z.read('word/document.xml').decode('utf-8'); hepsi = '\n'.join(x for _, x in PR) + '\n'.join(c.text for t in d.tables for r in t.rows for c in r.cells)
 bak('kenar yorumu, izlenen değişiklik', [n for n in z.namelist() if 'comment' in n.lower() and b'<w:comment ' in z.read(n)] + re.findall(r'<w:(?:ins|del|commentReference) ', X))
 bak('taslak notu kalıntısı', re.findall(r'(?i)taslak notu|öğrencinin değerlend|yorum:|TODO|\[\[|\*\*|<!--|K\d\d\]|T-\d\d|güncellenecek|Hata! |Error!', hepsi))
-print('   yer tutucular:', sorted(set(re.findall(r'\[[^\]]{3,}\]', '\n'.join(x for _, x in PR[:govde])))))
+yt = sorted(set(re.findall(r'\[[^\]]{3,}\]', '\n'.join(x for _, x in PR[:govde])))) + (['kırmızı yazı'] if 'w:val="C00000"' in X else [])
+if TESLIM: bak('yer tutucu', yt)
+else: print('   yer tutucular:', yt)
 # 2 başlık numaraları
 hs = [(int(s[-1]), x) for s, x in PR if s.startswith('Heading')]; say = [0] * 5; so = []
 for n, x in hs:
@@ -100,4 +102,4 @@ for p in r.pages:
     for v in (p['/Resources'].get('/Font') or {}).values(): f.add(v.get_object()['/BaseFont'].split('+')[-1])
 print('   yazı tipleri:', sorted(f)); m = r.pages[g1].mediabox; print('   sayfa boyutu cm:', round(float(m.width) / 72 * 2.54, 1), round(float(m.height) / 72 * 2.54, 1))
 o = open(f'{Y}/90-on-bolumler.md', encoding='utf-8').read(); print('   Özet/Abstract kelime:', *[len(re.search(rf'@@ {k}\n(.*?)\n@@', o, re.S)[1].split()) for k in ('OZET', 'ABSTRACT')], '| Özet sayfasındaki sayı:', re.search(r'sayfa: ?(\d+)', S[2])[1])
-print('SONUÇ:', 'sorun yok' if not H else f'{H} başlıkta sorun')
+print('SONUÇ:', 'sorun yok' if not H else f'{H} başlıkta sorun'); sys.exit(bool(H))

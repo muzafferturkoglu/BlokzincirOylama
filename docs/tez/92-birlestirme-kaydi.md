@@ -4,12 +4,16 @@
 
 ## 1. Doldurulacak yerler (belgede kırmızı, köşeli ayraçlı)
 
-| Yer tutucu | Nerede |
-|---|---|
-| `[ÖĞRENCİ NUMARASI]`, `[Adı SOYADI]` | Kapak, Ön Söz, Özet, Abstract |
-| `[UNVANI Adı SOYADI]` (danışman) | Kapak, Ön Söz, Özet, Abstract |
-| `[YIL]` | Kapak, Özet, Abstract |
-| Adı anılacak kişi ve kurumlar; maddi destek | Ön Söz (yoksa satır silinir) |
+Bütün bilgiler [kapak-bilgileri.json](kapak-bilgileri.json) dosyasından gelir.
+
+| Alan | Bilgi | Nerede görünür |
+|---|---|---|
+| `NO`, `AD` | Öğrenci numarası, adı ve soyadı | Kapak, Ön Söz, Özet, Abstract |
+| `DAN` | Danışmanın unvanı, adı ve soyadı | Kapak, Ön Söz, Özet, Abstract |
+| `YIL` | Yıl | Kapak, Özet, Abstract |
+| `TESEKKUR`, `DESTEK` | Danışman dışında katkısı olanlar; maddi destek | Ön Söz (boşsa belgeye girmez) |
+
+Ön Söz’deki teşekkür, öğrencinin isteğiyle danışmanla sınırlandı; “çalışmaya katkısı olan herkese” ifadesi çıkarıldı.
 
 Başlık, projenin çalışma adıdır; danışmana bildirilen resmî başlıkla karşılaştırılmalı. Yapay zekâ kullanım beyanı danışmanın yanıtını beklediği için belgede yoktur ([taslak](23-yapay-zeka-beyani-taslak.md)).
 
@@ -42,12 +46,17 @@ SEÇSİS’in açılımı okunan kaynaklarda bulunmadığından dizinde açılı
 - Gövde metni (460 blok) ve tablolar (236 satır) bölüm dosyalarıyla aynı.
 - Betik, bilerek beş hata konmuş bir kopyada denendi; beşini de buldu.
 
-## 5. Yeniden üretme
+## 5. Teslim hazırlığı
+
+- **Word ve PDF aynı:** Word’deki her paragraf ve tablo hücresi PDF’te, belge sırasıyla bulundu; dört eşitlik ve 26 görsel iki dosyada da var. Denetleyen: `araclar/word_pdf_esit.py`.
+- **Sayfa numaraları korunuyor:** Her üretimde dizinlerdeki 158 satır bir önceki sürümle karşılaştırılır.
+- **Yer tutucu kalırsa teslim sürümü üretilmez.** Boş bilgiyle denendi, durdu. Örnek bilgilerle geçici klasörde yapılan prova bütün denetimlerden geçti; 107 sayfa ve sayfa numaraları değişmedi.
+
+## 6. Yeniden üretme (proje kökünden)
 
 ```
-python docs/tez/araclar/tez_birlestir.py docs/tez ham.docx
-powershell -File docs/tez/araclar/tez_bitir.ps1 -giris <tam yol>\ham.docx -word <tam yol>\Tez.docx -pdf <tam yol>\Tez.pdf
-python docs/tez/araclar/tez_denetle.py docs/tez Tez.docx Tez.pdf
+python docs/tez/araclar/tez_uret.py             (inceleme sürümü)
+python docs/tez/araclar/tez_uret.py --teslim    (teslim sürümü)
 ```
 
-Kapak bilgileri `tez_birlestir.py` içindeki `BILGI` tablosundan bütün belgeye dağılır.
+Dosyalar, ancak bütün denetimler geçerse `teslim/` klasörüne yazılır.
