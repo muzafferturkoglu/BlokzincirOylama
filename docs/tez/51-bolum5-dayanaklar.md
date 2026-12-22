@@ -53,7 +53,7 @@ Yerleri denetimde kaynak metinlerinden yeniden kontrol edildi.
 | K26 Lie vd. 2024 | Sandık başına tek cüzdan, tek giriş | s. 325 (PDF 13) |
 | K50 Luu vd. 2016 | İşlem sırasına bağımlılık | bölüm 3.1 |
 | K14 McCorry vd. 2017 | Seçmenin kayıt, taahhüt ve oy işlemleri toplam 3.323.642 gas, 40 katılımcı | Tablo 1 |
-| K22 Li vd. 2022 | Oyunu tamamlamadan ayrılan seçmen adillik sorunu doğurur; kurtarma aşaması | bölüm I ve III (ön baskı) |
+| K22 Li vd. 2022 | Oyunu tamamlamadan ayrılan seçmen adillik sorunu doğurur; kurtarma aşaması | bölüm I ve IV (ön baskı) |
 | K54 Inozemtseva ve Holmes 2014 | Yüksek kapsama etkili test anlamına gelmez | bölüm 8 |
 | K60 Ethereum Foundation 2026 | Blok zamanı zaman dilimine bağlıdır | `process_execution_payload` |
 

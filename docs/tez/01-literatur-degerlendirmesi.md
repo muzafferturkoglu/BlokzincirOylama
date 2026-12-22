@@ -391,7 +391,7 @@ Beyanın son metni, danışmanın yanıtına göre Bölüm 3.10'da yazılacak.
 |---|---|---|
 | 1 | Kaynak havuzu | **Onay bekliyor.** Öğrenci belgeleri inceleyecek |
 | 2 | Özgünlük ifadesi | **Karar verildi:** katkı literatürle karşılaştırılarak ve sınırlarıyla yazılacak; kesin "ilk" iddiası olmayacak. Sandık eşiği konusundaki karar, Rodríguez-Pérez vd. (2019 [K25]) okunana kadar ertelendi |
-| 3 | Literatür planında 2.4'ün üçe ayrılması (§5) | **Bekliyor.** Öğrenci ayrıntılı planı gördükten sonra karar verecek |
+| 3 | Literatür planında 2.4'ün üçe ayrılması (§5) | **Uygulandı** (22.12.2026). Bölüm 2 bu plana göre yazıldı; inceleme bekliyor |
 
 Onay verilmeden Literatür Özeti'nin metnine başlanmayacak.
 
