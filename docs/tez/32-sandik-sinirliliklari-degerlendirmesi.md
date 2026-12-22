@@ -1,6 +1,7 @@
 # SandikPlatformu'ndaki İki Sınırlılık: Kanıt ve Değerlendirme
 
-> 22.12.2026 · Kod: `7f96374` (SandikPlatformu 0.1.0) · **Sözleşme kodu değiştirilmedi.** §6'daki öneriler uygulanmadı.
+> 22.12.2026 · Kod: `7f96374` (SandikPlatformu 0.1.0) · **Sözleşme kodu değiştirilmedi.**
+> **Karar (22.12.2026, öğrenci):** Kod değişmeyecek. §6'daki **C seçeneği** geçerli: iki durum tezde sınırlılık olarak yazıldı, düzeltme gelecek çalışmaya bırakıldı.
 > Testler: [SandikSinirliliklari.test.js](../../blockchain/test/SandikSinirliliklari.test.js) (12 test) · Çıktı: [kanit/06-sandik-sinirliliklari.txt](kanit/06-sandik-sinirliliklari.txt)
 
 ## 1. Sonuç

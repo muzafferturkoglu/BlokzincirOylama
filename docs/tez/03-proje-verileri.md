@@ -32,7 +32,7 @@
 | P12 | Mimari | Sunucu ve veri tabanı yok. Site, sözleşme adresini ve ABI'yi `/dagitim.json` dosyasından okur; okumaları doğrudan düğüme JSON-RPC ile yapar (ethers `JsonRpcProvider`); yazma işlemleri cüzdanla (MetaMask, `window.ethereum`) imzalanır | `frontend/src/veri/zincir.js` s. 28, 38; `CuzdanBaglami.jsx` s. 92 | Kod |
 | P13 | Demo ağı | Hardhat 3 yerel benzetimli ağ; zincir no 31337; işlem gelince ve ayrıca 3 saniyede bir blok üretir; 127.0.0.1:8545. `Demoyu-Baslat.cmd` ağı, iki sözleşmeyi, örnek seçimleri ve siteyi kurar | `blockchain/hardhat.config.js` s. 26–32; `Demoyu-Baslat.cmd` | Kod |
 | P14 | Seçmen listesi yükleme | Liste önce seçmen sayısıyla başlatılır, sonra adresler işlem başına en çok 500 adreslik parçalarla kaydedilir; site CSV dosyasını tarayıcıda okur (PapaParse). Seçim kurma ekranı listeyi kurulumla birlikte yükleyebilir (`3ce9d03`) | `secmenListesi.js` s. 51; `scripts/demo/ortak.js` s. 28; `SecimOlustur.jsx` | Kod |
-| P15 | Arayüz sayfaları | 13 rota + bulunamadı sayfası: seçim oluştur, seçim ayrıntısı, oy ver, sonuçlar, şeffaflık, görevli paneli, oyumu doğrula, nasıl çalışır, cüzdanım, sandık listesi, sandıklı seçim kur, sandık seçimi, tutanak gir | `frontend/src/Uygulama.jsx` | Kod |
+| P15 | Arayüz sayfaları | 14 rota + bulunamadı sayfası: ana sayfa, seçim oluştur, seçim ayrıntısı, oy ver, sonuçlar, şeffaflık, görevli paneli, oyumu doğrula, nasıl çalışır, cüzdanım, sandık listesi, sandıklı seçim kur, sandık seçimi, tutanak gir | `frontend/src/Uygulama.jsx` | Kod |
 | P16 | Araç sürümleri | Node.js 24.19.0, npm 11.17.0; Hardhat 3.22.0, Solidity 0.8.28 (iyileştirme açık, 200), ethers 6.17.0, Mocha 12.0.3, Chai 6.3.0; React 19.3.1, React Router 8.5.2, Vite 8.3.8, Vitest 5.1.0, ESLint 10.15.0, Chart.js 4.6.1, PapaParse 5.7.1, qrcode 1.5.4 | [kanit/00-ortam-ve-surum.txt](kanit/00-ortam-ve-surum.txt) | `npm ls`, `package-lock.json` |
 | P17 | OpenZeppelin | İki sözleşmede de OpenZeppelin içe aktarımı yoktur. `@openzeppelin/contracts` paketi kurulu ama kullanılmıyor; `@openzeppelin/merkle-tree` yalnızca bir güvenlik testinde saldırganın ağacını kurmak için kullanılıyor | `grep import contracts/*.sol`; `SecmenKaydiGuvenlik.test.js` | Kod |
 
@@ -56,7 +56,7 @@
 | E-1 | SandikPlatformu işlem maliyeti hiç ölçülmedi | Ölçülene kadar "ölçülmedi" |
 | E-2 | SandikPlatformu için tehdit modeli yok | Çıkarılana kadar genel güvenlik iddiası yok |
 | ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | **Yapıldı (22.12.2026):** P24, P25 |
-| E-4 | Ekran görüntüleri alınmadı | 4. bölümden önce, demo çalışırken |
+| ~~E-4~~ | Ekran görüntüleri | **Tamamlandı (22.12.2026):** [sekiller/ekran/](sekiller/ekran/); yöntem: [41](41-bolum4-teknik-iddia-kod-kaydi.md) §2 |
 | E-5 | Statik çözümleme (Slither vb.) yapılmadı | "Yapılmadı" |
 | E-6 | Gerçek ağ, çok kullanıcılı yük, kullanılabilirlik deneyi yok | Sınırlılık; anket yapılırsa etik kurul onayı gerekir (kılavuz s. 37) |
 | E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | "Tasarım incelemesinde belirlendi"; "gösterildi" denmez |
