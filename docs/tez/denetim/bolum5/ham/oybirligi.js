@@ -1,0 +1,7 @@
+// Sorular: (1) Eşik = kurulun tamamı iken çoğunluk (2/3) yanlış sonucu kesinleştirebilir mi? (2) Başlamış sandıklı seçime pusula eklenebilir mi?
+import { network } from "hardhat"; const { ethers, networkHelpers } = await network.getOrCreate(); const { time } = networkHelpers; const h = await ethers.getSigners();
+const kur = async (esik) => { const p = await ethers.deployContract("SandikPlatformu"); const b = (await time.latest()) + 86400; const bit = b + 3600; await p.sandikliSecimOlustur("S", b, bit, 86400, esik); await p.sandikEkle(1, "S1", 100, [h[1].address, h[2].address, h[3].address]); await p.pusulaEkle(1, "P", 0, ["x", "y"], []); return { p, b, bit }; };
+const hata = (e) => String(e.message).match(/custom error '(\w+)/)?.[1] ?? String(e.message).slice(0, 80);
+for (const esik of [2, 3]) { const { p, b, bit } = await kur(esik); await time.increaseTo(b); try { await p.pusulaEkle(1, "Geç", 0, ["a", "b"], []); console.log("eşik", esik, "→ başlamış seçime pusula eklendi"); } catch (e) { console.log("eşik", esik, "→ başlamış seçime pusula ekleme RED", hata(e)); }
+  await time.increaseTo(bit); const Y = [90, 10], D = [10, 90]; for (const [u, o] of [[1, Y], [2, Y], [3, D]]) { try { await p.connect(h[u]).tutanakGir(1, 1, o, 0, ethers.ZeroHash); } catch (e) { console.log("  üye", u, "RED", hata(e)); } }
+  const d = await p.tutanakDurumu(1, 1); console.log("eşik", esik, "/ 3 üye, 2 üye yanlış + 1 üye doğru girdi → kesin:", d.kesin, "sonuç:", (await p.oySonuclari(1)).map(Number).join("-")); }

@@ -1,0 +1,5 @@
+eşik 2 → başlamış seçime pusula ekleme RED SecimBasladi
+  üye 3 RED TutanakZatenKesin
+eşik 2 / 3 üye, 2 üye yanlış + 1 üye doğru girdi → kesin: true sonuç: 90-10
+eşik 3 → başlamış seçime pusula ekleme RED SecimBasladi
+eşik 3 / 3 üye, 2 üye yanlış + 1 üye doğru girdi → kesin: false sonuç: 0-0

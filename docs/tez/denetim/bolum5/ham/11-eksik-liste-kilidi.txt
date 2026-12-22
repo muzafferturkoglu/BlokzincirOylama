@@ -1,0 +1,4 @@
+A bölgesinin kayıtlı seçmeni oy verir → RED ListeTamamlanmamis
+Yönetici eksik listeyi tamamlar → RED SecimBasladi
+Yönetici saatleri ileri alır → RED SecimBasladi
+Yönetici seçimi iptal eder → RED SecimBasladi

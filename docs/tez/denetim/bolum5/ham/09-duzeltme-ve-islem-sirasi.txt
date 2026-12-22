@@ -1,0 +1,6 @@
+3 üye, eşik 2. Aynı dört giriş: üye 1 A, üye 2 B, üye 3 B, üye 2 düzeltme A
+1:A → 2:B → 3:B → 2:A=RED(TutanakZatenKesin)  ⇒  B kesinleşti
+1:A → 2:B → 2:A → 3:B=RED(TutanakZatenKesin)  ⇒  A kesinleşti
+4 üye, eşik 3. Aynı altı giriş: 1 A, 2 A, 3 B, 4 B, sonra 3 düzeltme A, 2 düzeltme B
+1:A → 2:A → 3:B → 4:B → 3:A → 2:B=RED(TutanakZatenKesin)  ⇒  A kesinleşti
+1:A → 2:A → 3:B → 4:B → 2:B → 3:A=RED(TutanakZatenKesin)  ⇒  B kesinleşti

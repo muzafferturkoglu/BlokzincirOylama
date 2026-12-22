@@ -1,0 +1,7 @@
+Dosya: 76 · hata: 0 · uyarı: 6
+Canli.jsx:13 react-refresh/only-export-components
+Grafik.jsx:24 react-refresh/only-export-components
+KazananAnonsu.jsx:63 react-refresh/only-export-components
+OyMakbuzu.jsx:22 react-refresh/only-export-components
+OyMakbuzu.jsx:166 react-refresh/only-export-components
+CuzdanBaglami.jsx:131 react-refresh/only-export-components
