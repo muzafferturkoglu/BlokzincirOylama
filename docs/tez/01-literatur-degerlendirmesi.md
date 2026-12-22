@@ -4,6 +4,8 @@
 > Kaynaklar K01–K63 numaralarıyla anılır. Metindeki her atıfın yanındaki numara, matristeki satırın numarasıdır; matrisin "Raporda geçtiği yer" sütunu ters yönden eşleştirmeyi gösterir.
 > Ayrıntılı matris: [02-literatur-matrisi.xlsx](02-literatur-matrisi.xlsx) · Test kanıtı: [kanit/README.md](kanit/README.md)
 
+> **Ek (Bölüm 1 denetimi, 22.12.2026):** K64 (Estonya resmî istatistiği) havuza eklendi; toplam 64 kaynak, 9 resmî belge, 14 DOI'siz kayıt. K10, K12, K13, K32, K44 kayıtları düzeltildi. Aşağıdaki sayımlar K01–K63 içindir.
+
 ## 0. Öne çıkan sonuçlar
 
 1. **Projenin bileşenleri tek tek yeni değil.** Blokzincirle oylama, taahhüt-açıklama (kapalı zarf) ve sandık tutanağını zincire yazma fikirlerinin üçünün de önceki örnekleri var.

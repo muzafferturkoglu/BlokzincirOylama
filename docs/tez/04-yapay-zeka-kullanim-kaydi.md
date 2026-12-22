@@ -31,6 +31,7 @@
 | 22.12.2026 | Tez Aşama 2 denetimi | DOI yeniden denetimi, tam metin arama ve okuma, 298 sayılı Kanun ve YÖK rehberi doğrulaması, test kanıtının yeniden üretilmesi | Sonuçların incelenmesi; koşullu onay |
 | 22.12.2026 | Tez Aşama 3: Bölüm 1 ve 3 taslak planları | Alt başlık planı, kaynak ve proje verisi eşlemesi, eksiklerin listelenmesi; **paragraf metni yazılmadı** | *Öğrenci dolduracak* |
 | 22.12.2026 | Tez Aşama 3: Bölüm 1 GİRİŞ metni (model: Claude Opus 5.6, `claude-opus-5-6`) | **Bölümün tam metnini yazdı:** problem, amaç, önem, kapsam, sınırlılıklar; Word biçimlendirmesi ve dayanak listesi | Metnin yazılmasını istedi; inceleme ve düzeltmeler: *öğrenci dolduracak* |
+| 22.12.2026 | Bölüm 1, sürüm 2 (Claude Opus 5.6) | Atıfların kaynak metinlerinde denetimi, metnin düzeltilmesi; beyanın Giriş'ten ayrılması | Sekiz maddelik düzeltme isteği; kapsam kararı |
 
 **Tarih notu:** Git kaydındaki tarihler 19.12.2026 sonrasında bilgisayar saati nedeniyle sıralı değil ([03-proje-verileri.md](03-proje-verileri.md) tarih uyarısı). Yukarıdaki dönemler oturum kayıtlarının ilk ve son zaman damgalarından alınmıştır; kesin dönem için oturum kayıtları esas alınmalıdır.
 

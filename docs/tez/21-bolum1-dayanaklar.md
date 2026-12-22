@@ -1,41 +1,61 @@
-# Bölüm 1 – Dayanaklar ve Doğrulanacak Noktalar
+# Bölüm 1 – Kaynak ve Proje Verisi Dayanakları
 
-> Metin: [20-bolum1-giris.docx](20-bolum1-giris.docx) (kaynak metin: [20-bolum1-giris.md](20-bolum1-giris.md)). K numaraları [matriste](02-literatur-matrisi.xlsx), P ve E numaraları [proje veri kataloğundadır](03-proje-verileri.md). Metni Claude Opus 5.6 yazdı; öğrenci incelemesi bekliyor.
+> Sürüm 2 · 22.12.2026 · Metin: [20-bolum1-giris.docx](20-bolum1-giris.docx), [20-bolum1-giris.md](20-bolum1-giris.md). Her iddia kaynak metninde aranıp yeri bulundu. "Okunan" sütunu, yayım sürümü yerine başka bir sürüm okunduysa bunu gösterir.
 
-## Kaynaklar (28)
+## 1. Kaynaklar (28)
 
-| Alt başlık | Kaynaklar |
-|---|---|
-| 1.1 | K05, K36, K09, K11, K12, K10, K45, K46, K48, K15, K07, K13, K32, K33 |
-| 1.2 | K21, K23, K02, K29, K42, K26 |
-| 1.3 | K04, K36, K28, K63 |
-| 1.4 | K57, K14, K21, K03, K48, K56, K44 |
+| Alt başlık | Kaynak | Metindeki iddia | Kaynaktaki yeri | Okunan |
+|---|---|---|---|---|
+| 1.1 | K05 Rivest 2008 | Yazılımdan bağımsızlık tanımı | s. 3759 | Yayım |
+| 1.1 | K64 State Electoral Office of Estonia | 2019'da oy kullananların %43,8'i | "I-voters among participating voters" tablosu | Resmî site |
+| 1.1 | K09 Springall vd. 2014 | Sistemin kopyasında sonucu değiştirebilen saldırılar | s. 703 (özet) | Yazar sürümü |
+| 1.1 | K11 Haines vd. 2020 | Değiştirilmiş oylarla doğrulamadan geçen kanıt | s. 644 | Yayım |
+| 1.1 | K12 Gaudry ve Golovnev 2020 | Anahtarlar dakikalar içinde; açık giderildi | Özet | arXiv; yayım sayfası verilmedi |
+| 1.1 | K10 Specter vd. 2020 | Oyu değiştirme, engelleme, açığa çıkarma | s. 1535 | Yayım |
+| 1.1 | K45 Nakamoto 2008 | Güvenilir aracı gerektirmeyen ödeme | s. 1 | Özgün belge |
+| 1.1 | K46 Buterin 2014 | Genel amaçlı dil, akıllı sözleşme | s. 13 | ethereum.org PDF |
+| 1.1 | K48 Yaga vd. 2018 | "Tamper evident and tamper resistant" | s. 1 | Yayım |
+| 1.1 | K15 McCorry vd. 2021 | Geriye dönük değişikliği baştan önleme | s. 1 (özet) | Yayım |
+| 1.1 | K07 Bernhard vd. 2017 | Zaten bir otorite var; kayıt daha basit yayımlanabilir | bölüm 3.3.6 | arXiv; bölüm no verildi |
+| 1.1 | K13 Park vd. 2021 | Temel sorunları çözmez; siyasi seçime uygun değil | s. 12; s. 4 | **Yayım** |
+| 1.1 | K32 Taş ve Tanrıöver 2020 | Gizlilik ve işlem hızı en sık vurgulanan sorunlar | s. 1 | Yayım |
+| 1.1 | K33 Jafar vd. 2021 | Küçük ölçekte kullanılabilir, ulusal ölçekte verimsiz | s. 12 | Yayım |
+| 1.2 | K21 Onur ve Yurdakul 2023 | Merkle ağacını kuran otoriteye güven | bölüm 5.2 | arXiv; bölüm no verildi |
+| 1.2 | K23 Taş ve Tanrıöver 2021 | Önceden bilinen sonuç kararı etkileyebilir | s. 2 | Yayım |
+| 1.2 | K02 Fujioka vd. 1993 | Adillik: ara sonucu kimse bilemez | s. 245 | Yayım (taranmış) |
+| 1.2 | K29 Callen ve Long 2015 | %78 | s. 355 | Kabul edilmiş sürüm, yayım sayfa numaralı |
+| 1.2 | K42 Aydın 2022 | SEÇSİS ve kâğıt pusula; birleştirmede manipülasyon | s. 716; s. 740 | Yayım |
+| 1.2 | K26 Lie vd. 2024 | Tek ve değiştirilemez kayıt | s. 319 | Yayım |
+| 1.3 | K28 Tu vd. 2023 | Sandık başı oylama daha az inceleniyor | s. 808 | Yayım |
+| 1.3 | K36 Benabdallah vd. 2022 | Kâğıt oyların yerel düzeyde blokzincirle sayılması | s. 70756 | Yayım |
+| 1.3 | K63 United Nations | Hedef 16.6 ve 16.7 | Hedef listesi | Resmî site |
+| 1.4 | K57 Rebuffo ve Wahrstätter 2024 | İşlem başına 16.777.216 gas | Belirtim | Resmî belge |
+| 1.4 | K14 McCorry vd. 2017 | Yaklaşık 50 seçmenlik üst sınır | bölüm 6 | Kurum arşivi; bölüm no verildi |
+| 1.4 | K03 Juels vd. 2005 | Baskıya dayanıklılık tanımı | bölüm 1 | Yazar sürümü; bölüm no verildi |
+| 1.4 | K48 Yaga vd. 2018 | Oracle sorunu | s. 36 | Yayım |
+| 1.4 | K56 298 sayılı Kanun | Kurul yapısı | m. 21 | Resmî metin |
+| 1.4 | K44 Diri ve Yalçınkaya 2022 | Silme ve değiştirme isteği ile kalıcı kayıt çelişkisi | s. 49 | Yayım |
 
-Hepsi tam metni (ilgili bölümleri) incelenmiş kaynak ya da resmî belgedir. Yalnızca özeti okunan kaynak kullanılmadı. K25 kullanılmadı.
+Metinde doğrudan alıntı yoktur; hepsi özetleyerek aktarmadır.
 
-## Proje verileri
+## 2. Proje verileri
 
-| Metindeki bilgi | Dayanak |
-|---|---|
-| Kilit kuralı, seçmen kaydı, tek oy (1.3) | P07, P08 |
-| Kapalı zarf; sandık tutanağı ve çoklu onay (1.3, 1.4) | P09, P10 |
-| İki sözleşme, sunucusuz arayüz (1.4.1) | P02, P12 |
-| Tek düğümlü yerel ağ; parçalı liste yükleme (1.4.2) | P13, P14 |
-| Kurulda en çok beş adres, başkan ve yedek rolü yok | P11 |
-| Sürüm sırası, Merkle'den adres kaydına geçiş (1.5) | P02 |
-| Testler, tehdit modeli, gas ölçümü (yalnızca yöntem; sayı verilmedi) | P20, P24–P26 |
-| Sandık sözleşmesinin maliyetinin ölçülmediği, tehdit modelinin olmadığı | E-1, E-2 |
+| Metindeki teknik bilgi | Dayanak | Kod ya da belge |
+|---|---|---|
+| "Apartman toplantısından ülke ölçeğine" tasarım hedefi | – | `docs/PLAN.md` §1; `README.md` |
+| Bölge, pusula, bölgeye özel pusula | P04, P08 | `OylamaPlatformu.sol`, `pusulaEkle` |
+| 100 bölge, 100 pusula, 100 sandık, 5 kurul adresi | P06, P11 | Sabitler; `SinirlarVeGirdiler.test.js`, `SandikPlatformu.test.js` |
+| Tek ve üç bölgeli örnek seçim; altı sandıklı örnek | P13 | `scripts/demo/kur.js`; `scripts/sandik/ornekler.js` |
+| En çok 1.000 adreslik liste ölçümü | P25 | `docs/rapor/03-olceklenebilirlik.md` |
+| Kilit kuralı, seçmen kaydı, tek oy | P07, P08 | `_duzenlenebilirSecim`, `_oyHakkiniKontrolEt` |
+| Kapalı zarf; açılmayan zarf sayılmaz | P09 | `zarfAt`, `zarfAc` |
+| Tutanak ve onay eşiği | P10 | `tutanakGir`, `_kesinlestir` |
+| Uygulama sunucusu ve veri tabanı yok; ethers, MetaMask | P12 | `zincir.js`, `CuzdanBaglami.jsx` |
+| Merkle'den sözleşmede adrese geçiş | P02 | işleme `f34eda8` |
+| Sandık maliyeti ölçülmedi, tehdit modeli yok, statik çözümleme yok | E-1, E-2, E-5 | 03-proje-verileri.md |
 
-## Varsayımlar
+## 3. Açık kalan noktalar
 
-- Çalışmanın hedefi küçük ve orta ölçekli seçimler olarak yazıldı. Dayanak: K04, K13, K33 ve projenin sınırları. `docs/PLAN.md` "ülke seçimine kadar her ölçek" diyor; bu iddia ölçümle desteklenmediği için teze taşınmadı.
-- 1.6'daki 2, 4, 5, 6 ve 7. bölüm tanımları plana dayanıyor; o bölümler yazılınca karşılaştırılacak.
-
-## Doğrulanması gerekenler
-
-1. **K25 (Rodríguez-Pérez vd., 2019):** Okunmadığı için girişte özgün katkı iddiası yok. Okununca 1.3'e bir cümle eklenebilir.
-2. **Estonya %44:** Benabdallah vd.'nin (s. 70754) aktardığı bilgi. Birincil kaynak (Estonya seçim kurumu) bulunursa onunla değiştirilmeli.
-3. **Sayfa numaraları:** Kılavuz, belirli bir bölümden özetlenen bilgide sayfa istiyor (s. 25). Yalnızca K29, K36 ve K56'da (madde) verildi. Diğerleri kaynaklar okunurken eklenmeli; incelenen sayfa aralıkları matriste.
-4. **Park vd. (2021):** Yazar taslağı okundu; yayımlanan sürümle karşılaştırılmalı.
-5. **1.4.2 yeniden bakılacak:** Sandık maliyeti ölçülür ya da tehdit modeli çıkarılırsa ilgili paragraf değişir.
-6. **Yapay zekâ cümlesi (1.4.2):** Danışman görüşüne göre son hâlini alacak (E-11).
+1. **K25:** Okunmadı; özgün katkı iddiası yok.
+2. **Yayım sayfası eksik olanlar:** K12, K07, K21, K14, K03. Okunan sürümün sayfaları yayımdan farklı olduğu için bölüm numarası verildi. Yayımlanmış PDF'lere üniversite ağından ulaşılırsa sayfa eklenebilir.
+3. **P25 ölçümü** 28.11.2026 tarihli; 5. bölümden önce yeniden çalıştırılacak (E-3).
