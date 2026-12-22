@@ -141,7 +141,7 @@ Kapalı zarfta açma kodu, işlem cüzdana iletilmeden önce tarayıcıya kayded
 
 ### 4.5.4 Sayfalar
 
-Arayüzün sayfaları Tablo 4.3’te verilmiştir. Bu başlıktaki ekran görüntüleri gösterim ortamının örnek verileriyle alınmıştır. Görüntüler alınırken MetaMask yerine, işlemi yerel ağın test hesabıyla gönderen geçici bir sağlayıcı kullanılmıştır.
+Arayüzün sayfaları Tablo 4.3’te verilmiştir. Bu başlıktaki ekran görüntüleri gösterim ortamının örnek verileriyle alınmıştır. Görüntüler alınırken MetaMask yerine, işlemi yerel ağın test hesabıyla gönderen geçici bir sağlayıcı kullanılmıştır. Bu başlıkta yer almayan başlıca ekranlar EK 3’te sunulmuştur.
 
 Oy verirken seçmen seçeneğini işaretler ve ayrı bir onay adımına geçer (Şekil 4.5). Açık oyda bu adımda seçimin cüzdan adresiyle birlikte herkese açık yazılacağı belirtilir. İşlem tamamlanınca sayfa, işlem kodunu ve karekodu içeren oy makbuzunu gösterir.
 

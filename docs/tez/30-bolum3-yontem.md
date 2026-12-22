@@ -24,13 +24,13 @@ Blokzincir, kaydedilen bir verinin gerçek dünyadaki olayla uyuşup uyuşmadı�
 
 ### 3.2.2 Kriptografik Özet Fonksiyonu
 
-Kriptografik özet fonksiyonu, herhangi bir uzunluktaki veriyi sabit uzunlukta bir çıktıya dönüştürür (Yaga vd., 2018, s. 51). Çıktıdan girdinin bulunması, belirli bir girdiyle aynı çıktıyı veren ikinci bir girdinin bulunması ve aynı çıktıyı veren iki farklı girdinin bulunması hesaplama açısından uygulanabilir değildir (Yaga vd., 2018, s. 7). Ethereum’un kullandığı Keccak-256, SHA-3 yarışmasını kazanan tasarımdır ve sonradan standartlaştırılan SHA-3 ile aynı değildir (Wood, 2025, s. 3).
+Kriptografik özet fonksiyonu, herhangi bir uzunluktaki veriyi sabit uzunlukta bir çıktıya dönüştürür (Yaga vd., 2018, s. 51). Çıktıdan girdinin bulunması, belirli bir girdiyle aynı çıktıyı veren ikinci bir girdinin bulunması ve aynı çıktıyı veren iki farklı girdinin bulunması hesaplama açısından uygulanabilir değildir (Yaga vd., 2018, s. 7). Ethereum’un kullandığı Keccak-256, Güvenli Özet Algoritması 3 (SHA-3) yarışmasını kazanan tasarımdır ve sonradan standartlaştırılan SHA-3 ile aynı değildir (Wood, 2025, s. 3).
 
 Platformda Keccak-256, kapalı zarfın (Eşitlik 1) ve tutanak özetinin (Eşitlik 2) hesaplanmasında kullanılır.
 
 ### 3.2.3 Dijital İmza ve Adres
 
-Ethereum’da kullanıcı hesapları özel anahtarla yönetilir (Buterin, 2014, s. 13). İşlemler secp256k1 eğrisi üzerinde ECDSA ile imzalanır ve gönderen bu imzadan belirlenir (Wood, 2025, s. 5). Hesabın adresi, açık anahtarın Keccak-256 özetinin sağdaki 160 bitidir (Wood, 2025, s. 26).
+Ethereum’da kullanıcı hesapları özel anahtarla yönetilir (Buterin, 2014, s. 13). İşlemler secp256k1 eğrisi üzerinde eliptik eğri dijital imza algoritması (ECDSA) ile imzalanır ve gönderen bu imzadan belirlenir (Wood, 2025, s. 5). Hesabın adresi, açık anahtarın Keccak-256 özetinin sağdaki 160 bitidir (Wood, 2025, s. 26).
 
 Sözleşme, işlemi gönderen adrese *msg.sender* değeriyle ulaşır. Platformdaki bütün yetki ve oy hakkı denetimleri bu değere dayanır. Bu mekanizma işlemin ilgili özel anahtarla imzalandığını gösterir, anahtarı kimin kullandığını göstermez.
 
@@ -70,7 +70,7 @@ Tablo 3.1: Kullanılan başlıca yazılımlar ve projedeki görevleri
 | React, React Router | 19.3.1, 8.5.2 | Web arayüzü ve sayfa yönlendirme |
 | Vite | 8.3.8 | Arayüzün sunulması ve derlenmesi |
 | Vitest, ESLint | 5.1.0, 10.15.0 | Arayüz testleri ve kod denetimi |
-| Chart.js, PapaParse, qrcode | 4.6.1, 5.7.1, 1.5.4 | Grafik, CSV okuma, karekod |
+| Chart.js, PapaParse, qrcode | 4.6.1, 5.7.1, 1.5.4 | Grafik, virgülle ayrılmış değer (CSV) dosyalarını okuma, karekod |
 | MetaMask | – | İşlemlerin onaylanması ve imzalanması |
 | Node.js, npm | 24.19.0, 11.17.0 | Çalıştırma ortamı ve paket yönetimi |
 
@@ -132,7 +132,7 @@ OylamaPlatformu ve SandikPlatformu birbirini çağırmaz ve ortak veri kullanmaz
 
 ### 3.5.2 Okuma ve Yazma Yolları
 
-Arayüz okuma ve yazma için iki ayrı yol kullanır (Şekil 3.2). Okumada düğüme JSON-RPC ile doğrudan bağlanır. Bu işlem cüzdan ve ücret gerektirmez. Sonuçlar, seçmen listeleri ve olay kayıtları bu nedenle cüzdanı olmayan bir gözlemci tarafından da incelenebilir.
+Arayüz okuma ve yazma için iki ayrı yol kullanır (Şekil 3.2). Okumada düğüme, uzaktan yordam çağrısı protokolü olan JSON-RPC ile doğrudan bağlanır. Bu işlem cüzdan ve ücret gerektirmez. Sonuçlar, seçmen listeleri ve olay kayıtları bu nedenle cüzdanı olmayan bir gözlemci tarafından da incelenebilir.
 
 Yazmada işlem, kullanıcının cüzdanında onaylanıp imzalanır ve düğüme gönderilir. Kuralları sözleşme denetler. Kurallar sağlanıyorsa kayıt değişir, sağlanmıyorsa işlem geri çevrilir. Arayüz sonucu işlem makbuzundan okur.
 
@@ -142,13 +142,13 @@ Yazmada işlem, kullanıcının cüzdanında onaylanıp imzalanır ve düğüme 
 
 İki sözleşmenin veri modeli Şekil 3.3’te gösterilmiştir. OylamaPlatformu’nda bir seçimin altında bölgeler ve pusulalar bulunur. Pusula, seçilen bölgelerde geçerlidir. Bölge seçilmemişse seçimin bütün bölgelerinde geçerli olur. Seçmen kaydı, seçim ve adres ikilisini bir bölgeye ve liste sürümüne bağlar.
 
-SandikPlatformu’nda bölgenin yerini sandık alır. Her sandığın adı, kayıtlı seçmen sayısı ve kurul adresleri vardır. Sözleşme tek tek oyları değil, her pusula ve sandık için girilen tutanakları saklar.
+SandikPlatformu’nda bölgenin yerini sandık alır. Her sandığın adı, kayıtlı seçmen sayısı ve kurul adresleri vardır. Sözleşme tek tek oyları değil, her pusula ve sandık için girilen tutanakları saklar. İki sözleşmedeki veri yapılarının alanları EK 1’de sunulmuştur.
 
 ![Şekil 3.3: Sözleşmelerin veri modeli](sekiller/sekil-3-3.png)
 
 ## 3.6 Oylama Yöntemleri
 
-Açık oy ve kapalı zarf OylamaPlatformu’nda, sandık tutanağı SandikPlatformu’nda uygulanmıştır. İlk iki yöntem aynı seçmen listesini ve aynı oy hakkı denetimini kullanır.
+Açık oy ve kapalı zarf OylamaPlatformu’nda, sandık tutanağı SandikPlatformu’nda uygulanmıştır. İlk iki yöntem aynı seçmen listesini ve aynı oy hakkı denetimini kullanır. Üç yöntemin kurulumdan sonuca kadar izlediği adımlar EK 2’de bir arada gösterilmiştir.
 
 ### 3.6.1 Seçmen Listesi ve Oy Hakkının Denetlenmesi
 
@@ -308,7 +308,7 @@ Tablo 3.5: Sözleşmelerde tanımlı sınırlar
 
 SandikPlatformu’nda kurul, sandık eklenirken belirlenir ve sonradan değiştirilemez. Sandıkları, pusulaları ve saatleri düzenleyen bir işlev de yoktur. Oylama başlamadan fark edilen bir hata, seçim iptal edilip yeniden kurularak giderilir. Kurulda başkan ve yedek üye rolleri bulunmaz. Bu yapı, yurt içindeki sandık kurulları için öngörülen bir başkan, altı asıl ve altı yedek üyeden farklıdır (298 sayılı Kanun, 1961, m. 21).
 
-Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşiğin seçimi yöneticiye bırakılmıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı tutanak da eşiğe ulaşabilecek sayıda üye bulabilir. Eşiğe ilk ulaşan tutanak kesinleştiği için sonuç, girişlerin hangi sırayla işlendiğine bağlı olur. Bu davranış, dört üyeli ve eşiği iki olan bir kurulda testle gösterilmiştir. Kesinleşmeden sonra diğer üyeler farklı bir tutanak giremez, yalnızca önceki girişlerden doğan uyuşmazlık kaydı kalır. İşlem sırasına bağımlılık, akıllı sözleşmelerde bilinen bir sorun türüdür (Luu vd., 2016, bölüm 3.1). Eşik kurulun yarısından fazla olduğunda iki farklı tutanak aynı anda eşiğe ulaşamaz. Ancak bu, işlem sırasının etkisini her durumda ortadan kaldırmaz. Üyeler tutanak kesinleşmeden önce girişlerini düzeltebildiği için, düzeltmenin eşiğe ulaşılmadan önce işlenip işlenmemesi sonucu değiştirebilir. Bu durum, arayüzdeki formun varsayılan eşiği olan iki onayla çalışan üç üyeli bir kurulda da görülmüştür. Eşik yükseldikçe üyelerin anlaşamaması hâlinde tutanağın hiç kesinleşmemesi olasılığı da artar.
+Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşiğin seçimi yöneticiye bırakılmıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı tutanak da eşiğe ulaşabilecek sayıda üye bulabilir. Eşiğe ilk ulaşan tutanak kesinleştiği için sonuç, girişlerin hangi sırayla işlendiğine bağlı olabilir. Bu davranış, dört üyeli ve eşiği iki olan bir kurulda testle gösterilmiştir. Kesinleşmeden sonra diğer üyeler farklı bir tutanak giremez, yalnızca önceki girişlerden doğan uyuşmazlık kaydı kalır. İşlem sırasına bağımlılık, akıllı sözleşmelerde bilinen bir sorun türüdür (Luu vd., 2016, bölüm 3.1). Eşik kurulun yarısından fazla olduğunda iki farklı tutanak aynı anda eşiğe ulaşamaz. Ancak bu, işlem sırasının etkisini her durumda ortadan kaldırmaz. Üyeler tutanak kesinleşmeden önce girişlerini düzeltebildiği için, düzeltmenin eşiğe ulaşılmadan önce işlenip işlenmemesi sonucu değiştirebilir. Bu durum, arayüzdeki formun varsayılan eşiği olan iki onayla çalışan üç üyeli bir kurulla yapılan denemelerde de görülmüştür. Eşik yükseldikçe üyelerin anlaşamaması hâlinde tutanağın hiç kesinleşmemesi olasılığı da artar.
 
 SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formdadır ve arayüz dışından gönderilen bir işlemi kapsamaz. Böyle bir işlemin kabul edildiği testle doğrulanmıştır. Aynı adlı iki seçeneğin oyları ayrı ayrı toplandığından, sonuç yanlış yorumlanabilir ya da kurul üyeleri aynı sayımı farklı satırlara yazabilir.
 
