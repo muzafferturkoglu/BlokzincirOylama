@@ -90,7 +90,7 @@ Engellenen 34 tehdidin 29’u testlerle sınanmıştır. Bunların 26’sında t
 
 Tablo 5.5: OylamaPlatformu için değerlendirilen tehditler ve değerlendirmenin dayanağı
 
-<!-- genislik: 2.6 2.4 2.2 2.8 1.7 1.9 1.9 -->
+<!-- genislik: 2.6 2.4 2.4 2.6 1.7 1.9 1.9 -->
 | Tehdidin kaynağı | Engellenir (doğrudan test) | Engellenir (kısmen test) | Engellenir (kod incelemesi) | Tespit edilir | Kapsam dışı | Toplam |
 |---|---|---|---|---|---|---|
 | Yönetici | 6 | – | 1 | 1 | – | 8 |
