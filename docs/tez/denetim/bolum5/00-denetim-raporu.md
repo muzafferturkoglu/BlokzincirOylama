@@ -3,6 +3,8 @@
 > Denetim tarihi: 22.12.2026 · Denetlenen metin: [50-bolum5-bulgular.md](../../50-bolum5-bulgular.md) (`1e51e20`), kod `7f96374`
 > **Hiçbir tez belgesi, sözleşme ya da arayüz dosyası değiştirilmedi.** Düzeltmeler yalnızca öneridir.
 
+> **Not:** Bu rapor düzeltmeden **önceki** metne aittir ve kayıt olarak korunuyor. Yapılan düzeltmeler: [53-bolum5-degisiklikler.md](../../53-bolum5-degisiklikler.md).
+
 **Ekler:** [01 Sayıların doğruluk tablosu](01-sayi-dogruluk-tablosu.md) · [02 Gas hesabı](02-gas-yeniden-hesap.md) · [03 Tehdit tablosu](03-tehdit-dogrulama-tablosu.md) · [ham çıktılar ve betikler](ham/)
 
 ## 1. Sonuç

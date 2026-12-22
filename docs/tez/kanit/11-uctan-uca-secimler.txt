@@ -1,0 +1,197 @@
+# Baştan sona seçim ölçümü (üç yöntem, aynı koşullar)
+# Betik: docs/tez/araclar/uctan-uca-secimler.js · Sözleşmeler: 7f96374 (OylamaPlatformu 0.3.1, SandikPlatformu 0.1.0)
+# Ortam: Hardhat 3.22.0 süreç içi ağı (osaka kuralları), solc 0.8.28, iyileştirme 200, EVM hedefi cancun · 22.12.2026
+# İki ayrı kopyada çalıştırıldı, bütün değerler aynı çıktı.
+# Koşul: 1 pusula, 5 seçenek, 1 bölge ya da k sandık, N kayıtlı seçmenin tamamı oy verir, oylar seçeneklere eşit dağılır.
+#        Sandık tutanağı: kurul 3, onay eşiği 2, geçersiz oy 0, uyuşmazlık yok. Sözleşmenin yüklenmesi seçimin toplamına KATILMAZ.
+
+== Açık oy, 100 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       115.978  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       566.131  Kurulum toplamı
+     2.529.327  Seçmen listesi
+     9.239.360  Oy verme
+    11.768.687  Tekrarlanan işlemler toplamı
+    12.334.818  SEÇİMİN TOPLAMI
+       123.348  Toplam / seçmen sayısı
+           105  Gönderilen işlem sayısı
+
+== Kapalı zarf, 100 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       162.198  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       612.351  Kurulum toplamı
+     2.529.327  Seçmen listesi
+    12.274.516  Zarf atma
+     8.680.148  Zarf açma
+    23.483.991  Tekrarlanan işlemler toplamı
+    24.096.342  SEÇİMİN TOPLAMI
+       240.963  Toplam / seçmen sayısı
+           205  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 100 seçmen, 1 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       326.568  Sandık ekleme
+       297.315  Pusula ekleme
+       741.041  Kurulum toplamı
+       588.334  Tutanak girişleri
+       588.334  Tekrarlanan işlemler toplamı
+     1.329.375  SEÇİMİN TOPLAMI
+        13.294  Toplam / seçmen sayısı
+             5  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 100 seçmen, 2 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       618.936  Sandık ekleme
+       297.315  Pusula ekleme
+     1.033.409  Kurulum toplamı
+     1.056.968  Tutanak girişleri
+     1.056.968  Tekrarlanan işlemler toplamı
+     2.090.377  SEÇİMİN TOPLAMI
+        20.904  Toplam / seçmen sayısı
+             8  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 100 seçmen, 5 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+     1.496.040  Sandık ekleme
+       297.315  Pusula ekleme
+     1.910.513  Kurulum toplamı
+     2.462.870  Tutanak girişleri
+     2.462.870  Tekrarlanan işlemler toplamı
+     4.373.383  SEÇİMİN TOPLAMI
+        43.734  Toplam / seçmen sayısı
+            17  Gönderilen işlem sayısı
+
+== Açık oy, 500 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       115.978  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       566.131  Kurulum toplamı
+    12.011.542  Seçmen listesi
+    45.376.000  Oy verme
+    57.387.542  Tekrarlanan işlemler toplamı
+    57.953.673  SEÇİMİN TOPLAMI
+       115.907  Toplam / seçmen sayısı
+           505  Gönderilen işlem sayısı
+
+== Kapalı zarf, 500 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       162.198  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       612.351  Kurulum toplamı
+    12.011.542  Seçmen listesi
+    61.235.672  Zarf atma
+    42.580.156  Zarf açma
+   115.827.370  Tekrarlanan işlemler toplamı
+   116.439.721  SEÇİMİN TOPLAMI
+       232.879  Toplam / seçmen sayısı
+         1.005  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 500 seçmen, 1 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       326.580  Sandık ekleme
+       297.315  Pusula ekleme
+       741.053  Kurulum toplamı
+       588.334  Tutanak girişleri
+       588.334  Tekrarlanan işlemler toplamı
+     1.329.387  SEÇİMİN TOPLAMI
+         2.659  Toplam / seçmen sayısı
+             5  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 500 seçmen, 2 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       618.936  Sandık ekleme
+       297.315  Pusula ekleme
+     1.033.409  Kurulum toplamı
+     1.056.968  Tutanak girişleri
+     1.056.968  Tekrarlanan işlemler toplamı
+     2.090.377  SEÇİMİN TOPLAMI
+         4.181  Toplam / seçmen sayısı
+             8  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 500 seçmen, 5 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+     1.496.040  Sandık ekleme
+       297.315  Pusula ekleme
+     1.910.513  Kurulum toplamı
+     2.462.870  Tutanak girişleri
+     2.462.870  Tekrarlanan işlemler toplamı
+     4.373.383  SEÇİMİN TOPLAMI
+         8.747  Toplam / seçmen sayısı
+            17  Gönderilen işlem sayısı
+
+== Açık oy, 1.000 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       115.978  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       566.131  Kurulum toplamı
+    23.905.864  Seçmen listesi
+    90.546.800  Oy verme
+   114.452.664  Tekrarlanan işlemler toplamı
+   115.018.795  SEÇİMİN TOPLAMI
+       115.019  Toplam / seçmen sayısı
+         1.006  Gönderilen işlem sayısı
+
+== Kapalı zarf, 1.000 seçmen, 1 bölge
+     2.816.543  Sözleşmenin yüklenmesi (toplama katılmaz)
+       162.198  Seçim oluşturma
+       141.203  Bölge ekleme
+       308.950  Pusula ekleme
+       612.351  Kurulum toplamı
+    23.905.864  Seçmen listesi
+   122.436.700  Zarf atma
+    84.955.328  Zarf açma
+   231.297.892  Tekrarlanan işlemler toplamı
+   231.910.243  SEÇİMİN TOPLAMI
+       231.910  Toplam / seçmen sayısı
+         2.006  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 1.000 seçmen, 1 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       326.580  Sandık ekleme
+       297.315  Pusula ekleme
+       741.053  Kurulum toplamı
+       588.334  Tutanak girişleri
+       588.334  Tekrarlanan işlemler toplamı
+     1.329.387  SEÇİMİN TOPLAMI
+         1.329  Toplam / seçmen sayısı
+             5  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 1.000 seçmen, 2 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+       618.960  Sandık ekleme
+       297.315  Pusula ekleme
+     1.033.433  Kurulum toplamı
+     1.056.968  Tutanak girişleri
+     1.056.968  Tekrarlanan işlemler toplamı
+     2.090.401  SEÇİMİN TOPLAMI
+         2.090  Toplam / seçmen sayısı
+             8  Gönderilen işlem sayısı
+
+== Sandık tutanağı, 1.000 seçmen, 5 sandık
+     2.437.183  Sözleşmenin yüklenmesi (toplama katılmaz)
+       117.158  Seçim oluşturma
+     1.496.040  Sandık ekleme
+       297.315  Pusula ekleme
+     1.910.513  Kurulum toplamı
+     2.462.870  Tutanak girişleri
+     2.462.870  Tekrarlanan işlemler toplamı
+     4.373.383  SEÇİMİN TOPLAMI
+         4.373  Toplam / seçmen sayısı
+            17  Gönderilen işlem sayısı
+
+JSON {"acik-100": {"yukleme": 2816543, "secim": 115978, "bolge": 141203, "pusula": 308950, "liste": 2529327, "listeIslem": 2, "oy": 9239360, "oyEnAz": 90332, "oyEnCok": 158732, "ac": 0, "islemSecmen": 1, "kurulum": 566131, "toplam": 12334818}, "zarf-100": {"yukleme": 2816543, "secim": 162198, "bolge": 141203, "pusula": 308950, "liste": 2529327, "listeIslem": 2, "oy": 12274516, "oyEnAz": 122392, "oyEnCok": 156604, "ac": 8680148, "islemSecmen": 2, "kurulum": 612351, "toplam": 24096342}, "sandik-100-1kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 326568, "pusula": 297315, "tutanak": 588334, "tutanakIslem": 2, "kurulum": 414473, "toplam": 1329375}, "sandik-100-2kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 618936, "pusula": 297315, "tutanak": 1056968, "tutanakIslem": 4, "kurulum": 414473, "toplam": 2090377}, "sandik-100-5kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 1496040, "pusula": 297315, "tutanak": 2462870, "tutanakIslem": 10, "kurulum": 414473, "toplam": 4373383}, "acik-500": {"yukleme": 2816543, "secim": 115978, "bolge": 141203, "pusula": 308950, "liste": 12011542, "listeIslem": 2, "oy": 45376000, "oyEnAz": 90332, "oyEnCok": 158732, "ac": 0, "islemSecmen": 1, "kurulum": 566131, "toplam": 57953673}, "zarf-500": {"yukleme": 2816543, "secim": 162198, "bolge": 141203, "pusula": 308950, "liste": 12011542, "listeIslem": 2, "oy": 61235672, "oyEnAz": 122392, "oyEnCok": 156604, "ac": 42580156, "islemSecmen": 2, "kurulum": 612351, "toplam": 116439721}, "sandik-500-1kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 326580, "pusula": 297315, "tutanak": 588334, "tutanakIslem": 2, "kurulum": 414473, "toplam": 1329387}, "sandik-500-2kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 618936, "pusula": 297315, "tutanak": 1056968, "tutanakIslem": 4, "kurulum": 414473, "toplam": 2090377}, "sandik-500-5kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 1496040, "pusula": 297315, "tutanak": 2462870, "tutanakIslem": 10, "kurulum": 414473, "toplam": 4373383}, "acik-1000": {"yukleme": 2816543, "secim": 115978, "bolge": 141203, "pusula": 308950, "liste": 23905864, "listeIslem": 3, "oy": 90546800, "oyEnAz": 90332, "oyEnCok": 158732, "ac": 0, "islemSecmen": 1, "kurulum": 566131, "toplam": 115018795}, "zarf-1000": {"yukleme": 2816543, "secim": 162198, "bolge": 141203, "pusula": 308950, "liste": 23905864, "listeIslem": 3, "oy": 122436700, "oyEnAz": 122380, "oyEnCok": 156604, "ac": 84955328, "islemSecmen": 2, "kurulum": 612351, "toplam": 231910243}, "sandik-1000-1kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 326580, "pusula": 297315, "tutanak": 588334, "tutanakIslem": 2, "kurulum": 414473, "toplam": 1329387}, "sandik-1000-2kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 618960, "pusula": 297315, "tutanak": 1056968, "tutanakIslem": 4, "kurulum": 414473, "toplam": 2090401}, "sandik-1000-5kutu": {"yukleme": 2437183, "secim": 117158, "sandikEkle": 1496040, "pusula": 297315, "tutanak": 2462870, "tutanakIslem": 10, "kurulum": 414473, "toplam": 4373383}}

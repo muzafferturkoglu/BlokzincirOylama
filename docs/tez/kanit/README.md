@@ -41,6 +41,8 @@ Kendiniz denetlemek için: `git rev-parse 7f96374:blockchain/contracts/OylamaPla
 | geçici kopya | `npx hardhat run scripts/sandik-maliyeti.js` ([betik](../araclar/sandik-maliyeti.js)) | SandikPlatformu gas ölçümü; iki ayrı kopyada aynı sonuç; çıkış kodu 0 | [08-sandik-maliyeti.txt](08-sandik-maliyeti.txt) |
 | geçici kopya (`370ea37`) | 0.2.0 sürümünün kendi `maliyet` ve `olcek` betikleri | Merkle kökü kullanan sürümün gas ölçümü; çıkış kodları 0 | [09-eski-surum-0.2.0-olcumu.txt](09-eski-surum-0.2.0-olcumu.txt) |
 | – | `python docs/tez/araclar/hesap5.py` | Bölüm 5'teki türetilmiş sayılar | [10-bolum5-hesaplari.txt](10-bolum5-hesaplari.txt) |
+| geçici kopya | `npx hardhat run scripts/uctan-uca-secimler.js` ([betik](../araclar/uctan-uca-secimler.js)) | Üç yöntemle baştan sona seçim gas'ı; iki kopyada bire bir aynı; çıkış kodu 0 | [11-uctan-uca-secimler.txt](11-uctan-uca-secimler.txt) |
+| geçici kopya | `npx hardhat run scripts/esik-senaryolari.js` ([betik](../araclar/esik-senaryolari.js)) | Giriş sırası, onay eşiği ve düzeltme; 11.895 sıralama; çıkış kodu 0 | [12-esik-senaryolari.txt](12-esik-senaryolari.txt) |
 | geçici kopya | Sözleşmenin kopyasına tek kural eklenip aynı 45 test çalıştırıldı | Mevcut testlerin eksik kuralları fark edip etmediği. **Asıl sözleşme değişmedi** | [07-deneme-kural-ekleme.txt](07-deneme-kural-ekleme.txt) |
 
 Ortam ve sürüm kaydı: [00-ortam-ve-surum.txt](00-ortam-ve-surum.txt).
@@ -69,6 +71,8 @@ Sayımlar test kaynak kodu taranarak yapıldı ("reddetme" = işlemin belirli bi
 | SandikPlatformu.test.js | 33 | 20 |
 | SandikSinirliliklari.test.js | 12 | 4 |
 | **Toplam** | **167** | **109** |
+
+**Dikkat:** `SandikSinirliliklari.test.js:318` testinin adı, sonucun yalnızca 2 × eşik ≤ üye olduğunda sıraya bağlı olduğunu söyler. Test her üyenin **bir kez** giriş yaptığı durumu dener. Düzeltme yapılırsa bu genelleme geçerli değildir (12). Proje kodu değiştirilmediği için testin adı aynı kaldı.
 
 `SandikSinirliliklari.test.js` istenen bir kuralı değil, **mevcut davranışı** belgeler. Geçmesi, davranışın doğru olduğu anlamına gelmez. Değerlendirme: [32-sandik-sinirliliklari-degerlendirmesi.md](../32-sandik-sinirliliklari-degerlendirmesi.md).
 

@@ -216,7 +216,7 @@ Tablo 3.3: Oylama yöntemlerinin tasarım özellikleri
 
 OylamaPlatformu 0.3.1 için rol temelli bir tehdit listesi hazırlanmıştır. Hazır bir tehdit modelleme çerçevesi uygulanmamıştır. Yöneticinin, bölge görevlisinin, seçmenin ve hiçbir rolü olmayan bir kişinin kötü niyetli olabileceği, Ethereum ağının ise protokol kurallarına uyduğu varsayılmıştır. Her rolün deneyebileceği hileler belirlenmiş, kapalı zarfa özgü tehditler ayrıca listelenmiştir.
 
-Her tehdit üç sonuçtan biriyle sınıflandırılmıştır. Sözleşme ilgili işlemi reddediyorsa ya da tasarım saldırıya olanak vermiyorsa tehdit *engellenir* sayılmıştır. Sözleşme engelleyemiyor ancak zincirdeki kayıtlar durumu görünür kılıyorsa tehdit *tespit edilir* olarak değerlendirilmiştir. Çalışmanın dışında bırakılan tehditler *kapsam dışı* olarak belirtilmiştir. Engellendiği belirtilen tehditler için bunu sınayan test ya da ilgili tasarım özelliği gösterilmiştir.
+Her tehdit üç sonuçtan biriyle sınıflandırılmıştır. Sözleşme ilgili işlemi reddediyorsa ya da tasarım saldırıya olanak vermiyorsa tehdit *engellenir* sayılmıştır. Sözleşme engelleyemiyor ancak zincirdeki kayıtlar durumu görünür kılıyorsa tehdit *tespit edilir* olarak değerlendirilmiştir. Çalışmanın dışında bırakılan tehditler *kapsam dışı* olarak belirtilmiştir. Engellendiği belirtilen tehditler için bunu sınayan test ya da ilgili tasarım özelliği gösterilmiştir. Listede gösterilen testler sonradan tek tek okunmuş ve bu tehditler dayanağına göre üçe ayrılmıştır: saldırıyı doğrudan deneyen testi bulunanlar, testi saldırının yalnızca bir bölümünü deneyenler ve yalnızca kod incelemesine dayananlar.
 
 Akıllı sözleşmelere özgü bilinen açıklar da dikkate alınmıştır. Luu vd. (2016, bölüm 3) işlem sırasına ve blok zamanına bağımlılığı, işlenmeyen hataları ve yeniden girişi incelemektedir. Chen vd. (2021, bölüm III) erişim denetimi hataları, tamsayı taşması ve sınırsız işlemlerle hizmet engelleme gibi açıkları sınıflandırmaktadır. Platformun sözleşmelerinde Ether kabul eden ya da gönderen bir işlev yoktur ve başka bir sözleşme çağrılmaz. Yeniden giriş saldırısının dayandığı dış çağrı bu nedenle bulunmaz. Sözleşmelerdeki döngüler, sabit üst sınırlarla ya da işlemi gönderenin belirlediği liste uzunluğuyla sınırlıdır.
 
@@ -232,7 +232,9 @@ Sözleşme testleri Mocha ve Chai ile yazılmış, Hardhat’in yerel ağında �
 
 Testler iki soruya yanıt arar. Birincisi, izin verilen bir işlemin doğru kaydı ve olay kaydını oluşturup oluşturmadığıdır. İkincisi, bir kuralı ihlal eden işlemin beklenen hatayla reddedilip reddedilmediğidir. Bu amaçla yazılan dört test dosyası OylamaPlatformu’nun temel kurallarını, seçmen kaydına yönelik saldırıları, sınır değerlerini ve SandikPlatformu’nu kapsar. Seçmen kaydı testlerinden biri, 3.1 başlığında açıklanan Merkle kökü sorununun yeni sürümde oy hakkı vermediğini sınar.
 
-Beşinci test dosyası, SandikPlatformu’nda belirlenen iki sınırlılığı belgelemek için yazılmıştır. Birincisi, bir pusulada aynı seçeneğin iki kez yazılabilmesidir. İkincisi, onay eşiği kurulun yarısını aşmadığında sonucun işlem sırasına bağlı olmasıdır. İşlemler, arayüz kullanılmadan doğrudan sözleşmenin adresine gönderilmiştir. Böylece arayüzdeki form denetimleri devreye girmemiştir. İkinci durumda, dört üyeli ve eşiği iki olan bir kurulun dört girişi aynı başlangıç durumundan 24 farklı sırayla gönderilmiştir. Ayrıca izin verilen 15 kurul büyüklüğü ve eşik ikilisi denenmiştir. Bu testler istenen bir kuralı değil, sözleşmenin mevcut davranışını doğrular. Geçmeleri davranışın uygun olduğu anlamına gelmez.
+Beşinci test dosyası, SandikPlatformu’nda belirlenen iki sınırlılığı belgelemek için yazılmıştır. Birincisi, bir pusulada aynı seçeneğin iki kez yazılabilmesidir. İkincisi, kesinleşen sonucun onay eşiğine göre işlem sırasına bağlı olabilmesidir. İşlemler, arayüz kullanılmadan doğrudan sözleşmenin adresine gönderilmiştir. Böylece arayüzdeki form denetimleri devreye girmemiştir. İkinci durumda, dört üyeli ve eşiği iki olan bir kurulun dört girişi aynı başlangıç durumundan 24 farklı sırayla gönderilmiştir. Ayrıca izin verilen 15 kurul büyüklüğü ve eşik ikilisi, her üyenin bir giriş yaptığı durumda denenmiştir. Bu testler istenen bir kuralı değil, sözleşmenin mevcut davranışını doğrular. Geçmeleri davranışın uygun olduğu anlamına gelmez.
+
+Bir üyenin girişini düzeltebilmesi ayrıca sınanmış, ancak düzeltmenin işlem sırasıyla birlikte etkisi bu testlerde denenmemiştir. Bu nedenle aynı 15 ikili, test takımından ayrı bir araştırma betiğiyle üç durumda incelenmiştir: her üyenin bir giriş yapması, bir üyenin ayrıca girişini düzeltmesi ve iki üyenin girişlerini ters yönde düzeltmesi. Her durumda olası sıralamaların tamamı yerel ağdaki sözleşmede çalıştırılmıştır. Bir üyenin kendi işlemlerinin sırası korunmuş, aynı sonucu giren üyelerin yer değiştirmesi ayrı bir sıralama sayılmamıştır.
 
 Kapsama, Hardhat’in yerleşik aracıyla satır ve ifade düzeyinde ölçülmüştür. Dal kapsaması ölçülmemiştir. Kapsama, var olan kodun hangi bölümlerinin çalıştırıldığını gösterir, kodda bulunmayan bir kuralı gösteremez. Inozemtseva ve Holmes (2014, bölüm 8), yüksek kapsamanın test takımının hataları bulmakta etkili olduğu anlamına gelmediğini belirtmektedir. Barboni vd. (2021, bölüm IV) de inceledikleri iki uygulamada, kapsaması iyi olan test takımlarının yüksek mutasyon puanına ulaşamadığını göstermiştir. Bu nedenle kapsama, testlerin yeterliliğinin kanıtı olarak kullanılmamıştır. Kapsama raporunda yer alan KlasikListe sözleşmesi önceki bir maliyet karşılaştırması için yazılmıştır ve platformun parçası değildir.
 
@@ -242,11 +244,13 @@ Arayüzün yardımcı işlevleri Vitest ile sınanmıştır. Testler zarf ve tut
 
 ### 3.8.3 İşlem Maliyetinin Ölçülmesi
 
-Maliyet ölçüsü olarak ücret değil gas kullanılmıştır. Ücret, gas fiyatına bağlı olarak ağa ve zamana göre değişir. Harcanan gas ise aynı sözleşme kodu, aynı başlangıç durumu ve aynı ağ kuralları için değişmez ve bilgisayarın hızından etkilenmez. Her işlemin harcadığı gas, işlem makbuzundaki *gasUsed* değerinden okunmuştur.
+Maliyet ölçüsü olarak ücret değil gas kullanılmıştır. Ücret, gas fiyatına bağlı olarak ağa ve zamana göre değişir. Harcanan gas ise aynı sözleşme kodu, başlangıç durumu, işlem verisi ve ağ kuralları için değişmez ve bilgisayarın hızından etkilenmez. Her işlemin harcadığı gas, işlem makbuzundaki *gasUsed* değerinden okunmuştur.
 
 Ölçüm betiği iki bölgeli ve dört pusulalı bir seçim kurar. Pusulalar 2, 5, 5 ve 50 seçeneklidir. Bölgelerden birine 10 test hesabı ile 990 türetilmiş adresten oluşan 1.000 adreslik bir liste yüklenir. Liste 1, 10, 100, 389 ve 500 adreslik beş parçada kaydedilir. Böylece parça büyüklüğünün etkisi de görülür. Ardından bir pusuladaki ilk oy, aynı seçeneğe verilen sonraki oy ve daha önce oy almamış bir seçeneğe verilen oy ayrı ayrı ölçülür. İlk kez yazılan depolama alanları daha çok gas harcadığından bu durumlar ayrılmıştır. Son olarak aynı büyüklükte bir listeyle kapalı zarflı bir seçim kurulur, üç zarf atılır ve açılır.
 
-SandikPlatformu için ayrı bir betik kullanılmıştır. Betik üç üyeli ve onay eşiği iki olan kurullarda 2, 5 ve 50 seçenekli pusulaların tutanaklarını, beş üyeli ve eşiği üç olan bir kurulun tutanağını ve bir uyuşmazlığın çözülmesini ölçer. Sıfır yazmak daha az gas harcadığından oy sayıları sıfırdan farklı seçilmiştir. OylamaPlatformu’nun Merkle kökü kullanan 0.2.0 sürümü de aynı araçlarla yeniden ölçülmüştür.
+SandikPlatformu için ayrı bir betik kullanılmıştır. Betik üç üyeli ve onay eşiği iki olan kurullarda 2, 5 ve 50 seçenekli pusulaların tutanaklarını, beş üyeli ve eşiği üç olan bir kurulun tutanağını ve bir uyuşmazlığın çözülmesini ölçer. Sıfır yazmak daha az gas harcadığından oy sayıları sıfırdan farklı seçilmiştir. OylamaPlatformu’nun Merkle kökü kullanan 0.2.0 sürümü de aynı araçlarla yeniden ölçülmüştür. Ayrıca 10, 100 ve 1.000 seçmenlik, üç pusulalı aynı seçim iki sürümde de kurulmuş, liste yükleme ile oyların gas’ı toplanmıştır.
+
+Yöntemler karşılaştırılırken tekil ölçümler toplanmamış, seçimler baştan sona yürütülmüştür. Üç yöntemle 100, 500 ve 1.000 seçmenli seçimler kurulmuş, seçimin oluşturulmasından sonucun kesinleşmesine kadar gönderilen her işlemin gas’ı kaydedilmiştir. Seçimlerde beş seçenekli bir pusula vardır, kayıtlı seçmenlerin tamamı oy kullanır ve oylar eşit dağılır. Açık oyda ve kapalı zarfta tek bölge, sandık tutanağında tek, iki ve beş sandık kullanılmıştır. Kurul üç üyeli, onay eşiği ikidir. Geçersiz oy ve uyuşmazlık yoktur. Sözleşmenin yüklenmesi birden çok seçim için bir kez yapıldığından ayrı kaydedilmiştir.
 
 ### 3.8.4 Ölçeklenebilirliğin Ölçülmesi
 
@@ -264,7 +268,7 @@ Eşitlikte *N* adres sayısını, *L* işlem başına gas sınırı olan 16.777.
 
 ### 3.8.5 Tekrarlanabilirlik ve Yapılmayan Ölçümler
 
-Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 7f96374 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. SandikPlatformu ölçümünde aynı sözleşme kodu, 0.2.0 ölçümünde 370ea37 kimlikli sürüm kullanılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) geçerlidir. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Bunların kapsamı Tablo 3.4’te verilmiştir.
+Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 7f96374 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. SandikPlatformu ölçümünde aynı sözleşme kodu, 0.2.0 ölçümünde 370ea37 kimlikli sürüm kullanılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) geçerlidir. Sözleşmeler iki sürümde de Solidity 0.8.28 ile, aynı iyileştirme ayarıyla ve Cancun hedefi için derlenmiştir. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Bunların kapsamı Tablo 3.4’te verilmiştir.
 
 Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 
@@ -276,6 +280,7 @@ Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 | Arayüz testleri | Vitest | Yardımcı işlevler sınandı |
 | Kod denetimi | ESLint | Arayüz için yapıldı |
 | İşlem maliyeti | Ölçüm betikleri | İki sözleşme için ölçüldü |
+| Seçimin toplam gas’ı | Ölçüm betiği | Üç yöntem için ölçüldü |
 | Ölçeklenebilirlik | Ölçüm betiği | Yalnızca OylamaPlatformu için ölçüldü |
 | Tehdit modeli | Rol temelli inceleme | Yalnızca OylamaPlatformu için hazırlandı |
 | Statik çözümleme, mutasyon testi, bulanık test ve biçimsel doğrulama | – | Yapılmadı |
@@ -285,6 +290,8 @@ Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 ## 3.9 Sistem Tasarımındaki Sınırlamalar
 
 Sözleşmeler, tek bir işlemin ya da okumanın çok büyümesini önlemek için Tablo 3.5’teki sınırları uygular. Solidity belgeleri, yineleme sayısı sınırlanmayan döngülerin blok gas sınırını aşarak sözleşmeyi kullanılamaz duruma getirebileceği konusunda uyarmaktadır (Solidity Authors, 2024c).
+
+Sözleşmeler güncellenemez biçimde tasarlanmıştır. Bu seçim, kuralların yüklemeden sonra değiştirilmesini önler. Buna karşılık bir hata bulunursa düzeltilmiş sözleşmenin yeni bir adrese yüklenmesi gerekir ve önceki seçimler eski sözleşmede kalır.
 
 Tablo 3.5: Sözleşmelerde tanımlı sınırlar
 
@@ -299,11 +306,9 @@ Tablo 3.5: Sözleşmelerde tanımlı sınırlar
 | Onay eşiği | – | 1–5 |
 | Zarf açma ya da sayım süresi | 1 saat–30 gün | 1 saat–30 gün |
 
-Sözleşmeler güncellenemez biçimde tasarlanmıştır. Bu seçim, kuralların yüklemeden sonra değiştirilmesini önler. Buna karşılık bir hata bulunursa düzeltilmiş sözleşmenin yeni bir adrese yüklenmesi gerekir ve önceki seçimler eski sözleşmede kalır.
-
 SandikPlatformu’nda kurul, sandık eklenirken belirlenir ve sonradan değiştirilemez. Sandıkları, pusulaları ve saatleri düzenleyen bir işlev de yoktur. Oylama başlamadan fark edilen bir hata, seçim iptal edilip yeniden kurularak giderilir. Kurulda başkan ve yedek üye rolleri bulunmaz. Bu yapı, yurt içindeki sandık kurulları için öngörülen bir başkan, altı asıl ve altı yedek üyeden farklıdır (298 sayılı Kanun, 1961, m. 21).
 
-Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşiğin seçimi yöneticiye bırakılmıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı tutanak da eşiğe ulaşabilecek sayıda üye bulabilir. Eşiğe ilk ulaşan tutanak kesinleştiği için sonuç, girişlerin hangi sırayla işlendiğine bağlı olur. Bu davranış, dört üyeli ve eşiği iki olan bir kurulda testle gösterilmiştir. Kesinleşmeden sonra diğer üyeler farklı bir tutanak giremez, yalnızca önceki girişlerden doğan uyuşmazlık kaydı kalır. İşlem sırasına bağımlılık, akıllı sözleşmelerde bilinen bir sorun türüdür (Luu vd., 2016, bölüm 3.1). Eşik kurulun yarısından fazla olduğunda iki farklı tutanak eşiğe ulaşamaz. Buna karşılık üyeler anlaşamazsa tutanak hiç kesinleşmeyebilir.
+Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zorunlu tutulmamıştır. Eşiğin seçimi yöneticiye bırakılmıştır. Eşik kurulun yarısı ya da daha azı olarak seçilirse iki farklı tutanak da eşiğe ulaşabilecek sayıda üye bulabilir. Eşiğe ilk ulaşan tutanak kesinleştiği için sonuç, girişlerin hangi sırayla işlendiğine bağlı olur. Bu davranış, dört üyeli ve eşiği iki olan bir kurulda testle gösterilmiştir. Kesinleşmeden sonra diğer üyeler farklı bir tutanak giremez, yalnızca önceki girişlerden doğan uyuşmazlık kaydı kalır. İşlem sırasına bağımlılık, akıllı sözleşmelerde bilinen bir sorun türüdür (Luu vd., 2016, bölüm 3.1). Eşik kurulun yarısından fazla olduğunda iki farklı tutanak aynı anda eşiğe ulaşamaz. Ancak bu, işlem sırasının etkisini her durumda ortadan kaldırmaz. Üyeler tutanak kesinleşmeden önce girişlerini düzeltebildiği için, düzeltmenin eşiğe ulaşılmadan önce işlenip işlenmemesi sonucu değiştirebilir. Bu durum, arayüzdeki formun varsayılan eşiği olan iki onayla çalışan üç üyeli bir kurulda da görülmüştür. Eşik yükseldikçe üyelerin anlaşamaması hâlinde tutanağın hiç kesinleşmemesi olasılığı da artar.
 
 SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formdadır ve arayüz dışından gönderilen bir işlemi kapsamaz. Böyle bir işlemin kabul edildiği testle doğrulanmıştır. Aynı adlı iki seçeneğin oyları ayrı ayrı toplandığından, sonuç yanlış yorumlanabilir ya da kurul üyeleri aynı sayımı farklı satırlara yazabilir.
 

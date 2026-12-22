@@ -1,6 +1,6 @@
 # Bölüm 3 – Teknik İddia ve Kod Kaydı
 
-> 22.12.2026, sürüm 3 (5. bölüm yazılırken: SandikPlatformu ve 0.2.0 ölçümleri eklendi; kılavuz s. 22 gereği 3.3, 3.4, 3.5 ve 3.8 başlıklarına giriş cümlesi kondu) · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md) · Denetim: [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md)
+> 22.12.2026, sürüm 4 (Bölüm 5 denetiminden sonra: onay eşiği ve düzeltme denemeleri, baştan sona gas ölçümü, derleyici hedefi eklendi). Sürüm 3 (5. bölüm yazılırken: SandikPlatformu ve 0.2.0 ölçümleri eklendi; kılavuz s. 22 gereği 3.3, 3.4, 3.5 ve 3.8 başlıklarına giriş cümlesi kondu) · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md) · Denetim: [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md)
 > Kod sürümü: `7f96374`. `55dae05` işlemesinden bu yana sözleşmelerde ve arayüzde değişiklik yoktur; yalnızca `SandikSinirliliklari.test.js` eklendi. Satır numaraları koddan aranarak yazıldı; README hiçbir satırda dayanak olarak kullanılmadı.
 
 ## 1. Mevcut uygulama: iddialar ve koddaki yerleri
@@ -105,6 +105,12 @@
 | 0.2.0 sürümünün yeniden ölçülmesi | – | `370ea37` kopyasında o sürümün `maliyet-olcumu.js` ve `olceklenebilirlik.js` betikleri; çıktı: `kanit/09-eski-surum-0.2.0-olcumu.txt` |
 | Eşitlik 3 ve 4; N − 5 ve N + 100 denemeleri | [olceklenebilirlik.js:112](../../blockchain/scripts/olceklenebilirlik.js#L112)<br>[olceklenebilirlik.js:114](../../blockchain/scripts/olceklenebilirlik.js#L114)<br>[olceklenebilirlik.js:121](../../blockchain/scripts/olceklenebilirlik.js#L121)<br>[olceklenebilirlik.js:130](../../blockchain/scripts/olceklenebilirlik.js#L130) | `marjinal`<br>`azami`<br>kabul denemesi<br>ret denemesi |
 | Varsayılan ağ kuralları Osaka | – | Hardhat 3.22.0 paketi: `edr/types/hardfork.js`, `L1_LATEST_STABLE_HARDFORK`; `hardhat.config.js` içinde `hardfork` ayarı yok |
+| 15 ikilide tek giriş, bir düzeltme ve iki ters düzeltme; bütün sıralamalar | [SandikPlatformu.sol:336](../../blockchain/contracts/SandikPlatformu.sol#L336)<br>[SandikPlatformu.sol:348](../../blockchain/contracts/SandikPlatformu.sol#L348) | `tutanakGir`; [esik-senaryolari.js](araclar/esik-senaryolari.js) (tez betiği)<br>çıktı: `kanit/12-esik-senaryolari.txt` |
+| Girişin düzeltilebilmesi ayrıca sınanmıştır | [SandikPlatformu.test.js:249](../../blockchain/test/SandikPlatformu.test.js#L249)<br>[SandikPlatformu.test.js:259](../../blockchain/test/SandikPlatformu.test.js#L259) | iki düzeltme testi |
+| Üç yöntemle baştan sona seçimler (100, 500, 1.000 seçmen; 1, 2, 5 sandık) | – | [uctan-uca-secimler.js](araclar/uctan-uca-secimler.js) (tez betiği)<br>çıktı: `kanit/11-uctan-uca-secimler.txt` |
+| Aynı üç pusulalı seçimin iki sürümde ölçülmesi | – | `denetim/bolum5/ham/merkle.js`<br>çıktı: `denetim/bolum5/ham/08-merkle-karsilastirmasi.json` |
+| Cancun hedefi, iki sürümde aynı derleyici ayarı | – | Derleme kaydı (`artifacts/build-info`, `evmVersion: cancun`); `hardhat.config.js` içinde `evmVersion` ayarı yok, değer Hardhat’in varsayılanıdır |
+| Engellenen tehditlerin test dayanağına göre ayrılması | – | [denetim/bolum5/03](denetim/bolum5/03-tehdit-dogrulama-tablosu.md) |
 
 ### 3.9
 
@@ -115,7 +121,7 @@
 | Eşiğin yarıdan fazla olması zorunlu değil | [SandikPlatformu.sol:225](../../blockchain/contracts/SandikPlatformu.sol#L225)<br>[SandikPlatformu.sol:264](../../blockchain/contracts/SandikPlatformu.sol#L264)<br>[SandikOlustur.jsx:84](../../frontend/src/sayfalar/SandikOlustur.jsx#L84) | `sandikliSecimOlustur`<br>`sandikEkle`<br>form denetimi |
 | Eşik iki, dört üye: sonuç işlem sırasına bağlı | [SandikSinirliliklari.test.js:193](../../blockchain/test/SandikSinirliliklari.test.js#L193) | sıra testi<br>çıktı: `kanit/06-sandik-sinirliliklari.txt` |
 | Kesinleşince diğer üyeler giremez, uyuşmazlık kaydı kalır | [SandikSinirliliklari.test.js:272](../../blockchain/test/SandikSinirliliklari.test.js#L272) | itiraz testi |
-| Eşik yarıdan fazlaysa iki farklı tutanak eşiğe ulaşamaz; anlaşma yoksa kesinleşmez | [SandikSinirliliklari.test.js:297](../../blockchain/test/SandikSinirliliklari.test.js#L297)<br>[SandikSinirliliklari.test.js:318](../../blockchain/test/SandikSinirliliklari.test.js#L318) | eşik 3 testi<br>15 ikili testi |
+| Eşik yarıdan fazlaysa iki farklı tutanak aynı anda eşiğe ulaşamaz; anlaşma yoksa kesinleşmez; düzeltme olunca sıra yine etkili olabilir (`kanit/12-esik-senaryolari.txt`) | [SandikSinirliliklari.test.js:297](../../blockchain/test/SandikSinirliliklari.test.js#L297)<br>[SandikSinirliliklari.test.js:318](../../blockchain/test/SandikSinirliliklari.test.js#L318) | eşik 3 testi<br>15 ikili testi |
 | OylamaPlatformu aynı seçeneği sözleşmede reddeder | [OylamaPlatformu.sol:837](../../blockchain/contracts/OylamaPlatformu.sol#L837)<br>[SandikSinirliliklari.test.js:75](../../blockchain/test/SandikSinirliliklari.test.js#L75) | `_pusulaBilgileriniKontrolEt`<br>karşılaştırma testi |
 | Seçenek tekrarı sandıklı seçimde yalnızca formda denetlenir | [SandikPlatformu.sol:290](../../blockchain/contracts/SandikPlatformu.sol#L290)<br>[SandikOlustur.jsx:106](../../frontend/src/sayfalar/SandikOlustur.jsx#L106) | pusulaEkle (denetim yok)<br>form denetimi |
 | Arayüz dışından gönderilen kopya seçenekli işlem kabul edilir; oylar ayrı toplanır; üyeler farklı satıra yazabilir | [SandikSinirliliklari.test.js:60](../../blockchain/test/SandikSinirliliklari.test.js#L60)<br>[SandikSinirliliklari.test.js:89](../../blockchain/test/SandikSinirliliklari.test.js#L89)<br>[SandikSinirliliklari.test.js:106](../../blockchain/test/SandikSinirliliklari.test.js#L106) | kabul testi<br>sonuç testi<br>uyuşmazlık testi |

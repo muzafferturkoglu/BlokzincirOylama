@@ -1,0 +1,190 @@
+# SandikPlatformu: giriş sırası, onay eşiği ve düzeltme senaryoları
+# Betik: docs/tez/araclar/esik-senaryolari.js · Sözleşme: 7f96374 (SandikPlatformu 0.1.0) · Hardhat 3.22.0 süreç içi ağı · 22.12.2026
+# Olası bütün sıralamalar sözleşmede çalıştırıldı (11.895 sıralama, 15.590 kabul edilen tutanak işlemi). Ortak başlangıç bölümleri anlık görüntüyle paylaşıldı.
+# Tutanak kesinleşince o dalda bir giriş daha gönderildi ve TutanakZatenKesin hatasıyla reddedildiği görüldü. Kalan girişler bu nedenle gönderilmedi.
+# "A, B, -" = o sonucu veren sıralama sayısı ("-": kesinleşmedi). X, Y: girişini düzelten üyeler. Bir üyenin kendi işlemlerinin sırası değişmez.
+
+== S0 · her üye bir giriş yapar
+Sıralama: 258 · denenen üye/eşik ikilisi: 15
+Eşik kurulun yarısını aşmıyor (6 ikili): iki farklı sonuç çıkan 6 (2/1, 3/1, 4/1, 4/2, 5/1, 5/2)
+Eşik kurulun yarısını aşıyor (9 ikili): iki farklı sonuç çıkan 0 (yok)
+Aynı girişlerle bazen kesinleşip bazen kesinleşmeyen: yok
+
+== S1 · ayrıca bir üye girişini düzeltir (önce B, sonra A)
+Sıralama: 1.605 · denenen üye/eşik ikilisi: 15
+Eşik kurulun yarısını aşmıyor (6 ikili): iki farklı sonuç çıkan 6 (2/1, 3/1, 4/1, 4/2, 5/1, 5/2)
+Eşik kurulun yarısını aşıyor (9 ikili): iki farklı sonuç çıkan 2 (3/2, 5/3)
+Aynı girişlerle bazen kesinleşip bazen kesinleşmeyen: 2/2, 3/3, 4/3, 4/4, 5/4, 5/5
+
+== S2 · ayrıca iki üye ters yönde düzeltir (B → A ve A → B)
+Sıralama: 10.032 · denenen üye/eşik ikilisi: 14
+Eşik kurulun yarısını aşmıyor (6 ikili): iki farklı sonuç çıkan 6 (2/1, 3/1, 4/1, 4/2, 5/1, 5/2)
+Eşik kurulun yarısını aşıyor (8 ikili): iki farklı sonuç çıkan 4 (2/2, 3/2, 4/3, 5/3)
+Aynı girişlerle bazen kesinleşip bazen kesinleşmeyen: 3/3, 4/3, 4/4, 5/4, 5/5
+
+== Ayrıntı
+S0 üye 1 eşik 1 · düzeltmeyen üyeler: A 0, B 1 · sıralama 1 → A 0, B 1, - 0
+S0 üye 1 eşik 1 · düzeltmeyen üyeler: A 1, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 2 eşik 1 · düzeltmeyen üyeler: A 0, B 2 · sıralama 1 → A 0, B 1, - 0
+S0 üye 2 eşik 1 · düzeltmeyen üyeler: A 1, B 1 · sıralama 2 → A 1, B 1, - 0
+S0 üye 2 eşik 1 · düzeltmeyen üyeler: A 2, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 2 eşik 2 · düzeltmeyen üyeler: A 0, B 2 · sıralama 1 → A 0, B 1, - 0
+S0 üye 2 eşik 2 · düzeltmeyen üyeler: A 1, B 1 · sıralama 2 → A 0, B 0, - 2
+S0 üye 2 eşik 2 · düzeltmeyen üyeler: A 2, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 3 eşik 1 · düzeltmeyen üyeler: A 0, B 3 · sıralama 1 → A 0, B 1, - 0
+S0 üye 3 eşik 1 · düzeltmeyen üyeler: A 1, B 2 · sıralama 3 → A 1, B 2, - 0
+S0 üye 3 eşik 1 · düzeltmeyen üyeler: A 2, B 1 · sıralama 3 → A 2, B 1, - 0
+S0 üye 3 eşik 1 · düzeltmeyen üyeler: A 3, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 3 eşik 2 · düzeltmeyen üyeler: A 0, B 3 · sıralama 1 → A 0, B 1, - 0
+S0 üye 3 eşik 2 · düzeltmeyen üyeler: A 1, B 2 · sıralama 3 → A 0, B 3, - 0
+S0 üye 3 eşik 2 · düzeltmeyen üyeler: A 2, B 1 · sıralama 3 → A 3, B 0, - 0
+S0 üye 3 eşik 2 · düzeltmeyen üyeler: A 3, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 3 eşik 3 · düzeltmeyen üyeler: A 0, B 3 · sıralama 1 → A 0, B 1, - 0
+S0 üye 3 eşik 3 · düzeltmeyen üyeler: A 1, B 2 · sıralama 3 → A 0, B 0, - 3
+S0 üye 3 eşik 3 · düzeltmeyen üyeler: A 2, B 1 · sıralama 3 → A 0, B 0, - 3
+S0 üye 3 eşik 3 · düzeltmeyen üyeler: A 3, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 4 eşik 1 · düzeltmeyen üyeler: A 0, B 4 · sıralama 1 → A 0, B 1, - 0
+S0 üye 4 eşik 1 · düzeltmeyen üyeler: A 1, B 3 · sıralama 4 → A 1, B 3, - 0
+S0 üye 4 eşik 1 · düzeltmeyen üyeler: A 2, B 2 · sıralama 6 → A 3, B 3, - 0
+S0 üye 4 eşik 1 · düzeltmeyen üyeler: A 3, B 1 · sıralama 4 → A 3, B 1, - 0
+S0 üye 4 eşik 1 · düzeltmeyen üyeler: A 4, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 4 eşik 2 · düzeltmeyen üyeler: A 0, B 4 · sıralama 1 → A 0, B 1, - 0
+S0 üye 4 eşik 2 · düzeltmeyen üyeler: A 1, B 3 · sıralama 4 → A 0, B 4, - 0
+S0 üye 4 eşik 2 · düzeltmeyen üyeler: A 2, B 2 · sıralama 6 → A 3, B 3, - 0
+S0 üye 4 eşik 2 · düzeltmeyen üyeler: A 3, B 1 · sıralama 4 → A 4, B 0, - 0
+S0 üye 4 eşik 2 · düzeltmeyen üyeler: A 4, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 4 eşik 3 · düzeltmeyen üyeler: A 0, B 4 · sıralama 1 → A 0, B 1, - 0
+S0 üye 4 eşik 3 · düzeltmeyen üyeler: A 1, B 3 · sıralama 4 → A 0, B 4, - 0
+S0 üye 4 eşik 3 · düzeltmeyen üyeler: A 2, B 2 · sıralama 6 → A 0, B 0, - 6
+S0 üye 4 eşik 3 · düzeltmeyen üyeler: A 3, B 1 · sıralama 4 → A 4, B 0, - 0
+S0 üye 4 eşik 3 · düzeltmeyen üyeler: A 4, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 4 eşik 4 · düzeltmeyen üyeler: A 0, B 4 · sıralama 1 → A 0, B 1, - 0
+S0 üye 4 eşik 4 · düzeltmeyen üyeler: A 1, B 3 · sıralama 4 → A 0, B 0, - 4
+S0 üye 4 eşik 4 · düzeltmeyen üyeler: A 2, B 2 · sıralama 6 → A 0, B 0, - 6
+S0 üye 4 eşik 4 · düzeltmeyen üyeler: A 3, B 1 · sıralama 4 → A 0, B 0, - 4
+S0 üye 4 eşik 4 · düzeltmeyen üyeler: A 4, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 0, B 5 · sıralama 1 → A 0, B 1, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 1, B 4 · sıralama 5 → A 1, B 4, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 2, B 3 · sıralama 10 → A 4, B 6, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 3, B 2 · sıralama 10 → A 6, B 4, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 4, B 1 · sıralama 5 → A 4, B 1, - 0
+S0 üye 5 eşik 1 · düzeltmeyen üyeler: A 5, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 0, B 5 · sıralama 1 → A 0, B 1, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 1, B 4 · sıralama 5 → A 0, B 5, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 2, B 3 · sıralama 10 → A 3, B 7, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 3, B 2 · sıralama 10 → A 7, B 3, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 4, B 1 · sıralama 5 → A 5, B 0, - 0
+S0 üye 5 eşik 2 · düzeltmeyen üyeler: A 5, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 0, B 5 · sıralama 1 → A 0, B 1, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 1, B 4 · sıralama 5 → A 0, B 5, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 2, B 3 · sıralama 10 → A 0, B 10, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 3, B 2 · sıralama 10 → A 10, B 0, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 4, B 1 · sıralama 5 → A 5, B 0, - 0
+S0 üye 5 eşik 3 · düzeltmeyen üyeler: A 5, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 0, B 5 · sıralama 1 → A 0, B 1, - 0
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 1, B 4 · sıralama 5 → A 0, B 5, - 0
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 2, B 3 · sıralama 10 → A 0, B 0, - 10
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 3, B 2 · sıralama 10 → A 0, B 0, - 10
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 4, B 1 · sıralama 5 → A 5, B 0, - 0
+S0 üye 5 eşik 4 · düzeltmeyen üyeler: A 5, B 0 · sıralama 1 → A 1, B 0, - 0
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 0, B 5 · sıralama 1 → A 0, B 1, - 0
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 1, B 4 · sıralama 5 → A 0, B 0, - 5
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 2, B 3 · sıralama 10 → A 0, B 0, - 10
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 3, B 2 · sıralama 10 → A 0, B 0, - 10
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 4, B 1 · sıralama 5 → A 0, B 0, - 5
+S0 üye 5 eşik 5 · düzeltmeyen üyeler: A 5, B 0 · sıralama 1 → A 1, B 0, - 0
+S1 üye 1 eşik 1 · düzeltmeyen üyeler: A 0, B 0 · sıralama 1 → A 0, B 1, - 0
+S1 üye 2 eşik 1 · düzeltmeyen üyeler: A 0, B 1 · sıralama 3 → A 0, B 3, - 0
+S1 üye 2 eşik 1 · düzeltmeyen üyeler: A 1, B 0 · sıralama 3 → A 1, B 2, - 0 · örnek B: X:B | A: A
+S1 üye 2 eşik 2 · düzeltmeyen üyeler: A 0, B 1 · sıralama 3 → A 0, B 2, - 1 · örnek -: X:B X:düzeltme→A B | B: X:B B
+S1 üye 2 eşik 2 · düzeltmeyen üyeler: A 1, B 0 · sıralama 3 → A 3, B 0, - 0
+S1 üye 3 eşik 1 · düzeltmeyen üyeler: A 0, B 2 · sıralama 6 → A 0, B 6, - 0
+S1 üye 3 eşik 1 · düzeltmeyen üyeler: A 1, B 1 · sıralama 12 → A 3, B 9, - 0 · örnek B: X:B | A: A
+S1 üye 3 eşik 1 · düzeltmeyen üyeler: A 2, B 0 · sıralama 6 → A 3, B 3, - 0 · örnek B: X:B | A: A
+S1 üye 3 eşik 2 · düzeltmeyen üyeler: A 0, B 2 · sıralama 6 → A 0, B 6, - 0
+S1 üye 3 eşik 2 · düzeltmeyen üyeler: A 1, B 1 · sıralama 12 → A 4, B 8, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B A B
+S1 üye 3 eşik 2 · düzeltmeyen üyeler: A 2, B 0 · sıralama 6 → A 6, B 0, - 0
+S1 üye 3 eşik 3 · düzeltmeyen üyeler: A 0, B 2 · sıralama 6 → A 0, B 3, - 3 · örnek -: X:B X:düzeltme→A B B | B: X:B B B
+S1 üye 3 eşik 3 · düzeltmeyen üyeler: A 1, B 1 · sıralama 12 → A 0, B 0, - 12
+S1 üye 3 eşik 3 · düzeltmeyen üyeler: A 2, B 0 · sıralama 6 → A 6, B 0, - 0
+S1 üye 4 eşik 1 · düzeltmeyen üyeler: A 0, B 3 · sıralama 10 → A 0, B 10, - 0
+S1 üye 4 eşik 1 · düzeltmeyen üyeler: A 1, B 2 · sıralama 30 → A 6, B 24, - 0 · örnek B: X:B | A: A
+S1 üye 4 eşik 1 · düzeltmeyen üyeler: A 2, B 1 · sıralama 30 → A 12, B 18, - 0 · örnek B: X:B | A: A
+S1 üye 4 eşik 1 · düzeltmeyen üyeler: A 3, B 0 · sıralama 10 → A 6, B 4, - 0 · örnek B: X:B | A: A
+S1 üye 4 eşik 2 · düzeltmeyen üyeler: A 0, B 3 · sıralama 10 → A 0, B 10, - 0
+S1 üye 4 eşik 2 · düzeltmeyen üyeler: A 1, B 2 · sıralama 30 → A 4, B 26, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B X:düzeltme→A B B
+S1 üye 4 eşik 2 · düzeltmeyen üyeler: A 2, B 1 · sıralama 30 → A 16, B 14, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B A B
+S1 üye 4 eşik 2 · düzeltmeyen üyeler: A 3, B 0 · sıralama 10 → A 10, B 0, - 0
+S1 üye 4 eşik 3 · düzeltmeyen üyeler: A 0, B 3 · sıralama 10 → A 0, B 10, - 0
+S1 üye 4 eşik 3 · düzeltmeyen üyeler: A 1, B 2 · sıralama 30 → A 0, B 15, - 15 · örnek -: X:B X:düzeltme→A A B B | B: X:B A B B
+S1 üye 4 eşik 3 · düzeltmeyen üyeler: A 2, B 1 · sıralama 30 → A 30, B 0, - 0
+S1 üye 4 eşik 3 · düzeltmeyen üyeler: A 3, B 0 · sıralama 10 → A 10, B 0, - 0
+S1 üye 4 eşik 4 · düzeltmeyen üyeler: A 0, B 3 · sıralama 10 → A 0, B 4, - 6 · örnek -: X:B X:düzeltme→A B B B | B: X:B B B B
+S1 üye 4 eşik 4 · düzeltmeyen üyeler: A 1, B 2 · sıralama 30 → A 0, B 0, - 30
+S1 üye 4 eşik 4 · düzeltmeyen üyeler: A 2, B 1 · sıralama 30 → A 0, B 0, - 30
+S1 üye 4 eşik 4 · düzeltmeyen üyeler: A 3, B 0 · sıralama 10 → A 10, B 0, - 0
+S1 üye 5 eşik 1 · düzeltmeyen üyeler: A 0, B 4 · sıralama 15 → A 0, B 15, - 0
+S1 üye 5 eşik 1 · düzeltmeyen üyeler: A 1, B 3 · sıralama 60 → A 10, B 50, - 0 · örnek B: X:B | A: A
+S1 üye 5 eşik 1 · düzeltmeyen üyeler: A 2, B 2 · sıralama 90 → A 30, B 60, - 0 · örnek B: X:B | A: A
+S1 üye 5 eşik 1 · düzeltmeyen üyeler: A 3, B 1 · sıralama 60 → A 30, B 30, - 0 · örnek B: X:B | A: A
+S1 üye 5 eşik 1 · düzeltmeyen üyeler: A 4, B 0 · sıralama 15 → A 10, B 5, - 0 · örnek B: X:B | A: A
+S1 üye 5 eşik 2 · düzeltmeyen üyeler: A 0, B 4 · sıralama 15 → A 0, B 15, - 0
+S1 üye 5 eşik 2 · düzeltmeyen üyeler: A 1, B 3 · sıralama 60 → A 4, B 56, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B X:düzeltme→A B B
+S1 üye 5 eşik 2 · düzeltmeyen üyeler: A 2, B 2 · sıralama 90 → A 29, B 61, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B X:düzeltme→A B B
+S1 üye 5 eşik 2 · düzeltmeyen üyeler: A 3, B 1 · sıralama 60 → A 40, B 20, - 0 · örnek A: X:B X:düzeltme→A A | B: X:B A B
+S1 üye 5 eşik 2 · düzeltmeyen üyeler: A 4, B 0 · sıralama 15 → A 15, B 0, - 0
+S1 üye 5 eşik 3 · düzeltmeyen üyeler: A 0, B 4 · sıralama 15 → A 0, B 15, - 0
+S1 üye 5 eşik 3 · düzeltmeyen üyeler: A 1, B 3 · sıralama 60 → A 0, B 60, - 0
+S1 üye 5 eşik 3 · düzeltmeyen üyeler: A 2, B 2 · sıralama 90 → A 45, B 45, - 0 · örnek A: X:B X:düzeltme→A A A | B: X:B A A B B
+S1 üye 5 eşik 3 · düzeltmeyen üyeler: A 3, B 1 · sıralama 60 → A 60, B 0, - 0
+S1 üye 5 eşik 3 · düzeltmeyen üyeler: A 4, B 0 · sıralama 15 → A 15, B 0, - 0
+S1 üye 5 eşik 4 · düzeltmeyen üyeler: A 0, B 4 · sıralama 15 → A 0, B 15, - 0
+S1 üye 5 eşik 4 · düzeltmeyen üyeler: A 1, B 3 · sıralama 60 → A 0, B 24, - 36 · örnek -: X:B X:düzeltme→A A B B B | B: X:B A B B B
+S1 üye 5 eşik 4 · düzeltmeyen üyeler: A 2, B 2 · sıralama 90 → A 0, B 0, - 90
+S1 üye 5 eşik 4 · düzeltmeyen üyeler: A 3, B 1 · sıralama 60 → A 60, B 0, - 0
+S1 üye 5 eşik 4 · düzeltmeyen üyeler: A 4, B 0 · sıralama 15 → A 15, B 0, - 0
+S1 üye 5 eşik 5 · düzeltmeyen üyeler: A 0, B 4 · sıralama 15 → A 0, B 5, - 10 · örnek -: X:B X:düzeltme→A B B B B | B: X:B B B B B
+S1 üye 5 eşik 5 · düzeltmeyen üyeler: A 1, B 3 · sıralama 60 → A 0, B 0, - 60
+S1 üye 5 eşik 5 · düzeltmeyen üyeler: A 2, B 2 · sıralama 90 → A 0, B 0, - 90
+S1 üye 5 eşik 5 · düzeltmeyen üyeler: A 3, B 1 · sıralama 60 → A 0, B 0, - 60
+S1 üye 5 eşik 5 · düzeltmeyen üyeler: A 4, B 0 · sıralama 15 → A 15, B 0, - 0
+S2 üye 2 eşik 1 · düzeltmeyen üyeler: A 0, B 0 · sıralama 6 → A 3, B 3, - 0 · örnek B: X:B | A: Y:A
+S2 üye 2 eşik 2 · düzeltmeyen üyeler: A 0, B 0 · sıralama 6 → A 3, B 3, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 3 eşik 1 · düzeltmeyen üyeler: A 0, B 1 · sıralama 30 → A 12, B 18, - 0 · örnek B: X:B | A: Y:A
+S2 üye 3 eşik 1 · düzeltmeyen üyeler: A 1, B 0 · sıralama 30 → A 18, B 12, - 0 · örnek B: X:B | A: Y:A
+S2 üye 3 eşik 2 · düzeltmeyen üyeler: A 0, B 1 · sıralama 30 → A 7, B 23, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 3 eşik 2 · düzeltmeyen üyeler: A 1, B 0 · sıralama 30 → A 23, B 7, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 3 eşik 3 · düzeltmeyen üyeler: A 0, B 1 · sıralama 30 → A 0, B 12, - 18 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B B | B: X:B Y:A Y:düzeltme→B B
+S2 üye 3 eşik 3 · düzeltmeyen üyeler: A 1, B 0 · sıralama 30 → A 12, B 0, - 18 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A | A: X:B X:düzeltme→A Y:A A
+S2 üye 4 eşik 1 · düzeltmeyen üyeler: A 0, B 2 · sıralama 90 → A 30, B 60, - 0 · örnek B: X:B | A: Y:A
+S2 üye 4 eşik 1 · düzeltmeyen üyeler: A 1, B 1 · sıralama 180 → A 90, B 90, - 0 · örnek B: X:B | A: Y:A
+S2 üye 4 eşik 1 · düzeltmeyen üyeler: A 2, B 0 · sıralama 90 → A 60, B 30, - 0 · örnek B: X:B | A: Y:A
+S2 üye 4 eşik 2 · düzeltmeyen üyeler: A 0, B 2 · sıralama 90 → A 11, B 79, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B X:düzeltme→A B B
+S2 üye 4 eşik 2 · düzeltmeyen üyeler: A 1, B 1 · sıralama 180 → A 90, B 90, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 4 eşik 2 · düzeltmeyen üyeler: A 2, B 0 · sıralama 90 → A 79, B 11, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 4 eşik 3 · düzeltmeyen üyeler: A 0, B 2 · sıralama 90 → A 0, B 90, - 0
+S2 üye 4 eşik 3 · düzeltmeyen üyeler: A 1, B 1 · sıralama 180 → A 72, B 72, - 36 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A B | A: X:B X:düzeltme→A Y:A A | B: X:B Y:A Y:düzeltme→B A B
+S2 üye 4 eşik 3 · düzeltmeyen üyeler: A 2, B 0 · sıralama 90 → A 90, B 0, - 0
+S2 üye 4 eşik 4 · düzeltmeyen üyeler: A 0, B 2 · sıralama 90 → A 0, B 30, - 60 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B B B | B: X:B Y:A Y:düzeltme→B B B
+S2 üye 4 eşik 4 · düzeltmeyen üyeler: A 1, B 1 · sıralama 180 → A 0, B 0, - 180
+S2 üye 4 eşik 4 · düzeltmeyen üyeler: A 2, B 0 · sıralama 90 → A 30, B 0, - 60 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A A | A: X:B X:düzeltme→A Y:A A A
+S2 üye 5 eşik 1 · düzeltmeyen üyeler: A 0, B 3 · sıralama 210 → A 60, B 150, - 0 · örnek B: X:B | A: Y:A
+S2 üye 5 eşik 1 · düzeltmeyen üyeler: A 1, B 2 · sıralama 630 → A 270, B 360, - 0 · örnek B: X:B | A: Y:A
+S2 üye 5 eşik 1 · düzeltmeyen üyeler: A 2, B 1 · sıralama 630 → A 360, B 270, - 0 · örnek B: X:B | A: Y:A
+S2 üye 5 eşik 1 · düzeltmeyen üyeler: A 3, B 0 · sıralama 210 → A 150, B 60, - 0 · örnek B: X:B | A: Y:A
+S2 üye 5 eşik 2 · düzeltmeyen üyeler: A 0, B 3 · sıralama 210 → A 15, B 195, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B X:düzeltme→A B B
+S2 üye 5 eşik 2 · düzeltmeyen üyeler: A 1, B 2 · sıralama 630 → A 219, B 411, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B X:düzeltme→A B B
+S2 üye 5 eşik 2 · düzeltmeyen üyeler: A 2, B 1 · sıralama 630 → A 411, B 219, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 5 eşik 2 · düzeltmeyen üyeler: A 3, B 0 · sıralama 210 → A 195, B 15, - 0 · örnek A: X:B X:düzeltme→A Y:A | B: X:B Y:A Y:düzeltme→B
+S2 üye 5 eşik 3 · düzeltmeyen üyeler: A 0, B 3 · sıralama 210 → A 0, B 210, - 0
+S2 üye 5 eşik 3 · düzeltmeyen üyeler: A 1, B 2 · sıralama 630 → A 162, B 468, - 0 · örnek B: X:B X:düzeltme→A Y:A Y:düzeltme→B A B B | A: X:B X:düzeltme→A Y:A A
+S2 üye 5 eşik 3 · düzeltmeyen üyeler: A 2, B 1 · sıralama 630 → A 468, B 162, - 0 · örnek A: X:B X:düzeltme→A Y:A Y:düzeltme→B A A | B: X:B Y:A Y:düzeltme→B A A B
+S2 üye 5 eşik 3 · düzeltmeyen üyeler: A 3, B 0 · sıralama 210 → A 210, B 0, - 0
+S2 üye 5 eşik 4 · düzeltmeyen üyeler: A 0, B 3 · sıralama 210 → A 0, B 210, - 0
+S2 üye 5 eşik 4 · düzeltmeyen üyeler: A 1, B 2 · sıralama 630 → A 0, B 210, - 420 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A B B | B: X:B Y:A Y:düzeltme→B A B B
+S2 üye 5 eşik 4 · düzeltmeyen üyeler: A 2, B 1 · sıralama 630 → A 210, B 0, - 420 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A A B | A: X:B X:düzeltme→A Y:A A A
+S2 üye 5 eşik 4 · düzeltmeyen üyeler: A 3, B 0 · sıralama 210 → A 210, B 0, - 0
+S2 üye 5 eşik 5 · düzeltmeyen üyeler: A 0, B 3 · sıralama 210 → A 0, B 60, - 150 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B B B B | B: X:B Y:A Y:düzeltme→B B B B
+S2 üye 5 eşik 5 · düzeltmeyen üyeler: A 1, B 2 · sıralama 630 → A 0, B 0, - 630
+S2 üye 5 eşik 5 · düzeltmeyen üyeler: A 2, B 1 · sıralama 630 → A 0, B 0, - 630
+S2 üye 5 eşik 5 · düzeltmeyen üyeler: A 3, B 0 · sıralama 210 → A 60, B 0, - 150 · örnek -: X:B X:düzeltme→A Y:A Y:düzeltme→B A A A | A: X:B X:düzeltme→A Y:A A A A
