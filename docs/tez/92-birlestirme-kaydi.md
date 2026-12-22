@@ -13,7 +13,7 @@ Bütün bilgiler [kapak-bilgileri.json](kapak-bilgileri.json) dosyasından gelir
 | `YIL` | Yıl | Kapak, Özet, Abstract |
 | `TESEKKUR`, `DESTEK` | Danışman dışında katkısı olanlar; maddi destek | Ön Söz (boşsa belgeye girmez) |
 
-Ön Söz’deki teşekkür, öğrencinin isteğiyle danışmanla sınırlandı; “çalışmaya katkısı olan herkese” ifadesi çıkarıldı.
+Ön Söz, öğrencinin isteğiyle yalnızca danışmana kısa bir teşekkürdür. Öğrenci 22.12.2026’da danışman dışında teşekkür edilecek kişi ya da kurum bulunmadığını ve maddi destek almadığını bildirdi; `TESEKKUR` ve `DESTEK` alanları boş kalacak.
 
 Başlık, projenin çalışma adıdır; danışmana bildirilen resmî başlıkla karşılaştırılmalı. Yapay zekâ kullanım beyanı danışmanın yanıtını beklediği için belgede yoktur ([taslak](23-yapay-zeka-beyani-taslak.md)).
 
