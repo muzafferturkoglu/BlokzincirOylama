@@ -35,8 +35,12 @@ Kendiniz denetlemek için: `git rev-parse 55dae05:blockchain/contracts/OylamaPla
 | `blockchain` | `npm run kapsama` (`hardhat test --coverage`) | 155 test geçti, 0 kaldı; çıkış kodu 0; satır ve ifade kapsaması üç sözleşmede de %100 | [01-sozlesme-test-ve-kapsama.txt](01-sozlesme-test-ve-kapsama.txt) |
 | `frontend` | `npx vitest run --reporter=verbose` | 6 dosyada 44 test geçti; çıkış kodu 0 | [02-arayuz-testleri.txt](02-arayuz-testleri.txt) |
 | `frontend` | `npm run denetle` (`eslint .`) | 0 hata, 6 uyarı; çıkış kodu 0 | [03-arayuz-eslint.txt](03-arayuz-eslint.txt) |
+| `blockchain` | `npm run maliyet` | Gas ölçümü tamamlandı; çıkış kodu 0 | [04-maliyet-olcumu.txt](04-maliyet-olcumu.txt), [ürettiği rapor](04-rapor-02-islem-maliyetleri.md) |
+| `blockchain` | `npm run olcek` | Ölçek ölçümü tamamlandı; çıkış kodu 0 | [05-olceklenebilirlik.txt](05-olceklenebilirlik.txt), [ürettiği rapor](05-rapor-03-olceklenebilirlik.md) |
 
 Ortam ve sürüm kaydı: [00-ortam-ve-surum.txt](00-ortam-ve-surum.txt).
+
+**Gas ölçümleri hakkında:** Yalnızca OylamaPlatformu ölçüldü. Ağ kuralları Hardhat 3.22.0'ın varsayılanıdır (Osaka; işlem başına 16.777.216 gas sınırı). Raporlardaki bazı karşılaştırma sayıları (eski Merkle sürümü, blok gas sınırı) betikte sabit yazılıdır, bu çalıştırmada ölçülmemiştir; tezde ölçüm sonucu olarak kullanılmaz.
 
 **Kapsam raporu:** [kapsama-raporu/html/index.html](kapsama-raporu/html/index.html) (tarayıcıda açılır; satır satır hangi kodun çalıştığını gösterir) ve [kapsama-raporu/lcov.info](kapsama-raporu/lcov.info) (makinenin okuyacağı biçim).
 

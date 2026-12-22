@@ -3,7 +3,7 @@
 > Hazırlanma: 21.12.2026 · Dayanak: Bartın Üniversitesi Bilgisayar Mühendisliği Bitirme Projesi Yazım Kılavuzu (50 s.), BSM421 akış şeması ve projenin güncel kodu (`f35bd10`).
 > Bu dosya plandır; tez metni içermez.
 
-> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 başladı; bölümler tek tek ele alınıyor. İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
+> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 sürüyor; bölümler tek tek ele alınıyor. **Bölüm 1 onaylandı** ([20-bolum1-giris.docx](20-bolum1-giris.docx)); **Bölüm 3 yazıldı, inceleme bekliyor** ([30-bolum3-yontem.docx](30-bolum3-yontem.docx), [kod kaydı](31-bolum3-teknik-iddia-kod-kaydi.md)). İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
 
 ## 1. Kılavuzdan çıkan bağlayıcı kurallar
 
@@ -82,7 +82,7 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 |---|---|---|---|
 | E-1 | SandikPlatformu işlem maliyetleri hiç ölçülmemiş | 5. bölümde iki yöntemin karşılaştırılması | Yerel ağda ölçüm betiği (mevcut betiğin eşi) |
 | E-2 | SandikPlatformu için tehdit modeli yok | Rapor/04 yalnızca ana sözleşmeyi kapsıyor (kurulun anlaşması, eşiğin 1 seçilmesi, tutanak girilmemesi…) | Kod ve testlere dayanarak çıkarılacak |
-| E-3 | Gas ölçümleri 28.11.2026 tarihli | Sözleşme o tarihten beri değişmedi, ama tezdeki sayılar yeniden üretilmeli | Ölçüm betikleri 5. bölümden önce yeniden çalıştırılacak |
+| ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | 22.12.2026'da `55dae05` üzerinde yinelendi | **Yapıldı**; kanıt: [kanit/](kanit/README.md) 04 ve 05 |
 | E-4 | Ekran görüntüleri | 4. bölüm ve ekler | Demo çalışırken alınacak |
 | E-5 | Statik güvenlik çözümlemesi (Slither) yapılmamış | Güvenlik bulgularını güçlendirir | İsteğe bağlı; yapılmazsa "yapılmadı" yazılır |
 | E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | 4.6 ve 5.2'deki iddia kanıtsız kalır | Eski sürüm ayrı kopyada açılıp test yazılacak |
@@ -249,7 +249,7 @@ Not: Teslim edilecek uygulama dosyalarındaki `docs/PLAN.md` §2'de "Kodu Claude
 | 1 | Literatür havuzu (Aşama 2) | Diğer bölümlerin atıfları buna bağlı |
 | 2 | 3. Materyal ve Yöntem, 1. Giriş | Akış şemasına göre **vize teslimi** bu iki bölümü istiyor |
 | 3 | 4. Uygulama | Ekran görüntüleri ve diyagramlarla |
-| 4 | E-1, E-2, E-3 ölçümleri, ardından 5. Bulgular | |
+| 4 | E-1, E-2 (E-3 yapıldı), ardından 5. Bulgular | |
 | 5 | 2. Literatür Özeti | Bulgularla karşılaştırılabilecek biçimde |
 | 6 | 6. Sonuç, 7. SKA | |
 | 7 | Özet, Abstract, dizinler, ekler | Son hâlden üretilir |

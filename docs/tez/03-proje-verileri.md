@@ -44,8 +44,8 @@
 | P21 | Kapsama | Üç sözleşmede satır ve ifade kapsaması %100. **Dal kapsaması ölçülmedi** | aynı; [kanit/kapsama-raporu](kanit/kapsama-raporu/) | Gerçek çalıştırma |
 | P22 | Arayüz testleri | 6 dosyada 44 test geçti; yalnızca yardımcı mantık (sayfa ve cüzdan akışı otomatik test edilmiyor) | [kanit/02-arayuz-testleri.txt](kanit/02-arayuz-testleri.txt) | Gerçek çalıştırma |
 | P23 | Kod denetimi | ESLint: 0 hata, 6 uyarı | [kanit/03-arayuz-eslint.txt](kanit/03-arayuz-eslint.txt) | Gerçek çalıştırma |
-| P24 | İşlem maliyetleri (OylamaPlatformu) | Ölçüm senaryosu: 1 seçim, 2 bölge, 4 pusula, 1.000 kişilik liste (1 + 10 + 100 + 389 + 500 adreslik parçalar). Sayılar `docs/rapor/02-islem-maliyetleri.md` dosyasında | 28.11.2026, sözleşme 0.3.1 (`51e1c01` sonrası `fd9a047`) | **5. bölümden önce yeniden üretilecek (E-3)**; 3. bölümde yalnızca yöntem anlatılır |
-| P25 | Ölçeklenebilirlik | 10/100/500/1.000 seçmen; tek işlem, 250'lik ve 500'lük parçalar; 700 adreslik parçanın sığdığı, 805 adreslik işlemin reddedildiği deneme | `docs/rapor/03-olceklenebilirlik.md`, 28.11.2026, 0.3.1 | **Yeniden üretilecek (E-3)** |
+| P24 | İşlem maliyetleri (OylamaPlatformu) | Ölçüm senaryosu: 1 seçim, 2 bölge, 4 pusula, 1.000 kişilik liste (1 + 10 + 100 + 389 + 500 adreslik parçalar). Sayılar kanıt dosyasında | [kanit/04-maliyet-olcumu.txt](kanit/04-maliyet-olcumu.txt), [rapor](kanit/04-rapor-02-islem-maliyetleri.md); `55dae05`, 22.12.2026, Hardhat 3.22.0 (Osaka kuralları) | Gerçek çalıştırma. 28.11.2026 ölçümünden tek fark: gizli oylu seçim oluşturma 145.050 → 145.062 gas. 3. bölümde yalnızca yöntem, sonuçlar 5. bölümde |
+| P25 | Ölçeklenebilirlik | 10/100/500/1.000 seçmen; tek işlem, 250'lik ve 500'lük parçalar; 700 adreslik parçanın sığdığı, 805 adreslik işlemin reddedildiği deneme | [kanit/05-olceklenebilirlik.txt](kanit/05-olceklenebilirlik.txt), [rapor](kanit/05-rapor-03-olceklenebilirlik.md); `55dae05`, 22.12.2026 | Gerçek çalıştırma. 28.11.2026 ölçümüyle aynı |
 | P26 | Tehdit modeli (OylamaPlatformu) | Roller × tehditler; sonuç sınıfları: engellenir 34 (30'u testle, 4'ü tasarım gereği), tespit edilir 6, kapsam dışı 8 | `docs/rapor/04-tehdit-modeli.md` (0.3.1) | Var; T-29 ifadesi güncellenecek (B-4). SandikPlatformu için yok (E-2) |
 
 ## Yapılmamış ya da bekleyen işler
@@ -54,12 +54,12 @@
 |---|---|---|
 | E-1 | SandikPlatformu işlem maliyeti hiç ölçülmedi | Ölçülene kadar "ölçülmedi" |
 | E-2 | SandikPlatformu için tehdit modeli yok | Çıkarılana kadar genel güvenlik iddiası yok |
-| E-3 | Gas ölçümleri 28.11.2026 tarihli | 5. bölümden önce yeniden çalıştırılacak; sözleşme o tarihten beri değişmedi (P02) |
+| ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | **Yapıldı (22.12.2026):** P24, P25 |
 | E-4 | Ekran görüntüleri alınmadı | 4. bölümden önce, demo çalışırken |
 | E-5 | Statik çözümleme (Slither vb.) yapılmadı | "Yapılmadı" |
 | E-6 | Gerçek ağ, çok kullanıcılı yük, kullanılabilirlik deneyi yok | Sınırlılık; anket yapılırsa etik kurul onayı gerekir (kılavuz s. 37) |
 | E-7 | Eski Merkle sürümünde saldırının başarılı olduğunu gösteren test yok | "Tasarım incelemesinde belirlendi"; "gösterildi" denmez |
 | E-8 | Kurul sınırı ve 298 sayılı Kanun | Sınırlılık (literatür değerlendirmesi §6.1) |
-| E-9 | İmza ve adres türetmesi için kaynak sayfası okunmadı | K47'nin ilgili eki (imza ve adres) okunmadan 3.2.3'te ayrıntı yazılmaz |
+| ~~E-9~~ | İmza ve adres türetmesinin kaynağı | **Tamamlandı (22.12.2026):** K47 s. 5 ve 26, K46 s. 13 |
 | E-10 | K25'in tam metni okunmadı | Sandık tutanağı yöntemindeki özgün katkı iddiası bekleyen konudur |
 | E-11 | YÖK rehberinin "uygulama" aşamasına ilişkin hükmü ile kodun yapay zekâ desteğiyle yazılması | Danışmanla konuşulacak ([04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md) §3) |

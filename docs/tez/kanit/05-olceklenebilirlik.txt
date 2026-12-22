@@ -1,0 +1,46 @@
+$ npm run olcek
+2026-12-22T11:43:11+03:00
+
+> blokzincir-oylama-sozlesme@0.4.0 olcek
+> hardhat run scripts/olceklenebilirlik.js
+
+
+
+Soru 1: liste kayıt maliyetleri ölçülüyor...
+  10 seçmen, Tek işlem: 396.651 gas
+  100 seçmen, Tek işlem: 2.529.459 gas
+  500 seçmen, Tek işlem: 12.011.758 gas
+  500 seçmen, 250'lik parçalar: 12.051.550 gas
+  1000 seçmen, Tek işlem: SIĞMADI
+  1000 seçmen, 500'lik parçalar: 23.906.116 gas
+  1000 seçmen, 250'lik parçalar: 23.986.120 gas
+Soru 2: işlem başına adres sınırı ölçülüyor...
+Soru 3: oy verme maliyetleri ölçülüyor...
+
+Liste kaydı (gas):
+┌─────────┬────────┬────────────────────┬───────┬──────────────┬──────────────┬───────────────┐
+│ (index) │ secmen │ yontem             │ islem │ toplam       │ en_pahali    │ secmen_basina │
+├─────────┼────────┼────────────────────┼───────┼──────────────┼──────────────┼───────────────┤
+│ 0       │ 10     │ 'Tek işlem'        │ 2     │ '396.651'    │ '318.631'    │ '39.665'      │
+│ 1       │ 100    │ 'Tek işlem'        │ 2     │ '2.529.459'  │ '2.451.439'  │ '25.295'      │
+│ 2       │ 500    │ 'Tek işlem'        │ 2     │ '12.011.758' │ '11.933.726' │ '24.024'      │
+│ 3       │ 500    │ "250'lik parçalar" │ 3     │ '12.051.550' │ '5.989.397'  │ '24.103'      │
+│ 4       │ 1000   │ 'Tek işlem'        │ '-'   │ 'SIĞMADI'    │ '-'          │ '-'           │
+│ 5       │ 1000   │ "500'lik parçalar" │ 3     │ '23.906.116' │ '11.916.650' │ '23.906'      │
+│ 6       │ 1000   │ "250'lik parçalar" │ 5     │ '23.986.120' │ '5.989.469'  │ '23.986'      │
+└─────────┴────────┴────────────────────┴───────┴──────────────┴──────────────┴───────────────┘
+Marjinal ≈ 23.708 gas/adres · sabit ≈ 40.104 · tek işleme en fazla ≈ 705 adres
+Doğrulama (700 adres): 16.637.515
+Sınır aşımı (805 adres): REDDEDİLDİ: Transaction ran out of gas
+Oy verme (gas):
+┌─────────┬────────┬───────────┬──────────┐
+│ (index) │ secmen │ ilk       │ tipik    │
+├─────────┼────────┼───────────┼──────────┤
+│ 0       │ 10     │ '158.732' │ '90.332' │
+│ 1       │ 100    │ '158.732' │ '90.332' │
+│ 2       │ 500    │ '158.732' │ '90.332' │
+│ 3       │ 1000   │ '158.732' │ '90.332' │
+└─────────┴────────┴───────────┴──────────┘
+
+Rapor yazıldı: <calisma-kopyasi>\docs\rapor\03-olceklenebilirlik.md
+ÇIKIŞ KODU: 0

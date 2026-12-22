@@ -5,6 +5,8 @@
 > Ayrıntılı matris: [02-literatur-matrisi.xlsx](02-literatur-matrisi.xlsx) · Test kanıtı: [kanit/README.md](kanit/README.md)
 
 > **Ek (Bölüm 1 denetimi, 22.12.2026):** K64 (Estonya resmî istatistiği) havuza eklendi; toplam 64 kaynak, 9 resmî belge, 14 DOI'siz kayıt. K10, K12, K13, K32, K44 kayıtları düzeltildi. Aşağıdaki sayımlar K01–K63 içindir.
+>
+> **Ek (Bölüm 3, 22.12.2026):** K65 ve K66 (Solidity 0.8.28 belgeleri: olay kayıtları; gas) havuza eklendi; toplam 66 kaynak, 11 resmî belge.
 
 ## 0. Öne çıkan sonuçlar
 

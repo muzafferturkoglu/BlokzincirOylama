@@ -1,0 +1,43 @@
+$ npm run maliyet
+2026-12-22T11:43:11+03:00
+
+> blokzincir-oylama-sozlesme@0.4.0 maliyet
+> hardhat run scripts/maliyet-olcumu.js
+
+
+
+┌─────────┬──────────────────┬────────────────────────────────────────────────────────┬──────────────┬─────────────────────────────────────────────────────────────┐
+│ (index) │ grup             │ islem                                                  │ gas          │ not                                                         │
+├─────────┼──────────────────┼────────────────────────────────────────────────────────┼──────────────┼─────────────────────────────────────────────────────────────┤
+│ 0       │ 'Kurulum'        │ 'Sözleşmenin yüklenmesi (bir kez)'                     │ '2.816.543'  │ 'Platform başına bir kez'                                   │
+│ 1       │ 'Seçim'          │ 'Seçim oluşturma'                                      │ '116.014'    │ ''                                                          │
+│ 2       │ 'Seçim'          │ 'Seçim saatlerini güncelleme'                          │ '32.213'     │ ''                                                          │
+│ 3       │ 'Seçim'          │ 'Seçimi iptal etme'                                    │ '30.443'     │ ''                                                          │
+│ 4       │ 'Bölge'          │ 'Bölge ekleme'                                         │ '141.203'    │ ''                                                          │
+│ 5       │ 'Bölge'          │ 'Bölge görevlisi atama'                                │ '53.020'     │ ''                                                          │
+│ 6       │ 'Pusula'         │ 'Pusula ekleme – 2 seçenek (Evet/Hayır), tüm bölgeler' │ '245.916'    │ ''                                                          │
+│ 7       │ 'Pusula'         │ 'Pusula ekleme – 5 seçenek, tüm bölgeler'              │ '274.858'    │ ''                                                          │
+│ 8       │ 'Pusula'         │ 'Pusula ekleme – 5 seçenek, 1 bölge'                   │ '342.608'    │ ''                                                          │
+│ 9       │ 'Pusula'         │ 'Pusula ekleme – 50 seçenek (üst sınır)'               │ '1.647.419'  │ ''                                                          │
+│ 10      │ 'Pusula'         │ 'Pusula güncelleme – 5 seçenek'                        │ '85.265'     │ ''                                                          │
+│ 11      │ 'Seçmen listesi' │ 'Listeyi başlatma (seçmen sayısı)'                     │ '80.311'     │ ''                                                          │
+│ 12      │ 'Seçmen listesi' │ 'Adres kaydı – 1 adres tek işlemde'                    │ '85.376'     │ 'adres başına ≈ 85.376 (ilk parça: sayaç sıfırdan yazılır)' │
+│ 13      │ 'Seçmen listesi' │ 'Adres kaydı – 10 adres tek işlemde'                   │ '281.542'    │ 'adres başına ≈ 28.154'                                     │
+│ 14      │ 'Seçmen listesi' │ 'Adres kaydı – 100 adres tek işlemde'                  │ '2.414.254'  │ 'adres başına ≈ 24.143'                                     │
+│ 15      │ 'Seçmen listesi' │ 'Adres kaydı – 389 adres tek işlemde'                  │ '9.264.603'  │ 'adres başına ≈ 23.816'                                     │
+│ 16      │ 'Seçmen listesi' │ 'Adres kaydı – 500 adres tek işlemde'                  │ '11.918.953' │ 'adres başına ≈ 23.838'                                     │
+│ 17      │ 'Oy verme'       │ 'Oy verme – pusuladaki İLK oy'                         │ '158.732'    │ '1000 kişilik liste'                                        │
+│ 18      │ 'Oy verme'       │ 'Oy verme – aynı adaya sonraki oy'                     │ '90.332'     │ 'tipik oy'                                                  │
+│ 19      │ 'Oy verme'       │ 'Oy verme – henüz oy almamış adaya ilk oy'             │ '124.544'    │ ''                                                          │
+│ 20      │ 'Oy verme'       │ 'Oy verme – aynı seçmen ikinci pusulada'               │ '158.732'    │ 'o pusulanın da ilk oyu olduğu için ilk oy maliyetinde'     │
+│ 21      │ 'Gizli oy'       │ 'Gizli oylu seçim oluşturma'                           │ '145.062'    │ 'açık seçim oluşturmaya göre fark: zarf açma süresi kaydı'  │
+│ 22      │ 'Gizli oy'       │ 'Zarf atma – pusuladaki İLK zarf'                      │ '156.592'    │ '1000 kişilik liste'                                        │
+│ 23      │ 'Gizli oy'       │ 'Zarf atma – sonraki zarf'                             │ '122.404'    │ 'tipik zarf'                                                │
+│ 24      │ 'Gizli oy'       │ 'Zarf atma – sonraki zarf'                             │ '122.404'    │ 'tipik zarf'                                                │
+│ 25      │ 'Gizli oy'       │ 'Zarf açma – pusuladaki İLK açılış'                    │ '153.119'    │ ''                                                          │
+│ 26      │ 'Gizli oy'       │ 'Zarf açma – aynı adaya sonraki'                       │ '84.743'     │ 'tipik açılış (zarf zaten kayıtlı seçmene ait)'             │
+│ 27      │ 'Gizli oy'       │ 'Zarf açma – henüz oy almamış adaya ilk'               │ '118.955'    │ ''                                                          │
+└─────────┴──────────────────┴────────────────────────────────────────────────────────┴──────────────┴─────────────────────────────────────────────────────────────┘
+
+Rapor yazıldı: <calisma-kopyasi>\docs\rapor\02-islem-maliyetleri.md
+ÇIKIŞ KODU: 0
