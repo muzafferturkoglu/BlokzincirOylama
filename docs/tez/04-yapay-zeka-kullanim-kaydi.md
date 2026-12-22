@@ -30,6 +30,7 @@
 | 21.12.2026 | Tez Aşama 2: literatür | Kaynak arama, künye denetimi, ilgili bölümlerin okunması, karşılaştırma taslağı, literatür matrisi | Denetim isteği (7 madde); koşullu onay |
 | 22.12.2026 | Tez Aşama 2 denetimi | DOI yeniden denetimi, tam metin arama ve okuma, 298 sayılı Kanun ve YÖK rehberi doğrulaması, test kanıtının yeniden üretilmesi | Sonuçların incelenmesi; koşullu onay |
 | 22.12.2026 | Tez Aşama 3: Bölüm 1 ve 3 taslak planları | Alt başlık planı, kaynak ve proje verisi eşlemesi, eksiklerin listelenmesi; **paragraf metni yazılmadı** | *Öğrenci dolduracak* |
+| 22.12.2026 | Tez Aşama 3: Bölüm 1 GİRİŞ metni (model: Claude Opus 5.6, `claude-opus-5-6`) | **Bölümün tam metnini yazdı:** problem, amaç, önem, kapsam, sınırlılıklar; Word biçimlendirmesi ve dayanak listesi | Metnin yazılmasını istedi; inceleme ve düzeltmeler: *öğrenci dolduracak* |
 
 **Tarih notu:** Git kaydındaki tarihler 19.12.2026 sonrasında bilgisayar saati nedeniyle sıralı değil ([03-proje-verileri.md](03-proje-verileri.md) tarih uyarısı). Yukarıdaki dönemler oturum kayıtlarının ilk ve son zaman damgalarından alınmıştır; kesin dönem için oturum kayıtları esas alınmalıdır.
 
@@ -48,7 +49,7 @@ Bu görüşme yapılmadan 3.10'un son metni yazılmamalı. Görüşmenin sonucu 
 
 Rehberin s. 1 hükmüne ve öğrencinin talimatına (22.12.2026) göre:
 
-- Problem cümlesi, ana fikir ve amaçların son hâli
+- ~~Problem cümlesi, ana fikir ve amaçlar~~ 22.12.2026'da öğrencinin isteğiyle değişti: bu metinleri yapay zekâ yazdı, öğrenci inceleyecek. Beyan buna göre yazılmalı
 - 5.6 Tartışma: bulguların yorumu ve literatürle karşılaştırılmasının değerlendirmesi
 - 6. Sonuç ve Öneriler: ulaşılan sonuçlar ve öneriler
 - Önsöz
