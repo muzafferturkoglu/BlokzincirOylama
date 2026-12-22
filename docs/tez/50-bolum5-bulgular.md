@@ -259,7 +259,7 @@ Sandık tutanağında ise seçmen zincire doğrudan işlem göndermez. İşlemle
 
 ![Şekil 5.2: Seçimin toplam gas’ının seçmen sayısına göre değişimi](sekiller/sekil-5-2.png)
 
-Gas farkı, yöntemlerin aynı hizmeti daha az kaynakla verdiği anlamına gelmez. Sandık tutanağında oy verme, seçmen listesinin denetlenmesi ve sayım zincir dışında yapılır. Kâğıt pusulaların basılması, taşınması ve sayılması hesaba katılmamıştır. Tek tek oylar zincirde bulunmadığından seçmen oyunun sayıldığını zincirden doğrulayamaz, sonuç kurula duyulan güvene dayanır. Kapalı zarfın ek gas’ı ise ara sonucun oylama sürerken hesaplanmasını önlemenin karşılığıdır. Gas, ödenecek ücret değildir. Ücret, gas fiyatına bağlı olduğundan hesaplanmamıştır.
+Karşılaştırma seçimin büyüklüğü bakımından eşittir, zincirde yapılan iş bakımından ise eşdeğer değildir. Gas farkı, yöntemlerin aynı hizmeti daha az kaynakla verdiği anlamına gelmez. Sandık tutanağında oy verme, seçmen listesinin denetlenmesi ve sayım zincir dışında yapılır. Kâğıt pusulaların basılması, taşınması ve sayılması hesaba katılmamıştır. Tek tek oylar zincirde bulunmadığından seçmen oyunun sayıldığını zincirden doğrulayamaz, sonuç kurula duyulan güvene dayanır. Kapalı zarfın ek gas’ı ise ara sonucun oylama sürerken hesaplanmasını önlemenin karşılığıdır. Gas, ödenecek ücret değildir. Ücret, gas fiyatına bağlı olduğundan hesaplanmamıştır.
 
 ## 5.6 Tartışma
 
@@ -297,4 +297,4 @@ Bulguların genellenmesini sınırlayan dört nokta vardır. Birincisi, testler 
 
 Dördüncüsü, tehdit değerlendirmesi projeyi geliştiren tarafça yapılmış, bağımsız bir inceleme yapılmamıştır. SandikPlatformu için tehdit listesi de yoktur.
 
-Bu sınırlarla birlikte çalışma, üç yöntemin harcadığı gas’ı aynı seçim koşullarında ölçmüş ve seçmen kaydının sözleşmede saklanmasının maliyetini belirlemiştir. Yöntemler arasındaki gizlilik ve doğrulanabilirlik farkları ise ölçüme değil, tasarıma ve testlere dayanmaktadır.
+Bu sınırlarla birlikte çalışma, üç yöntemin harcadığı gas’ı aynı büyüklükteki seçimlerde ölçmüş ve seçmen kaydının sözleşmede saklanmasının maliyetini belirlemiştir. Yöntemler arasındaki gizlilik ve doğrulanabilirlik farkları ise ölçüme değil, tasarıma ve testlere dayanmaktadır.

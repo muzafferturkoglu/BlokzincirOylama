@@ -74,7 +74,7 @@ Tablo 3.1: Kullanılan başlıca yazılımlar ve projedeki görevleri
 | MetaMask | – | İşlemlerin onaylanması ve imzalanması |
 | Node.js, npm | 24.19.0, 11.17.0 | Çalıştırma ortamı ve paket yönetimi |
 
-Sözleşmelerde dış kitaplık kullanılmamıştır. Solidity’nin 0.8 ve sonraki sürümlerinde aritmetik taşma, aksi belirtilmedikçe işlemin geri çevrilmesine yol açar (Solidity Authors, 2024c). Platformun sözleşmelerinde bu denetim kapatılmamıştır.
+Sözleşmelerde dış kitaplık kullanılmamıştır. Paket dosyasındaki OpenZeppelin kitaplığı önceki sürümlerden kalmıştır, güncel sözleşmeler onu içe aktarmaz. Solidity’nin 0.8 ve sonraki sürümlerinde aritmetik taşma, aksi belirtilmedikçe işlemin geri çevrilmesine yol açar (Solidity Authors, 2024c). Platformun sözleşmelerinde bu denetim kapatılmamıştır.
 
 ### 3.3.2 Veriler
 
@@ -240,7 +240,7 @@ Kapsama, Hardhat’in yerleşik aracıyla satır ve ifade düzeyinde ölçülmü
 
 ### 3.8.2 Arayüz Testleri ve Kod Denetimi
 
-Arayüzün yardımcı işlevleri Vitest ile sınanmıştır. Testler zarf ve tutanak özetinin hesaplanmasını, işlem onayının beklenmesini, OylamaPlatformu seçim formunun denetimlerini, tarih biçimlerini ve hata iletilerini kapsar. Sandıklı seçim formunun denetimleri bu testlerin dışındadır. Zarf ve tutanak özeti hem arayüz hem sözleşme testlerinde, aynı formülle ayrıca hesaplanan değerle karşılaştırılmıştır. Böylece iki tarafın aynı kodlamayı kullandığı denetlenmiştir. Kod, ESLint ile kurallara göre taranmıştır. Sayfaların görünümü ve MetaMask onay akışı otomatik testlerin kapsamında değildir.
+Arayüzün yardımcı işlevleri Vitest ile sınanmıştır. Testler zarf ve tutanak özetinin hesaplanmasını, işlem onayının beklenmesini, OylamaPlatformu seçim formunun denetimlerini, tarih biçimlerini ve hata iletilerini kapsar. Sandıklı seçim formunun denetimleri bu testlerin dışındadır. Zarf ve tutanak özeti hem arayüz hem sözleşme testlerinde, aynı formülle ayrıca hesaplanan değerle karşılaştırılmıştır. Böylece iki tarafın aynı kodlamayı kullandığı denetlenmiştir. Testlerden biri sözleşmelerin derleme çıktısını okur, sözleşmeler derlenmemişse atlanır. Arayüz testleri bu nedenle derlemeden sonra çalıştırılmıştır. Kod, ESLint ile kurallara göre taranmıştır. Sayfaların görünümü ve MetaMask onay akışı otomatik testlerin kapsamında değildir.
 
 ### 3.8.3 İşlem Maliyetinin Ölçülmesi
 
@@ -312,7 +312,7 @@ Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zor
 
 SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formdadır ve arayüz dışından gönderilen bir işlemi kapsamaz. Böyle bir işlemin kabul edildiği testle doğrulanmıştır. Aynı adlı iki seçeneğin oyları ayrı ayrı toplandığından, sonuç yanlış yorumlanabilir ya da kurul üyeleri aynı sayımı farklı satırlara yazabilir.
 
-Yöneticinin seçmen listesini ya da kurulu belirlemesi, sistemde merkezî bir güven noktası bırakır. Benabdallah vd. (2022, s. 70756) de blokzincirin, özellikle seçmen listesinin hazırlanması bakımından merkezî bir otoriteye duyulan gereksinimi ortadan kaldırmadığını belirtmektedir. Platform, adreslerin gerçek kişilere ait olup olmadığını denetleyemez.
+Yöneticinin seçmen listesini ya da kurulu belirlemesi, sistemde merkezî bir güven noktası bırakır. Benabdallah vd. (2022, s. 70756) de blokzincirin, özellikle seçmen listesinin hazırlanması bakımından merkezî bir otoriteye duyulan gereksinimi ortadan kaldırmadığını belirtmektedir. Platform, adreslerin gerçek kişilere ait olup olmadığını denetleyemez. Kurula aynı kişinin birden çok adresi yazılırsa sözleşme bunu bilemez ve bu kişi onay eşiğini tek başına doldurabilir.
 
 Zincirdeki kayıtların herkese açık ve kalıcı olması denetimi kolaylaştırır, ancak iki sakınca doğurur. Birincisi, seçmen oyunu makbuzuyla ya da açma koduyla başkasına kanıtlayabilir. Platform bu nedenle baskıya ve oy satın almaya karşı koruma sağlamaz. İkincisi, kişisel verilere ilişkin silme ve düzeltme istekleri zincirdeki kalıcı kayıtla çelişebilir (Diri ve Yalçınkaya, 2022, s. 49, 51).
 
@@ -320,6 +320,6 @@ Zincirdeki kayıtların herkese açık ve kalıcı olması denetimi kolaylaştı
 
 Seçmen adreslerinin sözleşmede saklanması, oy hakkını doğrulanabilir bir kayda bağlamış, ancak liste yükleme maliyetini artırmıştır. İşlem başına gas sınırı nedeniyle büyük bir liste tek işlemle yüklenemez, parçalara bölünür. Bütün listeler tamamlanmadan oy verilemediği için yarım kalan bir yükleme, eksik listeyle oylama yapılmasına yol açmaz.
 
-Cüzdanın yerel ağla kullanılması iki uyumsuzluk doğurmuştur. Birincisi, yerel ağ yeniden başlatıldığında hesapların işlem sayaçları sıfırlanır. MetaMask önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Bu uyumsuzluk, test hesaplarının sayaçlarını yükselten bir betikle giderilmiştir. İkincisi, MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, demo ağı için izin verilmemişse işlemler reddedilebilmiştir. Arayüz bu durumda izni yeniden ister ve işlemi bir kez daha dener.
+Cüzdanın yerel ağla kullanılması iki uyumsuzluk doğurmuştur. Birincisi, yerel ağ yeniden başlatıldığında hesapların işlem sayaçları sıfırlanır. MetaMask önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Bu uyumsuzluk, test hesaplarının sayaçlarını yükselten bir betikle giderilmiştir. İkincisi, MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, gösterim ağı için izin verilmemişse işlemler reddedilebilmiştir. Arayüz bu durumda izni yeniden ister ve işlemi bir kez daha dener.
 
 Geliştirme ve denemeler tek düğümlü yerel ağda yapılmıştır. Bu nedenle gerçek ağdaki gecikme, uzlaşma ve ücret koşulları incelenememiştir. Bunun sonuçlara etkisi beşinci bölümde tartışılmıştır.

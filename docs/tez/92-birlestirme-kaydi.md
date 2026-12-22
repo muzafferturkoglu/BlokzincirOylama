@@ -35,7 +35,7 @@ Bunların dışında hiçbir cümle, sayı, tablo ya da kaynak değişmedi. Böl
 | EK 2 | `OylamaPlatformu.sol`: `secimOlustur`, `gizliSecimOlustur`, `_oyHakkiniKontrolEt`, `oyVer`, `zarfAt`, `zarfAc`; `SandikPlatformu.sol`: `sandikliSecimOlustur`, `sandikEkle`, `pusulaEkle`, `tutanakGir`, `_kesinlestir` |
 | EK 3 | `sekiller/ekran/` içindeki gösterim ortamı görüntüleri; yalnızca kırpıldı |
 
-SEÇSİS’in açılımı okunan kaynaklarda bulunmadığından dizinde açılım yerine tanım verildi.
+SEÇSİS’in açılımı (Seçim Bilişim Sistemi) Erol (2021, s. 428) kaynağından alındı. Önceki kayıtta açılımın bulunamadığı yazıyordu; nihai denetimde kaynağın metninde bulundu.
 
 ## 4. Son biçim denetimi (`araclar/tez_denetle.py`)
 

@@ -56,6 +56,6 @@ CSV : Comma-Separated Values (virgülle ayrılmış değerler)
 ECDSA : Elliptic Curve Digital Signature Algorithm (eliptik eğri dijital imza algoritması)
 JSON : JavaScript Object Notation (JavaScript nesne gösterimi)
 JSON-RPC : JSON Remote Procedure Call (JSON ile uzaktan yordam çağrısı)
-SEÇSİS : Türkiye’de seçim yönetiminde kullanılan elektronik sistem
+SEÇSİS : Seçim Bilişim Sistemi
 SHA-3 : Secure Hash Algorithm 3 (Güvenli Özet Algoritması 3)
 vd. : ve diğerleri

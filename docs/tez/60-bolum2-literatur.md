@@ -125,7 +125,7 @@ Tablo 2.1: Blokzincir tabanlı oylama sistemlerinin karşılaştırılması
 | Birol vd. (2024) | Özel ağ | Kimliğin oydan ayrı tutulması | Sunucu ve görevliler | Kavram ispatı |
 | Bu çalışma | Yerel Ethereum ağı | Kapalı zarfta, oylama süresince | Listeyi yükleyen yetkili | 1.000 seçmenle ölçüm |
 
-Bu çalışma üç noktaya odaklanmaktadır. Birincisi, güven varsayımları farklı olan açık oy, kapalı zarf ve sandık tutanağı yöntemleri aynı koşullarda ölçülmektedir. İkincisi, seçmen kaydının Merkle köküyle temsil edilmesi ile sözleşmede saklanması arasındaki maliyet farkı aynı platformun iki sürümünde incelenmektedir. Üçüncüsü, sandık sonucunun kesinleşmesi birden çok kurul üyesinin aynı girişine bağlanmakta ve bu kuralın sınırları denenmektedir.
+Bu çalışma üç noktaya odaklanmaktadır. Birincisi, güven varsayımları farklı olan açık oy, kapalı zarf ve sandık tutanağı yöntemleri aynı büyüklükteki seçimlerde ölçülmektedir. İkincisi, seçmen kaydının Merkle köküyle temsil edilmesi ile sözleşmede saklanması arasındaki maliyet farkı aynı platformun iki sürümünde incelenmektedir. Üçüncüsü, sandık sonucunun kesinleşmesi birden çok kurul üyesinin aynı girişine bağlanmakta ve bu kuralın sınırları denenmektedir.
 
 Tablo 2.2: Kâğıt oyu blokzincirle ilişkilendiren çalışmaların karşılaştırılması
 
