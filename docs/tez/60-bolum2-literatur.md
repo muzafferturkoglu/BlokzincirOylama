@@ -2,7 +2,7 @@
 
 Bu bölümde elektronik oylama, blokzincir tabanlı oylama ve sandık sonuçlarının aktarımı üzerine yapılan çalışmalar incelenmektedir. Önce elektronik oylamadan beklenen güvenlik özellikleri ve bunları sağlamak için geliştirilen protokoller, ardından uygulama deneyimleri ve blokzincir tabanlı öneriler ele alınmıştır. Son başlıklarda sandık sonuçlarının aktarımı ile Türkiye’deki çalışmalar özetlenmiş, bu çalışmanın literatürdeki yeri belirtilmiştir. Her konuda çalışmalar eskiden yeniye doğru aktarılmıştır.
 
-Kaynaklar, akademik arama motorları ile Crossref, OpenAlex, arXiv ve DergiPark üzerinden Türkçe ve İngilizce anahtar sözcüklerle taranmıştır. Bu tarama, kuralları önceden belirlenmiş bir sistematik derleme değildir. Beş çalışmanın tam metnine erişilememiştir. Bu çalışmalardan yalnızca özetlerinde açıkça yazan bilgiler aktarılmış ve durum metinde belirtilmiştir.
+Kaynaklar, akademik arama motorları ile Crossref, OpenAlex, arXiv ve DergiPark üzerinden Türkçe ve İngilizce anahtar sözcüklerle taranmıştır. Bu tarama, kuralları önceden belirlenmiş bir sistematik derleme değildir. Bölümde yalnızca tam metnine erişilebilen ve ilgili bölümleri okunan çalışmalara yer verilmiştir.
 
 ## 2.1 Elektronik Oylamadan Beklenen Güvenlik Özellikleri
 
@@ -42,7 +42,7 @@ Blokzincir, oylama çalışmalarında çoğunlukla herkesin okuyabildiği ve son
 
 McCorry vd. (2017, bölüm 1), sayım için bir otoriteye gerek duymayan bir protokolü Ethereum üzerinde gerçekleştirmiştir. Bu protokolde bir seçmenin oyu, ancak diğer bütün seçmenler anlaşırsa öğrenilebilir. Çalışma iki seçenekli oylamalarla sınırlıdır. Ayrıca son seçmen sonucu herkesten önce hesaplayabilmektedir. Yazarlar bu durumu, seçmenlerin şifreli oylarını önceden taahhüt ettiği isteğe bağlı bir aşamayla sınırlamıştır (bölüm 2).
 
-Dagher vd. (2018, s. 97), üniversite ölçeği için BroncoVote sistemini geliştirmiştir. Oylar homomorfik olarak şifrelenmekte, böylece tek tek çözülmeden toplanabilmektedir. Şifreleme, toplama ve çözme işlemleri ayrı bir sunucuda yapıldığından (s. 99) oyların gizliliği bu sunucuya bağlıdır. Hjálmarsson vd. (2018) ise özetine göre yaygın blokzincir altyapılarını elektronik oylama bakımından değerlendirmiş ve bir uygulama önermiştir.
+Dagher vd. (2018, s. 97), üniversite ölçeği için BroncoVote sistemini geliştirmiştir. Oylar homomorfik olarak şifrelenmekte, böylece tek tek çözülmeden toplanabilmektedir. Şifreleme, toplama ve çözme işlemleri ayrı bir sunucuda yapıldığından (s. 99) oyların gizliliği bu sunucuya bağlıdır.
 
 McCorry vd. (2021, s. 1), blokzinciri merkeziyetsiz oylama, merkezî uzaktan oylama ve merkezî sandık başı oylaması için ayrı ayrı ele almıştır. Çalışma, blokzincirin yalnızca kayıt yayımlamak için değil, protokolün doğru yürütülmesini sağlamak için de kullanılabileceğini göstermektedir. Damle vd. (2021, bölüm 2), oyunu açmak için seçmenin ikinci kez işlem yapmasını gerektiren yöntemleri büyük seçimler için gerçekçi bulmamaktadır. Önerdikleri sistemde çözme anahtarlarını, güvence yatıran gözetmenler saklar.
 
@@ -60,7 +60,7 @@ McCorry vd. (2017, Tablo 1), 40 katılımcılı denemede seçmenin işlemleri i�
 
 Khan vd. (2020, bölüm 5 ve 6), maliyet yerine başarımı incelemiştir. İzinli ve izinsiz zincirlerde yapılan deneylerde blok üretim hızının ve blok boyutunun işlemlerin onaylanma hızını etkilediği görülmüştür. Yazarlar bu değişkenler arasında bir ödünleşim bulunduğunu belirtmektedir.
 
-Homoliak vd. (2023, bölüm 5), blok sınırı 10 milyon gas alındığında sistemlerinin 135 katılımcıyı ve yedi seçeneği destekleyebildiğini hesaplamıştır. Onur ve Yurdakul (2023, bölüm 7), oyun taahhüt edilmesinin yaklaşık 315.000 gas harcadığını ve bu değerin seçmen sayısıyla değişmediğini ölçmüştür. Yazarlar sistemin 1.000.000 seçmene kadar çalıştığını bildirmekte, ancak bu büyüklükteki bir seçimin Ethereum üzerindeki maliyetini fazla yüksek bulmaktadır (bölüm 7.2).
+Homoliak vd. (2023, bölüm 5), blok sınırı 10 milyon gas alındığında sistemlerinin 135 katılımcıyı ve yedi seçeneği destekleyebildiğini hesaplamıştır. Katılımcı sayısının, sistem genişletilerek artırılabileceği de belirtilmektedir (özet). Onur ve Yurdakul (2023, bölüm 7), oyun taahhüt edilmesinin yaklaşık 315.000 gas harcadığını ve bu değerin seçmen sayısıyla değişmediğini ölçmüştür. Yazarlar sistemin 1.000.000 seçmene kadar çalıştığını bildirmekte, ancak bu büyüklükteki bir seçimin Ethereum üzerindeki maliyetini fazla yüksek bulmaktadır (bölüm 7.2).
 
 Bu değerler doğrudan karşılaştırılamaz. Çalışmalar farklı yıllarda, farklı ağ kurallarıyla ve farklı gizlilik düzeyleriyle yapılmıştır. Ölçülen işlemler de aynı değildir. Yine de ortak bir eğilim görülmektedir. Gizlilik güçlendikçe zincirde yapılan hesaplama, seçmen sayısı arttıkça da listenin ve oyların işlenmesi belirleyici olmaktadır.
 
@@ -78,13 +78,15 @@ Oylar kâğıt üzerinde verildiğinde seçmenin kendi cihazına ilişkin riskle
 
 Callen ve Long (2015, s. 354–355), Afganistan’da 471 oy verme merkezini kapsayan bir saha deneyi yapmıştır. Merkezlerin bir bölümüne, sonuçların birleştirme öncesinde ve sonrasında fotoğraflanarak karşılaştırılacağı bildirilmiştir. Bu duyuru, siyasi bakımdan güçlü adayların oylarını yaklaşık %25 azaltmıştır. Callen vd. (2016, s. 4), Uganda’da benzer bir duyurunun sonuç tutanaklarının yasaya uygun biçimde asılma sıklığını artırdığını bulmuştur. İki çalışma da sandık sonucunun başkalarınca karşılaştırılabilmesinin davranışı etkilediğini göstermektedir.
 
-Her tutarsızlık hileden kaynaklanmaz. Challú vd. (2020), özetine göre Meksika’daki beş ulusal seçimde tutanakların %40’ından fazlasında tutarsızlık bulmuş, eldeki kanıtların bu hataların taraflı olmadığını gösterdiğini belirtmiştir. İş yükü ve tutanağın karmaşıklığı hataları artırmaktadır. Bu bulgu, sonuç girişinde hatanın fark edilip düzeltilebilmesinin de önemli olduğunu göstermektedir.
+Sonuçların birleştirilmesi yalnızca hileye değil, hataya da açıktır. Lie vd. (2024, s. 314), sandık sonuçlarının elle toplanıp birleştirilmesini zaman alan ve hata yapılabilen bir iş olarak nitelendirmektedir. Bu nedenle sonuç girişinde hatanın fark edilip düzeltilebilmesi de önemlidir.
 
-Sandık sonuçlarının blokzincire yazılması düşüncesi yeni değildir. Hanifatunnisa ve Rahardjo (2017), özetine göre her seçim yerinin oylama sonucunu blokzincirle kaydeden bir tasarım önermiştir. Rodríguez-Pérez vd. (2019), özetine göre Ethereum üzerinde çalışan bir kavram ispatı geliştirmiştir. Akıllı sözleşme sandıkların adreslerini kaydetmekte, gönderdikleri tutanakları saklamakta ve sonuçları kendiliğinden birleştirmektedir. Tu vd. (2023, s. 808) sandık başında yapılan oylamayı ele almıştır. Bu çalışmada oy kâğıtla değil, sandık başındaki elektronik bir sistemle verilmekte ve seçmen biyometrik verisiyle tanınmaktadır.
+Sandık sonuçlarının blokzincire yazılması düşüncesi yeni değildir. Hanifatunnisa ve Ismail (2020, s. 354), her oy verme yerinin kendi sayım sonucunu kaydettiği ve diğer düğümlere dağıttığı bir sistem geliştirmiştir. Oy verme yeri, adayların oy sayılarını özel anahtarıyla imzalayarak bir blok oluşturur. Diğer düğümler imzayı ve bloğun önceki bloklarla bağını denetler (s. 356–358). Yazarlar bloğun içeriğini anlatırken tanıkların imzalarını da saymaktadır (s. 356). Ancak imzalama ve doğrulama adımları yalnızca oy verme yerinin imzası için açıklanmıştır.
+
+Tu vd. (2023, s. 808) sandık başında yapılan oylamayı ele almıştır. Bu çalışmada oy kâğıtla değil, sandık başındaki elektronik bir sistemle verilmekte ve seçmen biyometrik verisiyle tanınmaktadır.
 
 Lie vd. (2024, s. 319), Endonezya’daki sandık sonuçları için bir sistem geliştirmiştir. Sandık görevlisi oy toplamlarını ve resmî sonuç formunun görüntüsünü sisteme girer. Görüntü dağıtık bir dosya sisteminde saklanır, adresi oy toplamlarıyla birlikte zincire yazılır. Her sandığın yetkili cüzdanı yalnızca bir kez giriş yapabilir (s. 325).
 
-Bu çalışmalar, sandık sonucunun herkesçe karşılaştırılabilir duruma getirilmesine odaklanmaktadır. Kaydın girilmesinden önce doğruluğunu kimin onayladığı ise ayrı bir sorudur. Tam metni incelenen Lie vd. (2024) bu görevi tek bir yetkiliye vermektedir.
+Bu çalışmalar, sandık sonucunun birden çok tarafça karşılaştırılabilir duruma getirilmesine odaklanmaktadır. Girilen sonucun doğruluğunu kimin onayladığı ise ayrı bir sorudur. Lie vd. (2024) bu görevi tek bir yetkiliye vermektedir. Hanifatunnisa ve Ismail (2020) tanık imzalarına yer vermekte, ancak tanıkların sonucu nasıl onayladığını açıklamamaktadır.
 
 ## 2.6 Türkiye’deki Çalışmalar ve Hukuki Çerçeve
 
@@ -92,7 +94,7 @@ Türkiye’de seçimler gizli oy ve açık sayım esaslarına göre yapılır (2
 
 Seçimlerin yönetiminde 22 Temmuz 2007 seçimlerinden bu yana SEÇSİS kullanılmaktadır (Erol, 2021, s. 428). Aydın (2022, s. 716), bunun bir elektronik oylama sistemi değil, seçim işlemlerinin yürütüldüğü bir yönetim sistemi olduğunu vurgulamaktadır.
 
-Çabuk vd. (2018, s. 133), blokzincirin elektronik oylamaya uygunluğunu değerlendirmiş ve uzaktan katılımı mevcut teknolojiyle yeterince güvenli bulmamıştır. Gerekçe olarak seçmen cihazının ele geçirilebilmesi, kriptografik anahtarın kötüye kullanılabilmesi ve kimlik doğrulamadaki riskler gösterilmektedir. Yavuz vd. (2018), özetine göre Ethereum üzerinde Solidity ile yazılmış örnek bir oylama uygulaması geliştirmiş ve denemiştir.
+Çabuk vd. (2018, s. 133), blokzincirin elektronik oylamaya uygunluğunu değerlendirmiş ve uzaktan katılımı mevcut teknolojiyle yeterince güvenli bulmamıştır. Gerekçe olarak seçmen cihazının ele geçirilebilmesi, kriptografik anahtarın kötüye kullanılabilmesi ve kimlik doğrulamadaki riskler gösterilmektedir. Bulut vd. (2019, s. 185) ise Türkiye’deki seçimler için, oy verme merkezlerini farklı düzeylerdeki zincirlere ayıran bir mimari önermiştir. Gerekçe, bütün ülkeyi kapsayan tek bir zincirde oy verme merkezleri arasındaki gecikmenin eşzamanlamayı yavaşlatmasıdır. Öneri kuramsal düzeydedir, uygulanması ve ölçülmesi sonraki çalışmalara bırakılmıştır (s. 187).
 
 Gürfidan ve Akçay (2020, s. 148), hazır bir blokzincir ağı kullanmak yerine blok yapısını C# diliyle kendileri kodlamıştır. Yazarlar, seçmen kimlik numaraları şifrelendiği için kimin hangi karara oy verdiğinin anlaşılamadığını ileri sürmektedir (s. 155). Taş ve Tanrıöver (2021) tarafından önerilen iki katmanlı model 2.4.1 başlığında açıklanmıştır.
 
@@ -104,9 +106,9 @@ Birol vd. (2024), elektronik oy ile kâğıt oyu aynı blokzincirde birleştiren
 
 Tam metni incelenen blokzincir tabanlı sistemler Tablo 2.1’de karşılaştırılmıştır. Tablo, sistemlerin hangisinin daha iyi olduğunu göstermez. Her satırda gizliliğin nasıl sağlandığı ve bunun karşılığında kime güvenildiği verilmiştir. Bu çalışmaya ait satır açık oy ve kapalı zarf yöntemlerini kapsar. Açık oyda oy gizliliği sağlanmaz.
 
-Sandık sonucuna ya da kâğıt oya yer veren çalışmalardan tam metni incelenen ikisi, sandık tutanağı yöntemiyle Tablo 2.2’de karşılaştırılmıştır. Rodríguez-Pérez vd. (2019) ile Hanifatunnisa ve Rahardjo (2017) yalnızca özetlerinden incelendiği için tabloya alınmamıştır.
+Sandık sonucunu ya da kâğıt oyu blokzincirle ilişkilendiren üç çalışma, sandık tutanağı yöntemiyle Tablo 2.2’de karşılaştırılmıştır. Tabloda, okunan metinde bulunamayan bilgiler “açıklanmıyor” olarak belirtilmiştir.
 
-Karşılaştırma, bu çalışmada kullanılan bileşenlerin daha önce de ele alındığını göstermektedir. Akıllı sözleşmeyle oylama, taahhüt ve açma yöntemi ve sandık sonuçlarının zincire yazılması önceki çalışmalarda bulunmaktadır. Merkle kökünü hesaplayan otoriteye güvenme sorunu da Onur ve Yurdakul (2023) tarafından tanımlanmıştır. Platform, incelenen protokollerin bir bölümünün sağladığı oylama sonrası gizliliği sunmamaktadır. Lie vd.’nin sisteminde bulunan tutanak görüntüsü de platformda yoktur.
+Karşılaştırma, bu çalışmada kullanılan bileşenlerin daha önce de ele alındığını göstermektedir. Akıllı sözleşmeyle oylama, taahhüt ve açma yöntemi ve sandık sonuçlarının zincire yazılması önceki çalışmalarda bulunmaktadır. Sandık sonucunun birden çok kişi tarafından imzalanması düşüncesine de rastlanmaktadır (Hanifatunnisa ve Ismail, 2020, s. 356). Merkle kökünü hesaplayan otoriteye güvenme sorunu Onur ve Yurdakul (2023) tarafından tanımlanmıştır. Platform, incelenen protokollerin bir bölümünün sağladığı oylama sonrası gizliliği sunmamaktadır. Lie vd.’nin sisteminde bulunan tutanak görüntüsü de platformda yoktur.
 
 Tablo 2.1: Blokzincir tabanlı oylama sistemlerinin karşılaştırılması
 
@@ -117,24 +119,24 @@ Tablo 2.1: Blokzincir tabanlı oylama sistemlerinin karşılaştırılması
 | Dagher vd. (2018) | Ethereum test ağı | Homomorfik şifreleme | Şifreleme sunucusu | Üniversite ölçeği |
 | Damle vd. (2021) | Ethereum | Gözetmen anahtarıyla şifreleme | Gözetmenler | Hesapla değerlendirme |
 | Taş ve Tanrıöver (2021) | Özel Ethereum ağı | Homomorfik şifreleme, gizli paylaşım | Belirli sayıda düğüm | Benzetim |
-| Li vd. (2022) | Nesnelerin interneti | Kendi kendini sayan protokol | Sayım için otorite yok | İki cihazda deneme |
-| Homoliak vd. (2023) | Ethereum tabanlı | Kendi kendini sayan protokol | Sayım için otorite yok | 135 katılımcı, yedi seçenek |
+| Li vd. (2022) | Nesnelerin interneti | Kendi kendini sayan protokol | Sayım için otorite yok | Üç cihazda deneme, özel ağ |
+| Homoliak vd. (2023) | Ethereum tabanlı | Kendi kendini sayan protokol | Sayım için otorite yok | 135 katılımcı (temel sürüm) |
 | Onur ve Yurdakul (2023) | Yerel Ethereum ağı | Sıfır bilgi ispatı, taahhüt ve açma | Seçmen ağacını kuran otorite | 1.000.000 seçmen |
 | Birol vd. (2024) | Özel ağ | Kimliğin oydan ayrı tutulması | Sunucu ve görevliler | Kavram ispatı |
 | Bu çalışma | Yerel Ethereum ağı | Kapalı zarfta, oylama süresince | Listeyi yükleyen yetkili | 1.000 seçmenle ölçüm |
 
-Tablo 2.2: Kâğıt oyu blokzincirle ilişkilendiren çalışmaların karşılaştırılması
-
-<!-- genislik: 3.5 4.0 4.0 4.0 -->
-| Özellik | Lie vd. (2024) | Birol vd. (2024) | Bu çalışma (sandık tutanağı) |
-|---|---|---|---|
-| Zincire yazılan bilgi | Sandık toplamı ve form görüntüsünün adresi | Kâğıt oylar tek tek | Sandık toplamı |
-| Girişi yapan | Sandığın yetkili cüzdanı | Yetkili görevliler | Sandık kurulunun kayıtlı üyeleri |
-| Kaydın kesinleşmesi | Tek giriş | Açıklanmıyor | Onay eşiği kadar üyenin aynı girişi |
-| Girişin düzeltilmesi | Yok | Açıklanmıyor | Kesinleşene kadar var |
-| Tutanak görüntüsü | Var | Açıklanmıyor | Yok |
-| Deneme ortamı | Ethereum test ağı | Özel ağ | Yerel ağ |
-
 Bu çalışma üç noktaya odaklanmaktadır. Birincisi, güven varsayımları farklı olan açık oy, kapalı zarf ve sandık tutanağı yöntemleri aynı koşullarda ölçülmektedir. İkincisi, seçmen kaydının Merkle köküyle temsil edilmesi ile sözleşmede saklanması arasındaki maliyet farkı aynı platformun iki sürümünde incelenmektedir. Üçüncüsü, sandık sonucunun kesinleşmesi birden çok kurul üyesinin aynı girişine bağlanmakta ve bu kuralın sınırları denenmektedir.
 
-Bu noktaların önceki çalışmalarda hiç ele alınmadığı ileri sürülmemektedir. Tarama sistematik değildir. Sandık tutanağı yöntemine yakın olan Rodríguez-Pérez vd. (2019) çalışmasının tam metnine de erişilememiştir. Bu nedenle sonucun birden çok üye tarafından onaylanmasının daha önce uygulanıp uygulanmadığı konusunda bir sonuca varılmamıştır. Literatürde açık kalan kimlik doğrulama, baskıya dayanıklılık ve kullanılabilirlik sorunları bu çalışmada da çözülmemiştir.
+Tablo 2.2: Kâğıt oyu blokzincirle ilişkilendiren çalışmaların karşılaştırılması
+
+<!-- genislik: 2.7 3.4 3.1 2.9 3.4 -->
+| Özellik | Hanifatunnisa ve Ismail (2020) | Lie vd. (2024) | Birol vd. (2024) | Bu çalışma |
+|---|---|---|---|---|
+| Zincire yazılan bilgi | Sandık toplamı ve imza | Sandık toplamı ve form görüntüsünün adresi | Kâğıt oylar tek tek | Sandık toplamı |
+| Girişi yapan | Sandığın düğümü | Sandığın yetkili cüzdanı | Yetkili görevliler | Sandık kurulunun üyeleri |
+| Birden çok kişinin onayı | Tanık imzası anılıyor, işleyişi açıklanmıyor | Yok | Açıklanmıyor | Onay eşiği kadar üyenin aynı girişi |
+| Girişin düzeltilmesi | Açıklanmıyor | Yok | Açıklanmıyor | Kesinleşene kadar var |
+| Tutanak görüntüsü | Açıklanmıyor | Var | Açıklanmıyor | Yok |
+| Deneme ortamı | Aynı ağdaki bilgisayarlar | Ethereum test ağı | Özel ağ | Yerel ağ |
+
+Bu noktaların önceki çalışmalarda hiç ele alınmadığı ileri sürülmemektedir. Tarama sistematik değildir ve sandık sonuçlarının blokzincirle aktarımı konusundaki bazı çalışmaların tam metnine erişilememiştir. Bu nedenle sonucun birden çok üyenin aynı girişiyle kesinleştirilmesinin daha önce uygulanıp uygulanmadığı konusunda bir sonuca varılmamıştır. Literatürde açık kalan kimlik doğrulama, baskıya dayanıklılık ve kullanılabilirlik sorunları bu çalışmada da çözülmemiştir.

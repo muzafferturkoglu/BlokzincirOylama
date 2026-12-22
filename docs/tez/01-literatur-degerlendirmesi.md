@@ -8,6 +8,8 @@
 >
 > **Ek (Bölüm 3, 22.12.2026):** K65 ve K66 (Solidity 0.8.28 belgeleri: olay kayıtları; gas) havuza eklendi; toplam 66 kaynak, 11 resmî belge.
 
+> **Ek (Bölüm 2 düzeltmesi, 22.12.2026):** K67 (Hanifatunnisa ve Ismail, 2020) ve K68 (Bulut vd., 2019) eklendi; toplam 68 kaynak. Tam metnine erişilemeyen K17, K25, K27, K31 ve K39 tezde kullanılmıyor. K67, sandık sonucunda tanık imzalarını anıyor; §3.5 ve §4.1'deki "çoklu onay" değerlendirmesi bununla birlikte okunmalı. Ayrıntı: [61-bolum2-dayanaklar.md](61-bolum2-dayanaklar.md) §3 ve §4.
+
 ## 0. Öne çıkan sonuçlar
 
 1. **Projenin bileşenleri tek tek yeni değil.** Blokzincirle oylama, taahhüt-açıklama (kapalı zarf) ve sandık tutanağını zincire yazma fikirlerinin üçünün de önceki örnekleri var.
