@@ -48,9 +48,11 @@ Sözleşmedeki bütün veriler, *private* olarak işaretlenen değişkenler dahi
 
 Taahhüt yönteminde taraflardan biri bir değeri, karşı tarafın öğrenemeyeceği biçimde taahhüt eder ve daha sonra açar. Karşı taraf, açılan değerin baştan taahhüt edilen değer olduğunu doğrulayabilir. Naor (1991, s. 151) bunu, kilitli bir kutuya konan ve anahtarı kutuyu verende kalan bir nota benzetmektedir.
 
-Fujioka vd. (1993, s. 245), oylama bitene kadar ara sonucun hiç kimse tarafından bilinmemesini sağlayan bir oylama yöntemi önermiştir. Bu yöntem taahhüdün yanında kör imza ve anonim iletişim kanalı da kullanır (Fujioka vd., 1993, s. 245–246). Platformdaki kapalı zarf yalnızca taahhüt ve açma adımlarını içerir.
+Fujioka vd. (1993, s. 245–246), oylama bitene kadar ara sonucun bilinmemesini sağlayan, taahhüdün yanında kör imza ve anonim iletişim kanalı da kullanan bir yöntem önermiştir. Platformdaki kapalı zarf yalnızca taahhüt ve açma adımlarını içerir.
 
 ## 3.3 Kullanılan Yazılımlar ve Veriler
+
+Bu başlıkta kullanılan yazılımlar ve deneme verileri verilmiştir.
 
 ### 3.3.1 Yazılımlar
 
@@ -58,18 +60,18 @@ Kullanılan başlıca yazılımlar, sürümleri ve görevleri Tablo 3.1’de ver
 
 Tablo 3.1: Kullanılan başlıca yazılımlar ve projedeki görevleri
 
-<!-- genislik: 3.7 3.4 8.4 -->
+<!-- genislik: 4.2 3.4 7.9 -->
 | Yazılım | Sürüm | Görev |
 |---|---|---|
-| Solidity | 0.8.28 | Sözleşme dili (iyileştirme açık, 200 çalıştırma) |
+| Solidity | 0.8.28 | Sözleşme dili (iyileştirme: 200 çalıştırma) |
 | Hardhat | 3.22.0 | Derleme, yerel ağ, test ve kapsama ölçümü |
 | ethers | 6.17.0 | Zincirle iletişim, özet hesabı, rastgele şifre |
 | Mocha, Chai | 12.0.3, 6.3.0 | Sözleşme testleri |
 | React, React Router | 19.3.1, 8.5.2 | Web arayüzü ve sayfa yönlendirme |
-| Vite | 8.3.8 | Arayüzün geliştirme sunucusu ve derlenmesi |
+| Vite | 8.3.8 | Arayüzün sunulması ve derlenmesi |
 | Vitest, ESLint | 5.1.0, 10.15.0 | Arayüz testleri ve kod denetimi |
-| Chart.js, PapaParse, qrcode | 4.6.1, 5.7.1, 1.5.4 | Grafikler, seçmen listesinin CSV’den okunması, karekod |
-| MetaMask | – | İşlemlerin tarayıcıda onaylanması ve imzalanması |
+| Chart.js, PapaParse, qrcode | 4.6.1, 5.7.1, 1.5.4 | Grafik, CSV okuma, karekod |
+| MetaMask | – | İşlemlerin onaylanması ve imzalanması |
 | Node.js, npm | 24.19.0, 11.17.0 | Çalıştırma ortamı ve paket yönetimi |
 
 Sözleşmelerde dış kitaplık kullanılmamıştır. Solidity’nin 0.8 ve sonraki sürümlerinde aritmetik taşma, aksi belirtilmedikçe işlemin geri çevrilmesine yol açar (Solidity Authors, 2024c). Platformun sözleşmelerinde bu denetim kapatılmamıştır.
@@ -83,6 +85,8 @@ Birincisi, Hardhat’in ürettiği 20 test hesabıdır. Bu hesaplar yönetici, b
 Platform, zincire seçmen adı ya da kimlik numarası yazmaz. Seçmen yalnızca cüzdan adresiyle temsil edilir.
 
 ## 3.4 Roller ve Kurallar
+
+Platformu kullananların yetkileri roller ile, bu yetkilerin sınırları ise sözleşmelerdeki kurallar ile belirlenir.
 
 ### 3.4.1 Roller
 
@@ -115,6 +119,8 @@ Sözleşmelerin uyguladığı temel kurallar şunlardır:
 Bu kuralların tamamı sözleşmede denetlenir. Arayüz kullanılmadan gönderilen bir işlem de aynı denetimlerden geçer. Arayüzdeki form denetimleri, kullanıcıyı işlem göndermeden uyarmak içindir. SandikPlatformu’nda yalnızca arayüzde bulunan seçenek tekrarı denetimi 3.9 başlığında ele alınmıştır.
 
 ## 3.5 Sistem Mimarisi
+
+Mimari; bileşenler, veri akışı ve veri modeli bakımından açıklanmaktadır.
 
 ### 3.5.1 Bileşenler
 
@@ -218,6 +224,8 @@ Bu değerlendirmenin iki sınırı vardır. SandikPlatformu için ayrı bir tehd
 
 ## 3.8 Test ve Ölçüm Yöntemi
 
+Platform sözleşme testleri, arayüz testleri ve gas ölçümleriyle değerlendirilmiştir.
+
 ### 3.8.1 Sözleşme Testleri ve Kapsama
 
 Sözleşme testleri Mocha ve Chai ile yazılmış, Hardhat’in yerel ağında çalıştırılmıştır. Testler, sözleşmeyi yeni bir örnek olarak yükleyen hazırlık işlevleriyle başlar. Böylece bir testin kaydı diğerini etkilemez. Blok zamanı ileri alınarak aynı işlemler oylama öncesinde, sırasında ve sonrasında denenmiştir.
@@ -238,6 +246,8 @@ Maliyet ölçüsü olarak ücret değil gas kullanılmıştır. Ücret, gas fiya
 
 Ölçüm betiği iki bölgeli ve dört pusulalı bir seçim kurar. Pusulalar 2, 5, 5 ve 50 seçeneklidir. Bölgelerden birine 10 test hesabı ile 990 türetilmiş adresten oluşan 1.000 adreslik bir liste yüklenir. Liste 1, 10, 100, 389 ve 500 adreslik beş parçada kaydedilir. Böylece parça büyüklüğünün etkisi de görülür. Ardından bir pusuladaki ilk oy, aynı seçeneğe verilen sonraki oy ve daha önce oy almamış bir seçeneğe verilen oy ayrı ayrı ölçülür. İlk kez yazılan depolama alanları daha çok gas harcadığından bu durumlar ayrılmıştır. Son olarak aynı büyüklükte bir listeyle kapalı zarflı bir seçim kurulur, üç zarf atılır ve açılır.
 
+SandikPlatformu için ayrı bir betik kullanılmıştır. Betik üç üyeli ve onay eşiği iki olan kurullarda 2, 5 ve 50 seçenekli pusulaların tutanaklarını, beş üyeli ve eşiği üç olan bir kurulun tutanağını ve bir uyuşmazlığın çözülmesini ölçer. Sıfır yazmak daha az gas harcadığından oy sayıları sıfırdan farklı seçilmiştir. OylamaPlatformu’nun Merkle kökü kullanan 0.2.0 sürümü de aynı araçlarla yeniden ölçülmüştür.
+
 ### 3.8.4 Ölçeklenebilirliğin Ölçülmesi
 
 Ölçeklenebilirlik ölçümünde seçmen listesinin büyüklüğü değiştirilmiştir. 10, 100, 500 ve 1.000 adreslik listelerin önce tek işlemle, sonra listeden küçük olduğu durumlarda 500 ve 250 adreslik parçalarla yüklenmesi denenmiştir. Her liste büyüklüğü için bir pusuladaki ilk ve ikinci oyun harcadığı gas da ölçülmüştür. Amaç, oy verme maliyetinin liste büyüklüğüne bağlı olup olmadığını görmektir.
@@ -250,11 +260,11 @@ Eşitlikte *m* adres başına ek gas miktarını, *G*₅₀₀ ve *G*₂₅₀ s
 
 $$N = \left\lfloor \frac{L - c}{m} \right\rfloor \tag{4}$$
 
-Eşitlikte *N* adres sayısını, *L* işlem başına gas sınırı olan 16.777.216’yı gösterir. Hesap, maliyetin adres sayısıyla doğrusal arttığı varsayımına dayanır. Sonuç iki denemeyle sınanmıştır: *N* − 5 adreslik bir parça ve *N* + 100 adreslik bir işlem gönderilmiştir. Bu denemeler sınırın hangi aralıkta olduğunu gösterir, *N* değerinin tam doğruluğunu göstermez.
+Eşitlikte *N* adres sayısını, *L* işlem başına gas sınırı olan 16.777.216’yı gösterir. Hesap, maliyetin adres sayısıyla doğrusal arttığı varsayımına dayanır. Sonuç iki denemeyle sınanmıştır: *N* − 5 adreslik bir parça ve *N* + 100 adreslik bir işlem gönderilmiştir. Bu denemeler yalnızca sınırın hangi aralıkta olduğunu gösterir.
 
 ### 3.8.5 Tekrarlanabilirlik ve Yapılmayan Ölçümler
 
-Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 7f96374 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) kullanılmıştır. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Yapılan ve yapılmayan değerlendirmeler Tablo 3.4’te verilmiştir.
+Testler ve ölçümler, 22.12.2026 tarihinde kaynak kodun 7f96374 kimlikli sürümünün temiz bir kopyasında çalıştırılmıştır. SandikPlatformu ölçümünde aynı sözleşme kodu, 0.2.0 ölçümünde 370ea37 kimlikli sürüm kullanılmıştır. Ölçümlerde Hardhat 3.22.0’ın varsayılan ağ kuralları (Osaka) geçerlidir. Komutlar, ham çıktılar ve yazılım sürümleri kaynak kodla birlikte saklanmıştır. Bunların kapsamı Tablo 3.4’te verilmiştir.
 
 Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 
@@ -263,9 +273,10 @@ Tablo 3.4: Değerlendirme çalışmalarının kapsamı
 |---|---|---|
 | Sözleşme testleri | Hardhat, Mocha, Chai | İki sözleşme için yapıldı |
 | Satır ve ifade kapsaması | Hardhat | İki sözleşme için ölçüldü |
-| Arayüz testleri | Vitest | Yardımcı işlevler için yapıldı |
+| Arayüz testleri | Vitest | Yardımcı işlevler sınandı |
 | Kod denetimi | ESLint | Arayüz için yapıldı |
-| İşlem maliyeti ve ölçeklenebilirlik | Ölçüm betikleri | Yalnızca OylamaPlatformu için ölçüldü |
+| İşlem maliyeti | Ölçüm betikleri | İki sözleşme için ölçüldü |
+| Ölçeklenebilirlik | Ölçüm betiği | Yalnızca OylamaPlatformu için ölçüldü |
 | Tehdit modeli | Rol temelli inceleme | Yalnızca OylamaPlatformu için hazırlandı |
 | Statik çözümleme, mutasyon testi, bulanık test ve biçimsel doğrulama | – | Yapılmadı |
 | Gerçek ağ, gecikme ve eşzamanlı kullanıcı yükü | – | Ölçülmedi |
@@ -296,7 +307,7 @@ Onay eşiğinin kurulun yarısından fazla olması sözleşmede ve arayüzde zor
 
 SandikPlatformu, bir pusulada aynı seçeneğin iki kez yazılmasını denetlemez. OylamaPlatformu bu durumu sözleşmede reddeder. Sandıklı seçimlerde ise denetim yalnızca arayüzdeki formdadır ve arayüz dışından gönderilen bir işlemi kapsamaz. Böyle bir işlemin kabul edildiği testle doğrulanmıştır. Aynı adlı iki seçeneğin oyları ayrı ayrı toplandığından, sonuç yanlış yorumlanabilir ya da kurul üyeleri aynı sayımı farklı satırlara yazabilir.
 
-Yöneticinin seçmen listesini ya da kurulu belirlemesi, sistemde merkezî bir güven noktası bırakır. Benabdallah vd. (2022, s. 70756) de blokzincirin, özellikle seçmen listesinin hazırlanması bakımından merkezî bir otoriteye duyulan gereksinimi ortadan kaldırmadığını belirtmektedir. Platform, kaydedilen adreslerin gerçek kişilere ait olup olmadığını denetleyemez.
+Yöneticinin seçmen listesini ya da kurulu belirlemesi, sistemde merkezî bir güven noktası bırakır. Benabdallah vd. (2022, s. 70756) de blokzincirin, özellikle seçmen listesinin hazırlanması bakımından merkezî bir otoriteye duyulan gereksinimi ortadan kaldırmadığını belirtmektedir. Platform, adreslerin gerçek kişilere ait olup olmadığını denetleyemez.
 
 Zincirdeki kayıtların herkese açık ve kalıcı olması denetimi kolaylaştırır, ancak iki sakınca doğurur. Birincisi, seçmen oyunu makbuzuyla ya da açma koduyla başkasına kanıtlayabilir. Platform bu nedenle baskıya ve oy satın almaya karşı koruma sağlamaz. İkincisi, kişisel verilere ilişkin silme ve düzeltme istekleri zincirdeki kalıcı kayıtla çelişebilir (Diri ve Yalçınkaya, 2022, s. 49, 51).
 
@@ -304,6 +315,6 @@ Zincirdeki kayıtların herkese açık ve kalıcı olması denetimi kolaylaştı
 
 Seçmen adreslerinin sözleşmede saklanması, oy hakkını doğrulanabilir bir kayda bağlamış, ancak liste yükleme maliyetini artırmıştır. İşlem başına gas sınırı nedeniyle büyük bir liste tek işlemle yüklenemez, parçalara bölünür. Bütün listeler tamamlanmadan oy verilemediği için yarım kalan bir yükleme, eksik listeyle oylama yapılmasına yol açmaz.
 
-Cüzdanın yerel ağla kullanılması iki uyumsuzluk doğurmuştur. Birincisi, yerel ağ yeniden başlatıldığında hesapların işlem sayaçları sıfırlanır. MetaMask önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Kurulum sırasında çalışan bir betik, test hesaplarının sayaçlarını yükselterek bu uyumsuzluğu giderir. İkincisi, MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, demo ağı için izin verilmemişse işlemler reddedilebilmiştir. Arayüz bu durumda izni yeniden ister ve işlemi bir kez daha dener.
+Cüzdanın yerel ağla kullanılması iki uyumsuzluk doğurmuştur. Birincisi, yerel ağ yeniden başlatıldığında hesapların işlem sayaçları sıfırlanır. MetaMask önceki sayacı hatırladığı için yeni işlemler reddedilebilmiştir. Bu uyumsuzluk, test hesaplarının sayaçlarını yükselten bir betikle giderilmiştir. İkincisi, MetaMask’in siteye verdiği izin ağa göre değişebildiğinden, demo ağı için izin verilmemişse işlemler reddedilebilmiştir. Arayüz bu durumda izni yeniden ister ve işlemi bir kez daha dener.
 
-Geliştirme ve denemeler tek düğümlü yerel ağda yapılmıştır. Bu nedenle gerçek ağdaki gecikme, uzlaşma ve işlem ücreti koşulları incelenememiştir. Bu kısıtların sonuçlara etkisi beşinci bölümde tartışılmıştır.
+Geliştirme ve denemeler tek düğümlü yerel ağda yapılmıştır. Bu nedenle gerçek ağdaki gecikme, uzlaşma ve ücret koşulları incelenememiştir. Bunun sonuçlara etkisi beşinci bölümde tartışılmıştır.

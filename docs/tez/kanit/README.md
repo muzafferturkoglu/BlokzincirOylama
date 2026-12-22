@@ -38,11 +38,14 @@ Kendiniz denetlemek için: `git rev-parse 7f96374:blockchain/contracts/OylamaPla
 | `blockchain` | `npm run maliyet` | Gas ölçümü tamamlandı; çıkış kodu 0 | [04-maliyet-olcumu.txt](04-maliyet-olcumu.txt), [ürettiği rapor](04-rapor-02-islem-maliyetleri.md) |
 | `blockchain` | `npm run olcek` | Ölçek ölçümü tamamlandı; çıkış kodu 0 | [05-olceklenebilirlik.txt](05-olceklenebilirlik.txt), [ürettiği rapor](05-rapor-03-olceklenebilirlik.md) |
 | `blockchain` | `KANIT=1 npx hardhat test test/SandikSinirliliklari.test.js` | 12 test geçti; iki sınırlılığın ayrıntılı çıktısı; çıkış kodu 0 | [06-sandik-sinirliliklari.txt](06-sandik-sinirliliklari.txt) |
+| geçici kopya | `npx hardhat run scripts/sandik-maliyeti.js` ([betik](../araclar/sandik-maliyeti.js)) | SandikPlatformu gas ölçümü; iki ayrı kopyada aynı sonuç; çıkış kodu 0 | [08-sandik-maliyeti.txt](08-sandik-maliyeti.txt) |
+| geçici kopya (`370ea37`) | 0.2.0 sürümünün kendi `maliyet` ve `olcek` betikleri | Merkle kökü kullanan sürümün gas ölçümü; çıkış kodları 0 | [09-eski-surum-0.2.0-olcumu.txt](09-eski-surum-0.2.0-olcumu.txt) |
+| – | `python docs/tez/araclar/hesap5.py` | Bölüm 5'teki türetilmiş sayılar | [10-bolum5-hesaplari.txt](10-bolum5-hesaplari.txt) |
 | geçici kopya | Sözleşmenin kopyasına tek kural eklenip aynı 45 test çalıştırıldı | Mevcut testlerin eksik kuralları fark edip etmediği. **Asıl sözleşme değişmedi** | [07-deneme-kural-ekleme.txt](07-deneme-kural-ekleme.txt) |
 
 Ortam ve sürüm kaydı: [00-ortam-ve-surum.txt](00-ortam-ve-surum.txt).
 
-**Gas ölçümleri hakkında:** Yalnızca OylamaPlatformu ölçüldü. Ağ kuralları Hardhat 3.22.0'ın varsayılanıdır (Osaka; işlem başına 16.777.216 gas sınırı). Raporlardaki bazı karşılaştırma sayıları (eski Merkle sürümü, blok gas sınırı) betikte sabit yazılıdır, bu çalıştırmada ölçülmemiştir; tezde ölçüm sonucu olarak kullanılmaz.
+**Gas ölçümleri hakkında:** `npm run maliyet` ve `npm run olcek` yalnızca OylamaPlatformu'nu ölçer. SandikPlatformu ayrı bir tez betiğiyle ölçüldü (08). Ağ kuralları Hardhat 3.22.0'ın varsayılanıdır (Osaka; işlem başına 16.777.216 gas sınırı). Raporlardaki bazı karşılaştırma sayıları (eski Merkle sürümü, blok gas sınırı) betikte sabit yazılıdır, bu çalıştırmada ölçülmemiştir; tezde ölçüm sonucu olarak kullanılmaz. Eski sürümün değerleri 09'da yeniden ölçüldü ve tezde bu ölçüm kullanıldı.
 
 **Kapsam raporu:** [kapsama-raporu/html/index.html](kapsama-raporu/html/index.html) (tarayıcıda açılır; satır satır hangi kodun çalıştığını gösterir) ve [kapsama-raporu/lcov.info](kapsama-raporu/lcov.info) (makinenin okuyacağı biçim).
 

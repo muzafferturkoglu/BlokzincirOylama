@@ -2,6 +2,8 @@
 
 > 22.12.2026 · Denetlenen metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), sürüm 2 · Kod: `7f96374` · Satır satır dayanak: [31-bolum3-teknik-iddia-kod-kaydi.md](31-bolum3-teknik-iddia-kod-kaydi.md)
 
+> **Düzeltme (5. bölüm yazılırken):** Bu denetimde "gereksiz" sayılıp çıkarılan giriş cümlelerinden dördü (3.3, 3.4, 3.5, 3.8) geri kondu. Kılavuz (s. 22) her başlığın altında en az bir cümle istiyor.
+
 ## 1. Yedi sorunun yanıtı
 
 | Soru | Yanıt | Yapılan |

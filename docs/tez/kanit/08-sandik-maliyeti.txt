@@ -1,0 +1,42 @@
+# SandikPlatformu 0.1.0 işlem maliyeti (E-1). Betik: docs/tez/araclar/sandik-maliyeti.js (projenin parçası değildir)
+# 22.12.2026 · 337a2bf işlemesinin temiz kopyası (sözleşmeler 7f96374 ile aynı) · Hardhat 3.22.0, Solidity 0.8.28 (iyileştirme açık, 200)
+# İki ayrı kopyada çalıştırıldı; iki çıktı birebir aynıdır.
+$ npx hardhat run scripts/sandik-maliyeti.js
+SandikPlatformu 0.1.0 · Hardhat yerel ağı
+ 2.437.183  Sözleşmenin yüklenmesi
+   117.194  Seçim oluşturma
+   326.580  Sandık ekleme, seçimin ilk sandığı, 3 üye
+   246.028  Sandık ekleme, 2 üye
+   292.380  Sandık ekleme, 3 üye
+   385.084  Sandık ekleme, 5 üye
+   207.141  Pusula ekleme, 2 seçenek
+   263.223  Pusula ekleme, 5 seçenek
+ 1.401.308  Pusula ekleme, 50 seçenek
+   198.229  Tutanak, 2 seçenek, pusulanın ilk sandığı, 1. üye
+   283.116  Tutanak, 2 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)
+   198.229  Tutanak, 2 seçenek, sonraki sandık, 1. üye
+   197.616  Tutanak, 2 seçenek, sonraki sandık, 2. üye (kesinleştirir)
+   266.513  Tutanak, 5 seçenek, pusulanın ilk sandığı, 1. üye
+   361.645  Tutanak, 5 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)
+   266.513  Tutanak, 5 seçenek, sonraki sandık, 1. üye
+   224.845  Tutanak, 5 seçenek, sonraki sandık, 2. üye (kesinleştirir)
+ 1.290.782  Tutanak, 50 seçenek, pusulanın ilk sandığı, 1. üye
+ 1.539.589  Tutanak, 50 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)
+ 1.290.782  Tutanak, 50 seçenek, sonraki sandık, 1. üye
+   633.289  Tutanak, 50 seçenek, sonraki sandık, 2. üye (kesinleştirir)
+   266.513  Uyuşmazlık, 5 seçenek, 1. üye (A)
+   260.626  Uyuşmazlık, 5 seçenek, 2. üye (B, farklı)
+   224.136  Uyuşmazlık, 5 seçenek, 3. üye (A, kesinleştirir)
+   208.248  Düzeltme, 5 seçenek, eski girişi değiştirip kesinleştirme
+   276.869  Tutanak, 5 seçenek, kurul 5, eşik 3, 1. üye
+   104.261  Tutanak, 5 seçenek, kurul 5, eşik 3, 2. üye
+   235.215  Tutanak, 5 seçenek, kurul 5, eşik 3, 3. üye (kesinleştirir)
+
+Bir sandığın bir pusuladaki tutanağının toplamı (kurul 3, eşik 2, uyuşmazlık yok, sonraki sandık):
+   395.845  2 seçenek
+   491.358  5 seçenek
+ 1.924.071  50 seçenek
+   616.345  5 seçenek, kurul 5, eşik 3
+
+JSON {"Sözleşmenin yüklenmesi":2437183,"Seçim oluşturma":117194,"Sandık ekleme, seçimin ilk sandığı, 3 üye":326580,"Sandık ekleme, 2 üye":246028,"Sandık ekleme, 3 üye":292380,"Sandık ekleme, 5 üye":385084,"Pusula ekleme, 2 seçenek":207141,"Pusula ekleme, 5 seçenek":263223,"Pusula ekleme, 50 seçenek":1401308,"Tutanak, 2 seçenek, pusulanın ilk sandığı, 1. üye":198229,"Tutanak, 2 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)":283116,"Tutanak, 2 seçenek, sonraki sandık, 1. üye":198229,"Tutanak, 2 seçenek, sonraki sandık, 2. üye (kesinleştirir)":197616,"Tutanak, 5 seçenek, pusulanın ilk sandığı, 1. üye":266513,"Tutanak, 5 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)":361645,"Tutanak, 5 seçenek, sonraki sandık, 1. üye":266513,"Tutanak, 5 seçenek, sonraki sandık, 2. üye (kesinleştirir)":224845,"Tutanak, 50 seçenek, pusulanın ilk sandığı, 1. üye":1290782,"Tutanak, 50 seçenek, pusulanın ilk sandığı, 2. üye (kesinleştirir)":1539589,"Tutanak, 50 seçenek, sonraki sandık, 1. üye":1290782,"Tutanak, 50 seçenek, sonraki sandık, 2. üye (kesinleştirir)":633289,"Uyuşmazlık, 5 seçenek, 1. üye (A)":266513,"Uyuşmazlık, 5 seçenek, 2. üye (B, farklı)":260626,"Uyuşmazlık, 5 seçenek, 3. üye (A, kesinleştirir)":224136,"Düzeltme, 5 seçenek, eski girişi değiştirip kesinleştirme":208248,"Tutanak, 5 seçenek, kurul 5, eşik 3, 1. üye":276869,"Tutanak, 5 seçenek, kurul 5, eşik 3, 2. üye":104261,"Tutanak, 5 seçenek, kurul 5, eşik 3, 3. üye (kesinleştirir)":235215}
+ÇIKIŞ KODU: 0

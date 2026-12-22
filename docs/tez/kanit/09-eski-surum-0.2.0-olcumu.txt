@@ -1,0 +1,75 @@
+# OylamaPlatformu 0.2.0 (Merkle kanıtlı sürüm) işlem maliyeti. O sürümün kendi betikleri, bugünkü araçlarla yeniden çalıştırıldı.
+# 22.12.2026 · 370ea37 işlemesinin temiz kopyası (0.3.0'dan önceki son sürüm) · Hardhat 3.22.0, Solidity 0.8.28 (iyileştirme açık, 200)
+
+$ npx hardhat run scripts/maliyet-olcumu.js
+┌─────────┬──────────────────┬────────────────────────────────────────────────────────┬─────────────┬───────────────────────────────────────────────────────────────────────┐
+│ (index) │ grup             │ islem                                                  │ gas         │ not                                                                   │
+├─────────┼──────────────────┼────────────────────────────────────────────────────────┼─────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'Kurulum'        │ 'Sözleşmenin yüklenmesi (bir kez)'                     │ '2.592.226' │ 'Platform başına bir kez'                                             │
+│ 1       │ 'Seçim'          │ 'Seçim oluşturma'                                      │ '115.793'   │ ''                                                                    │
+│ 2       │ 'Seçim'          │ 'Seçim saatlerini güncelleme'                          │ '32.018'    │ ''                                                                    │
+│ 3       │ 'Seçim'          │ 'Seçimi iptal etme'                                    │ '30.443'    │ ''                                                                    │
+│ 4       │ 'Bölge'          │ 'Bölge ekleme'                                         │ '140.989'   │ ''                                                                    │
+│ 5       │ 'Bölge'          │ 'Bölge görevlisi atama'                                │ '53.042'    │ ''                                                                    │
+│ 6       │ 'Pusula'         │ 'Pusula ekleme – 2 seçenek (Evet/Hayır), tüm bölgeler' │ '242.575'   │ ''                                                                    │
+│ 7       │ 'Pusula'         │ 'Pusula ekleme – 5 seçenek, tüm bölgeler'              │ '269.101'   │ ''                                                                    │
+│ 8       │ 'Pusula'         │ 'Pusula ekleme – 5 seçenek, 1 bölge'                   │ '336.588'   │ ''                                                                    │
+│ 9       │ 'Pusula'         │ 'Pusula ekleme – 50 seçenek (üst sınır)'               │ '1.952.046' │ ''                                                                    │
+│ 10      │ 'Pusula'         │ 'Pusula güncelleme – 5 seçenek'                        │ '79.696'    │ ''                                                                    │
+│ 11      │ 'Seçmen listesi' │ 'Listeyi başlatma (parmak izi + sayı)'                 │ '103.119'   │ ''                                                                    │
+│ 12      │ 'Seçmen listesi' │ 'Adres yayınlama – 1 adres tek işlemde'                │ '61.410'    │ 'adres başına ≈ 61.410 (ilk parça: sayaç sıfırdan yazılır, bkz. not)' │
+│ 13      │ 'Seçmen listesi' │ 'Adres yayınlama – 10 adres tek işlemde'               │ '51.537'    │ 'adres başına ≈ 5.154'                                                │
+│ 14      │ 'Seçmen listesi' │ 'Adres yayınlama – 100 adres tek işlemde'              │ '123.720'   │ 'adres başına ≈ 1.237'                                                │
+│ 15      │ 'Seçmen listesi' │ 'Adres yayınlama – 389 adres tek işlemde'              │ '379.040'   │ 'adres başına ≈ 974'                                                  │
+│ 16      │ 'Seçmen listesi' │ 'Adres yayınlama – 500 adres tek işlemde'              │ '481.370'   │ 'adres başına ≈ 963'                                                  │
+│ 17      │ 'Oy verme'       │ 'Oy verme – pusuladaki İLK oy'                         │ '167.197'   │ '1000 kişilik liste, kanıt 10 adım'                                   │
+│ 18      │ 'Oy verme'       │ 'Oy verme – aynı adaya sonraki oy'                     │ '98.810'    │ 'tipik oy'                                                            │
+│ 19      │ 'Oy verme'       │ 'Oy verme – henüz oy almamış adaya ilk oy'             │ '133.018'   │ ''                                                                    │
+│ 20      │ 'Oy verme'       │ 'Oy verme – aynı seçmen ikinci pusulada'               │ '167.197'   │ 'o pusulanın da ilk oyu olduğu için ilk oy maliyetinde'               │
+│ 21      │ 'Gizli oy'       │ 'Gizli oylu seçim oluşturma'                           │ '144.841'   │ 'açık seçim oluşturmaya göre fark: zarf açma süresi kaydı'            │
+│ 22      │ 'Gizli oy'       │ 'Zarf atma – pusuladaki İLK zarf'                      │ '165.122'   │ '1000 kişilik liste, kanıt 10 adım'                                   │
+│ 23      │ 'Gizli oy'       │ 'Zarf atma – sonraki zarf'                             │ '130.947'   │ 'tipik zarf'                                                          │
+│ 24      │ 'Gizli oy'       │ 'Zarf atma – sonraki zarf'                             │ '130.943'   │ 'tipik zarf'                                                          │
+│ 25      │ 'Gizli oy'       │ 'Zarf açma – pusuladaki İLK açılış'                    │ '153.141'   │ ''                                                                    │
+│ 26      │ 'Gizli oy'       │ 'Zarf açma – aynı adaya sonraki'                       │ '84.765'    │ 'tipik açılış; kanıt gerekmez (zarf zaten listedeki seçmene ait)'     │
+│ 27      │ 'Gizli oy'       │ 'Zarf açma – henüz oy almamış adaya ilk'               │ '118.977'   │ ''                                                                    │
+└─────────┴──────────────────┴────────────────────────────────────────────────────────┴─────────────┴───────────────────────────────────────────────────────────────────────┘
+
+Rapor yazıldı: <calisma-kopyasi>\docs\rapor\02-islem-maliyetleri.md
+ÇIKIŞ KODU: 0
+
+$ npx hardhat run scripts/olceklenebilirlik.js
+Soru 1: liste kayıt maliyeti ölçülüyor...
+Soru 2: liste büyüklüğüne göre oy verme maliyeti ölçülüyor (biraz sürebilir)...
+  2 kişilik liste hazır
+  16 kişilik liste hazır
+  256 kişilik liste hazır
+  1.024 kişilik liste hazır
+  4.096 kişilik liste hazır
+  16.384 kişilik liste hazır
+  65.536 kişilik liste hazır
+
+Liste kaydı (gas):
+┌─────────┬─────────────────────┬──────────────────┬───────────────┬───────────┬──────────┐
+│ (index) │ secmen              │ A_klasik         │ B_bizim       │ C_kok     │ A_bolu_B │
+├─────────┼─────────────────────┼──────────────────┼───────────────┼───────────┼──────────┤
+│ 0       │ '10'                │ '251.253'        │ '167.164'     │ '100.823' │ '1,5'    │
+│ 1       │ '1.000'             │ '22.979.962'     │ '1.063.065'   │ '100.835' │ '21,6'   │
+│ 2       │ '1.000.000 (hesap)' │ '22.979.974.000' │ '961.640.835' │ '100.835' │ '23,9'   │
+└─────────┴─────────────────────┴──────────────────┴───────────────┴───────────┴──────────┘
+Oy verme (gas):
+┌─────────┬──────────┬──────┬───────────┐
+│ (index) │ secmen   │ adim │ gas       │
+├─────────┼──────────┼──────┼───────────┤
+│ 0       │ '2'      │ 1    │ '92.003'  │
+│ 1       │ '16'     │ 4    │ '94.264'  │
+│ 2       │ '256'    │ 8    │ '97.296'  │
+│ 3       │ '1.024'  │ 10   │ '98.798'  │
+│ 4       │ '4.096'  │ 12   │ '100.297' │
+│ 5       │ '16.384' │ 14   │ '101.824' │
+│ 6       │ '65.536' │ 16   │ '103.324' │
+└─────────┴──────────┴──────┴───────────┘
+Adım başına ≈ 755 gas · 1M seçmen ≈ 106.346 gas
+
+Rapor yazıldı: <calisma-kopyasi>\docs\rapor\03-olceklenebilirlik.md
+ÇIKIŞ KODU: 0

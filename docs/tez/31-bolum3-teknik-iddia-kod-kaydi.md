@@ -1,6 +1,6 @@
 # Bölüm 3 – Teknik İddia ve Kod Kaydı
 
-> 22.12.2026, sürüm 2 · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md) · Denetim: [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md)
+> 22.12.2026, sürüm 3 (5. bölüm yazılırken: SandikPlatformu ve 0.2.0 ölçümleri eklendi; kılavuz s. 22 gereği 3.3, 3.4, 3.5 ve 3.8 başlıklarına giriş cümlesi kondu) · Metin: [30-bolum3-yontem.docx](30-bolum3-yontem.docx), [30-bolum3-yontem.md](30-bolum3-yontem.md) · Denetim: [33-bolum3-denetim-raporu.md](33-bolum3-denetim-raporu.md)
 > Kod sürümü: `7f96374`. `55dae05` işlemesinden bu yana sözleşmelerde ve arayüzde değişiklik yoktur; yalnızca `SandikSinirliliklari.test.js` eklendi. Satır numaraları koddan aranarak yazıldı; README hiçbir satırda dayanak olarak kullanılmadı.
 
 ## 1. Mevcut uygulama: iddialar ve koddaki yerleri
@@ -101,6 +101,8 @@
 | Gas `gasUsed` değerinden okunur | [maliyet-olcumu.js:28](../../blockchain/scripts/maliyet-olcumu.js#L28) | `olc` |
 | Maliyet senaryosu: 2 bölge; 2, 5, 5 ve 50 seçenek; 1, 10, 100, 389, 500 adres; 3 zarf | [maliyet-olcumu.js:93](../../blockchain/scripts/maliyet-olcumu.js#L93)<br>[maliyet-olcumu.js:81](../../blockchain/scripts/maliyet-olcumu.js#L81)<br>[maliyet-olcumu.js:140](../../blockchain/scripts/maliyet-olcumu.js#L140) | `parcalar`<br>`pusulalar`<br>`zarflar` |
 | Ölçek senaryosu: 10, 100, 500, 1.000 adres; 500 ve 250’lik parçalar | [olceklenebilirlik.js:21](../../blockchain/scripts/olceklenebilirlik.js#L21)<br>[olceklenebilirlik.js:22](../../blockchain/scripts/olceklenebilirlik.js#L22) | `BOYUTLAR`<br>`PARCALAR` |
+| SandikPlatformu ölçüm senaryosu ve sıfırdan farklı oy sayıları | [sandik-maliyeti.js:18](../../docs/tez/araclar/sandik-maliyeti.js#L18) | sandik-maliyeti.js (tez betiği, projenin parçası değil)<br>çıktı: `kanit/08-sandik-maliyeti.txt` |
+| 0.2.0 sürümünün yeniden ölçülmesi | – | `370ea37` kopyasında o sürümün `maliyet-olcumu.js` ve `olceklenebilirlik.js` betikleri; çıktı: `kanit/09-eski-surum-0.2.0-olcumu.txt` |
 | Eşitlik 3 ve 4; N − 5 ve N + 100 denemeleri | [olceklenebilirlik.js:112](../../blockchain/scripts/olceklenebilirlik.js#L112)<br>[olceklenebilirlik.js:114](../../blockchain/scripts/olceklenebilirlik.js#L114)<br>[olceklenebilirlik.js:121](../../blockchain/scripts/olceklenebilirlik.js#L121)<br>[olceklenebilirlik.js:130](../../blockchain/scripts/olceklenebilirlik.js#L130) | `marjinal`<br>`azami`<br>kabul denemesi<br>ret denemesi |
 | Varsayılan ağ kuralları Osaka | – | Hardhat 3.22.0 paketi: `edr/types/hardfork.js`, `L1_LATEST_STABLE_HARDFORK`; `hardhat.config.js` içinde `hardfork` ayarı yok |
 
@@ -133,7 +135,7 @@ Bölüm 3'te öneri yoktur. Aşağıdakiler metinde "yok", "yapılmadı" ya da "
 | Konu | Metindeki yeri |
 |---|---|
 | Dal kapsaması, statik çözümleme, mutasyon testi, bulanık test, biçimsel doğrulama | 3.8.1, Tablo 3.4 |
-| SandikPlatformu için gas ölçümü (E-1) ve tehdit modeli (E-2) | 3.7, Tablo 3.4 |
+| SandikPlatformu için tehdit modeli (E-2) ve ölçeklenebilirlik ölçümü | 3.7, Tablo 3.4 |
 | Gerçek ağ, gecikme, eşzamanlı yük ve kullanılabilirlik ölçümü | 3.8.5, Tablo 3.4 |
 | İşlem sırasına bağımlılığın OylamaPlatformu tehdit listesinde ayrı başlık olarak incelenmesi (SandikPlatformu’nda kesinleşme sırası testle incelendi) | 3.7, 3.8.1 |
 | SandikPlatformu’nda aynı seçeneği reddeden kural ve çoğunluk eşiği kuralı | 3.9; öneriler yalnızca [32-sandik-sinirliliklari-degerlendirmesi.md](32-sandik-sinirliliklari-degerlendirmesi.md) dosyasında |

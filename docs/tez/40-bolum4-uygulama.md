@@ -35,6 +35,8 @@ Projede veri tabanı yoktur. Kalıcı veriler sözleşmelerin depolama alanında
 
 ## 4.3 OylamaPlatformu Sözleşmesi
 
+Bu sözleşme açık oy ve kapalı zarf yöntemlerini uygular. Aşağıda önce yapısı, ardından bir seçimin kurulmasından oyların sayılmasına kadar olan işlevleri açıklanmıştır.
+
 ### 4.3.1 İşlevler ve Veri Yapıları
 
 Sözleşmenin 13 yazma işlevi vardır. İşlevlerin görevleri, kimin çağırabildiği ve hangi aşamada çalıştığı Tablo 4.2’de verilmiştir. Bunların dışında kalan herkese açık işlevler yalnızca okuma ve hesaplama yapar.
@@ -90,6 +92,8 @@ Zarf açma süresi, seçimin bitiş zamanına eklenerek hesaplanır. Bitiş zama
 
 ## 4.4 SandikPlatformu Sözleşmesi
 
+Bu sözleşme sandık tutanağı yöntemini uygular ve OylamaPlatformu’ndan bağımsız çalışır.
+
 ### 4.4.1 İşlevler ve Veri Yapıları
 
 SandikPlatformu’nun beş yazma işlevi vardır. *sandikliSecimOlustur*, *sandikEkle* ve *pusulaEkle* seçimi kurar, *secimiIptalEt* oylama başlamadan seçimi iptal eder, *tutanakGir* sayım sonucunu kaydeder. Seçimi düzenleyen işlevler, OylamaPlatformu’ndaki gibi yönetici ve başlangıç zamanı denetiminden geçer. İki sözleşmenin seçim ve pusula yapıları benzer olsa da ortak kodları yoktur.
@@ -110,6 +114,8 @@ Sonuç yalnızca kesinleşen tutanaklardan oluştuğu için sayım sürerken oku
 Bu sözleşmenin seçenek tekrarı ve onay eşiğiyle ilgili iki sınırlılığı 3.9 başlığında açıklanmıştır.
 
 ## 4.5 Web Arayüzü
+
+Web arayüzü iki sözleşmeyi de kullanır. Bu başlıkta arayüzün yapısı, zincirle iletişimi ve sayfaları anlatılmaktadır.
 
 ### 4.5.1 Katmanlar
 

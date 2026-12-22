@@ -52,7 +52,7 @@ Metinde doğrudan alıntı yoktur; hepsi özetleyerek aktarmadır.
 | Tutanak ve onay eşiği | P10 | `tutanakGir`, `_kesinlestir` |
 | Uygulama sunucusu ve veri tabanı yok; ethers, MetaMask | P12 | `zincir.js`, `CuzdanBaglami.jsx` |
 | Merkle'den sözleşmede adrese geçiş | P02 | işleme `f34eda8` |
-| Sandık maliyeti ölçülmedi, tehdit modeli yok, statik çözümleme yok | E-1, E-2, E-5 | 03-proje-verileri.md |
+| İki sözleşmenin işlem maliyeti ölçüldü (P24, P28); ölçeklenebilirlik ölçümü ve tehdit modeli yalnızca OylamaPlatformu için; statik çözümleme yok | E-2, E-5 | 03-proje-verileri.md |
 
 ## 3. Açık kalan noktalar
 

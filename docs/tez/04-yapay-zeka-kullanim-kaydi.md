@@ -35,6 +35,7 @@
 | 22.12.2026 | Tez Aşama 3: Bölüm 3 MATERYAL VE YÖNTEM metni (Claude Opus 5.6) | **Bölümün tam metnini yazdı;** yedi şekli çizdi, dört eşitliği ve beş tabloyu hazırladı; kodu satır satır okuyup iddia–kod kaydını çıkardı; gas ölçümlerini yeniden çalıştırdı; kaynak yerlerini denetledi | Giriş'i onayladı; projeye sadakat kuralını koydu. İnceleme: *öğrenci dolduracak* |
 | 22.12.2026 | Bölüm 3, sürüm 2 (Claude Opus 5.6) | SandikPlatformu'ndaki iki sınırlılık için 12 test yazdı ve çalıştırdı; bütün testleri, kapsamayı ve ölçümleri yineledi; bölümü yedi soruyla denetledi, metni kısalttı ve düzeltti; değerlendirme ve denetim raporunu yazdı. Sözleşme kodunu değiştirmedi | İki sınırlılığın kanıtlanmasını ve yedi soruluk denetimi istedi; kod değişikliğini kendi kararına bıraktı. İnceleme: *öğrenci dolduracak* |
 | 22.12.2026 | Bölüm 4 UYGULAMA VE GERÇEKLEŞTİRİM metni (Claude Opus 5.6) | **Bölümün tam metnini yazdı;** kodu okuyup iddia–kod kaydını çıkardı; dört şekil ve dört tablo hazırladı; geçici kopyada demoyu çalıştırıp ekran görüntülerini aldı. Proje kodunu değiştirmedi | Bölüm 3'ü onayladı; proje kodunun değişmemesine karar verdi; demo için izin verdi. İnceleme: *öğrenci dolduracak* |
+| 22.12.2026 | Bölüm 5 BULGULAR VE TARTIŞMA metni (Claude Opus 5.6) | **Bölümün tam metnini yazdı.** Geçici kopyalarda SandikPlatformu'nun ve eski 0.2.0 sürümünün gas ölçümünü yaptı; hesapları ve iki grafiği üretti; kaynak yerlerini denetledi. **5.6 Tartışma'yı taslak olarak yazdı.** 1., 3. ve 4. bölümlerde küçük düzeltmeler yaptı | Bölüm 4'ü onayladı; sandık ölçümünü istedi; Tartışma'nın taslak olarak yazılmasını, yorumları kendisinin düzeltmesini seçti. İnceleme ve kendi yorumu: *öğrenci dolduracak* |
 
 **Tarih notu:** Git kaydındaki tarihler 19.12.2026 sonrasında bilgisayar saati nedeniyle sıralı değil ([03-proje-verileri.md](03-proje-verileri.md) tarih uyarısı). Yukarıdaki dönemler oturum kayıtlarının ilk ve son zaman damgalarından alınmıştır; kesin dönem için oturum kayıtları esas alınmalıdır.
 
@@ -54,7 +55,7 @@ Bu görüşme yapılmadan 3.10'un son metni yazılmamalı. Görüşmenin sonucu 
 Rehberin s. 1 hükmüne ve öğrencinin talimatına (22.12.2026) göre:
 
 - ~~Problem cümlesi, ana fikir ve amaçlar~~ 22.12.2026'da öğrencinin isteğiyle değişti: bu metinleri yapay zekâ yazdı, öğrenci inceleyecek. Beyan buna göre yazılmalı
-- 5.6 Tartışma: bulguların yorumu ve literatürle karşılaştırılmasının değerlendirmesi
+- 5.6 Tartışma: ~~yapay zekâ yazmayacak~~ 22.12.2026'da öğrencinin seçimiyle değişti: taslağı yapay zekâ yazdı, öğrenci okuyup kendi yorumuyla düzeltecek. Beyan buna göre yazılmalı
 - 6. Sonuç ve Öneriler: ulaşılan sonuçlar ve öneriler
 - Önsöz
 

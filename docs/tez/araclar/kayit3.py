@@ -76,6 +76,8 @@ R=[
 ("Gas `gasUsed` değerinden okunur",[(B+'maliyet-olcumu.js',r'makbuz\.gasUsed','olc')]),
 ("Maliyet senaryosu: 2 bölge; 2, 5, 5 ve 50 seçenek; 1, 10, 100, 389, 500 adres; 3 zarf",[(B+'maliyet-olcumu.js',r'const parcalar = \[1, 10, 100, 389, 500\]','parcalar'),(B+'maliyet-olcumu.js',r'50 seçenek \(üst sınır\)','pusulalar'),(B+'maliyet-olcumu.js',r'for \(let i = 0; i < 3; i\+\+\)','zarflar')]),
 ("Ölçek senaryosu: 10, 100, 500, 1.000 adres; 500 ve 250’lik parçalar",[(B+'olceklenebilirlik.js',r'const BOYUTLAR','BOYUTLAR'),(B+'olceklenebilirlik.js',r'const PARCALAR','PARCALAR')]),
+("SandikPlatformu ölçüm senaryosu ve sıfırdan farklı oy sayıları",[('docs/tez/araclar/sandik-maliyeti.js',r'const oylar = ','sandik-maliyeti.js (tez betiği, projenin parçası değil)'),git('çıktı: `kanit/08-sandik-maliyeti.txt`')]),
+("0.2.0 sürümünün yeniden ölçülmesi",[git('`370ea37` kopyasında o sürümün `maliyet-olcumu.js` ve `olceklenebilirlik.js` betikleri; çıktı: `kanit/09-eski-surum-0.2.0-olcumu.txt`')]),
 ("Eşitlik 3 ve 4; N − 5 ve N + 100 denemeleri",[(B+'olceklenebilirlik.js',r'const marjinal =','marjinal'),(B+'olceklenebilirlik.js',r'const azami =','azami'),(B+'olceklenebilirlik.js',r'azami - 5, ','kabul denemesi'),(B+'olceklenebilirlik.js',r'azami \+ 100, "asim"','ret denemesi')]),
 ("Varsayılan ağ kuralları Osaka",[git('Hardhat 3.22.0 paketi: `edr/types/hardfork.js`, `L1_LATEST_STABLE_HARDFORK`; `hardhat.config.js` içinde `hardfork` ayarı yok')]),
 ]),

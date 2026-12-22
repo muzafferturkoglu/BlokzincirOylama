@@ -3,7 +3,7 @@
 > Hazırlanma: 21.12.2026 · Dayanak: Bartın Üniversitesi Bilgisayar Mühendisliği Bitirme Projesi Yazım Kılavuzu (50 s.), BSM421 akış şeması ve projenin güncel kodu (`f35bd10`).
 > Bu dosya plandır; tez metni içermez.
 
-> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 sürüyor; bölümler tek tek ele alınıyor. **Bölüm 1 onaylandı** ([20-bolum1-giris.docx](20-bolum1-giris.docx)); **Bölüm 3 onaylandı** ([30-bolum3-yontem.docx](30-bolum3-yontem.docx), [kod kaydı](31-bolum3-teknik-iddia-kod-kaydi.md), [denetim raporu](33-bolum3-denetim-raporu.md), [sandık sınırlılıkları](32-sandik-sinirliliklari-degerlendirmesi.md)). Öğrencinin kararı: **proje kodu değişmeyecek**, iki sınırlılık tezde sınırlılık olarak kalacak. **Bölüm 4 yazıldı, inceleme bekliyor** ([40-bolum4-uygulama.docx](40-bolum4-uygulama.docx), [kod kaydı](41-bolum4-teknik-iddia-kod-kaydi.md)). İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
+> **Aşama durumu (22.12.2026):** Aşama 2 koşullu onaylandı (K25 tam metni okunana kadar özgün katkı iddiası yok). Aşama 3 sürüyor; bölümler tek tek ele alınıyor. **Bölüm 1 onaylandı** ([20-bolum1-giris.docx](20-bolum1-giris.docx)); **Bölüm 3 onaylandı** ([30-bolum3-yontem.docx](30-bolum3-yontem.docx), [kod kaydı](31-bolum3-teknik-iddia-kod-kaydi.md), [denetim raporu](33-bolum3-denetim-raporu.md), [sandık sınırlılıkları](32-sandik-sinirliliklari-degerlendirmesi.md)). Öğrencinin kararı: **proje kodu değişmeyecek**, iki sınırlılık tezde sınırlılık olarak kalacak. **Bölüm 4 onaylandı** ([40-bolum4-uygulama.docx](40-bolum4-uygulama.docx), [kod kaydı](41-bolum4-teknik-iddia-kod-kaydi.md)). **Bölüm 5 yazıldı, inceleme bekliyor**; 5.6 Tartışma öğrencinin düzelteceği bir taslak ([50-bolum5-bulgular.docx](50-bolum5-bulgular.docx), [dayanaklar](51-bolum5-dayanaklar.md)). İlk taslaklar: [10-bolum1-giris-taslagi.md](10-bolum1-giris-taslagi.md), [11-bolum3-yontem-taslagi.md](11-bolum3-yontem-taslagi.md). Proje verileri: [03-proje-verileri.md](03-proje-verileri.md). Yapay zekâ kaydı: [04-yapay-zeka-kullanim-kaydi.md](04-yapay-zeka-kullanim-kaydi.md).
 
 ## 1. Kılavuzdan çıkan bağlayıcı kurallar
 
@@ -80,7 +80,7 @@ Depodaki bazı belgeler güncel kodla uyuşmuyor. Tez, belgelere değil koda day
 
 | # | Eksik | Neden gerekli | Nasıl tamamlanacak |
 |---|---|---|---|
-| E-1 | SandikPlatformu işlem maliyetleri hiç ölçülmemiş | 5. bölümde iki yöntemin karşılaştırılması | Yerel ağda ölçüm betiği (mevcut betiğin eşi) |
+| ~~E-1~~ | SandikPlatformu işlem maliyetleri | 5. bölümde iki yöntemin karşılaştırılması | **Yapıldı** (22.12.2026): [kanit/08](kanit/08-sandik-maliyeti.txt) |
 | E-2 | SandikPlatformu için tehdit modeli yok | Rapor/04 yalnızca ana sözleşmeyi kapsıyor (kurulun anlaşması, eşiğin 1 seçilmesi, tutanak girilmemesi…) | Kod ve testlere dayanarak çıkarılacak |
 | ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | 22.12.2026'da `55dae05` ve `7f96374` üzerinde yinelendi | **Yapıldı**; kanıt: [kanit/](kanit/README.md) 04 ve 05 |
 | ~~E-4~~ | Ekran görüntüleri | 4. bölüm ve ekler | **Alındı** (22.12.2026): [sekiller/ekran/](sekiller/ekran/) |

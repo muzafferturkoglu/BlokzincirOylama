@@ -48,12 +48,14 @@
 | P25 | Ölçeklenebilirlik | 10/100/500/1.000 seçmen; tek işlem, 250'lik ve 500'lük parçalar; 700 adreslik parçanın sığdığı, 805 adreslik işlemin reddedildiği deneme | [kanit/05-olceklenebilirlik.txt](kanit/05-olceklenebilirlik.txt), [rapor](kanit/05-rapor-03-olceklenebilirlik.md); `7f96374`, 22.12.2026 | Gerçek çalıştırma. 28.11.2026 ölçümüyle aynı |
 | P26 | Tehdit modeli (OylamaPlatformu) | Roller × tehditler; sonuç sınıfları: engellenir 34 (30'u testle, 4'ü tasarım gereği), tespit edilir 6, kapsam dışı 8 | `docs/rapor/04-tehdit-modeli.md` (0.3.1) | Var; T-29 ifadesi güncellenecek (B-4). SandikPlatformu için yok (E-2) |
 | P27 | SandikPlatformu'nda iki sınırlılık | **Aynı seçenek:** `["Ayşe","Mehmet","Ayşe"]` doğrudan gönderilen işlemde kabul ediliyor; OylamaPlatformu aynı listeyi `AyniSecenekIkiKez` ile reddediyor. **Eşik:** 4 üye, eşik 2, 2–2 bölünmede 24 sıranın 12'sinde A, 12'sinde B kesinleşiyor; eşik 3 olunca hiçbiri kesinleşmiyor. İzin verilen 15 üye/eşik ikilisinden yalnızca 2 × eşik ≤ üye olan 6'sında sonuç sıraya bağlı | [kanit/06-sandik-sinirliliklari.txt](kanit/06-sandik-sinirliliklari.txt), [kanit/07-deneme-kural-ekleme.txt](kanit/07-deneme-kural-ekleme.txt), `7f96374`; değerlendirme: [32](32-sandik-sinirliliklari-degerlendirmesi.md) | Gerçek çalıştırma (yerel ağ) |
+| P28 | İşlem maliyetleri (SandikPlatformu) | Tutanağın toplamı (kurul 3, eşik 2): 2 seçenek 395.845, 5 seçenek 491.358, 50 seçenek 1.924.071 gas; kurul 5, eşik 3, 5 seçenek 616.345 gas. İki ayrı kopyada birebir aynı | [kanit/08-sandik-maliyeti.txt](kanit/08-sandik-maliyeti.txt); betik [araclar/sandik-maliyeti.js](araclar/sandik-maliyeti.js) (projenin parçası değil) | Gerçek çalıştırma |
+| P29 | Merkle kökü kullanan 0.2.0 sürümünün maliyeti | 1.000 adreslik liste 1.063.065, tipik oy 98.810 gas. 0.3.1: 23.906.116 ve 90.332 | [kanit/09-eski-surum-0.2.0-olcumu.txt](kanit/09-eski-surum-0.2.0-olcumu.txt), `370ea37` | Gerçek çalıştırma. Betikte sabit yazılı eski değerler artık dayanak değil |
 
 ## Yapılmamış ya da bekleyen işler
 
 | No | Konu | Tezde nasıl yazılır |
 |---|---|---|
-| E-1 | SandikPlatformu işlem maliyeti hiç ölçülmedi | Ölçülene kadar "ölçülmedi" |
+| ~~E-1~~ | SandikPlatformu işlem maliyeti | **Yapıldı (22.12.2026):** P28 |
 | E-2 | SandikPlatformu için tehdit modeli yok | Çıkarılana kadar genel güvenlik iddiası yok |
 | ~~E-3~~ | Gas ölçümlerinin yeniden çalıştırılması | **Yapıldı (22.12.2026):** P24, P25 |
 | ~~E-4~~ | Ekran görüntüleri | **Tamamlandı (22.12.2026):** [sekiller/ekran/](sekiller/ekran/); yöntem: [41](41-bolum4-teknik-iddia-kod-kaydi.md) §2 |
