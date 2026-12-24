@@ -11,6 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { cuzdanKurulu, demoAginaGec } from "./cuzdan.js";
 import { baglan } from "./zincir.js";
 import { hataMesaji } from "../yardimcilar/hataMesajlari.js";
+import { standartAdres } from "../yardimcilar/bicim.js";
 
 const Baglam = createContext(null);
 
@@ -55,7 +56,7 @@ export function CuzdanSaglayici({ children }) {
   useEffect(() => {
     if (!cuzdanVar) return;
     const eth = window.ethereum;
-    const hesapDegisti = (hesaplar) => setAdres(kesikMi() ? null : (hesaplar[0] ?? null));
+    const hesapDegisti = (hesaplar) => setAdres(kesikMi() ? null : standartAdres(hesaplar[0]));
     const agDegisti = (id) => setChainId(Number(id));
 
     eth.request({ method: "eth_accounts" }).then(hesapDegisti).catch(() => {});
@@ -90,7 +91,7 @@ export function CuzdanSaglayici({ children }) {
       await demoAginaGec();
       const hesaplar = await window.ethereum.request({ method: "eth_requestAccounts" });
       kesikYaz(false);
-      setAdres(hesaplar[0] ?? null);
+      setAdres(standartAdres(hesaplar[0]));
     } catch (e) {
       setHata(
         reddettiMi(e)

@@ -1,9 +1,26 @@
 // Ekranda gösterim için biçimlendirme yardımcıları.
 
-/** 0x1234…abcd biçiminde kısa adres */
+import { getAddress } from "ethers";
+
+/**
+ * Adresi cüzdanların kullandığı standart (büyük-küçük harfli, EIP-55) yazıma çevirir.
+ * Büyük-küçük harf adresin anlamını değiştirmez; yalnızca yazım hatasını yakalamaya yarar.
+ * Geçersiz değeri olduğu gibi, boş değeri null olarak döndürür.
+ */
+export function standartAdres(adres) {
+  if (!adres) return null;
+  try {
+    return getAddress(String(adres).toLowerCase());
+  } catch {
+    return adres;
+  }
+}
+
+/** 0x1234…abcd biçiminde kısa adres (standart yazımla) */
 export function kisaAdres(adres) {
   if (!adres) return "—";
-  return `${adres.slice(0, 6)}…${adres.slice(-4)}`;
+  const a = standartAdres(adres);
+  return `${a.slice(0, 6)}…${a.slice(-4)}`;
 }
 
 /**

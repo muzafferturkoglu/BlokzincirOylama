@@ -2,7 +2,7 @@
 
 import { Check, Copy, Info, Lock, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
-import { ASAMA_ADLARI, kisaAdres, sayi, yuzde } from "../yardimcilar/bicim.js";
+import { ASAMA_ADLARI, kisaAdres, sayi, standartAdres, yuzde } from "../yardimcilar/bicim.js";
 
 /** Metni panoya kopyalar; basınca simge ✓ olur ve "Kopyalandı" yazısı belirip kaybolur. */
 export function KopyalaDugmesi({ metin, etiket = "Kopyala" }) {
@@ -79,12 +79,13 @@ export function GizliRozet() {
 /** Kısaltılmış cüzdan adresi; üzerine gelince tamamı görünür. */
 export function Adres({ adres }) {
   if (!adres) return <span className="soluk">—</span>;
+  const tam = standartAdres(adres);
   return (
     <span className="adres-kabi">
-      <code className="adres" title={adres}>
+      <code className="adres" title={tam}>
         {kisaAdres(adres)}
       </code>
-      <KopyalaDugmesi metin={adres} etiket="Adresi kopyala" />
+      <KopyalaDugmesi metin={tam} etiket="Adresi kopyala" />
     </span>
   );
 }
