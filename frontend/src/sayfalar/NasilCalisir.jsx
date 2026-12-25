@@ -188,7 +188,7 @@ const KARSILASTIRMA = [
   ["Zincirde ne var?", "Her oy tek tek", "Yalnızca sandık toplamları (tutanak)"],
   ["Oy gizliliği", "Açık oy ya da kapalı zarf; oy bir cüzdanla eşleşir", "Kâğıt sandıktaki gibi; oy kimseyle eşleşmez"],
   ["Seçmen kendi oyunu doğrulayabilir mi?", "Evet, oy makbuzuyla", "Hayır; güvence, kurulun birebir aynı tutanağıdır"],
-  ["Sonucu kim denetler?", "Herkes: bütün oylar ve “Sayımı kendin yap”", "Herkes: bütün tutanak girişleri zincirde açık"],
+  ["Sonucu kim denetler?", "Herkes: bütün oylar zincirde açık", "Herkes: bütün tutanak girişleri zincirde açık"],
 ];
 
 /** Doğrudan oy ile sandık tutanağı yöntemini yan yana karşılaştırır (telefonda alt alta). */

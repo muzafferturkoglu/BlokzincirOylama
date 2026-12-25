@@ -10,7 +10,6 @@ import { sayi, yuzde, tarihSaat } from "../yardimcilar/bicim.js";
 import { SayanSayi, useSaniye } from "../bilesenler/Canli.jsx";
 import { bolgeKatilimi, katilimHesapla, oyZamanSerisi } from "../veri/kaynak.js";
 import { useVeri } from "../veri/useVeri.js";
-import SayimiKendinYap from "../bilesenler/SayimiKendinYap.jsx";
 import VeriIndir from "../bilesenler/VeriIndir.jsx";
 import KazananAnonsu, { useAnons } from "../bilesenler/KazananAnonsu.jsx";
 
@@ -323,7 +322,6 @@ function SonuclarIcerik({ secim }) {
 
       {bitti && <YenidenOynat secim={secim} />}
       {bitti && <SecimGeneliToplam secim={secim} />}
-      <SayimiKendinYap secim={secim} />
       <VeriIndir secim={secim} />
     </>
   );

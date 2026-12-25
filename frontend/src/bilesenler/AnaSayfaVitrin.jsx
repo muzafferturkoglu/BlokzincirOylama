@@ -198,7 +198,7 @@ const OZELLIKLER = [
     metin: "İstenirse oylama sürerken seçimler kapalı zarfta durur; yönetici dahil kimse ara sonucu göremez. Zarflar oylama bitince açılır ve oylar o zaman sayılır.",
   },
   { simge: <Lock className="ikon" />, baslik: "Değiştirilemez", metin: "Kurallar kilitlenir, oylar silinemez.", vurgu: true },
-  { simge: <Check className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuz ve bağımsız yeniden sayım.", vurgu: true },
+  { simge: <Check className="ikon" />, baslik: "Kendin doğrula", metin: "QR'lı makbuzla oyunu zincirde doğrula.", vurgu: true },
   { simge: <Map className="ikon" />, baslik: "Her ölçekte", metin: "Apartmandan ülke seçimine." },
   { simge: <Eye className="ikon" />, baslik: "Şeffaflık paneli", metin: "Liste doğrulama, çift kayıt taraması, kayıt notları." },
 ];

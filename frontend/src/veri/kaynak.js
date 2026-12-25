@@ -546,7 +546,7 @@ export function katilimHesapla(secim) {
 }
 
 // ---------------------------------------------------------------------------
-// HAM OY KAYITLARI ve BLOK AYRINTISI (bağımsız sayım, oy akışı, CSV, blok gezgini)
+// HAM OY KAYITLARI ve BLOK AYRINTISI (oy akışı, CSV, blok gezgini)
 // ---------------------------------------------------------------------------
 
 /**
