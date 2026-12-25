@@ -1,5 +1,5 @@
 // SANDIK · SEÇİM SAYFASI: aşama, temel sayılar, sandık sandık tutanaklar (kimin ne girdiği herkese
-// açık), sonuçlar, "Sayımı kendin yap", "Tutanak fotoğrafını doğrula" ve büyük ekran.
+// açık), sonuçlar, "Tutanak fotoğrafını doğrula" ve büyük ekran.
 
 import { ArrowRight, Check, ChevronDown, ImageUp, Maximize2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -18,7 +18,6 @@ import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { Adres, HataKutusu, Yukleniyor } from "../bilesenler/Ortak.jsx";
 import { DurumSatiri, KurulGirisleri, SandikAsamaSatiri, SandikSonucu, TutanakDurumu } from "../bilesenler/SandikOrtak.jsx";
-import SandikSayimi from "../bilesenler/SandikSayimi.jsx";
 import SandikBuyukEkran from "../bilesenler/SandikBuyukEkran.jsx";
 import { sayi, tarihSaat, zamanAraligi } from "../yardimcilar/bicim.js";
 
@@ -348,7 +347,6 @@ export default function SandikSecim() {
         );
       })}
 
-      {(sayimdaMi || bitti) && <SandikSayimi secim={secim} />}
 
       {(sayimdaMi || bitti) && (
         <section className="bolum">
