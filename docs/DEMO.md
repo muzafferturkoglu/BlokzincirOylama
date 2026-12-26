@@ -131,6 +131,10 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 | Sandıklı seçim kurma (sandıklar, kurul adresleri, onay eşiği, sayım süresi, "Örnekle doldur") | Sandık → Sandıklı seçim kur |
 | Kurul üyesine "Girmeniz gereken tutanak var" uyarısı ve görev listesi | Cüzdanım (#9 ile) |
 
+### "Zincirde ne yazıyor, göster" denirse
+
+Proje klasöründeki **`Zinciri-Goster.cmd`** dosyasına çift tıklayın (ya da `blockchain` klasöründe `npm run zincir`). Web sitesi kullanılmadan, doğrudan düğümden okur ve şunları yazar: son blok numarası, iki sözleşmenin adresi ve zincirdeki kodunun boyutu, seçimler, bölgeler, sandıklar, kurul üyeleri, pusulalar, oy sayıları, son oy kayıtları ve son tutanak girişleri (blok numarası ve işlem kimliğiyle). Sadece okur; işlem göndermez, cüzdan istemez.
+
 ### Baştan başlamak
 
 1. terminalde demo ağını kapatın (`Ctrl + C`) ve yeniden başlatın, ardından 2. terminalde `npm run demo:kur` çalıştırın.

@@ -10,6 +10,7 @@
     "kapsama": "hardhat test --coverage",
     "maliyet": "hardhat run scripts/maliyet-olcumu.js",
     "olcek": "hardhat run scripts/olceklenebilirlik.js",
+    "zincir": "node scripts/zinciri-goster.js",
     "demo:dugum": "hardhat node --network demo",
     "sandik:dugum": "hardhat node --network demo --port 8546",
     "sandik:kur": "hardhat run --network sandikDeneme scripts/sandik/kur.js",
