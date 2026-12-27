@@ -212,7 +212,7 @@ export default function SecimOlustur() {
       await zamaniKontrolEt();
       adim({ durum: "imza" });
       const sonuc = await islemGonder(cagri);
-      adim({ durum: "tamam" });
+      adim({ durum: "tamam", blok: sonuc.makbuz?.blockNumber });
       sira++;
       return sonuc;
     };
@@ -244,7 +244,7 @@ export default function SecimOlustur() {
           },
         );
         secimId = olaydanNumara(s.arayuz, s.makbuz, "SecimOlusturuldu");
-        adim({ durum: "tamam" });
+        adim({ durum: "tamam", blok: s.makbuz?.blockNumber });
         sira++;
       }
       await kurulumuKaydet(adres, { taslak: t, secimId, secimIslemKodu });
@@ -695,6 +695,7 @@ export default function SecimOlustur() {
                       {{ bekliyor: <Circle className="ikon" />, imza: <LoaderCircle className="ikon don" />, tamam: <Check className="ikon" strokeWidth={3} />, hata: <X className="ikon" strokeWidth={3} /> }[a.durum]}
                     </span>
                     {a.ad}
+                    {a.blok != null && <span className="soluk kucuk"> · Blok #{a.blok}</span>}
                     {a.durum === "imza" && <span className="soluk kucuk"> · cüzdanda onaylayın</span>}
                   </li>
                 ))}

@@ -145,8 +145,13 @@ export default function SandikOlustur() {
     let adim = onceki?.adim ?? 0;
     let secimId = onceki?.secimId ?? null;
     const sandikIdleri = [...(onceki?.sandikIdleri ?? [])];
-    const guncelle = (i, durum, ek = {}) =>
-      setKurulum((k) => ({ ...k, ...ek, adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, durum } : a)) }));
+    // blok: işlemin yazıldığı blok numarası (adımın yanında gösterilir)
+    const guncelle = (i, durum, ek = {}, blok) =>
+      setKurulum((k) => ({
+        ...k,
+        ...ek,
+        adimlar: k.adimlar.map((a, j) => (j === i ? { ...a, durum, ...(blok != null && { blok }) } : a)),
+      }));
     setKurulum({ adimlar, adim, hata: null, secimId, sandikIdleri, bitti: false });
 
     try {
@@ -168,20 +173,20 @@ export default function SandikOlustur() {
         if (adim === 0) {
           const r = await sandikIslemi((c) => c.sandikliSecimOlustur(ad.trim(), bas, bit, saat * 3600, esikSayi));
           secimId = olayNumarasi(r.sozlesme, r.makbuz, "SandikliSecimOlusturuldu");
-          guncelle(adim, "tamam", { secimId });
+          guncelle(adim, "tamam", { secimId }, r.makbuz?.blockNumber);
         } else if (adim <= sandiklar.length) {
           const s = sandiklar[adim - 1];
           const kurul = satirlar(s.kurulMetni).map((a) => getAddress(a));
           const r = await sandikIslemi((c) => c.sandikEkle(secimId, s.ad.trim(), Number(s.secmen), kurul));
           sandikIdleri.push(olayNumarasi(r.sozlesme, r.makbuz, "SandikEklendi"));
-          guncelle(adim, "tamam", { sandikIdleri: [...sandikIdleri] });
+          guncelle(adim, "tamam", { sandikIdleri: [...sandikIdleri] }, r.makbuz?.blockNumber);
         } else {
           const p = pusulalar[adim - 1 - sandiklar.length];
           const hangi = p.tumSandiklar ? [] : p.sandiklar.map((i) => sandikIdleri[i]);
-          await sandikIslemi((c) =>
+          const r = await sandikIslemi((c) =>
             c.pusulaEkle(secimId, p.baslik.trim(), p.tur === "referandum" ? REFERANDUM : ADAY, satirlar(p.seceneklerMetni), hangi),
           );
-          guncelle(adim, "tamam");
+          guncelle(adim, "tamam", {}, r.makbuz?.blockNumber);
         }
       }
       setKurulum((k) => ({ ...k, adim, bitti: true }));
@@ -423,6 +428,7 @@ export default function SandikOlustur() {
                       }
                     </span>
                     {a.ad}
+                    {a.blok != null && <span className="soluk kucuk"> · Blok #{a.blok}</span>}
                     {a.durum === "imza" && <span className="soluk kucuk"> · cüzdanda onaylayın</span>}
                   </li>
                 ))}
