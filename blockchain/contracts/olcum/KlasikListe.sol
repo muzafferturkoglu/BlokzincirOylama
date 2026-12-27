@@ -6,8 +6,9 @@ pragma solidity 0.8.28;
 ///         "klasik yöntem" ile karşılaştırma yapmak için yazılmıştır.
 /// @dev Klasik yöntem: Her seçmen adresi sözleşmenin kalıcı deposuna (kasaya) tek tek yazılır.
 ///      Benzer projelerin çoğu seçmen listesini bu şekilde tutar.
-///      Bizim yöntemimiz ise adresleri yalnızca not (event) olarak yayınlar ve
-///      depoya tek bir parmak izi (Merkle kökü) yazar.
+///      OylamaPlatformu da her adresi depoya yazar (bölge + liste sürümü, tek kayıtta), ayrıca
+///      adresleri herkese açık not (event) olarak yayınlar. Bu sözleşme, o maliyeti en basit
+///      listeyle karşılaştırmak için kullanılır.
 contract KlasikListe {
     /// Bölge → adres → listede mi?
     mapping(uint256 => mapping(address => bool)) public kayitli;
