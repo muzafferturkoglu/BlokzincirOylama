@@ -13,6 +13,25 @@ const pusula = (baslik, tur, secenekler, bolgeler = null) => ({
   bolgeler: bolgeler ?? [], // bölge sıra numaraları
 });
 
+// Demo seçmenleri: MetaMask'e içe aktarılmış demo hesapları (Imported Account 1 = Hardhat #13,
+// Imported Account 2 = #9) ve #12. Seçim kurulurken seçmen listesine kendiliğinden yazılır; böylece
+// kurulumdan sonra bu hesaplarla oy verilebilir. Gerçek bir seçimde yönetici kendi listesini yazar.
+export const DEMO_SECMENLER = [
+  "0x1CBd3b2770909D4e10f157cABC84C7264073C9Ec",
+  "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
+  "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a",
+];
+
+/**
+ * Bölgelerin seçmen listesi metinleri (her satıra bir adres).
+ * Bir adres aynı seçimde yalnızca BİR bölgede olabilir: tek bölgede iki MetaMask hesabı birden,
+ * çok bölgede her bölgeye bir adres yazılır (üçüncüden sonraki bölgeler boş kalır).
+ */
+export function demoSecmenMetinleri(bolgeSayisi) {
+  if (bolgeSayisi === 1) return [DEMO_SECMENLER.slice(0, 2).join("\n")];
+  return Array.from({ length: bolgeSayisi }, (_, i) => DEMO_SECMENLER[i] ?? "");
+}
+
 export const SABLONLAR = [
   {
     anahtar: "apartman",

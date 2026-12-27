@@ -5,7 +5,8 @@
 
 import { ArrowRight, Check, Circle, Eye, LoaderCircle, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { SABLONLAR } from "../yardimcilar/sablonlar.js";
+import { SABLONLAR, demoSecmenMetinleri } from "../yardimcilar/sablonlar.js";
+import { listeyiAyikla, PARCA } from "../yardimcilar/secmenListesi.js";
 import SablonSecici from "../bilesenler/SablonSecici.jsx";
 import { Link } from "react-router";
 import { HataKutusu, CamEtiket, MetaMaskKur } from "../bilesenler/Ortak.jsx";
@@ -71,7 +72,7 @@ export default function SecimOlustur() {
   const [ad, setAd] = useState("");
   const [baslangic, setBaslangic] = useState(kutuBicimi(yarin - (yarin % 3600)));
   const [bitis, setBitis] = useState(kutuBicimi(yarin - (yarin % 3600) + 8 * 3600));
-  const [bolgeler, setBolgeler] = useState([{ ad: "Genel", gorevli: "" }]);
+  const [bolgeler, setBolgeler] = useState([{ ad: "Genel", gorevli: "", secmenMetni: demoSecmenMetinleri(1)[0] }]);
   const [pusulalar, setPusulalar] = useState([yeniPusula()]);
   const [denendi, setDenendi] = useState(false);
   const [zincirSaati, setZincirSaati] = useState(null);
@@ -115,6 +116,21 @@ export default function SecimOlustur() {
   bolgeler.forEach((b, i) => {
     if (b.gorevli.trim() && !adresMi(b.gorevli)) hatalar.push(`${i + 1}. bölgenin görevli adresi geçerli bir cüzdan adresi değil.`);
   });
+  // Seçmen listeleri: geçerli adresler, bölge başına en fazla tek işlemlik adres, bir adres yalnızca bir bölgede
+  const secmenListeleri = bolgeler.map((b) => listeyiAyikla(b.secmenMetni ?? ""));
+  const gorulenSecmen = new Map();
+  secmenListeleri.forEach((l, i) => {
+    const bolgeAdi = bolgeler[i].ad.trim() || `${i + 1}. bölge`;
+    if (l.hataliSatirlar.length)
+      hatalar.push(`“${bolgeAdi}” seçmen listesinde geçersiz adres var (satır ${l.hataliSatirlar.map((h) => h.satir).join(", ")}).`);
+    if (l.adresler.length > PARCA)
+      hatalar.push(`“${bolgeAdi}” seçmen listesi en fazla ${PARCA} adres olabilir; daha uzun listeyi kurulumdan sonra Görevli panelinden yükleyin.`);
+    l.adresler.forEach((a) => {
+      if (gorulenSecmen.has(a) && gorulenSecmen.get(a) !== i)
+        hatalar.push(`${a.slice(0, 6)}…${a.slice(-4)} adresi iki bölgede birden yazılı; bir seçmen yalnızca bir bölgede olabilir.`);
+      gorulenSecmen.set(a, i);
+    });
+  });
   pusulalar.forEach((p, i) => {
     if (!p.tumBolgeler && p.bolgeler.length === 0) hatalar.push(`${i + 1}. pusula için en az bir bölge seçilmeli.`);
   });
@@ -128,7 +144,12 @@ export default function SecimOlustur() {
     });
 
   // Seçimi kurmak birkaç ayrı işlem gerektirir (sözleşmede her adım ayrı işlev)
-  const islemSayisi = 1 + bolgeler.length + bolgeler.filter((b) => b.gorevli.trim()).length + pusulalar.length;
+  const islemSayisi =
+    1 +
+    bolgeler.length +
+    bolgeler.filter((b) => b.gorevli.trim()).length +
+    pusulalar.length +
+    2 * secmenListeleri.filter((l) => l.adresler.length > 0).length;
   // Başlangıç, tüm kurulum adımları için yeterince ileride olmalı (aksi hâlde kalan adımlar reddedilir)
   const enErkenBaslangic = Math.max(zincirSaati ?? 0, simdikiZaman()) + islemSayisi * ADIM_SURESI;
   if (saniyeye(baslangic) && saniyeye(baslangic) > simdikiZaman() && saniyeye(baslangic) < enErkenBaslangic) {
@@ -159,7 +180,7 @@ export default function SecimOlustur() {
     acmaSure: acmaSaat * 3600,
     baslangic: saniyeye(baslangic),
     bitis: saniyeye(bitis),
-    bolgeler: bolgeler.map((b) => ({ ad: b.ad.trim(), gorevli: b.gorevli.trim() })),
+    bolgeler: bolgeler.map((b, i) => ({ ad: b.ad.trim(), gorevli: b.gorevli.trim(), secmenler: secmenListeleri[i].adresler })),
     pusulalar: pusulalar.map((p) => ({
       baslik: p.baslik.trim(),
       tur: p.tur,
@@ -174,6 +195,9 @@ export default function SecimOlustur() {
       ...t.bolgeler.map((b) => ({ ad: `Bölge: ${b.ad}` })),
       ...t.bolgeler.filter((b) => b.gorevli).map((b) => ({ ad: `Görevli: ${b.ad}` })),
       ...t.pusulalar.map((p) => ({ ad: `Pusula: ${p.baslik}` })),
+      ...t.bolgeler
+        .filter((b) => b.secmenler?.length)
+        .flatMap((b) => [{ ad: `Seçmen listesi: ${b.ad}` }, { ad: `Seçmen adresleri: ${b.ad} (${b.secmenler.length} adres)` }]),
     ].map((a) => ({ ...a, durum: "bekliyor" }));
 
   const kur = async (onceki) => {
@@ -293,6 +317,19 @@ export default function SecimOlustur() {
         await calistir((c) => c.pusulaEkle(secimId, p.baslik, TUR_NO[p.tur], p.secenekler, gecerli));
       }
 
+      // 5) Seçmen listeleri (formda yazıldıysa): önce seçmen sayısı, sonra adresler.
+      //    Zincirde listesi zaten tamam olan bölge atlanır.
+      for (const [i, b] of t.bolgeler.entries()) {
+        if (!b.secmenler?.length) continue;
+        if (mevcut.bolgeler[i]?.listeTamam) {
+          atla();
+          atla();
+          continue;
+        }
+        await calistir((c) => c.secmenListesiBaslat(bolgeNumaralari[i], b.secmenler.length));
+        await calistir((c) => c.secmenleriYayinla(bolgeNumaralari[i], b.secmenler));
+      }
+
       await kurulumuSil(adres); // tamamlandı: hatırlanacak yarım kurulum kalmadı
     } catch (hata) {
       adim({ durum: "hata" });
@@ -364,7 +401,8 @@ export default function SecimOlustur() {
     setAd(sb.secimAdi);
     setBaslangic(kutuBicimi(ertesi));
     setBitis(kutuBicimi(ertesi + sb.sureSaat * 3600));
-    setBolgeler(sb.bolgeler.map((b) => ({ ...b })));
+    const secmenMetinleri = demoSecmenMetinleri(sb.bolgeler.length);
+    setBolgeler(sb.bolgeler.map((b, i) => ({ ...b, secmenMetni: secmenMetinleri[i] })));
     setPusulalar(sb.pusulalar.map((pu) => ({ ...pu, bolgeler: [...pu.bolgeler] })));
     setDenendi(false);
     setGizli(Boolean(sb.gizli));
@@ -466,7 +504,8 @@ export default function SecimOlustur() {
           <h2 className="numarali-baslik"><span>02</span>Bölgeler</h2>
           <p className="soluk kucuk">
             Apartman veya kulüp gibi küçük seçimlerde tek bölge yeterlidir. Ülke seçiminde her seçim çevresi bir bölgedir.
-            Görevli isteğe bağlıdır; atanmazsa seçmen listesini yönetici yükler.
+            Görevli isteğe bağlıdır. Seçmen adresleri kurulumla birlikte zincire yüklenir; demo için MetaMask'teki
+            içe aktarılmış hesaplarınız (Imported Account 1 ve 2) hazır yazılıdır.
           </p>
           {bolgeler.map((b, i) => (
             <div className="alt-kart" key={i}>
@@ -488,9 +527,23 @@ export default function SecimOlustur() {
                   <input id={`gorevli-${i}`} type="text" value={b.gorevli} onChange={(e) => bolgeDegistir(i, "gorevli", e.target.value)} placeholder="0x…" />
                 </div>
               </div>
+              <div className="alan">
+                <label htmlFor={`secmen-${i}`}>Seçmen adresleri (her satıra bir adres)</label>
+                <textarea
+                  id={`secmen-${i}`}
+                  rows={Math.max(2, Math.min(6, (b.secmenMetni ?? "").split("\n").length))}
+                  value={b.secmenMetni ?? ""}
+                  onChange={(e) => bolgeDegistir(i, "secmenMetni", e.target.value)}
+                  placeholder="0x…"
+                  spellCheck={false}
+                />
+                <span className="kucuk soluk">
+                  Oy verebilecek cüzdanlar. Boş bırakırsanız listeyi kurulumdan sonra Görevli panelinden yüklersiniz.
+                </span>
+              </div>
             </div>
           ))}
-          <button type="button" className="dugme dugme-ikincil bosluk-ust" onClick={() => setBolgeler([...bolgeler, { ad: "", gorevli: "" }])}>
+          <button type="button" className="dugme dugme-ikincil bosluk-ust" onClick={() => setBolgeler([...bolgeler, { ad: "", gorevli: "", secmenMetni: "" }])}>
             + Bölge ekle
           </button>
         </section>
@@ -620,6 +673,7 @@ export default function SecimOlustur() {
                 <span key={i} className="onizleme-cip">
                   {b.ad.trim() || `Bölge ${i + 1}`}
                   {b.gorevli.trim() && <span className="soluk"> · görevli atanacak</span>}
+                  {secmenListeleri[i].adresler.length > 0 && <span className="soluk"> · {secmenListeleri[i].adresler.length} seçmen</span>}
                 </span>
               ))}
             </div>
@@ -737,7 +791,13 @@ export default function SecimOlustur() {
                   Siz bu seçimin yöneticisisiniz.{" "}
                   <Link to={`/secim/${kurulum.secimId}`}>Seçime git <ArrowRight className="ikon" aria-hidden="true" /></Link>
                   <div className="kucuk">
-                    Sıradaki adım: <Link to={`/secim/${kurulum.secimId}/gorevli`}>Görevli panelinden</Link> seçmen listelerini yükleyin.
+                    {kurulum.taslak?.bolgeler.every((b) => b.secmenler?.length) ? (
+                      <>Seçmen listeleri de yüklendi. Oylama başlayınca listedeki cüzdanlarla oy verilebilir.</>
+                    ) : (
+                      <>
+                        Sıradaki adım: <Link to={`/secim/${kurulum.secimId}/gorevli`}>Görevli panelinden</Link> seçmen listelerini yükleyin.
+                      </>
+                    )}
                   </div>
                 </div>
               )}
