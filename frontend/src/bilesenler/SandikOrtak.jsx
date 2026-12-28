@@ -2,8 +2,8 @@
 // Sandık bölümünün sayfalarında kullanılan küçük parçalar. Görünüş, sitenin geri kalanıyla aynı
 // sınıfları kullanır (durum satırı, tablo, kazanan kartı), böylece bölüm ayrı ama tanıdık durur.
 
-import { Check, Image as ResimSimgesi, Minus, X } from "lucide-react";
-import { ASAMA_ADLARI, BOS_OZET, sonGirisler } from "../veri/sandik.js";
+import { Check, Minus, X } from "lucide-react";
+import { ASAMA_ADLARI, sonGirisler } from "../veri/sandik.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
 import { Adres, MetaMaskKur } from "./Ortak.jsx";
 import { sayi, tarihSaat } from "../yardimcilar/bicim.js";
@@ -215,14 +215,6 @@ export function KurulGirisleri({ girisler = [], pusula, kesinOzet, adres, baslik
                 {sayi(g.gecersiz)} geç.
               </span>
             </span>
-            {g.belgeOzeti && g.belgeOzeti !== BOS_OZET && (
-              <span
-                className={`tutanak-foto${farkliMi((x) => x.belgeOzeti) ? " farkli" : ""}`}
-                title={`Tutanak fotoğrafının parmak izi: ${g.belgeOzeti}`}
-              >
-                <ResimSimgesi className="ikon" aria-hidden="true" /> fotoğraf
-              </span>
-            )}
             {kesinOzet && g.ozet.toLowerCase() === kesinOzet.toLowerCase() && (
               <span className="tutanak-onay" title="Kesinleşen tutanakla aynı sayıları girdi">
                 <Check className="ikon" aria-hidden="true" strokeWidth={3} /> onayladı

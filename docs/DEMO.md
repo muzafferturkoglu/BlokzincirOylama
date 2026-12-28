@@ -21,11 +21,11 @@ Menüdeki **Sandık** bölümü ayrı bir sözleşmeyle (`SandikPlatformu`) çal
 
 | Seçim | Durum | Sandıklar (kurul) | Pusulalar |
 |---|---|---|---|
-| **Okul Temsilciliği Seçimi** | Sayım sürüyor (2 gün) | **9-A** (#1–#3): kesin, kâğıt tutanağın fotoğraf parmak izi zincirde · **9-B** (#4–#6): kesin, bir üye önce yanlış girip düzeltti · **10-A** (#7–#9): **uyuşmazlık**, #7 ile #8 farklı sayı girdi | Okul temsilcisi (tüm sandıklar) · Sınıf başkanı – 9-A |
+| **Okul Temsilciliği Seçimi** | Sayım sürüyor (2 gün) | **9-A** (#1–#3): kesin · **9-B** (#4–#6): kesin, bir üye önce yanlış girip düzeltti · **10-A** (#7–#9): **uyuşmazlık**, #7 ile #8 farklı sayı girdi | Okul temsilcisi (tüm sandıklar) · Sınıf başkanı – 9-A |
 | **Öğrenci Konseyi Seçimi** (6 sandık) | Sayım sürüyor (2 gün) | Her fakülte bir sandık, toplam 520 seçmen. **Mühendislik** (#1, #2), **Tıp** (#3, #4), **Hukuk** (#5, #6), **İktisat** (#7, #8): kesin · **Eğitim** (#10–#12): başkan pusulasında **uyuşmazlık** · **Fen-Edebiyat** (#13, #9): **1/2 onay** | Öğrenci konseyi başkanı (3 aday) · "Kampüse yeni kütüphane yapılsın mı?" |
 | **Apartman Yönetim Kurulu (Sandıklı)** | Kâğıtla oylama sürüyor (1 gün) | Apartman toplantı salonu (#1, #2) | Apartman yöneticisi · "Asansör yenilensin mi?" |
 
-10-A kurulunun üçüncü üyesi ve Fen-Edebiyat kurulunun ikinci üyesi **#9** (MetaMask'teki demo hesabı): sunumda okulda uyuşmazlığı çözer, üniversitede eksik onayı tamamlar. `demo:sandik` ayrıca `blockchain/demo-cikti/` klasörüne iki örnek tutanak görseli yazar: `tutanak-9A.svg` (zincirdeki parmak iziyle eşleşir) ve `tutanak-9A-degistirilmis.svg` (bir sayısı değiştirilmiş, eşleşmez).
+10-A kurulunun üçüncü üyesi ve Fen-Edebiyat kurulunun ikinci üyesi **#9** (MetaMask'teki demo hesabı): sunumda okulda uyuşmazlığı çözer, üniversitede eksik onayı tamamlar.
 
 ### Hesaplar ve rolleri
 
@@ -107,8 +107,6 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 7. *(Sandık bölümü)* Menü → **Sandık** → Okul Temsilciliği Seçimi:
    - Tutanak tablosunda bir satırın **"üye"** düğmesine basın: kurul üyelerinin girdiği sayılar ve saatler herkese açık. 9-B'de düzeltilen giriş, 10-A'da farklı yazılan sayılar kırmızı görünür.
    - #9 hesabıyla **"Tutanak gir"** → 10-A, okul temsilcisi: **10 · 14 · 6**, geçersiz **2** → tutanak kesinleşir, sonuç güncellenir. (Cüzdanım sayfası da #9'a "Girmeniz gereken tutanak var" uyarısı gösterir.)
-   - **Sayımı kendin yap**: tarayıcı bütün tutanak girişlerini okuyup sonucu kendisi hesaplar.
-   - **Tutanak fotoğrafını doğrula**: önce `tutanak-9A.svg` (eşleşir), sonra `tutanak-9A-degistirilmis.svg` (eşleşmez).
    - **Büyük ekran**: kesinleşen sandık sayısı ve sandıkların durumu.
 8. *(Sandık bölümü, 6 sandık)* **Öğrenci Konseyi Seçimi**: daha büyük bir seçimde tablo ve büyük ekran ("Kesinleşen sandık 4 / 6"). #9 hesabıyla **Tutanak gir** → Fen-Edebiyat: başkan **35 · 33 · 22**, geçersiz **3**; kütüphane **58 · 32**, geçersiz **3** → iki tutanak da kesinleşir, büyük ekranda 5 / 6 olur. Eğitim'deki uyuşmazlık açık kalır (#12'nin hesabıyla çözülür).
 
@@ -123,13 +121,13 @@ Siteden seçmen listesi yüklemek için örnek dosya: [ornek-secmen-listesi.csv]
 | Geri sayım, **bölge bölge katılım paneli**, **canlı oy akışı**, **afiş ve QR kodu** | Seçim → Genel bakış |
 | Mühür animasyonu, 4 adımlı oy yolculuğu, **QR kodlu ve indirilebilir makbuz** | Seçim → Oy ver |
 | **Kapalı zarf:** oy türü seçimi (Seçim oluştur), kapalı zarf, zarf makbuzu (açma kodu + QR), "Zarfı aç" ve "Kodla aç" | Satranç Kulübü seçimi → Oy ver |
-| **Sayımı kendin yap** (bağımsız sayım), **CSV indir**, kazanan anonsu | Seçim → Sonuçlar |
+| **CSV indir**, kazanan anonsu | Seçim → Sonuçlar |
 | Liste doğrulaması, çift kayıt kontrolü, oyların zaman içindeki birikimi, kayıt notları | Seçim → Şeffaflık paneli |
 | Adım adım kontroller ve canlı onay sayısı; kapalı zarf işlem kodu girilirse zarfın açılıp açılmadığı | Oyumu doğrula |
 | Verilen oylar, açılmayı bekleyen zarflar, makbuzlar ve **Bağlantıyı kes** | Cüzdan rozeti → Cüzdanım |
 | **Sandık tutanağı yöntemi:** kesinleşen / uyuşmazlık / kesinleşmedi durumları, herkese açık kurul girişleri, ara ve kesin sonuç | Sandık → seçim |
-| Kurul üyesinin tutanak formu (toplam kontrolü, fotoğraf parmak izi, uyuşmazlıkta farklı sayılar kırmızı) | Sandık → seçim → Tutanak gir |
-| Sandık için **Sayımı kendin yap**, **Tutanak fotoğrafını doğrula**, **Büyük ekran** | Sandık → seçim |
+| Kurul üyesinin tutanak formu (toplam kontrolü, uyuşmazlıkta farklı sayılar kırmızı) | Sandık → seçim → Tutanak gir |
+| Sandık için **Büyük ekran** | Sandık → seçim |
 | Sandıklı seçim kurma (sandıklar, kurul adresleri, onay eşiği, sayım süresi, "Örnekle doldur") | Sandık → Sandıklı seçim kur |
 | Kurul üyesine "Girmeniz gereken tutanak var" uyarısı ve görev listesi | Cüzdanım (#9 ile) |
 

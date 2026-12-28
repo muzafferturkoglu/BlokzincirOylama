@@ -1,8 +1,8 @@
 // SANDIK · TUTANAK GİR: sandık kurulu üyesi, saydığı oyları zincire yazar.
-// Tutanak, kurulun onay eşiği kadar üyesi BİREBİR aynı sayıları (ve aynı fotoğraf parmak izini)
-// girince kesinleşir. Farklı sayılar girilirse "uyuşmazlık" görünür; üye sayılarını düzeltebilir.
+// Tutanak, kurulun onay eşiği kadar üyesi BİREBİR aynı sayıları girince
+// kesinleşir. Farklı sayılar girilirse "uyuşmazlık" görünür; üye sayılarını düzeltebilir.
 
-import { Check, ImageUp } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import {
@@ -10,7 +10,6 @@ import {
   tutanakNotlari,
   sandikIslemi,
   sandikHataMesaji,
-  dosyaOzeti,
   BOS_OZET,
 } from "../veri/sandik.js";
 import { useVeri } from "../veri/useVeri.js";
@@ -32,7 +31,6 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
   const tutanak = pusula.tutanaklar[sandik.id];
   const [oylar, setOylar] = useState(() => pusula.secenekler.map(() => ""));
   const [gecersiz, setGecersiz] = useState("");
-  const [belge, setBelge] = useState(null); // { ad, ozet }
   const [durum, setDurum] = useState(null); // { tur: "imza" | "tamam" | "hata", metin }
 
   if (tutanak?.kesin)
@@ -72,18 +70,12 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
   const fazla = toplam > sandik.kayitliSecmen;
   const gonderilebilir = !eksik && !hatali && !fazla && secim.asama === "sayim" && durum?.tur !== "imza";
 
-  const fotografSec = async (e) => {
-    const dosya = e.target.files?.[0];
-    e.target.value = "";
-    if (dosya) setBelge({ ad: dosya.name, ozet: await dosyaOzeti(dosya) });
-  };
-
   const gonder = async (e) => {
     e.preventDefault();
     if (!gonderilebilir) return;
     setDurum({ tur: "imza" });
     try {
-      await sandikIslemi((s) => s.tutanakGir(pusula.id, sandik.id, sayilar, gecersizSayi, belge?.ozet ?? BOS_OZET));
+      await sandikIslemi((s) => s.tutanakGir(pusula.id, sandik.id, sayilar, gecersizSayi, BOS_OZET));
       const yeni = await sandikliSecimGetir(secim.id);
       const t = yeni.pusulalar.find((p) => p.id === pusula.id)?.tutanaklar[sandik.id];
       setDurum({
@@ -143,24 +135,6 @@ function TutanakFormu({ secim, sandik, pusula, adres, yenile, yenilendi }) {
           <span>Toplam</span>
           <span>
             <b>{sayi(toplam)}</b> / {sayi(sandik.kayitliSecmen)} kayıtlı seçmen
-          </span>
-        </div>
-        <div className="tutanak-belge">
-          <label className="dugme dugme-ikincil dugme-kucuk sandik-dosya">
-            <ImageUp className="ikon" aria-hidden="true" /> {belge ? "Fotoğrafı değiştir" : "Tutanak fotoğrafı ekle"}
-            <input type="file" accept="image/*,.pdf" className="sr-only" onChange={fotografSec} />
-          </label>
-          <span className="soluk kucuk">
-            {belge ? (
-              <>
-                {belge.ad} · parmak izi <code>{belge.ozet.slice(0, 10)}…</code>{" "}
-                <button type="button" className="metin-dugme" onClick={() => setBelge(null)}>
-                  kaldır
-                </button>
-              </>
-            ) : (
-              "İsteğe bağlı. Fotoğraf yüklenmez; yalnızca parmak izi zincire yazılır."
-            )}
           </span>
         </div>
       </fieldset>

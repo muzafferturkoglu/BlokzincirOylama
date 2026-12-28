@@ -1,7 +1,7 @@
 // SANDIK · SEÇİM SAYFASI: aşama, temel sayılar, sandık sandık tutanaklar (kimin ne girdiği herkese
-// açık), sonuçlar, "Tutanak fotoğrafını doğrula" ve büyük ekran.
+// açık), sonuçlar ve büyük ekran.
 
-import { ArrowRight, Check, ChevronDown, ImageUp, Maximize2, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Maximize2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -9,10 +9,8 @@ import {
   secimTutanakNotlari,
   sonGirisler,
   tutanakSayilari,
-  dosyaOzeti,
   sandikIslemi,
   sandikHataMesaji,
-  BOS_OZET,
 } from "../veri/sandik.js";
 import { useVeri } from "../veri/useVeri.js";
 import { useCuzdan } from "../veri/CuzdanBaglami.jsx";
@@ -96,63 +94,6 @@ function TutanakTablosu({ secim, pusula, notlar }) {
         );
       })}
     </table>
-  );
-}
-
-/** Kâğıt tutanağın fotoğrafını seçince parmak izini hesaplar ve kesin tutanaklardakiyle karşılaştırır. */
-function FotografDogrula({ secim }) {
-  const [sonuc, setSonuc] = useState(null);
-  const kayitlar = [];
-  for (const p of secim.pusulalar)
-    for (const sid of p.gecerliSandiklar) {
-      const t = p.tutanaklar[sid];
-      if (t?.kesin && t.belgeOzeti && t.belgeOzeti !== BOS_OZET) kayitlar.push({ p, sid, ozet: t.belgeOzeti.toLowerCase() });
-    }
-  const sandikAdi = Object.fromEntries(secim.sandiklar.map((s) => [s.id, s.ad]));
-
-  const sec = async (e) => {
-    const dosya = e.target.files?.[0];
-    if (!dosya) return;
-    const ozet = (await dosyaOzeti(dosya)).toLowerCase();
-    setSonuc({ dosya: dosya.name, ozet, eslesen: kayitlar.filter((k) => k.ozet === ozet) });
-    e.target.value = "";
-  };
-
-  return (
-    <div className="kart sayim-kart">
-      <div className="sayim-ust">
-        <p>
-          Sandık kurulu tutanağı girerken kâğıt tutanağın fotoğrafının <strong>parmak izini</strong> de zincire
-          yazabilir. Elinizdeki fotoğrafı seçin; tarayıcınız parmak izini hesaplar ve zincirdekiyle karşılaştırır.
-          Fotoğraf hiçbir yere gönderilmez. {kayitlar.length} tutanakta fotoğraf parmak izi var.
-        </p>
-        <label className="dugme dugme-ikincil sandik-dosya">
-          <ImageUp className="ikon" aria-hidden="true" /> Fotoğraf seç
-          <input type="file" accept="image/*,.pdf" className="sr-only" onChange={sec} />
-        </label>
-      </div>
-      {sonuc && (
-        <div className={`sayim-ozet ${sonuc.eslesen.length ? "ayni" : "farkli"}`} role="status">
-          <span className="sayim-ozet-simge" aria-hidden="true">
-            {sonuc.eslesen.length ? <Check className="ikon" strokeWidth={3} /> : <X className="ikon" strokeWidth={3} />}
-          </span>
-          <span>
-            {sonuc.eslesen.length ? (
-              <>
-                <strong>Eşleşti.</strong> “{sonuc.dosya}”,{" "}
-                {sonuc.eslesen.map((k) => `${sandikAdi[k.sid]} · ${k.p.baslik}`).join("; ")} tutanağına ait. Fotoğraf
-                zincirdeki kayıttan sonra değiştirilmemiş.
-              </>
-            ) : (
-              <>
-                <strong>Eşleşmedi.</strong> “{sonuc.dosya}” hiçbir kesin tutanağın fotoğrafıyla aynı değil. Fotoğraf
-                farklı ya da sonradan değiştirilmiş olabilir.
-              </>
-            )}
-          </span>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -348,14 +289,6 @@ export default function SandikSecim() {
       })}
 
 
-      {(sayimdaMi || bitti) && (
-        <section className="bolum">
-          <div className="bolum-basligi">
-            <h2>Tutanak fotoğrafını doğrula</h2>
-          </div>
-          <FotografDogrula secim={secim} />
-        </section>
-      )}
     </>
   );
 }
